@@ -795,6 +795,43 @@ contradicting the review-is-the-bottleneck finding. Treat it as a hypothesis
 about where the trust/verify line is heading — not as license to drop review
 depth today, which the rest of this section argues against. [editorial]
 
+**Debated: letting a classifier waive human review**
+
+At Anthropic this is reported as current practice, not a forecast. "The company
+has a Claude code review classifier running for all pull requests." For each PR
+it decides three things:
+
+```
+Claude code review classifier, per PR:
+1. Does it need a human review?   (mechanical / low-risk -> no; flaky-test fix -> another Claude reviews, merges, deploys)
+2. How many human reviews?        (Claude scores risk + additional rules)
+3. Which team reviews?            (Claude routes the PR)
+```
+*From [source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Concrete Artifacts].*
+[source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claim 5] [emerging]
+Mechanical changes such as an SDK bump skip human review. For flaky-test fixes,
+"another Claude does the review, then merges and deploys it."
+[source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claim 6] [anecdotal]
+On the Messages API rewrite, engineers estimated they read only about 20% of the
+generated Rust closely. Katelyn Lesse's condition: "As long as you can really
+boil something down to make it verifiable in some way, then you don’t have to
+look at every single line of Rust code that’s getting written."
+[source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claim 4] [anecdotal]
+That oracle was production traffic shadowed against the old Python service, and
+humans still reviewed fixes at the boundary between the sandbox and production.
+[source: blog-anthropic-migrating-messages-api-rust, Claims 10, 13] [anecdotal]
+
+These reports conflict with the Miller/Shopify position above (hold per-PR
+depth, keep human review mandatory). The source gives no accuracy or volume data
+for the classifier, and the rules that set the reviewer count are not disclosed.
+
+**Our take** [editorial]: The two positions differ on one thing: whether the
+change has a verifier the agent cannot game. Where it does, such as a behavioral
+oracle or a mechanical change class you have defined in advance, routing review
+by risk is defensible. Where the only check is tests the agent also wrote, the
+argument for holding review depth stands. Don't copy the classifier without the
+verifier behind it.
+
 ### Anti-pattern: trust the merge gate to catch quality
 
 Some teams respond to the review bottleneck by leaning harder on CI as the
@@ -1721,6 +1758,8 @@ blog-anthropic-ai-native-engineering-org (Claims 1, 6, 7),
 blog-anthropic-claude-tag-context-awareness (Claims 2, 3, 4, 5, 6, 7, 8),
 blog-anthropic-human-agent-teams (Claims 3, 5, 7, 8, 9, 10, 11, 12),
 blog-anthropic-carta-healthcare-context-engineering (Claim 7),
+blog-anthropic-migrating-messages-api-rust (Claims 10, 13),
+blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026 (Claims 4, 5, 6; Concrete Artifacts),
 blog-mattwood-unit-of-return (Claims 3, 5, 8, 9, 10; Concrete Artifacts),
 docs-ghaw-multi-repo-feature-sync (Claim 8),
 docs-ghaw-open-telemetry-attributes (Claims 6, 7),

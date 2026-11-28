@@ -865,6 +865,30 @@ of an MCP wrapper is rarely worth several thousand tokens of permanent
 overhead.
 [source: blog-french-owen-coding-agents-feb-2026, Claim 2] [stale]
 
+**Update (2026-11-24): the choice is no longer always either/or.** Anthropic's
+Skills over MCP lets a server publish skills next to its tools. The reason it
+gives is that "Tool names and descriptions tell Claude what a server can do, but
+don't cover how to handle specific use cases."
+[source: blog-anthropic-skills-over-mcp-tasks-elicitation, Claim 1] [emerging]
+"Skills update with the server, so developers can ship tools and guidance
+together and users have nothing separate to install."
+[source: blog-anthropic-skills-over-mcp-tasks-elicitation, Claim 3] [emerging]
+The feature is a public beta in Claude and Claude Code. It is on by default for
+Pro, Max and Ultra, Team admins must enable it, and Enterprise support is coming soon.
+[source: blog-anthropic-skills-over-mcp-tasks-elicitation, Claim 5] [settled]
+The post says a server-shipped skill loads only when needed but gives no token
+figures. Don't assume the 50–100-token local-skill number applies to it.
+[source: blog-anthropic-skills-over-mcp-tasks-elicitation, Claim 2] [anecdotal]
+These skills are instructions that a remote server can change without any action
+on your part, so treat them as a trust boundary like any third-party skill. This
+is our inference; the post does not raise it. [editorial]
+
+**Rule**: When an MCP server you already need ships its own skills, use those
+skills. Don't write a parallel local skill that will drift from the server's
+tools. Review them as third-party instructions the server can update remotely. (Skills over MCP is currently a public beta in
+Claude and Claude Code; support in other MCP clients is not yet documented.)
+[source: blog-anthropic-skills-over-mcp-tasks-elicitation, Claims 1, 2, 3, 5, 13] [anecdotal]
+
 ### MCP servers load before you say hello
 
 Cowrie's central finding:
@@ -1400,6 +1424,7 @@ blog-anthropic-maximizing-session-value (Claims 2-7, 9, 12; Concrete Artifacts),
 blog-anthropic-mcp-production-agents (Claims 10, 11),
 blog-anthropic-prompt-caching-everything (Claims 2, 3, 5, 6, 11),
 blog-anthropic-session-management-1m-context (Claim 1),
+blog-anthropic-skills-over-mcp-tasks-elicitation (Claims 1, 2, 3, 5, 13),
 blog-cursor-continual-harness-improvement (Claims 3, 5, 10, 11),
 blog-sourcegraph-chan-migrations-less-context (Claims 1, 3, 4, 6, 7; Concrete Artifacts),
 blog-french-owen-coding-agents-feb-2026 (Claims 1-3, 5, 6),

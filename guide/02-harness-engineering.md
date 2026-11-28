@@ -844,12 +844,38 @@ Cursor's words, "The harness isn't going away so much as what it contains is
 changing."
 [source: blog-cursor-cloud-agent-lessons, Claim 9] [emerging]
 
+OpenAI's kernel vulnerability pipeline puts numbers on the delete half of the
+audit. Adding a layer of 103 exploitation techniques to GPT-5.5 Cyber raised
+exploit success from 76.2% to 88.9% across 63 candidates. On GPT-5.6 Cyber the
+lightly orchestrated workflow beat the heavily scaffolded GPT-5.5 one, and
+adding the technique layer back gained only 1.5 percentage points:
+
+```
+GPT-5.5 Cyber, no technique layer:   76.2% success (63 candidates)
+GPT-5.5 Cyber + 103 techniques:      88.9%
+GPT-5.6 Cyber, light orchestration:  outperformed heavily scaffolded GPT-5.5
+GPT-5.6 Cyber + technique layer:     +1.5 percentage points only
+```
+*From [source: blog-openai-thousand-fewer-paths-to-root, Concrete Artifacts].*
+
+The decision rule they give is cost against gain: "Our result suggested that
+stronger models require lighter orchestration and hand-holding. And the marginal
+improvement does not justify the maintenance cost."
+[source: blog-openai-thousand-fewer-paths-to-root, Claim 7] [emerging]
+The layer they removed held knowledge. The staged pipeline of agents stayed, so
+this evidence is about knowledge scaffolding, not about dropping control flow.
+The sample is small, the run was done by the vendor, and it covers one domain.
+[source: blog-openai-thousand-fewer-paths-to-root, Claim 7] [emerging]
+
 **Rule**: At each model upgrade, run the harness audit for both outcomes —
 delete scaffolding the model has outgrown, and convert hardcoded harness
-logic into agent-controlled tools. The two-output framing is corroborated
-by Anthropic and Cursor; the specific multi-repo migration is Cursor's own
-and may not transfer verbatim to your harness.
-[source: blog-cursor-cloud-agent-lessons, Claim 9] [emerging]
+logic into agent-controlled tools. Measure each knowledge layer with and
+without it on the new model, and keep it only if the gain is worth the cost of
+maintaining it. The two-output framing is corroborated by Anthropic and Cursor,
+and OpenAI supplies the with/without measurement. The specific multi-repo
+migration is Cursor's own and may not transfer verbatim to your harness.
+[source: blog-cursor-cloud-agent-lessons, Claim 9;
+blog-openai-thousand-fewer-paths-to-root, Claim 7] [emerging]
 
 ### What stays behind: the harness owns your memory
 
@@ -1837,6 +1863,7 @@ blog-langchain-harness-memory (Claims 2, 3, 4),
 blog-latentspace-ainews-finance-vertical-aie-nyc (Claims 6, 12, 13),
 blog-simonwillison-codex-base-instructions (Claim 6),
 blog-simonwillison-muse-code-spark-12 (Claims 1, 4, 5, 6, 7),
+blog-openai-thousand-fewer-paths-to-root (Claim 7; Concrete Artifacts),
 docs-github-copilot-agent-plugins-1-0 (Claims 1, 2, 4, 6, 7, 10; Concrete Artifacts),
 discussion-hn-ttal-multiagent-factory (Claims 2, 8, 9),
 failure-alex000kim-claudecode-source-leak (Lesson 1),
