@@ -115,7 +115,7 @@ production deployment in our corpus:
    pulled in different directions in one prompt is the failure mode behind
    the recall gap.
    [source: blog-cursor-security-agents, Claim 5;
-   discussion-hn-autofix-hybrid-review, Claims 1, 8] [emerging]
+   discussion-hn-autofix-hybrid-review, Claims 1, 8] [stale]
 
 ### The find-and-fix loop: discovery is cheap, patching is the bottleneck
 
