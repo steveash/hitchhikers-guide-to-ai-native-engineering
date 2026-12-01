@@ -38,7 +38,7 @@ issue: "#5031"
 ### Claim 3: Implicit default routing needs AWF and apiProxy both at v0.29.21+, and `model-routing: false` disables it without changing model precedence.
 - **Evidence**: §6.1 normative text.
 - **Confidence**: emerging
-- **Quote**: "Eligible workflows using GitHub Copilot inference route automatically when both AWF and apiProxy are v0.29.21+ and no model and no models[\"\"] entry are set."
+- **Quote**: "Eligible workflows using GitHub Copilot inference route automatically when both AWF and apiProxy are v0.29.21+ and no model and no models[""] entry are set."
 - **Our assessment**: Routing is on by default for eligible workflows (no model set), so teams that need deterministic models must pin or opt out. Opt-out: "model-routing: false (in the workflow or a shared import) MUST disable implicit routing without selecting a model or changing model override precedence."
 
 ### Claim 4: Explicit `model: router` fails compilation rather than silently degrading when AWF or the model catalog is disabled.
@@ -50,7 +50,7 @@ issue: "#5031"
 ### Claim 5: When the router cannot choose, AWF falls back deterministically to the highest-tier eligible model and records why; a run fails only if no compatible model exists.
 - **Evidence**: §6.2 Router fallback with `selection_source: "fallback"` and `fallback_reason` (`router_unavailable`, `no_route`).
 - **Confidence**: emerging
-- **Quote**: "AWF falls back deterministically to the highest-tier eligible model and records selection_source: \"fallback\" with the triggering fallback_reason"
+- **Quote**: "AWF falls back deterministically to the highest-tier eligible model and records selection_source: "fallback" with the triggering fallback_reason"
 - **Our assessment**: Fallback goes to the *highest* tier, which favors success over cost. Cost-sensitive teams should know a router outage biases spend upward. The spec does not bound the cost of that fallback.
 
 ### Claim 6: Non-routed selection is a read-only `POST /select-model` call that applies the same admission, endpoint, and effort constraints as router fallback, without invoking the router classifier.
