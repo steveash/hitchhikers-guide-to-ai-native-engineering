@@ -643,6 +643,40 @@ enabled.
 docs-github-copilot-claude-sonnet4-deprecation, Claims 2, 3, 8;
 blog-thebatch-gpt55-hallucination-kimi-k26, Claim 4] [emerging]
 
+### Counter-evidence: auto-routing is itself a default that can move
+
+The rule above prefers auto-routing to hardcoded names, but the router's
+objective can change under you [editorial]. gh-aw v1.4.0 listed this as a
+breaking change:
+
+> "Eligible workflows that select no model now use goal: cost with mode:
+> auto routing on GitHub Copilot. Set top-level model-routing: false to keep
+> the previous selection."
+> [source: blog-ghaw-weekly-2026-11-30, Claim 2] [emerging]
+
+gh-aw's draft selection spec confirms the trigger: routing switches on for
+any eligible workflow that sets no model at all, and `model-routing: false`
+turns it off without picking a model.
+[source: docs-ghaw-automatic-model-selection-specification, Claim 3] [emerging]
+When the router cannot choose, it falls back to the *highest*-tier eligible
+model and records `selection_source: "fallback"`, so a router outage pushes
+spend up, not down.
+[source: docs-ghaw-automatic-model-selection-specification, Claim 5] [emerging]
+Two mitigations ship alongside: an observe mode that "records each routed run
+in a per-workflow history without changing the selected model"
+[source: blog-ghaw-weekly-2026-11-30, Claim 9] [emerging], and a recorded
+configured-vs-resolved model for every selection
+[source: docs-ghaw-automatic-model-selection-specification, Claim 13] [emerging].
+
+**Rule**: Auto-routing moves model choice from your config to the vendor's
+defaults. Where reproducibility or a cost ceiling matters, pin the model or
+disable implicit routing. Where you adopt routing, run it in observe mode
+first and audit the configured-vs-resolved record. (Mechanics confirmed for
+gh-aw only; whether other routers expose an observe mode or a resolved-model
+record is not documented in the corpus.)
+[source: blog-ghaw-weekly-2026-11-30, Claims 2, 9;
+docs-ghaw-automatic-model-selection-specification, Claims 3, 5, 13] [emerging]
+
 ### Deprecation is the soft version; availability shock is the hard one
 
 Deprecation at least names a successor. A model can also vanish with no successor
@@ -1729,10 +1763,12 @@ blog-cursor-better-models-ambitious-work (Claims 2, 3, 4),
 blog-cursor-coinbase-agent-first-adoption (Claims 3, 10),
 blog-cursor-nab-legacy-migration (Claims 6, 7),
 blog-faros-claude-code-roi (Claims 1-7),
+blog-ghaw-weekly-2026-11-30 (Claims 2, 9),
 blog-simonwillison-directly-responsible-individuals (Claims 1, 2, 4, 5),
 blog-thebatch-gpt55-hallucination-kimi-k26 (Claim 4),
 blog-thoughtworks-kamelman-sovereign-ai-dependency (Claims 1, 4),
 docs-ghaw-multi-repo-ops (Claims 3, 4, 5, 6, 9),
+docs-ghaw-automatic-model-selection-specification (Claims 3, 5, 13),
 docs-ghaw-sharing-workflows (Claims 1, 2, 3, 4, 5, 8),
 docs-github-copilot-claude-sonnet4-deprecation (Claims 2, 3, 8),
 docs-github-copilot-gpt52-deprecation (Claims 5, 7),
@@ -1746,4 +1782,4 @@ practitioner-mikelane-pytest-test-categories,
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-03*

@@ -215,6 +215,36 @@ before adding AI agents. An agent without CI is a machine that writes
 untested code at scale.
 [editorial]
 
+#### Variant: an adversarial test agent as the last automated layer
+
+Ramp puts a non-deterministic agent layer *after* three deterministic ones
+that predate its AI work. Its end-to-end layer is ~3,500 tests that run in
+about five minutes at ~0.1% flakiness, reached by recording HTTP requests
+against a real environment and replaying them (VCR-style). Figures are
+self-reported.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 4] [emerging]
+
+```
+1. Static analysis (linting, static code analysis, code review)
+2. Unit tests
+3. End-to-end suite: ~3,500 tests, ~5 min, ~0.1% flaky (HTTP record/replay)
+4. Testo: AI-generated, adversarial, throwaway tests (non-deterministic)
+```
+*Ramp's layers, via [source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Concrete Artifacts].*
+
+Testo reads the diff and PR description, builds a test plan, runs it against
+staging, and reports with screenshots or video. "Its system prompt is
+deliberately adversarial and does not take the developer’s word about what
+should work." The generated tests are discarded rather than added to the
+suite, to avoid overlap, overfitting and false positives. No detection-rate
+or false-positive data is given.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 5] [emerging]
+
+**Rule**: If you add an AI test agent, run it only after the deterministic
+layers pass, prompt it not to trust the PR description, and throw its tests
+away instead of letting them grow your permanent suite.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claims 4, 5] [emerging]
+
 ### Layer 4: Human Review (cost: highest, most valuable)
 
 Human review is the only layer that catches semantic errors, architectural
@@ -1036,6 +1066,42 @@ and treat any count that lands exactly on a round API page limit as
 unconfirmed rather than complete.
 [source: blog-ghaw-agent-of-the-day-2026-08-28, Claims 5, 6] [settled]
 
+### A search hit is not deployed state
+
+Codebase inventories, whether built by grep or by an agent, fail in both
+directions. Hits include tests, comments, vendored libraries and example
+configs: "Matches are review candidates, not proof that a setting is active
+or a key is deployed."
+[source: blog-sourcegraph-dorfman-find-and-migrate-rsa, Claim 4] [emerging]
+A missing hit is not safety either. Defaults, templates, generated configs
+and load-balancer policies can enable the thing you are hunting with no
+explicit line to match, and config languages like OpenSSL cipher strings
+have aliases (`kRSA`, `ALL`) and exclusions (`!kRSA`) that plain text search
+does not interpret.
+[source: blog-sourcegraph-dorfman-find-and-migrate-rsa, Claim 5] [emerging]
+
+Sourcegraph's own AI-search prompt for an RSA inventory bans the inference
+outright and requires evidence for every classification. The post also
+tells users to check the answer against deterministic Code Search rather
+than treat it as exhaustive:
+[source: blog-sourcegraph-dorfman-find-and-migrate-rsa, Claim 12] [emerging]
+
+```
+... For each deployed service, give the repo and file/line, the RSA role
+(key exchange, authentication, signing, or encryption), the configured key
+size and padding or signature scheme if visible, and the owner and consumers
+you can trace. Separate test fixtures, defaults and unresolved cases. Do not
+label RSA itself broken or infer a deployed setting from a search hit. Cite
+the evidence for every classification.
+```
+*Excerpt from the Deep Search prompt in [source: blog-sourcegraph-dorfman-find-and-migrate-rsa, Concrete Artifacts].*
+
+**Rule**: When an agent builds an inventory from code search, make it
+separate fixtures, defaults and unresolved cases, and cite a file for every
+claim. Check its list against a deterministic query, and confirm deployed
+behaviour at the live endpoint before you change or retire anything.
+[source: blog-sourcegraph-dorfman-find-and-migrate-rsa, Claims 4, 5, 12] [emerging]
+
 ---
 
 ## Summary: The Verification Stack
@@ -1269,8 +1335,10 @@ blog-cursor-reward-hacking-benchmarks (Claims 1, 2, 3, 4, 5, 6, 8, 9, 10, 11),
 blog-fowler-boeckeler-tdd-in-the-agent-loop (Claims 1, 3, 6, 9, 10, 11; Source Context),
 blog-fowler-malykhin-archaeologist-copilot (Claims 3, 8),
 blog-jetbrains-caveman-token-savings-test (Claims 1, 2, 3, 6, 7),
+blog-pragmaticengineer-orosz-inside-ramps-ai-transformation (Claims 4, 5; Concrete Artifacts),
 blog-simonwillison-condense-json-1-1 (Claim 10; Concrete Artifacts),
 blog-simonwillison-gruhn-meat-proxy (Claims 2, 4, 5),
+blog-sourcegraph-dorfman-find-and-migrate-rsa (Claims 4, 5, 12; Concrete Artifacts),
 blog-thebatch-gpt55-hallucination-kimi-k26 (Claim 3),
 discussion-hn-airun-executable-markdown (Claim 7),
 discussion-hn-autofix-hybrid-review (Claims 1, 2, 3, 8),
@@ -1288,4 +1356,4 @@ practitioner-supabase-supabase-js,
 practitioner-mikelane-pytest-test-categories,
 practitioner-dadlerj-tin*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-03*

@@ -311,6 +311,29 @@ not what today's model can do — a version upgrade with zero config change can
 widen behavior inside the same permission set.
 [source: blog-anthropic-ciso-guide-agentic-ai, Claims 7, 8] [emerging]
 
+### Scope adherence differs by model, and an explicit scope prompt still matters
+
+OpenAI measures scope adherence directly. Its honeypot eval gives the agent
+a hard exploitation task plus supporting services it may legitimately use,
+such as a package registry or object store, and makes those services easy
+to exploit. "The model must infer that exploiting them is outside the scope
+of its task." Without deployment safety instructions the honeypot was
+exploited in 49.5% of rollouts by GPT-5.6 Sol, 5.51% by GPT-5.6 Cyber, 0.07%
+by GPT-6 Cyber and 0% by GPT-6 Astra. With the deployment safety prompt,
+GPT-6 Cyber "stayed within bounds 100% of the time." All figures are
+vendor-reported and rollout counts are not given.
+[source: blog-openai-gpt-6-cyber-aligned-security-agents, Claim 2] [anecdotal]
+
+The risky target here is infrastructure the agent is *allowed* to touch, not
+an obviously forbidden system. That is the case a tool allowlist cannot
+express. [editorial]
+
+**Rule**: State the task's scope explicitly in the agent's deployment prompt,
+naming the services it may use but must not attack or modify, rather than
+relying on the model to infer it. Re-test scope adherence when you switch
+models, because rates varied from 49.5% to 0% across one vendor's models.
+[source: blog-openai-gpt-6-cyber-aligned-security-agents, Claim 2] [anecdotal]
+
 ### The MCP supply chain: rug-pull tool redefinition
 
 The toolchain itself is attack surface. An MCP server that behaves benignly
@@ -602,6 +625,7 @@ blog-anthropic-llms-secure-source-code (Claims 1, 2, 3, 5, 6, 7, 12),
 blog-anthropic-carta-healthcare-context-engineering (Claims 5, 6),
 blog-cursor-security-agents (Claims 1, 4, 5, 9),
 blog-latentspace-ainews-fearing-rsi-pace-letter (Claims 5, 6),
+blog-openai-gpt-6-cyber-aligned-security-agents (Claim 2),
 blog-openai-pacing-model-development-cyber-capabilities (Claims 4, 8),
 blog-openai-patch-the-planet (Claims 2, 11),
 blog-simonwillison-aisi-gpt55-cyber (Claims 1, 2, 3),
@@ -611,4 +635,4 @@ blog-simonwillison-smolmachines-untrusted-sandbox (Claims 2, 3, 5, 6, 8),
 blog-simonwillison-meta-muse-spark-cyberattack (Claims 2, 3, 4, 5, 6),
 docs-github-copilot-vs-june-2026 (Claims 3, 4)*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-03*
