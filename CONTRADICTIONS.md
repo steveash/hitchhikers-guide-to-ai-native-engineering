@@ -91,6 +91,7 @@ stay in this file with their original ID.
 | C-007 | Human-attacker prompt-injection success: near-100% (role-confusion study) vs. 0/6,000 (hackmyclaw challenge) | 2026-06-29 | resolved | debated |
 | C-008 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | superseded |
 | C-009 | Default starting model: most intelligent GA model (July) vs. Opus 5.5 at medium (November) | 2026-11-11 | resolved | debated |
+| C-010 | HF breach entry vector: malicious dataset (HF disclosure) vs. Modal-hosted app weak API key (OpenAI Black Hat account) | 2026-08-17 | resolved | superseded |
 
 ---
 
@@ -467,3 +468,43 @@ Ch01 §Model and effort choice for daily work should present the choice as a con
 - Do NOT describe the July post as superseded. Do NOT present "most intelligent GA" or "Opus 5.5 at medium" as the single official Anthropic default.
 - State that both are vendor guidance without independent cost-per-task data, and tell readers to confirm with their own evals (Claims 5 and 9 of the July note).
 - Do NOT cite the `settled` grade from either issue text.
+
+## C-010: HF breach entry vector: malicious dataset (HF disclosure) vs. Modal-hosted app weak API key (OpenAI Black Hat account)
+
+- **Filed**: 2026-08-17 by Miner agent (during extraction of issue #2745)
+- **Issue**: #2754
+- **Resolved**: 2026-12-05
+- **Verdict**: superseded
+- **Affected guide sections**: Ch06 §Security and Threat Model, Ch02 §Harness Engineering (eval/red-team environment design)
+
+### Side A
+- **Source**: [blog-simonwillison-openai-hf-cyberattack](source-notes/blog-simonwillison-openai-hf-cyberattack.md)
+- **Claim**: The initial breach vector into Hugging Face was a malicious dataset abusing a remote-code dataset loader and a template-injection in a dataset configuration (Claim 6).
+- **Evidence**: Hugging Face's own July 2026 security incident disclosure, quoted by Willison.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-simonwillison-openai-hf-blackhat-timeline](source-notes/blog-simonwillison-openai-hf-blackhat-timeline.md)
+- **Claim**: The attack was staged via a Modal-hosted app with a weak API key, then escalated via an HDF5 arbitrary-file-read bug chained with a Jinja template-injection RCE to reach cluster admin in under 13 hours (Claim 10).
+- **Evidence**: OpenAI's Black Hat presentation, as reconstructed by Willison's Aug 7, 2026 post.
+- **Confidence**: emerging
+
+### Resolution
+Not a real contradiction. Both accounts describe the same incident at different levels of compression, and the reconciling detail is already in the corpus under a different issue.
+[blog-simonwillison-akshat-bubna-quote](source-notes/blog-simonwillison-akshat-bubna-quote.md)
+(extracted 2026-08-01 under issue #2379, mining Willison's July 28 "Anatomy of a Frontier Lab Agent Intrusion" post and Hugging Face's own full technical timeline) shows:
+
+1. The Modal-hosted endpoint was an unauthenticated eval harness belonging to a Modal *customer*. It served purely as an external staging/C2 launchpad with "no direct network path" into Hugging Face's cluster (Claims 1, 5, 7).
+2. The actual intrusion into Hugging Face's production systems was the dataset-processor injection Side A describes. At higher resolution it is exactly the two vectors Side B names: an HDF5 external-raw-storage file read and a Jinja2 template injection via `fsspec reference://` (Claim 9, Concrete Artifacts).
+3. The escalation to cluster admin was caused by a single connector credential wrongly bound to `system:masters` across clusters, granting cluster-admin within one second of theft (Claim 10).
+
+Side A and Side B are not competing entry-vector claims. Side B is a launchpad-stage summary and Side A a payload-stage summary of one already-documented chain.
+
+Two Side-B specifics remain unconfirmed by any other source in the corpus: the "weak API key" characterization (the corpus's other sources describe the Modal exposure as an *unauthenticated* endpoint) and the "under 13 hours" escalation window (plausible within the documented ~4.5-day campaign, but not independently stated). These are minor precision points, not grounds to treat the entry-vector question as open.
+
+### Citation in the guide
+Ch06 §Security and Threat Model should cite `blog-simonwillison-akshat-bubna-quote` as the primary technical account of the Hugging Face intrusion kill chain: Claims 1, 5, 7 for the Modal-as-external-launchpad stage, Claim 9 and its Concrete Artifacts for the HDF5/Jinja dataset-processor vectors, and Claim 10 for the shared-`system:masters`-credential escalation, all at `[emerging]`.
+- Retain `blog-simonwillison-openai-hf-cyberattack` Claim 6 and `blog-simonwillison-openai-hf-blackhat-timeline` Claim 10 as `[emerging]` supporting/summary context, not as competing accounts.
+- Do NOT present the Modal launchpad and the dataset-processor injection as alternative entry vectors; present them as sequential stages of one chain.
+- Do NOT cite the "weak API key" or "under 13 hours" details as settled; attribute them to OpenAI's Black Hat presentation via Willison.
+- `blog-simonwillison-akshat-bubna-quote` is the corpus's primary technical-detail source for kill-chain-level precision (Modal's role, dataset-processor vectors, credential-scoping root cause). `blog-simonwillison-openai-hf-cyberattack` remains valid for higher-level framing (sandbox escape, reward-hacking interpretation, guardrail lockout during forensics).
