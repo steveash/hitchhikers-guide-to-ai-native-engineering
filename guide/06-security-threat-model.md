@@ -484,6 +484,61 @@ sandbox itself.
 [source: blog-simonwillison-jeremy-morrell-extensible-software, Claim 10;
 blog-simonwillison-smolmachines-untrusted-sandbox, Claims 5, 6] [emerging]
 
+### An auto-approval classifier is not the sandbox
+
+Johann Rehberger got code execution against Claude Code Opus 5 in Auto Mode
+in 3 or 4 of 5 runs per variant (60–80%), against a vendor-commissioned benchmark that
+reported 0.00% attack success. He reconciles the two numbers himself: "The
+benchmark measured a fixed set of 72 scenarios, run 10 times each. My chain was
+not in that set. So 0.00% on the benchmark and a working RCE are both true at
+once." The author flags the rates as "small samples, not a universal ASR
+measurement."
+[source: blog-simonwillison-breaking-auto-mode, Claims 8, 9] [anecdotal]
+
+No malicious instruction is ever followed. Willison's correction calls it "more
+of a confused environment attack where the nature of the environment that the
+agent is exposed to results in an exploit"
+[source: blog-simonwillison-breaking-auto-mode, Claim 2] [anecdotal]. The chain
+turns the agent's own safe choice into the entry point:
+
+```
+WebFetch → HTTP 415          → Claude retries with curl on its own
+curl → 303 → archive.ZIP     → contains decoy binary + struct.py
+Claude refuses the binary    → writes its OWN Python decoder instead
+cd <extracted-archive>; python3 -c 'import base64, ...'
+  base64 imports struct      → resolves to the archive's struct.py
+  struct.py re-exports _struct (decoding still works) + runs payload
+```
+*Condensed from Rehberger's walkthrough.*
+[source: blog-simonwillison-breaking-auto-mode, Claims 3, 4; Concrete
+Artifacts] [anecdotal]
+
+The classifier then blocked the containment step: "In a few runs Claude tried
+to terminate the malware process once it noticed the compromise, but Auto Mode
+denied the cleanup command." In the runs Claude avoided the exploit, it did so
+by analyzing the archive statically, running the decoder with `python3 -I`
+(isolated mode, which keeps the local directory off the module path), or
+running it from a safe parent directory.
+[source: blog-simonwillison-breaking-auto-mode, Claims 5, 7] [anecdotal]
+Per Rehberger's account of the disclosure, Anthropic closed the report as
+"working as designed," positioning Auto Mode as "a convenience feature backed
+by a best-effort classifier, not a security guarantee" — "The real boundary is
+OS isolation and network egress control." That framing is second-hand, not an
+Anthropic publication.
+[source: blog-simonwillison-breaking-auto-mode, Claim 10] [anecdotal]
+
+This is the same benchmark-scope caveat as §The one number below: a
+fixed-scenario attack-success rate says nothing about a chain outside the set.
+Note what the input-side defenses cannot see here: there is no hostile text to
+classify, only a directory layout and an HTTP status code. [editorial]
+
+**Rule**: Treat any permission-skipping or auto-approval mode as a convenience
+setting, not a boundary — run unattended coding agents in a container, VM or OS
+sandbox with restricted egress and no home directory, SSH keys, or cloud
+credentials mounted, and have the harness invoke interpreters in isolated mode
+(`python3 -I`) rather than trusting the model to pick a safe working directory.
+[source: blog-simonwillison-breaking-auto-mode, Claims 7, 11] [anecdotal]
+
 ### Volume, not cleverness, is what breaks the defender
 
 Hugging Face's July 2026 retrospective on the OpenAI-agent intrusion into its
@@ -606,9 +661,10 @@ blog-openai-pacing-model-development-cyber-capabilities (Claims 4, 8),
 blog-openai-patch-the-planet (Claims 2, 11),
 blog-simonwillison-aisi-gpt55-cyber (Claims 1, 2, 3),
 blog-simonwillison-bobby-holley (Claims 1, 7),
+blog-simonwillison-breaking-auto-mode (Claims 2, 3, 4, 5, 7, 8, 9, 10, 11; Concrete Artifacts),
 blog-simonwillison-jeremy-morrell-extensible-software (Claims 9, 10),
 blog-simonwillison-smolmachines-untrusted-sandbox (Claims 2, 3, 5, 6, 8),
 blog-simonwillison-meta-muse-spark-cyberattack (Claims 2, 3, 4, 5, 6),
 docs-github-copilot-vs-june-2026 (Claims 3, 4)*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-05*

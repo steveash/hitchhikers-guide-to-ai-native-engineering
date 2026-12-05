@@ -788,10 +788,24 @@ One enterprise leader places that floor near zero. Chintan Turakhia at Coinbase
 predicts manual line-by-line code review will trend toward zero as agents
 produce the implementation, with engineers moving up to deciding what to build,
 choosing architecture, and evaluating finished output
-[source: blog-cursor-coinbase-agent-first-adoption, Claim 3] [anecdotal]. This
-is a directional prediction from a vendor case study, not a measured state, and
-it sits at the aggressive end of the same trajectory Fung describes rather than
-contradicting the review-is-the-bottleneck finding. Treat it as a hypothesis
+[source: blog-cursor-coinbase-agent-first-adoption, Claim 3] [anecdotal]. Paul
+Dix, an independent practitioner, makes the same call: hand-written,
+human-reviewed code is "headed for extinction," with "humans reviewing only the
+end result, not the code itself." He reads public posts from Anthropic and
+OpenAI engineers as saying "they are no longer doing very close review of every
+line of code that gets shipped," and are instead "building systems, prompts and
+verification tooling."
+[source: blog-pauldix-end-of-programming, Claims 1, 4] [emerging]
+Dix also puts a timescale on it that Turakhia does not: "Organizational inertia
+will likely mean that there’s another decade of humans writing code by hand and
+having their colleagues review every line of it."
+[source: blog-pauldix-end-of-programming, Claim 10] [anecdotal]
+
+Both are directional predictions, not measured states, and Dix's evidence for
+the frontier-lab practice is his own reading of public posts. They sit at the
+aggressive end of the same trajectory Fung describes rather than contradicting
+the review-is-the-bottleneck finding: the frontier is moving review from lines to
+outcomes, while most teams will not get there soon. Treat it as a hypothesis
 about where the trust/verify line is heading — not as license to drop review
 depth today, which the rest of this section argues against. [editorial]
 
@@ -1729,6 +1743,7 @@ blog-cursor-better-models-ambitious-work (Claims 2, 3, 4),
 blog-cursor-coinbase-agent-first-adoption (Claims 3, 10),
 blog-cursor-nab-legacy-migration (Claims 6, 7),
 blog-faros-claude-code-roi (Claims 1-7),
+blog-pauldix-end-of-programming (Claims 1, 4, 10),
 blog-simonwillison-directly-responsible-individuals (Claims 1, 2, 4, 5),
 blog-thebatch-gpt55-hallucination-kimi-k26 (Claim 4),
 blog-thoughtworks-kamelman-sovereign-ai-dependency (Claims 1, 4),
@@ -1746,4 +1761,4 @@ practitioner-mikelane-pytest-test-categories,
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-05*
