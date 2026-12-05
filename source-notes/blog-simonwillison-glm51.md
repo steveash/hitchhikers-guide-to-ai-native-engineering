@@ -6,7 +6,7 @@ author: Simon Willison
 date_published: 2026-04-07
 date_extracted: 2026-04-19
 last_checked: 2026-04-19
-status: current
+status: stale
 confidence_overall: anecdotal
 issue: "#167"
 ---
