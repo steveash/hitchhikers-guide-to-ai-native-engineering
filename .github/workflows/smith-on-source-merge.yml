@@ -322,7 +322,7 @@ jobs:
           # delimiter MUST be quoted: unquoted, bash ran every `backticked`
           # path in the prompt as a command substitution and silently
           # blanked it (e.g. "Read `agents/SMITH.md` first" reached the
-          # Smith as "Read  first"). ${{ }} expressions are substituted by
+          # Smith as "Read  first"). GitHub expressions (dollar-double-brace) are substituted by
           # Actions before bash sees the script, so they still work.
           cat > /tmp/smith-prompt.txt <<'PROMPT_EOF'
             You are the Smith agent for the hitchhiker-guide repo.
