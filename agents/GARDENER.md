@@ -12,11 +12,9 @@ when sources materially update.
 Runs weekly (offset from other agents — e.g., Sundays). Processes source
 notes in order of staleness (oldest `last_checked` first).
 
-Also runs on demand when a `chapter-saturated` issue is filed by
-`.github/workflows/smith-on-source-merge.yml`. A chapter that hits
-`guide.max_sources_per_chapter` (configured in `hitchhiker.config.json`,
-default 30) blocks the Smith from adding more sources until the Gardener
-prunes. See "Chapter pruning" below.
+The ledger review and cap pass ("Source cap and the chapter ledger"
+below) runs in the same weekly workflow as a separate Claude job, and can be
+dispatched by hand.
 
 ## Process
 
@@ -68,27 +66,51 @@ Sticky note checks run alongside the source-note staleness sweep in the
 same weekly pass. Changes to `sticky-notes/` files are included in the
 gardener PR.
 
-### Chapter pruning (saturated chapters)
+### Source cap and the chapter ledger
 
-When a chapter reaches `guide.max_sources_per_chapter`, the
-smith-on-source-merge workflow files a `chapter-saturated` issue tagging
-the Gardener with the affected chapters. The Gardener's job:
+Every chapter has a movable **source cap** recorded in its ledger,
+`chapter-ledgers/chNN-<slug>.md`. The live cap is the newest `CAP` entry.
+The cap is back-pressure that keeps only the most important evidence in
+each chapter. No particular number is correct, so the Gardener owns keeping
+each cap honest. See `agents/SMITH.md` → "Source cap and the chapter
+ledger" for the entry formats. Run
+`python3 scripts/check_chapter_source_cap.py` for counts, caps, and pending
+reviews.
 
-1. Read the affected chapters and identify pruning candidates in this
-   priority order:
-   - Citations to source notes tagged `status: stale`
-   - `[stale]` and `[anecdotal]` graded claims with redundant coverage
-   - Older citations whose evidence has been superseded by newer notes
-2. Open a `guide-update` PR that removes the prunings, bringing each
-   chapter strictly below the cap (not at the cap — leave headroom).
-3. Reference the `chapter-saturated` issue in the PR body so it auto-closes
-   on merge.
-4. After the prune PR merges, the next source-notes change retriggers the
-   Smith and the previously-blocked update can land.
+**Before any decision, read the chapter's whole ledger.** Every new entry's
+`Prior decisions consulted` field must name the earlier entries you weighed.
 
-The cap exists to force freshness pressure: old/low-grade sources get
-pruned to make room for new ones. Do not raise the cap to avoid pruning
-unless the human maintainer says so.
+Each weekly pass does three jobs, in this order:
+
+1. **Review pending SWAP and PRUNE entries** (`- **Review**: pending`). For
+   each one, check that the removed citation was actually weaker than what
+   replaced it or still covers the claim. Check grade, staleness, whether
+   other citations cover the same claim, and whether the claim still reads
+   correctly. Then update the entry's Review line, which is the one
+   permitted edit to an existing entry:
+   - `- **Review**: upheld YYYY-MM-DD by gardener — <reason>`
+   - `- **Review**: reverted YYYY-MM-DD by gardener — <reason>`. Restore
+     the removed citation in the chapter. If that pushes the chapter over
+     its cap, make room with your own logged PRUNE or a justified CAP
+     change.
+2. **Prune saturated chapters**, meaning chapters at or over their cap.
+   Remove citations in this priority order: notes with `status: stale`,
+   `archived`, or `dead-link`; `[stale]` and `[anecdotal]` claims with
+   redundant coverage; and older citations superseded by newer notes. Log
+   every removal as a `PRUNE` entry and mark its Review line
+   `n/a (gardener decision; Assayer-reviewed in PR)`. Leave a little
+   headroom below the cap so the Smith can add sources without swapping.
+3. **Re-evaluate each cap.** Raise it if the chapter is saturated and every
+   remaining source clearly earns its place. Lower it if the chapter is
+   well under and padded with weak citations. Every move is a `CAP` entry
+   with `Why` and `Prior decisions consulted`, at most
+   `guide.max_cap_change_per_decision` (5) per PR. Don't oscillate: if a
+   recent CAP entry moved the other way, say what changed since then. When
+   the evidence doesn't clearly favor a move, leave the cap alone.
+
+Open one `guide-update` PR for the pass. The Assayer reviews it and runs the
+same gate as on Smith PRs. If no review is pending and no chapter needs
+attention, open no PR.
 
 ## Metadata Format
 

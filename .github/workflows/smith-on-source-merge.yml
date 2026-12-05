@@ -20,31 +20,58 @@ name: Smith daily synthesis
 # `$RUNNER_TEMP/source-notes-diff.txt`. The Smith reads that file and
 # only re-synthesizes claims whose backing evidence actually moved —
 # see `agents/SMITH.md` → "Diff-aware synthesis mode".
+#
+# Chunked, lossless baseline (2026-12 fix): each run synthesizes at most
+# `smith.max_notes_per_run` changed notes (hitchhiker.config.json), cut at a
+# commit boundary, and advances `smith-last-run` ONLY to the end of that
+# chunk and ONLY when the run succeeds. Previously the tag advanced to main
+# with `if: always()`, so every run the cap gate blocked silently dropped
+# its notes (555 notes between 2026-09-03 and 2026-12-05).
+#
+# One Smith PR in flight: a run skips (without touching the tag) while a
+# `smith/source-merge-*` PR is open, so chunks land sequentially without
+# conflicting. The 2-hourly drain cron only proceeds when a full chunk is
+# pending, so in steady state the twice-weekly cadence still batches notes.
+#
+# Dropped batches retry once: when the Assayer auto-closes a Smith PR it
+# labels it `synthesis-dropped`; the next run re-synthesizes that PR's notes
+# (read from its `<!-- smith-batch -->` comment). Notes dropped a second
+# time are labeled `synthesis-abandoned` and surface on DASHBOARD.md.
+#
+# Source cap (soft gate): chapters have movable caps recorded in
+# chapter-ledgers/. The Smith swaps/justifies per agents/SMITH.md; the
+# Assayer enforces scripts/check_chapter_source_cap.py --gate. This
+# workflow no longer closes PRs or files chapter-saturated issues.
 
 on:
   schedule:
     - cron: '17 15 * * 6'    # Saturday 8:17am PDT (15:17 UTC)
     - cron: '0 0 * * 4'     # Wednesday 5:00pm PDT (Thursday 00:00 UTC)
+    - cron: '41 */2 * * *'  # backlog drain: runs only when a full chunk is pending
   workflow_dispatch:           # manual trigger for testing / re-runs
+
+concurrency:
+  group: smith-synthesis
+  cancel-in-progress: false
 
 permissions:
   contents: write              # smith pushes its feature branch
   pull-requests: write         # smith opens the guide-update PR
-  issues: write                # cap enforcement files chapter-saturated issues
+  issues: write                # labels on dropped/requeued Smith PRs
   id-token: write              # required by anthropics/claude-code-action OIDC auth
 
 jobs:
   smith:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # Need full history so `git diff <before>..<after>` works even
           # if the merge queue lands a multi-commit batch in one push.
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -55,43 +82,102 @@ jobs:
 
       - name: Compute affected source notes and chapters
         id: affected
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DRAIN_CRON: ${{ github.event.schedule == '41 */2 * * *' && 'true' || 'false' }}
         run: |
           set -euo pipefail
+          skip() { echo "$1"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; }
 
-          # Determine the diff range using the smith-last-run tag.
-          # This tag is advanced to HEAD after each run (whether or not
-          # a PR was opened). If the tag doesn't exist (first run),
-          # fall back to the most recent commit that touched source-notes.
-          AFTER="HEAD"
+          # One Smith PR in flight at a time. Skipping here leaves the tag
+          # untouched, so nothing is lost — the next run picks up from the
+          # same baseline once the open PR merges or closes.
+          OPEN=$(gh pr list --repo "$REPO" --state open --limit 100 --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("smith/source-merge-"))] | length')
+          if [ "$OPEN" -gt 0 ]; then
+            skip "A Smith PR is already open — deferring (baseline unchanged)."
+          fi
+
+          MAX_NOTES=$(jq -r '.smith.max_notes_per_run // 25' hitchhiker.config.json)
+
+          # Determine the baseline using the smith-last-run tag. If the tag
+          # doesn't exist (first run), fall back to the most recent commit
+          # that touched source-notes.
           if git rev-parse "smith-last-run" >/dev/null 2>&1; then
-            BEFORE="smith-last-run"
-            echo "Using smith-last-run tag as baseline"
+            BEFORE=$(git rev-parse "smith-last-run")
+            echo "Using smith-last-run tag as baseline ($BEFORE)"
           else
             echo "No smith-last-run tag found — bootstrapping from last source-note commit"
             LAST_SOURCE_COMMIT=$(git log -1 --format='%H' --diff-filter=AM \
               -- 'source-notes/*.md')
             if [ -n "$LAST_SOURCE_COMMIT" ]; then
-              BEFORE="${LAST_SOURCE_COMMIT}~1"
+              BEFORE=$(git rev-parse "${LAST_SOURCE_COMMIT}~1")
             else
-              BEFORE="HEAD~1"
+              BEFORE=$(git rev-parse HEAD~1)
             fi
           fi
-          echo "Diff range: $BEFORE..$AFTER"
 
-          # Source notes added or modified in this push. Skip deletes
-          # (Smith can't synthesize from a missing file) and the
-          # template files under `source-notes/.template-*`.
-          CHANGED=$(
-            git diff --name-only --diff-filter=AM "$BEFORE" "$AFTER" \
-              -- 'source-notes/*.md' \
+          notes_between() {
+            git diff --name-only --diff-filter=AM "$1" "$2" -- 'source-notes/*.md' \
               | grep -v '^source-notes/\.' || true
-          )
+          }
+          PENDING=$(notes_between "$BEFORE" HEAD | grep -c . || true)
+          echo "Pending source-note changes since baseline: $PENDING (chunk size $MAX_NOTES)"
+
+          # Chunk: walk main's commits oldest-first and stop at the first
+          # commit boundary where the cumulative note count reaches MAX_NOTES.
+          AFTER=$(git rev-parse HEAD)
+          if [ "$PENDING" -gt "$MAX_NOTES" ]; then
+            declare -A SEEN=()
+            for c in $(git rev-list --reverse --first-parent "$BEFORE..HEAD"); do
+              for n in $(git diff-tree --no-commit-id --name-only -r --diff-filter=AM "$c" \
+                           -- 'source-notes/*.md' | grep -v '^source-notes/\.' || true); do
+                SEEN[$n]=1
+              done
+              if [ "${#SEEN[@]}" -ge "$MAX_NOTES" ]; then AFTER="$c"; break; fi
+            done
+          fi
+          echo "Chunk range: $BEFORE..$AFTER"
+
+          # Notes from Smith PRs the Assayer auto-closed: retry each once.
+          : > "$RUNNER_TEMP/dropped-prs.txt"
+          : > "$RUNNER_TEMP/abandoned-prs.txt"
+          RETRY=""
+          for pr in $(gh pr list --repo "$REPO" --state closed --label synthesis-dropped \
+                        --limit 50 --json number --jq '.[].number'); do
+            MARK=$(gh api "repos/$REPO/issues/$pr/comments" --paginate \
+                     --jq '.[] | select(.body | contains("<!-- smith-batch")) | .body' | tail -n 20)
+            NEW=$(printf '%s\n' "$MARK" | sed -n 's/^new: //p' | tail -n1)
+            OLD=$(printf '%s\n' "$MARK" | sed -n 's/^retry: //p' | tail -n1)
+            for n in $NEW; do if [ -f "$n" ]; then RETRY="$RETRY $n"; fi; done
+            echo "$pr" >> "$RUNNER_TEMP/dropped-prs.txt"
+            if [ -n "$OLD" ]; then echo "$pr" >> "$RUNNER_TEMP/abandoned-prs.txt"; fi
+          done
+          RETRY=$(printf '%s\n' $RETRY | sort -u | grep . || true)
+
+          # The drain cron is for backlogs only: in steady state let notes
+          # accumulate for the twice-weekly runs (trend detection).
+          if [ "$DRAIN_CRON" = "true" ] && [ "$PENDING" -lt "$MAX_NOTES" ] && [ -z "$RETRY" ]; then
+            skip "Drain cron: only $PENDING note(s) pending (< $MAX_NOTES) — leaving them for the scheduled batch."
+          fi
+
+          NEW_NOTES=$(notes_between "$BEFORE" "$AFTER")
+          # A retried note that is also in this chunk is just a new note.
+          RETRY=$(comm -23 <(printf '%s\n' $RETRY | sort -u) <(printf '%s\n' $NEW_NOTES | sort -u) | grep . || true)
+          CHANGED=$(printf '%s\n' $NEW_NOTES $RETRY | grep . | sort -u || true)
 
           if [ -z "$CHANGED" ]; then
-            echo "No source-note changes (after excluding templates/deletes). Skipping."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
+            skip "No source-note changes (after excluding templates/deletes). Skipping."
           fi
+
+          {
+            echo "new_notes=$(echo $NEW_NOTES)"
+            echo "retry_notes=$(echo $RETRY)"
+            echo "pending=$PENDING"
+          } >> "$GITHUB_OUTPUT"
+          echo "$AFTER" > "$RUNNER_TEMP/chunk-end.txt"
+          printf '%s\n' $RETRY | grep . > "$RUNNER_TEMP/retry-notes.txt" || true
 
           echo "Changed source notes:"
           printf '  %s\n' $CHANGED
@@ -187,6 +273,15 @@ jobs:
             echo
             git diff --unified=3 --diff-filter=AM "$BEFORE" "$AFTER" \
               -- 'source-notes/*.md' ':!source-notes/.*'
+            if [ -s "$RUNNER_TEMP/retry-notes.txt" ]; then
+              echo
+              echo "# ---------------------------------------------------------------"
+              echo "# RETRIED NOTES: a previous Smith PR covering these was auto-closed"
+              echo "# by the Assayer. Shown as full-file additions; treat as new."
+              echo "# ---------------------------------------------------------------"
+              EMPTY_TREE=$(git hash-object -t tree /dev/null)
+              git diff --unified=3 "$EMPTY_TREE" HEAD -- $(cat "$RUNNER_TEMP/retry-notes.txt")
+            fi
           } > "$DIFF_FILE"
 
           # Sanity-check the diff file isn't empty (the changed-files
@@ -223,8 +318,13 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           GH_TOKEN: ${{ secrets.PROJECT_PAT }}
         run: |
-          # Write prompt to file to avoid shell quoting issues
-          cat > /tmp/smith-prompt.txt <<PROMPT_EOF
+          # Write prompt to file to avoid shell quoting issues. The heredoc
+          # delimiter MUST be quoted: unquoted, bash ran every `backticked`
+          # path in the prompt as a command substitution and silently
+          # blanked it (e.g. "Read `agents/SMITH.md` first" reached the
+          # Smith as "Read  first"). ${{ }} expressions are substituted by
+          # Actions before bash sees the script, so they still work.
+          cat > /tmp/smith-prompt.txt <<'PROMPT_EOF'
             You are the Smith agent for the hitchhiker-guide repo.
             Read `agents/SMITH.md` first — that file is your role,
             synthesis process, citation rules, and quality bar. Pay
@@ -252,6 +352,13 @@ jobs:
 
             Sticky notes (editorial directives for affected chapters):
             ${{ steps.affected.outputs.sticky_notes }}
+
+            Retried notes (from Smith PRs the Assayer auto-closed; give
+            them a fresh, careful pass — the earlier attempt failed review):
+            ${{ steps.affected.outputs.retry_notes || 'none' }}
+
+            Chapter source caps and pending ledger reviews: run
+            `python3 scripts/check_chapter_source_cap.py` before editing.
 
             **Read the sticky-notes files before editing any chapter.**
             Prescriptive notes are hard requirements; conditional notes
@@ -344,6 +451,18 @@ jobs:
                no PR — just exit cleanly.
             7. Update `guide/SOURCES.md` only if a brand-new source row
                is needed; otherwise leave it alone.
+            8. **Source cap.** Before adding a citation to a chapter, read
+               its ledger (`chapter-ledgers/chNN-<slug>.md`) in full. If
+               the addition would take the chapter past its cap, follow
+               agents/SMITH.md → "Source cap and the chapter ledger":
+               swap out the weakest citation (logging a SWAP entry with
+               `- **Review**: pending`), or leave the new source out, or
+               — last resort — append a justified CAP entry. Every
+               citation you remove must be named in a SWAP/PRUNE entry.
+               Use this run's URL in the `By` field:
+               ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+               The Assayer runs `scripts/check_chapter_source_cap.py
+               --gate origin/main`; run it yourself before committing.
 
             ## Open the PR
 
@@ -351,7 +470,7 @@ jobs:
             `smith/source-merge-${{ github.run_id }}`.
 
                 git checkout -b smith/source-merge-${{ github.run_id }}
-                git add guide/ sticky-notes/
+                git add guide/ sticky-notes/ chapter-ledgers/
 
                 # If the Smith decided no chapter actually needed an
                 # update, exit cleanly without opening a PR.
@@ -377,6 +496,9 @@ jobs:
                 **Chapters reviewed**:
                 ${{ steps.affected.outputs.affected_chapters }}
 
+                **Ledger entries**: list any SWAP / PRUNE / CAP entries
+                you appended to `chapter-ledgers/` (or "none").
+
                 Re-synthesized per `agents/SMITH.md`. The Assayer
                 (`.github/workflows/assayer.yml`) will gate this PR on
                 merge.
@@ -393,9 +515,11 @@ jobs:
             ## Constraints
 
             - Do NOT edit anything under `source-notes/`, `agents/`,
-              `scripts/`, `.github/`, or any path outside `guide/` and
-              `sticky-notes/`. The Smith owns guide content and may
-              update sticky-notes Status fields to mark notes resolved.
+              `scripts/`, `.github/`, or any path outside `guide/`,
+              `sticky-notes/`, and `chapter-ledgers/`. The Smith owns
+              guide content, may update sticky-notes Status fields to
+              mark notes resolved, and may only APPEND entries to
+              chapter ledgers (never edit existing ones).
             - Do NOT merge your own PR. The Assayer reviews; humans
               merge.
             - Do NOT invent claims that aren't in the source notes.
@@ -410,150 +534,31 @@ jobs:
             --output-format stream-json --verbose \
             --allowedTools "Bash(*)" "Read" "Write" "Edit" "Glob" "Grep" "WebFetch"
 
-      - name: Enforce per-chapter source cap
-        if: steps.affected.outputs.skip != 'true'
+      - name: Record batch notes on the Smith PR
+        # Deterministic record of exactly which notes this PR covers, so a
+        # later run can retry them if the Assayer auto-closes the PR.
+        if: success() && steps.affected.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: smith/source-merge-${{ github.run_id }}
+          NEW_NOTES: ${{ steps.affected.outputs.new_notes }}
+          RETRY_NOTES: ${{ steps.affected.outputs.retry_notes }}
         run: |
-          set -euo pipefail
-
-          # The Smith may have decided no chapter needed updating; in that
-          # case it exits without pushing a branch and there is nothing to
-          # gate. Detect that case and skip cleanly.
-          BRANCH="smith/source-merge-${{ github.run_id }}"
-          if ! git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
-            echo "No smith branch on origin — Smith made no chapter changes. Cap check not needed."
+          PR_NUM=$(gh pr list --repo "${{ github.repository }}" --head "$BRANCH" --state open \
+                     --json number --jq '.[0].number // empty')
+          if [ -z "$PR_NUM" ]; then
+            echo "No PR for $BRANCH — Smith made no chapter changes."
             exit 0
           fi
-
-          # Pull the smith branch and find which chapters changed vs main.
-          # We diff against the merge base instead of `origin/main` directly
-          # so this works even if main has advanced since the smith run.
-          git fetch origin "$BRANCH" main
-          MERGE_BASE=$(git merge-base "origin/$BRANCH" origin/main)
-          CHANGED_CHAPTERS=$(
-            git diff --name-only "$MERGE_BASE" "origin/$BRANCH" -- 'guide/*.md' \
-              | grep -v '^guide/SOURCES\.md$' || true
-          )
-
-          if [ -z "$CHANGED_CHAPTERS" ]; then
-            echo "Smith branch touched no chapters (only SOURCES.md or non-guide files)."
-            exit 0
-          fi
-
-          echo "Smith modified chapters:"
-          printf '  %s\n' $CHANGED_CHAPTERS
-
-          # Run the cap check against the smith branch's view of the
-          # chapters. check_chapter_source_cap.py reads files from disk, so
-          # we point HEAD at the smith branch tip (detached) and let the
-          # script read them from there. We also need source-notes/ to be
-          # in sync so the "is this slug a real source?" filter agrees with
-          # what Smith saw — origin/$BRANCH is rebased on main, so checking
-          # out its tip gives us a consistent view of both.
-          git checkout --detach "origin/$BRANCH"
-
-          # The script exits 1 when any chapter is saturated; the workflow
-          # needs the JSON regardless, so we capture the report and inspect
-          # it with jq instead of branching on the script's exit code.
-          REPORT=$(python3 scripts/check_chapter_source_cap.py --json $CHANGED_CHAPTERS || true)
-          echo "$REPORT"
-
-          SATURATED=$(printf '%s' "$REPORT" \
-            | jq -r '.[] | select(.saturated) | "\(.chapter)\t\(.unique_sources)\t\(.cap)"')
-
-          if [ -z "$SATURATED" ]; then
-            echo "All Smith-modified chapters are under the cap. PR may proceed."
-            exit 0
-          fi
-
-          echo "::warning::One or more chapters would exceed the source cap."
-          echo "$SATURATED"
-
-          # Build the issue body. The Gardener label tags the pruning agent;
-          # the chapter-saturated label is the cross-cutting marker so a
-          # human (or the Smith on its next run) can find blocked work.
-          CAP=$(jq -r '.guide.max_sources_per_chapter' hitchhiker.config.json)
-
+          RANGE="$(cut -c1-8 "$RUNNER_TEMP/diff-before.txt")..$(cut -c1-8 "$RUNNER_TEMP/chunk-end.txt")"
           {
-            echo "The Smith run for commit ${{ github.sha }} produced chapter"
-            echo "updates that would push one or more chapters at or over the"
-            echo "**${CAP}-source cap** configured in \`hitchhiker.config.json\`."
-            echo ""
-            echo "The chapter update PR has been **closed** to enforce the cap."
-            echo "The Gardener must prune stale or low-value sources from the"
-            echo "affected chapters before the Smith re-runs."
-            echo ""
-            echo "## Saturated chapters"
-            echo ""
-            echo "| Chapter | Unique sources | Cap |"
-            echo "|---|---|---|"
-            while IFS=$'\t' read -r ch count cap; do
-              [ -z "$ch" ] && continue
-              echo "| \`$ch\` | $count | $cap |"
-            done <<< "$SATURATED"
-            echo ""
-            echo "## What to do"
-            echo ""
-            echo "1. **Gardener**: review the saturated chapters and prune"
-            echo "   stale, demoted, or low-value source citations until each"
-            echo "   chapter is below the cap. Open a \`guide-update\` PR with"
-            echo "   the prunings."
-            echo "2. After the prune PR merges, the next Smith run on a"
-            echo "   source-notes change will retry the chapter updates."
-            echo ""
-            echo "## Trigger context"
-            echo ""
-            echo "- Trigger commit: ${{ github.sha }}"
-            echo "- Smith branch (closed): \`${BRANCH}\`"
-            echo "- Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            echo ""
-            echo "Filed by \`.github/workflows/smith-on-source-merge.yml\` per bead \`hi-4yk.16\`."
-          } > /tmp/chapter-saturated-body.md
-
-          # Make sure the labels exist before we try to use them. `gh label
-          # create` is idempotent with `|| true` to swallow "already exists".
-          gh label create chapter-saturated \
-            --color B60205 \
-            --description "Chapter is at the per-chapter source cap; Gardener must prune before new sources can be added." \
-            --repo "${{ github.repository }}" || true
-          gh label create gardener \
-            --color 0E8A16 \
-            --description "Routes work to the Gardener agent." \
-            --repo "${{ github.repository }}" || true
-
-          # Close the Smith PR (if it exists). The PR may not exist if the
-          # Smith hit an error after pushing the branch but before opening
-          # the PR — that's fine, we still file the issue.
-          PR_NUMBER=$(gh pr list \
-            --repo "${{ github.repository }}" \
-            --head "$BRANCH" \
-            --state open \
-            --json number \
-            --jq '.[0].number // empty')
-
-          if [ -n "$PR_NUMBER" ]; then
-            gh pr close "$PR_NUMBER" \
-              --repo "${{ github.repository }}" \
-              --comment "Closing: this PR would push one or more chapters at or over the per-chapter source cap. See the chapter-saturated issue for the Gardener handoff." \
-              --delete-branch
-          else
-            echo "No open PR found for $BRANCH; deleting the dangling branch."
-            git push origin --delete "$BRANCH" || true
-          fi
-
-          gh issue create \
-            --repo "${{ github.repository }}" \
-            --title "[chapter-saturated] Smith blocked by source cap on ${{ github.sha }}" \
-            --label chapter-saturated \
-            --label gardener \
-            --body-file /tmp/chapter-saturated-body.md
-
-          # Fail the workflow so the cap-block is visible in the Actions UI.
-          # The Smith run is "successful" in the sense that it did its job;
-          # the *workflow* failed because the cap gate rejected the output.
-          echo "::error::Smith chapter update blocked by per-chapter source cap. See filed chapter-saturated issue."
-          exit 1
+            echo "<!-- smith-batch"
+            echo "new: $NEW_NOTES"
+            echo "retry: $RETRY_NOTES"
+            echo "-->"
+            echo "**Smith batch** \`$RANGE\`: $(echo $NEW_NOTES | wc -w) new source note(s), $(echo $RETRY_NOTES | wc -w) retried from dropped PRs. If the Assayer auto-closes this PR, its new notes are retried once on the next Smith run."
+          } > /tmp/batch-comment.md
+          gh pr comment "$PR_NUM" --repo "${{ github.repository }}" --body-file /tmp/batch-comment.md
 
       - name: Dispatch Assayer (bypass pull_request rate limit)
         # Smith just created a guide-update PR via gh pr create. The
@@ -575,19 +580,32 @@ jobs:
             --repo "${{ github.repository }}" \
             --field pr_number="$PR_NUM"
 
-      - name: Advance smith-last-run tag
-        if: always() && steps.affected.outputs.skip != 'true'
+      - name: Advance smith-last-run tag and settle dropped PRs
+        # SUCCESS ONLY. A failed run (Claude error, push failure, …) leaves
+        # the baseline where it was so the same notes are retried next run.
+        if: success() && steps.affected.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
-          # Advance the tag to the tip of MAIN (not HEAD — HEAD here is the
-          # Smith's feature branch, which carries synthesis commits that are
-          # not on main; tagging it caused the baseline to drift onto dead
-          # branches and the diff range to go stale, which is how the tag got
-          # stuck 2 months back and produced giant, mutually-conflicting guide
-          # PRs). The baseline must track what has actually merged to main.
-          # We advance whether or not a PR was opened — "no changes needed" is
-          # a valid outcome that shouldn't be re-evaluated next run.
-          git fetch origin main
-          git tag -f smith-last-run origin/main
+          set -euo pipefail
+          # Advance to the end of THIS chunk (a commit on main), not to the
+          # tip of main: later chunks are still pending. Never tag the
+          # Smith's feature branch — it carries commits that aren't on main.
+          CHUNK_END=$(cat "$RUNNER_TEMP/chunk-end.txt")
+          git tag -f smith-last-run "$CHUNK_END"
           git push origin smith-last-run --force
+          echo "smith-last-run → $CHUNK_END"
+
+          gh label create synthesis-requeued --repo "$REPO" --color c5def5 \
+            --description "Notes from this dropped Smith PR were re-synthesized" 2>/dev/null || true
+          gh label create synthesis-abandoned --repo "$REPO" --color b60205 \
+            --description "Smith PR dropped twice for these notes; needs a human look" 2>/dev/null || true
+          while read -r pr; do
+            [ -z "$pr" ] && continue
+            gh pr edit "$pr" --repo "$REPO" --remove-label synthesis-dropped --add-label synthesis-requeued || true
+          done < "$RUNNER_TEMP/dropped-prs.txt"
+          while read -r pr; do
+            [ -z "$pr" ] && continue
+            gh pr edit "$pr" --repo "$REPO" --add-label synthesis-abandoned || true
+          done < "$RUNNER_TEMP/abandoned-prs.txt"

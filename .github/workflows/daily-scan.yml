@@ -17,6 +17,8 @@ on:
 permissions:
   issues: write             # `gh issue create` calls from the scanners
   contents: write           # commit registry/state updates back to main
+  actions: read             # dashboard "Pipeline health": workflow run history
+  pull-requests: read       # dashboard "Pipeline health": open/dropped PRs
 
 concurrency:
   # Don't let two daily runs race on registry/scan-state.json (the rate
@@ -32,8 +34,12 @@ jobs:
       # the entire interface for relaxing or tightening Pipeline 1 ingress.
       DAILY_SCAN_CAP: '20'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
+          # Full history + tags: the dashboard's Δ7d column and pipeline
+          # section (smith-last-run backlog, last release) need them. With
+          # the default shallow clone Δ7d always read "n/a".
+          fetch-depth: 0
           # PROJECT_PAT (admin) so the scanner-state commit can push directly to
           # main once branch protection requires the assayer check — the
           # github-actions bot would otherwise be blocked. The committed files
@@ -41,7 +47,7 @@ jobs:
           # push does not trigger registry-rebuild.
           token: ${{ secrets.PROJECT_PAT }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -57,6 +63,13 @@ jobs:
       # All scanners use PROJECT_PAT for GH_TOKEN so that `gh issue create`
       # fires the issues:opened event, which triggers the source pipeline.
       # GITHUB_TOKEN can't do this (by design — prevents recursive triggers).
+
+      # Retry intake issues whose source-pipeline run failed (e.g. Claude
+      # errors during a burst). Spaced and capped; see the script docstring.
+      - name: Re-dispatch stuck intake issues
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_PAT }}
+        run: python scripts/requeue_stuck_intake.py --repo "${{ github.repository }}" --max 15 --spacing 60
 
       - name: Run trusted-feed scanner
         env:
@@ -100,6 +113,10 @@ jobs:
       # line-count deltas. Cheap and pure — runs after the scanners so it
       # picks up any newly merged sources from the same UTC day. Bead hi-4yk.18.
       - name: Regenerate DASHBOARD.md
+        env:
+          # Read-only API use for the "Pipeline health" section.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python scripts/generate_dashboard.py
 
       - name: Commit registry + rate-limit state + dashboard updates

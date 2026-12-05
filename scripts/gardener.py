@@ -51,6 +51,9 @@ WEEKLY_TAGGING_BUDGET = 20
 STICKY_STALE_DAYS = 90
 STICKY_ARCHIVE_DAYS = 30
 
+# Statuses more specific than ``stale`` that the sweep must never overwrite.
+TERMINAL_STATUSES = ("archived", "dead-link")
+
 # Demotion ladder. Off-ladder grades (anecdotal, editorial) are passthrough --
 # see module docstring.
 DEMOTE: dict[str, str] = {
@@ -73,12 +76,25 @@ CITATION_RE = re.compile(
 # ---------------------------------------------------------------------------
 
 
+def _is_continuation(line: str) -> bool:
+    """True for an indented line that continues the previous key's value.
+
+    YAML folds indented lines under a ``key: value`` line into that value
+    (a multi-line plain scalar). The Gardener must treat them as part of the
+    key, or rewriting the key leaves orphaned lines that YAML folds into the
+    *new* value -- see the 2026-11-29 Assayer rejection of the
+    ``blog-ccunpacked-claude-code-architecture`` sweep.
+    """
+    return bool(line.strip()) and line[:1] in (" ", "\t")
+
+
 def parse_frontmatter(text: str) -> tuple[dict[str, str], int]:
     """Return ``(frontmatter dict, fm_end_line_index)``.
 
     Returns ``({}, -1)`` if there is no ``---``-delimited frontmatter block.
-    The parser is intentionally simple: only ``key: value`` lines are
-    recognized -- which is all the source notes in this repo use.
+    Recognizes ``key: value`` lines plus indented continuation lines, which
+    are folded into the preceding key's value with single spaces (matching
+    YAML plain-scalar folding).
     """
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
@@ -91,11 +107,17 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], int]:
     if end == -1:
         return {}, -1
     fm: dict[str, str] = {}
+    last_key: str | None = None
     for line in lines[1:end]:
+        if _is_continuation(line) and last_key is not None:
+            fm[last_key] = f"{fm[last_key]} {line.strip()}".strip()
+            continue
         if ":" not in line:
+            last_key = None
             continue
         k, _, v = line.partition(":")
-        fm[k.strip()] = v.strip()
+        last_key = k.strip()
+        fm[last_key] = v.strip()
     return fm, end
 
 
@@ -105,16 +127,23 @@ def render_frontmatter(
     """Rewrite the frontmatter, replacing only the values in ``updates``.
 
     Lines that aren't ``key: value`` (e.g. blank lines, comments) are
-    preserved verbatim so a Gardener edit produces a minimal diff.
+    preserved verbatim so a Gardener edit produces a minimal diff. When a
+    key is replaced, its indented continuation lines are dropped with it so
+    no orphaned text gets folded into the new value.
     """
     out = ["---"]
     seen: set[str] = set()
+    dropping = False
     for line in original_lines[1:fm_end]:
-        if ":" in line:
+        if dropping and _is_continuation(line):
+            continue
+        dropping = False
+        if ":" in line and not _is_continuation(line):
             k = line.split(":", 1)[0].strip()
             if k in updates and k not in seen:
                 out.append(f"{k}: {updates[k]}")
                 seen.add(k)
+                dropping = True
                 continue
         out.append(line)
     # Append any keys the gardener wants to add that didn't exist yet.
@@ -293,7 +322,14 @@ def gardener_source_pass(
             continue
 
         age = days_old(ref_date, today)
-        already_stale = fm.get("status", "current") == "stale"
+        status = fm.get("status", "current")
+        already_stale = status == "stale"
+
+        # ``archived`` and ``dead-link`` are more specific than ``stale``
+        # (see agents/GARDENER.md -> Metadata Format). Never overwrite them;
+        # a value like "archived (site returning 403 ...)" carries the reason.
+        if status.split(" ", 1)[0].split("(", 1)[0] in TERMINAL_STATUSES:
+            continue
 
         if already_stale:
             all_stale[note_path.stem] = {
@@ -314,8 +350,9 @@ def gardener_source_pass(
 
     newly_tagged: dict[str, dict] = {}
     for ref_date, note_path, fm, lines, fm_end in capped:
-        fm["status"] = "stale"
-        new_fm_lines = render_frontmatter(fm, lines, fm_end)
+        # Pass ONLY the key being changed: re-rendering every parsed key
+        # would rewrite multi-line values onto one line and churn the diff.
+        new_fm_lines = render_frontmatter({"status": "stale"}, lines, fm_end)
         # Reassemble: new frontmatter + body. ``lines`` came from splitlines()
         # so it has no trailing newline; we add one if the original had one.
         original_text = note_path.read_text()

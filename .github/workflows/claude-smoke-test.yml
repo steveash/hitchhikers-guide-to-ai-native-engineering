@@ -20,7 +20,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Run Claude Code with a trivial prompt
         uses: anthropics/claude-code-action@v1

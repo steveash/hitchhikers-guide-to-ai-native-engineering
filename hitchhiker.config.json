@@ -1,7 +1,12 @@
 {
-  "_comment": "Project-wide tunables for the hitchhiker-guide automation. Read by scripts/ and .github/workflows/. Keep keys small and namespaced; this file is loaded by Python with json.load (no comments allowed by spec \u2014 use _comment fields).",
+  "_comment": "Project-wide tunables for the hitchhiker-guide automation. Read by scripts/ and .github/workflows/. Keep keys small and namespaced; this file is loaded by Python with json.load (no comments allowed by spec — use _comment fields).",
   "guide": {
-    "_comment": "Knobs for guide-chapter synthesis (see agents/SMITH.md, agents/GARDENER.md).",
-    "max_sources_per_chapter": 30
+    "_comment": "Knobs for guide-chapter synthesis (see agents/SMITH.md, agents/GARDENER.md). max_sources_per_chapter is only the DEFAULT cap for a chapter whose ledger (chapter-ledgers/chNN-*.md) has no CAP entry; each chapter's live cap is the newest CAP entry in its ledger. max_cap_change_per_decision bounds how far an agent may move a cap in one PR.",
+    "max_sources_per_chapter": 40,
+    "max_cap_change_per_decision": 5
+  },
+  "smith": {
+    "_comment": "max_notes_per_run chunks the Smith's input: each run synthesizes at most this many changed source notes (rounded up to a commit boundary) and advances smith-last-run only to the end of that chunk, so a backlog drains in reviewable batches instead of one giant PR.",
+    "max_notes_per_run": 25
   }
 }

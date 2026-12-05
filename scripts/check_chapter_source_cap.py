@@ -1,97 +1,138 @@
 #!/usr/bin/env python3
-"""Per-chapter source-cap enforcement.
+"""Per-chapter source cap + chapter-ledger checks.
 
-Counts the unique source-note slugs cited in each ``guide/*.md`` chapter and
-compares the count to ``guide.max_sources_per_chapter`` from
-``hitchhiker.config.json``. The cap exists to prevent chapter bloat: when a
-chapter is at the cap, the Gardener has to prune stale sources before the
-Smith is allowed to add new ones. See bead ``hi-4yk.16``.
+The cap is *back-pressure*, not a magic number: it forces the guide to keep
+only the most important sources per chapter. It is **movable per chapter**,
+and every movement is recorded with a justification in that chapter's
+ledger (``chapter-ledgers/chNN-<slug>.md``). The ledger is the single source
+of truth for a chapter's cap — the effective cap is the ``to`` value of the
+newest ``CAP`` entry, falling back to ``guide.max_sources_per_chapter`` in
+``hitchhiker.config.json`` for a chapter whose ledger has no CAP entry yet.
+Because the cap lives in the ledger, it is impossible to change it without
+leaving a dated, justified record.
+
+The same ledger records SWAP and PRUNE decisions (citations removed to make
+room) so the Gardener can review and, if the Smith got it wrong, revert
+them. See ``agents/SMITH.md`` and ``agents/GARDENER.md`` → "Source cap and
+the chapter ledger" for the protocol.
 
 Usage::
 
-    # Check every chapter under guide/ (excluding SOURCES.md):
+    # Report every chapter (counts, caps, pending ledger reviews):
     python3 scripts/check_chapter_source_cap.py
-
-    # Check only specific chapters (paths relative to repo root):
-    python3 scripts/check_chapter_source_cap.py guide/02-harness-engineering.md
-
-    # Machine-readable output for the smith-on-source-merge workflow:
     python3 scripts/check_chapter_source_cap.py --json
 
-Exit codes:
-    0 = all chapters under cap
-    1 = one or more chapters at or over cap (cap is inclusive — at the cap
-        means no new sources can be added without pruning)
-    2 = usage error / config error
+    # PR gate (used by the Assayer on guide-update PRs). Compares the
+    # working tree (PR head) against BASE and enforces the soft-gate rules:
+    python3 scripts/check_chapter_source_cap.py --gate origin/main \
+        --markdown /tmp/cap-report.md
 
-The "at or over" semantics matter: if cap=30 and a chapter sits at 30
-sources, the next Smith run must NOT add a new source until a pruning pass
-brings the count below 30. Counting strictly-greater would let the Smith add
-a 31st source on the run that pushes the count from 30 to 31, which defeats
-the freshness pressure the cap is supposed to create.
+Report-mode exit codes: 0 = no chapter over its cap, 1 = at least one
+chapter over its cap, 2 = usage/config error. Being *at* the cap is fine —
+a one-for-one swap keeps a chapter at its cap and must stay possible.
+
+Gate-mode rules (exit 1 on any violation):
+
+1. **No unrecorded growth past the cap.** A chapter may not end the PR over
+   its cap *and* with more sources than it had on BASE. Pruning, swapping,
+   or leaving an already-over chapter no worse never fails.
+2. **Cap moves are bounded and justified.** A cap change of more than
+   ``guide.max_cap_change_per_decision`` in one PR fails; so does a change
+   whose newest CAP entry is missing its ``Why`` or
+   ``Prior decisions consulted`` field.
+3. **Removed citations are logged.** Every source slug a PR removes from a
+   chapter must be named in a ledger entry added by the same PR.
+4. **Ledgers are append-only.** Existing entries may not be edited, except
+   the ``- **Review**:`` status line of SWAP/PRUNE entries.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(os.environ.get("HITCHHIKER_REPO_ROOT") or Path(__file__).resolve().parent.parent).resolve()
 CONFIG_PATH = REPO_ROOT / "hitchhiker.config.json"
 SOURCE_NOTES_DIR = REPO_ROOT / "source-notes"
 GUIDE_DIR = REPO_ROOT / "guide"
+LEDGER_DIR = REPO_ROOT / "chapter-ledgers"
 
-# Match the gardener.py grade list so the two scripts agree on what counts
-# as a citation. Keep these in sync if either ever changes.
+# Match the gardener.py grade list so the scripts agree on what counts as a
+# citation. Keep these in sync if either ever changes.
 GRADES = ("settled", "emerging", "anecdotal", "editorial", "stale")
 CITATION_RE = re.compile(
     r"\[source:\s*([^\]]+?)\]\s*\[(" + "|".join(GRADES) + r")\]"
 )
 
+# Ledger entry headings, e.g.
+#   ### 2026-12-05 · CAP 30 → 40
+#   ### 2026-12-06 · SWAP
+#   ### 2026-12-13 · PRUNE
+SEP = r"\s*(?:·|—|–|-|\|)\s*"
+ENTRY_RE = re.compile(
+    r"^###\s+(?P<date>\d{4}-\d{2}-\d{2})" + SEP + r"(?P<kind>CAP|SWAP|PRUNE)\b(?P<rest>.*)$",
+    re.M,
+)
+CAP_RE = re.compile(r"(?P<frm>\d+)\s*(?:→|->)\s*(?P<to>\d+)")
+REVIEW_LINE_RE = re.compile(r"^- \*\*Review\*\*:.*$", re.M)
+FIELD_RE_TMPL = r"^- \*\*{name}\*\*:[ \t]*(?P<val>\S.*)$"
 
-def load_cap() -> int:
-    """Read ``guide.max_sources_per_chapter`` from the project config."""
+
+# ---------------------------------------------------------------------------
+# Config
+# ---------------------------------------------------------------------------
+
+
+def load_config() -> dict:
     if not CONFIG_PATH.exists():
         print(f"error: config file missing: {CONFIG_PATH}", file=sys.stderr)
         sys.exit(2)
     try:
-        cfg = json.loads(CONFIG_PATH.read_text())
+        return json.loads(CONFIG_PATH.read_text())
     except json.JSONDecodeError as exc:
         print(f"error: cannot parse {CONFIG_PATH}: {exc}", file=sys.stderr)
         sys.exit(2)
+
+
+def default_cap(cfg: dict | None = None) -> int:
+    """``guide.max_sources_per_chapter`` — cap for chapters with no CAP entry."""
+    cfg = cfg if cfg is not None else load_config()
     try:
         cap = cfg["guide"]["max_sources_per_chapter"]
     except (KeyError, TypeError):
-        print(
-            "error: hitchhiker.config.json is missing "
-            "guide.max_sources_per_chapter",
-            file=sys.stderr,
-        )
+        print("error: hitchhiker.config.json is missing guide.max_sources_per_chapter",
+              file=sys.stderr)
         sys.exit(2)
     if not isinstance(cap, int) or cap < 1:
-        print(
-            f"error: guide.max_sources_per_chapter must be a positive int, "
-            f"got {cap!r}",
-            file=sys.stderr,
-        )
+        print(f"error: guide.max_sources_per_chapter must be a positive int, got {cap!r}",
+              file=sys.stderr)
         sys.exit(2)
     return cap
 
 
-def collect_source_note_names() -> set[str]:
-    """Filenames (without ``.md``) of every source note on disk.
+def max_cap_step(cfg: dict | None = None) -> int:
+    cfg = cfg if cfg is not None else load_config()
+    return int(cfg.get("guide", {}).get("max_cap_change_per_decision", 5))
 
-    Mirrors gardener.py's ``collect_source_note_names`` so the two passes
-    treat the same set of slugs as "real" sources.
-    """
-    return {
-        p.stem
-        for p in SOURCE_NOTES_DIR.glob("*.md")
-        if not p.name.startswith(".")
-    }
+
+# Back-compat alias for older callers.
+load_cap = default_cap
+
+
+# ---------------------------------------------------------------------------
+# Citations
+# ---------------------------------------------------------------------------
+
+
+def collect_source_note_names() -> set[str]:
+    """Filenames (without ``.md``) of every source note on disk."""
+    return {p.stem for p in SOURCE_NOTES_DIR.glob("*.md") if not p.name.startswith(".")}
 
 
 def extract_unique_sources(text: str, known_notes: set[str]) -> set[str]:
@@ -99,9 +140,7 @@ def extract_unique_sources(text: str, known_notes: set[str]) -> set[str]:
 
     A citation looks like ``[source: foo, bar (Claim 5)] [settled]``. We
     split on commas, strip trailing parenthetical qualifiers, and keep only
-    tokens that match a real source-note filename. Qualifiers like
-    "Claim 5" naturally fall away because they aren't files. Identical to
-    the extraction logic in ``scripts/gardener.py`` for consistency.
+    tokens that match a real source-note filename.
     """
     sources: set[str] = set()
     for match in CITATION_RE.finditer(text):
@@ -116,19 +155,101 @@ def count_chapter_sources(chapter: Path, known_notes: set[str]) -> int:
     return len(extract_unique_sources(chapter.read_text(), known_notes))
 
 
+# ---------------------------------------------------------------------------
+# Ledgers
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class LedgerEntry:
+    date: str
+    kind: str  # CAP | SWAP | PRUNE
+    heading: str
+    body: str
+    cap_from: int | None = None
+    cap_to: int | None = None
+    fields: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def review(self) -> str | None:
+        return self.fields.get("Review")
+
+    @property
+    def pending_review(self) -> bool:
+        return self.kind in ("SWAP", "PRUNE") and (self.review or "").lower().startswith("pending")
+
+
+def ledger_path_for(chapter_rel: str) -> Path:
+    """``guide/02-harness-engineering.md`` → ``chapter-ledgers/ch02-harness-engineering.md``."""
+    base = Path(chapter_rel).stem
+    num, _, slug = base.partition("-")
+    return LEDGER_DIR / f"ch{num}-{slug}.md"
+
+
+def chapter_for_ledger(ledger_rel: str) -> str:
+    """Inverse of :func:`ledger_path_for` (returns a repo-relative chapter path)."""
+    base = Path(ledger_rel).stem  # ch02-harness-engineering
+    return f"guide/{base[2:]}.md"
+
+
+def _field(body: str, name: str) -> str | None:
+    m = re.search(FIELD_RE_TMPL.format(name=re.escape(name)), body, re.M)
+    return m.group("val").strip() if m else None
+
+
+def parse_ledger(text: str) -> list[LedgerEntry]:
+    entries: list[LedgerEntry] = []
+    matches = list(ENTRY_RE.finditer(text))
+    for i, m in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        body = text[m.end():end]
+        e = LedgerEntry(date=m.group("date"), kind=m.group("kind"),
+                        heading=m.group(0).strip(), body=body)
+        if e.kind == "CAP":
+            cm = CAP_RE.search(m.group("rest"))
+            if cm:
+                e.cap_from, e.cap_to = int(cm.group("frm")), int(cm.group("to"))
+        for name in ("By", "Why", "Prior decisions consulted", "Removed", "Added", "Review"):
+            v = _field(body, name)
+            if v is not None:
+                e.fields[name] = v
+        entries.append(e)
+    return entries
+
+
+def cap_from_ledger_text(text: str | None, fallback: int) -> int:
+    if not text:
+        return fallback
+    caps = [e.cap_to for e in parse_ledger(text) if e.kind == "CAP" and e.cap_to]
+    return caps[-1] if caps else fallback
+
+
+def effective_cap(chapter_rel: str, fallback: int | None = None) -> int:
+    fallback = fallback if fallback is not None else default_cap()
+    lp = ledger_path_for(chapter_rel)
+    return cap_from_ledger_text(lp.read_text() if lp.exists() else None, fallback)
+
+
+def pending_reviews(chapter_rel: str) -> list[LedgerEntry]:
+    lp = ledger_path_for(chapter_rel)
+    if not lp.exists():
+        return []
+    return [e for e in parse_ledger(lp.read_text()) if e.pending_review]
+
+
+# ---------------------------------------------------------------------------
+# Report mode
+# ---------------------------------------------------------------------------
+
+
+def all_chapters() -> list[Path]:
+    return sorted(p for p in GUIDE_DIR.glob("*.md") if p.name != "SOURCES.md")
+
+
 def resolve_chapters(args_paths: list[str]) -> list[Path]:
-    """Turn CLI args into a sorted list of guide chapter paths.
-
-    No args  -> every ``guide/*.md`` except ``guide/SOURCES.md`` (the index).
-    Explicit -> only the given paths, after sanity checks. Paths outside
-                ``guide/``, missing files, or ``guide/SOURCES.md`` exit 2 so
-                a workflow caller can't accidentally check the wrong file.
-    """
+    """CLI args → chapter paths. No args → every chapter except SOURCES.md."""
     if not args_paths:
-        return sorted(
-            p for p in GUIDE_DIR.glob("*.md") if p.name != "SOURCES.md"
-        )
-
+        return all_chapters()
     resolved: list[Path] = []
     for raw in args_paths:
         path = (REPO_ROOT / raw).resolve() if not Path(raw).is_absolute() else Path(raw).resolve()
@@ -141,9 +262,7 @@ def resolve_chapters(args_paths: list[str]) -> list[Path]:
             print(f"error: {raw} is not a guide/*.md chapter", file=sys.stderr)
             sys.exit(2)
         if path.name == "SOURCES.md":
-            # SOURCES.md is the source index, not a chapter — it cites every
-            # source in the corpus by design and is never gated.
-            continue
+            continue  # the source index, never gated
         if not path.exists():
             print(f"error: {raw} does not exist", file=sys.stderr)
             sys.exit(2)
@@ -151,66 +270,194 @@ def resolve_chapters(args_paths: list[str]) -> list[Path]:
     return resolved
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "chapters",
-        nargs="*",
-        help=(
-            "Chapter paths to check (relative to repo root). "
-            "Default: every guide/*.md except guide/SOURCES.md."
-        ),
-    )
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="Emit a machine-readable JSON report on stdout (for workflow use).",
-    )
-    args = parser.parse_args(argv)
-
-    cap = load_cap()
-    known_notes = collect_source_note_names()
-    chapters = resolve_chapters(args.chapters)
-
+def build_report(chapters: list[Path]) -> list[dict]:
+    fallback = default_cap()
+    known = collect_source_note_names()
     report = []
     for chapter in chapters:
-        count = count_chapter_sources(chapter, known_notes)
-        rel = str(chapter.relative_to(REPO_ROOT))
-        # ``saturated`` is inclusive: at-cap means the next source pushes us
-        # over, so we block here rather than waiting for cap+1. See module
-        # docstring for the "why".
-        saturated = count >= cap
-        report.append(
-            {
-                "chapter": rel,
-                "unique_sources": count,
-                "cap": cap,
-                "saturated": saturated,
-            }
-        )
+        rel = chapter.relative_to(REPO_ROOT).as_posix()
+        count = count_chapter_sources(chapter, known)
+        cap = effective_cap(rel, fallback)
+        report.append({
+            "chapter": rel,
+            "ledger": ledger_path_for(rel).relative_to(REPO_ROOT).as_posix(),
+            "unique_sources": count,
+            "cap": cap,
+            # ``saturated``: at or over the cap — the next new source needs a
+            # swap, a prune, or a justified cap change. ``over_cap``: strictly
+            # over — only acceptable if a PR didn't make it worse.
+            "saturated": count >= cap,
+            "over_cap": count > cap,
+            "pending_reviews": len(pending_reviews(rel)),
+        })
+    return report
 
+
+# ---------------------------------------------------------------------------
+# Gate mode
+# ---------------------------------------------------------------------------
+
+
+def _git(*args: str) -> str:
+    return subprocess.check_output(["git", "-C", str(REPO_ROOT), *args], text=True)
+
+
+def _show(ref: str, rel: str) -> str | None:
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(REPO_ROOT), "show", f"{ref}:{rel}"],
+            text=True, stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        return None
+
+
+def _normalize_ledger(text: str) -> str:
+    """Blank out Review status lines (the only editable part) for append-only checks."""
+    return REVIEW_LINE_RE.sub("- **Review**: *", text).rstrip() + "\n"
+
+
+def run_gate(base: str) -> tuple[list[dict], list[str]]:
+    cfg = load_config()
+    fallback = default_cap(cfg)
+    step = max_cap_step(cfg)
+    known = collect_source_note_names()
+
+    merge_base = _git("merge-base", base, "HEAD").strip()
+    changed = _git("diff", "--name-only", f"{merge_base}", "--",
+                   "guide/*.md", "chapter-ledgers/*.md").split()
+    chapters: set[str] = set()
+    for rel in changed:
+        if rel.startswith("guide/") and rel != "guide/SOURCES.md":
+            chapters.add(rel)
+        elif rel.startswith("chapter-ledgers/"):
+            chapters.add(chapter_for_ledger(rel))
+
+    rows: list[dict] = []
+    violations: list[str] = []
+    for ch in sorted(chapters):
+        head_path = REPO_ROOT / ch
+        head_text = head_path.read_text() if head_path.exists() else ""
+        base_text = _show(merge_base, ch) or ""
+        ledger_rel = ledger_path_for(ch).relative_to(REPO_ROOT).as_posix()
+        head_ledger = (REPO_ROOT / ledger_rel).read_text() if (REPO_ROOT / ledger_rel).exists() else ""
+        base_ledger = _show(merge_base, ledger_rel) or ""
+
+        head_src = extract_unique_sources(head_text, known)
+        base_src = extract_unique_sources(base_text, known)
+        head_cap = cap_from_ledger_text(head_ledger, fallback)
+        base_cap = cap_from_ledger_text(base_ledger, fallback)
+
+        # New ledger text = whatever the PR appended after the base ledger.
+        nb, nh = _normalize_ledger(base_ledger), _normalize_ledger(head_ledger)
+        appended = nh[len(nb):] if nh.startswith(nb) else nh
+        new_entries = parse_ledger(appended)
+
+        row = {
+            "chapter": ch, "base_sources": len(base_src), "head_sources": len(head_src),
+            "base_cap": base_cap, "head_cap": head_cap,
+            "added": sorted(head_src - base_src), "removed": sorted(base_src - head_src),
+            "new_ledger_entries": [e.heading for e in new_entries],
+        }
+        rows.append(row)
+
+        if base_ledger and not nh.startswith(nb):
+            violations.append(
+                f"`{ledger_rel}`: existing ledger entries were edited or removed. Ledgers are "
+                f"append-only — only the `- **Review**:` line of SWAP/PRUNE entries may change.")
+
+        if len(head_src) > head_cap and len(head_src) > len(base_src):
+            violations.append(
+                f"`{ch}`: {len(head_src)} sources exceeds its cap of {head_cap} and the PR grows the "
+                f"chapter from {len(base_src)}. Swap out weaker/stale citations (logging SWAP entries) "
+                f"or justify a CAP change in `{ledger_rel}`.")
+
+        if head_cap != base_cap:
+            if abs(head_cap - base_cap) > step:
+                violations.append(
+                    f"`{ch}`: cap moved {base_cap} → {head_cap}, more than the "
+                    f"{step}-per-decision limit (`guide.max_cap_change_per_decision`). "
+                    f"Larger moves need the maintainer.")
+            caps = [e for e in new_entries if e.kind == "CAP"]
+            if not caps:
+                violations.append(f"`{ch}`: cap changed but no new CAP entry was appended to `{ledger_rel}`.")
+            else:
+                last = caps[-1]
+                for need in ("Why", "Prior decisions consulted"):
+                    if not last.fields.get(need):
+                        violations.append(
+                            f"`{ledger_rel}`: CAP entry `{last.heading}` is missing its "
+                            f"`- **{need}**:` field.")
+
+        if row["removed"]:
+            logged = appended
+            unlogged = [s for s in row["removed"] if s not in logged]
+            if unlogged:
+                violations.append(
+                    f"`{ch}`: removed citation(s) {', '.join(f'`{s}`' for s in unlogged)} without a "
+                    f"SWAP/PRUNE entry naming them in `{ledger_rel}`.")
+    return rows, violations
+
+
+def render_gate_markdown(base: str, rows: list[dict], violations: list[str]) -> str:
+    out = ["## Source-cap gate", "",
+           f"Compared against `{base}`. Rules: `scripts/check_chapter_source_cap.py` (gate mode).", ""]
+    if not rows:
+        out += ["No chapters or chapter ledgers changed in this PR.", ""]
+    else:
+        out += ["| Chapter | Sources (base → PR) | Cap (base → PR) | Added | Removed | New ledger entries |",
+                "|---|---|---|---|---|---|"]
+        for r in rows:
+            out.append(
+                f"| `{r['chapter']}` | {r['base_sources']} → {r['head_sources']} | "
+                f"{r['base_cap']} → {r['head_cap']} | {len(r['added'])} | {len(r['removed'])} | "
+                f"{'<br>'.join(r['new_ledger_entries']) or '—'} |")
+        out.append("")
+    if violations:
+        out += ["**Result: FAIL**", ""] + [f"- {v}" for v in violations] + [""]
+    else:
+        out += ["**Result: PASS**", ""]
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("chapters", nargs="*",
+                        help="Chapter paths to report (default: every chapter).")
+    parser.add_argument("--json", action="store_true", help="Machine-readable output.")
+    parser.add_argument("--gate", metavar="BASE_REF",
+                        help="PR gate mode: check the working tree against BASE_REF.")
+    parser.add_argument("--markdown", metavar="PATH",
+                        help="Gate mode: also write a markdown report to PATH.")
+    args = parser.parse_args(argv)
+
+    if args.gate:
+        rows, violations = run_gate(args.gate)
+        md = render_gate_markdown(args.gate, rows, violations)
+        if args.markdown:
+            Path(args.markdown).write_text(md)
+        if args.json:
+            json.dump({"rows": rows, "violations": violations}, sys.stdout, indent=2)
+            sys.stdout.write("\n")
+        else:
+            print(md)
+        return 1 if violations else 0
+
+    report = build_report(resolve_chapters(args.chapters))
     if args.json:
         json.dump(report, sys.stdout, indent=2)
         sys.stdout.write("\n")
     else:
-        for entry in report:
-            marker = "SATURATED" if entry["saturated"] else "ok"
-            print(
-                f"  {marker:>9}  {entry['chapter']}  "
-                f"{entry['unique_sources']}/{entry['cap']} sources"
-            )
-
-    saturated = [e for e in report if e["saturated"]]
-    if saturated:
-        if not args.json:
-            print(
-                f"\n{len(saturated)} chapter(s) at or over the "
-                f"{cap}-source cap. Gardener must prune before the Smith "
-                f"can add new sources.",
-                file=sys.stderr,
-            )
-        return 1
-    return 0
+        for e in report:
+            marker = "OVER" if e["over_cap"] else ("AT CAP" if e["saturated"] else "ok")
+            pend = f"  ({e['pending_reviews']} ledger entries pending Gardener review)" if e["pending_reviews"] else ""
+            print(f"  {marker:>6}  {e['chapter']}  {e['unique_sources']}/{e['cap']} sources{pend}")
+    return 1 if any(e["over_cap"] for e in report) else 0
 
 
 if __name__ == "__main__":

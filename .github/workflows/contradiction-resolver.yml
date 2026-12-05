@@ -13,10 +13,32 @@ name: Contradiction Resolver
 #
 # The Smith already reads CONTRADICTIONS.md during chapter synthesis, so
 # no changes are needed downstream once the entry lands on main.
+#
+# Auto-approval (2026-12): verdicts listed in the repo variable
+# CONTRADICTION_AUTO_APPROVE (comma-separated; default "debated") get
+# `resolution-approved` automatically after assessment. "debated" just
+# presents both sides, so it needs no editorial call. Other verdicts still
+# wait for a human to add the label.
+#
+# Resolution drain: resolves are processed ONE AT A TIME. Each one appends
+# to CONTRADICTIONS.md and takes the next C-NNN ID from main, so two open
+# resolution PRs would collide on the ID and conflict on the file. The
+# hourly schedule picks the oldest approved issue whenever no resolution
+# PR is in flight. PRs labeled `needs-human` (failed review) don't count
+# as in flight. A label event on a single issue goes through the same
+# guard; if it defers, the drain picks the issue up later.
 
 on:
   issues:
     types: [labeled]
+  schedule:
+    - cron: '23 * * * *'   # resolution drain
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Approved contradiction issue to resolve (blank = oldest approved)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -33,7 +55,7 @@ jobs:
       github.event.label.name == 'contradiction'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Load Assayer role into APPEND_SYSTEM_PROMPT
         # Cache the role definition in the system-prompt prefix so it
@@ -127,6 +149,7 @@ jobs:
         # resolver reliable (the agent used to run gh itself and flakily no-op).
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTO_APPROVE: ${{ vars.CONTRADICTION_AUTO_APPROVE || 'debated' }}
         run: |
           if [ ! -s /tmp/contradiction-assessment.md ]; then
             echo "::error::Assayer produced no assessment file — nothing to post. Re-run the assess job."
@@ -139,6 +162,21 @@ jobs:
             --repo ${{ github.repository }} \
             --add-label "assessment-complete"
 
+          # Auto-approve low-risk verdicts (see header). The resolution drain
+          # picks the issue up on its next hourly run.
+          VERDICT=$(grep -m1 -oiE '\*\*Proposed verdict\*\*:[[:space:]]*[a-zA-Z-]+' /tmp/contradiction-assessment.md \
+                    | sed -E 's/.*:[[:space:]]*//' | tr 'A-Z' 'a-z')
+          AUTO=",$(echo "${AUTO_APPROVE}" | tr -d ' ' | tr 'A-Z' 'a-z'),"
+          echo "Proposed verdict: ${VERDICT:-unknown}; auto-approve list: ${AUTO_APPROVE}"
+          if [ -n "$VERDICT" ] && [[ "$AUTO" == *",$VERDICT,"* ]]; then
+            gh label create resolution-approved --repo ${{ github.repository }} --color 0e8a16 \
+              --description "Verdict approved; the resolver will record it in CONTRADICTIONS.md" 2>/dev/null || true
+            gh issue edit ${{ github.event.issue.number }} --repo ${{ github.repository }} \
+              --add-label resolution-approved
+            gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} \
+              --body "✅ Auto-approved: \`$VERDICT\` verdicts are approved by policy (repo variable \`CONTRADICTION_AUTO_APPROVE\`). The resolver will record it in CONTRADICTIONS.md shortly. Remove the \`resolution-approved\` label to stop that."
+          fi
+
   resolve:
     # Trigger when a human approves the Assayer's verdict by adding the
     # `resolution-approved` label. This job reads the Assayer's assessment
@@ -146,8 +184,10 @@ jobs:
     # to CONTRADICTIONS.md (including updating the index table), and opens
     # a guide-update PR so the change goes through the Assayer PR gate.
     if: >-
-      github.event.action == 'labeled' &&
-      github.event.label.name == 'resolution-approved'
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'labeled' &&
+       github.event.label.name == 'resolution-approved')
     runs-on: ubuntu-latest
     # Serialize all resolve runs so the next C-NNN id is read+written
     # atomically. Concurrent resolves (two issues approved at once) otherwise
@@ -161,7 +201,7 @@ jobs:
       pull-requests: write
       id-token: write        # required by anthropics/claude-code-action OIDC auth
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # PROJECT_PAT so the resolution PR (created with --label
           # guide-update) triggers the Assayer workflow. PRs/pushes
@@ -169,12 +209,45 @@ jobs:
           token: ${{ secrets.PROJECT_PAT }}
           fetch-depth: 0
 
+      - name: Pick the issue to resolve (one in flight at a time)
+        id: pick
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_ISSUE: ${{ github.event.issue.number || inputs.issue_number }}
+        run: |
+          set -euo pipefail
+          INFLIGHT=$(gh pr list --repo "$REPO" --state open --limit 100 --json headRefName,labels \
+            --jq '[.[] | select(.headRefName | startswith("assayer/contradiction-"))
+                       | select([.labels[].name] | index("needs-human") | not)] | length')
+          if [ "$INFLIGHT" -gt 0 ]; then
+            echo "A contradiction-resolution PR is in flight; deferring to the drain."
+            echo "issue=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Issues that already have a resolution PR (any state) are skipped
+          # so a closed/failed PR isn't silently retried every hour.
+          HAS_PR=$(gh pr list --repo "$REPO" --state all --limit 300 --json headRefName \
+            --jq '.[].headRefName | select(startswith("assayer/contradiction-")) | sub("assayer/contradiction-"; "")')
+          CANDIDATES=$(gh issue list --repo "$REPO" --state open --label contradiction \
+            --label resolution-approved --limit 200 --json number,createdAt \
+            --jq 'sort_by(.createdAt) | .[].number')
+          PICK=""
+          for n in ${EVENT_ISSUE:-} $CANDIDATES; do
+            if echo "$HAS_PR" | grep -qx "$n"; then continue; fi
+            if [ -n "${EVENT_ISSUE:-}" ] && [ "$n" != "$EVENT_ISSUE" ]; then continue; fi
+            PICK="$n"; break
+          done
+          echo "Picked: ${PICK:-none}"
+          echo "issue=$PICK" >> "$GITHUB_OUTPUT"
+
       - name: Configure git identity
+        if: steps.pick.outputs.issue != ''
         run: |
           git config user.name  "hitchhiker-assayer[bot]"
           git config user.email "hitchhiker-assayer@users.noreply.github.com"
 
       - name: Resolve contradiction and open PR
+        if: steps.pick.outputs.issue != ''
         uses: anthropics/claude-code-action@v1
         with:
           # Top-level github_token input (NOT just an env: GH_TOKEN) is
@@ -187,14 +260,14 @@ jobs:
             operating in **contradiction resolution — commit phase**.
 
             A human has approved the Assayer's proposed verdict for
-            contradiction issue #${{ github.event.issue.number }} in
+            contradiction issue #${{ steps.pick.outputs.issue }} in
             ${{ github.repository }}. Your job is to append the resolved
             entry to CONTRADICTIONS.md and open a PR.
 
             ## 1. Read your inputs
 
             a. The contradiction issue and ALL comments:
-                  gh issue view ${{ github.event.issue.number }} \
+                  gh issue view ${{ steps.pick.outputs.issue }} \
                     --repo ${{ github.repository }} \
                     --json number,title,body,labels,author,url,comments
                The issue body has the structured contradiction fields.
@@ -245,6 +318,7 @@ jobs:
             --allowedTools "Bash(*)" "Read" "Glob" "Grep"
 
       - name: Apply entry and open resolution PR
+        if: steps.pick.outputs.issue != ''
         # Deterministic: the agent only WROTE the entry + index row; this step
         # inserts them into CONTRADICTIONS.md, commits, pushes, and opens the
         # guide-update PR (with Closes #N). Moving git/gh out of the agent turn
@@ -277,16 +351,16 @@ jobs:
           printf '\n' >> CONTRADICTIONS.md
           cat "$ENTRY" >> CONTRADICTIONS.md
 
-          BRANCH="assayer/contradiction-${{ github.event.issue.number }}"
+          BRANCH="assayer/contradiction-${{ steps.pick.outputs.issue }}"
           git checkout -b "$BRANCH"
           git add CONTRADICTIONS.md
-          git commit -m "resolve: $CID $TITLE (#${{ github.event.issue.number }})"
+          git commit -m "resolve: $CID $TITLE (#${{ steps.pick.outputs.issue }})"
           git push -u origin "$BRANCH"
 
           cat > /tmp/contradiction-pr-body.md <<PR_EOF
-          Contradiction resolved for #${{ github.event.issue.number }} ($CID).
+          Contradiction resolved for #${{ steps.pick.outputs.issue }} ($CID).
 
-          Closes #${{ github.event.issue.number }}
+          Closes #${{ steps.pick.outputs.issue }}
 
           The Assayer assessed both sides, a human approved the verdict via the
           \`resolution-approved\` label, and this PR appends the resolved entry
@@ -296,10 +370,10 @@ jobs:
           gh pr create \
             --repo ${{ github.repository }} \
             --base main --head "$BRANCH" \
-            --title "resolve: $CID $TITLE (#${{ github.event.issue.number }})" \
+            --title "resolve: $CID $TITLE (#${{ steps.pick.outputs.issue }})" \
             --body-file /tmp/contradiction-pr-body.md \
             --label guide-update
 
           PR_URL=$(gh pr view "$BRANCH" --repo ${{ github.repository }} --json url -q .url)
-          gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} \
+          gh issue comment ${{ steps.pick.outputs.issue }} --repo ${{ github.repository }} \
             --body "Resolution PR opened: $PR_URL ($CID). The entry lands in CONTRADICTIONS.md and this issue closes when the PR merges."
