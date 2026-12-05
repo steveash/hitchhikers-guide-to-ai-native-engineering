@@ -39,7 +39,7 @@ issue: "#2687"
 - **Evidence**: Authors' experience; they list five runbook skill areas with the content of each (e.g., when to refuse to forecast because a series is too short or noisy).
 - **Confidence**: emerging
 - **Quote**: "We quickly determined that approach would provide correct numbers, but stop short of useful insights."
-- **Our assessment**: Extends the earlier note's knowledge-vs-runbook skill split. Mildly counter-intuitive ordering is that they recommend building these last (see Claim 9).
+- **Our assessment**: Extends the earlier note's knowledge-vs-runbook skill split. Mildly counter-intuitive ordering is that they recommend building these last (see Claim 12).
 
 ### Claim 4: Existing analyst conventions live in people's heads; writing them as skills makes the agent apply them consistently.
 - **Evidence**: Assertion.
@@ -54,10 +54,10 @@ issue: "#2687"
 - **Our assessment**: Plausible but unquantified; the example is illustrative and fictional.
 
 ### Claim 6: Chat agents querying through a service account give every channel member the bot's data access; there is no per-user row-level security.
-- **Evidence**: Architectural fact stated by the authors.
-- **Confidence**: settled (follows from the design)
+- **Evidence**: Architectural statement by the authors about their own deployment. The shared-identity design is also described in `blog-anthropic-agent-identity-access-model.md` Claims 3 and 5, but that note is from the same vendor about the same product, so it is not independent corroboration.
+- **Confidence**: emerging (single-vendor statement of its own architecture; consistent with the corpus but not independently verified)
 - **Quote**: "There is no per-user row-level security: what the service account can read, anyone in the channel can ask about."
-- **Our assessment**: Important threat-model statement. The authors' posture: the agent is "a shared read replica of your governed warehouse". Generalizes to any shared-identity agent.
+- **Our assessment**: Important threat-model statement. The authors' posture: the agent is "a shared read replica of your governed warehouse". Generalizes to any shared-identity agent. Note the tension with `blog-fowler-sadalage-chandrasekaran-ai-ready-data.md` Claim 10, which recommends delegated access (agent acts with the invoking user's permissions) over a shared service account. See Cross-References.
 
 ### Claim 7: Scope the service account to governed outputs only (semantic-layer output tables and curated marts), and have the agent decline rather than guess for out-of-boundary questions.
 - **Evidence**: Anthropic's own configuration.
@@ -135,6 +135,11 @@ Permission model (paraphrased list structure from the post):
 - **Corroborates**: `blog-anthropic-selfservice-data-analytics.md` Claim 6 (skills as the accuracy lever) and Claim 11 (knowledge vs. runbook skill types). Claim 14 there (correction harvesting) parallels the 👎/correction telemetry here.
 - **Contradicts**: none found. Nothing materially opposes existing notes, so no contradiction issue was filed.
 - **Extends**: `blog-anthropic-selfservice-data-analytics.md` (same team; moves from Claude Code analyst surface to Slack deployment, adding permission, PII, and telemetry design). `blog-anthropic-claude-tag-context-awareness.md` Claim 8 (proactive judgment stays within configured permissions) gains a concrete data-access example. `blog-anthropic-claude-tag-employee-workflows.md` Claim 3 (deliberately scoped access) is similar in spirit.
+- **Permissions and least privilege (Claims 6-8)**: I searched `source-notes/` for "service account", "least privilege", "shared identity", "row-level security", and "over-privileged". The relevant notes:
+  - `blog-anthropic-agent-identity-access-model.md` Claim 3 (in shared channels there is no correct answer to "whose permissions apply") and Claim 5 (Claude "queries your warehouse under a service account"). These corroborate Claim 6 here. They come from the same vendor and product, so they are not independent evidence. Claim 11 there (start with a baseline profile and extend "one deliberate grant at a time") matches this note's "Permissions first" ordering (Claim 12) and the governed-only scoping in Claim 7.
+  - `blog-fowler-sadalage-chandrasekaran-ai-ready-data.md` Claim 5 restricts agents to the Gold tier and above, with Bronze/Silver kept for humans. That is the same pattern as Claim 7 here (governed outputs only, no raw event streams or staging schemas), and it comes from an independent source. Claim 10 there recommends delegated access (the agent acts with the invoking user's permissions, "not a broad service account") plus least privilege. This is a **tension** with Claim 6 here: this source accepts a shared service account and makes up for it by scoping that account narrowly and treating channel membership as an access grant (Claim 10). I did not file a contradiction issue. The two positions depend on context rather than opposing each other: the Fowler note's own cross-references already treat the difference as user-delegated versus agent-native identity, and `blog-anthropic-agent-identity-access-model.md` Claim 3 argues that per-user delegation has no well-defined answer in multi-user channels. Both sources reject an over-broad shared account.
+  - `blog-anthropic-zero-trust-ai-agents.md` Claim 5 ("least agency" extends least privilege to agents) frames Claims 7-8 here. Claim 12 there (static keys and "shared service-account passwords" are no longer acceptable) concerns credential type rather than identity sharing. This source does not say how its service account authenticates, so the two are neither in agreement nor in conflict.
+  - No corpus note found on column-level, lineage-propagated PII classification (Claim 8). That part is novel.
 - **Novel**: Mounted-repo skill serving with per-conversation re-read; column-lineage PII classification with human-in-the-loop and warehouse-enforced invisibility; channel membership as an access grant; adoption-of-governed-layer as drift metric; "permissions first, skills last" rollout order.
 
 ## Guide Impact
@@ -150,3 +155,4 @@ Permission model (paraphrased list structure from the post):
 - Conversation screenshots are labeled fictional recreations by the source, so claims based on them are graded anecdotal.
 - Triage suggested focusing on permissions, PII, and telemetry; threading and loops are covered briefly.
 - Quotes copied from fetched page text; curly apostrophes preserved where used.
+- Re-verification (2026-12-05, Assayer rework): the page was re-fetched with a full GET and returned content. I checked the quotes for Claims 1, 6, 7, 8, 10, 11, 12, and 14, plus the "shared read replica" fragment, against the live text. All matched. For Claims 1, 10, and 14 the check returned only the matching opening clause of each longer sentence.
