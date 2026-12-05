@@ -606,6 +606,47 @@ findings to the AI reviewer as anchors — this compensates for LLM recall
 gaps and keeps the review focused on security rather than style.
 [source: discussion-hn-autofix-hybrid-review, Claims 1, 3, 8] [stale]
 
+### Pattern: Verify before the PR, then measure the CI escape rate
+
+Paul Stack's objection to agent CI is about where the loop sits, not its speed:
+each fast iteration still means "the agent is still discovering that its change
+doesn't work only after it crosses the PR boundary. The feedback loop is in the
+wrong place regardless of how fast CI runs."
+[source: blog-fowler-fragments-2026-09-01, Claim 8] [settled]
+
+At his company, Swamp, the agent runs linting, tests, compilation, agent code
+review and adversarial review in an isolated local environment before any PR
+opens, and emits an attestation that CI validates rather than re-executes:
+
+```
+Attestation manifest (fields as Stack describes them)
+  commit   the commit hash that was verified
+  config   sha256 of the governing config: review prompts,
+           workflow definitions, CLAUDE.md
+  steps    every step that ran, with its result and duration
+  gate     the overall gate decision
+```
+*Condensed from Stack's post as excerpted by Fowler.* Stack treats it as
+proving config integrity, not that the steps actually executed.
+[source: blog-fowler-fragments-2026-09-01, Claim 9] [settled]
+
+He migrated in shadow: both loops ran on 35 PRs and CI found zero failures the
+local loop had missed. His recommended path: "run both systems, measure escapes,
+investigate every one, and only consider removing duplicated CI execution once
+the escape rate gives you confidence."
+[source: blog-fowler-fragments-2026-09-01, Claim 10] [emerging]
+
+Martin Fowler's rejoinder is that this "was always how Continuous Integration
+works" — pull, build and test locally, then push — and that "Continuous
+Integration is a practice, not just the CI server"; agents just make the local
+step automatable instead of relying on human discipline.
+[source: blog-fowler-fragments-2026-09-01, Claim 11] [settled]
+
+**Rule**: Make the agent run the full CI-equivalent suite before it opens a PR,
+and keep server-side CI running in shadow until the escape rate — failures CI
+catches that the local loop missed — justifies trimming duplicated execution.
+[source: blog-fowler-fragments-2026-09-01, Claims 9, 10] [emerging]
+
 ### The coverage gap
 
 Tests cannot fully answer correctness. You cannot write tests for
@@ -1267,6 +1308,7 @@ blog-cursor-continual-harness-improvement (Claims 1, 2),
 blog-ghaw-agent-of-the-day-2026-08-28 (Claims 5, 6),
 blog-cursor-reward-hacking-benchmarks (Claims 1, 2, 3, 4, 5, 6, 8, 9, 10, 11),
 blog-fowler-boeckeler-tdd-in-the-agent-loop (Claims 1, 3, 6, 9, 10, 11; Source Context),
+blog-fowler-fragments-2026-09-01 (Claims 8, 9, 10, 11),
 blog-fowler-malykhin-archaeologist-copilot (Claims 3, 8),
 blog-jetbrains-caveman-token-savings-test (Claims 1, 2, 3, 6, 7),
 blog-simonwillison-condense-json-1-1 (Claim 10; Concrete Artifacts),
@@ -1288,4 +1330,4 @@ practitioner-supabase-supabase-js,
 practitioner-mikelane-pytest-test-categories,
 practitioner-dadlerj-tin*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-05*

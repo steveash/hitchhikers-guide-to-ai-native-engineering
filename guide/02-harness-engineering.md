@@ -1588,6 +1588,25 @@ specific failure mode you would need to observe to justify the next one. Do
 not pre-build for failure modes you have not seen.
 [source: blog-anthropic-multi-agent-coordination-patterns, Claim 12] [settled]
 
+**Debated: orchestrator-subagent as the default**
+
+Anthropic's commerce-agent blueprint reports the opposite for its domain: "a
+single agent with skills consistently has outperformed both the
+one-prompt-for-everything design and the subagent design on quality." Its stated
+mechanism: "Every handoff to a subagent is a state-lossy operation, which often
+impacts the quality." The post publishes no eval numbers, sample size or task
+breakdown.
+[source: blog-anthropic-commerce-agents-blueprint, Claims 6, 7] [emerging]
+
+**Our take** [editorial]: Both positions are first-party Anthropic guidance and
+neither publishes comparison data. The likely reconciling variable, which neither
+source states, is how tightly context is coupled across turns — one continuous
+multi-intent conversation (a shopping session, a support thread) loses state at
+every handoff, while separable subtasks with clear outputs do not. For
+conversational agents, start with one agent plus skills; for decomposable work,
+orchestrator-subagent remains a reasonable start. Either way, move only on an
+observed failure.
+
 ### Generator-verifier for unattended pipelines
 
 For long-running pipelines where a human cannot review every output — think
@@ -1624,6 +1643,34 @@ context to make coordinated decisions, that boundary generates information
 bottlenecks. Context-needs decomposition asks: what does each agent need to
 know to do its work? Decompose so each agent holds the minimum context it
 actually needs.
+
+### Shared state carried by git breaks when commit cadence changes
+
+A ten-engineer Thoughtworks exercise arrived at pattern 5 (Shared State) by
+accident. The workflow, as reported:
+
+1. Agents wrote plans scoped to numbered spec sections and committed them to the
+   repo; every agent worked from the same numbered spec.
+   [source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 3] [anecdotal]
+2. To catch build failures locally, agents were required to continually commit
+   and rebase from main.
+   [source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 2] [anecdotal]
+3. Plan lines became locks: "One agent would mark a line of the plan as in
+   progress, the other agent would see that and not work on that line," and on
+   completion the waiting agent also received notes on how the line was built.
+   [source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 4] [anecdotal]
+
+The channel failed when CI did: "The frequent commits were overloading our CI
+pipeline. We switched to only push when a more coherent chunk of change was
+complete. This deprived the agents of the continuous flow of updates on
+progress." The author doubts he could reliably prompt agents into the pattern
+again.
+[source: blog-fowler-edwards-alexander-accidental-blackboard, Claims 9, 10] [anecdotal]
+
+**Rule**: If agents coordinate through shared state, put that state in a channel
+independent of source control, so throttling commits to relieve CI does not
+silently cut coordination.
+[source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 10] [anecdotal]
 
 ---
 
@@ -1826,12 +1873,14 @@ blog-thoughtworks-kamelman-token-crisis, Claim 13] [anecdotal]
 
 *Sources for this chapter:
 blog-addyosmani-code-agent-orchestra (Claims 4, 7, 11; Linked Sources 1, 4),
+blog-anthropic-commerce-agents-blueprint (Claims 6, 7),
 blog-anthropic-multi-agent-coordination-patterns (Claims 1-3, 5-7, 12, 13),
 blog-anthropic-warp-self-improving-skills (Claims 2, 3, 5, 7, 9; Concrete Artifacts),
 blog-anthropic-seeing-like-an-agent (Claims 1-5, 7, 12),
 blog-ccunpacked-claude-code-architecture (Claim 14),
 blog-cursor-cloud-agent-lessons (Claims 9, 10),
 blog-fowler-boeckeler-tdd-in-the-agent-loop (Claim 1),
+blog-fowler-edwards-alexander-accidental-blackboard (Claims 2, 3, 4, 9, 10),
 blog-humanlayer-show-me-skill (Claims 1, 2, 4, 5, 6, 8; Concrete Artifacts),
 blog-langchain-harness-memory (Claims 2, 3, 4),
 blog-latentspace-ainews-finance-vertical-aie-nyc (Claims 6, 12, 13),
@@ -1854,4 +1903,4 @@ practitioner-supabase-supabase-js,
 practitioner-dadlerj-tin,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-05*
