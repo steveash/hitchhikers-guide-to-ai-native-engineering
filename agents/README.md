@@ -38,6 +38,7 @@ COMMUNITY ──[sticky-notes issue]──→ SCRIBE ──→ sticky-notes/ ─
 | [Assayer](ASSAYER.md) | Quality gate | PRs with source-note/guide-update/feed-candidate labels | PR approval | Create notes, edit guide |
 | [Smith](SMITH.md) | Report synthesis | source-notes merge (diff-aware) / weekly batch | Guide chapter PRs | Create notes, approve, merge |
 | [Gardener](GARDENER.md) | Staleness patrol + source-cap steward | Weekly | Staleness tags, metadata; reviews chapter-ledger swaps, prunes saturated chapters, moves caps (with ledger entries) | Add new guide content, create notes |
+| [Quartermaster](QUARTERMASTER.md) | Backlog steward | Weekly (Mon) | Duplicate closures, label fixes, mining priority, `needs-human` escalation, weekly report on the `quartermaster-report` issue | Close contradictions or human-commented issues, reopen issues, edit repo files |
 | [Scribe](../.github/workflows/scribe.yml) | Parse sticky-note issues into structured repo files | `issues.labeled` with `sticky-notes` | `sticky-notes/*.md` files, SN-ID assignment | Edit guide chapters, approve notes into the guide |
 
 ### Prospector Outcomes
@@ -87,6 +88,7 @@ pipeline does the rest.
 | `scribe.yml` | Scribe | `issues:[labeled]` with `sticky-notes` | Haiku | Parses the issue into structured `sticky-notes/chNN-*.md` entries. Inline prompt — no agent definition file |
 | `gardener.yml` (garden job) | Gardener | Weekly cron Sun 09:00 UTC + workflow_dispatch | Python (no LLM) | Tags source notes with `last_checked > 90 days` as stale (never overwriting `archived`/`dead-link`); demotes confidence grades in chapters that cite them; opens a `guide-update` PR labeled `gardener` if anything changes |
 | `gardener.yml` (ledger-review job) | Gardener | Same schedule | Opus | Reviews pending SWAP/PRUNE entries in `chapter-ledgers/` (upholds them or reverts them), prunes chapters at or over their cap, and re-evaluates each cap with a justified CAP entry. Opens one `guide-update` PR |
+| `quartermaster.yml` | Quartermaster | Weekly cron Mon 10:00 UTC + workflow_dispatch (dry run by default) | Sonnet (plan only) | `backlog_audit.py` audits the tracker; the agent writes a JSON action plan with read-only `gh`; `apply_backlog_actions.py` applies only the actions that pass its guardrails and posts the weekly report |
 | `daily-scan.yml` (sweep + dashboard steps) | — | Daily 06:00 UTC | Python (no LLM) | `requeue_stuck_intake.py` re-dispatches `source-pipeline.yml` for intake issues whose run failed (spaced, capped, max 3 tries, then `intake-stuck`). `generate_dashboard.py` writes the content metrics and the **Pipeline health** section of `DASHBOARD.md` |
 
 ## Failure modes and self-healing

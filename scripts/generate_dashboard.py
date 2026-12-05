@@ -240,6 +240,7 @@ WORKFLOWS = [
     ("contradiction-resolver.yml", "Contradiction Resolver", 3),
     ("gardener.yml", "Weekly Gardener", 2),
     ("herald-weekly.yml", "Herald weekly changelog", 2),
+    ("quartermaster.yml", "Quartermaster (backlog)", 2),
 ]
 INTAKE = {"new-source", "new-repo", "new-failure", "new-seed", "source-submission", "seed-submission"}
 TRIAGED = {"rejected", "mining-queued", "mining-complete", "feed-candidate", "site-seed-candidate"}
