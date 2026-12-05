@@ -90,6 +90,7 @@ stay in this file with their original ID.
 | C-006 | Context anxiety model version: Opus 4.5 eliminated it vs. Opus 4.5 still had it | 2026-04-20 | resolved | debated |
 | C-007 | Human-attacker prompt-injection success: near-100% (role-confusion study) vs. 0/6,000 (hackmyclaw challenge) | 2026-06-29 | resolved | debated |
 | C-008 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | superseded |
+| C-009 | Default starting model: most intelligent GA model (July) vs. Opus 5.5 at medium (November) | 2026-11-11 | resolved | debated |
 
 ---
 
@@ -431,3 +432,38 @@ The April source's other claims (billing discount, admin policy compliance, user
 Ch02 §Harness Engineering's auto-model-selection surface map should be updated to state that, as of July 2026, three GitHub Copilot auto surfaces (VS Code, Chat, CLI) are confirmed task-aware, evaluating reasoning, code generation complexity, bug diagnosis difficulty, and tool orchestration needs alongside availability/reliability signals. The fourth surface, Cloud Agent (CCA) auto (issue #745), remains system-health/model-performance-based with task-complexity analysis *not confirmed* anywhere in the corpus — the surface map must not list CCA as task-aware. Cite `docs-github-copilot-cli-auto-model-selection-task-based-routing` Claims 1–2 as `[settled]` for current CLI behavior. Retain `docs-github-copilot-cli-auto-model-selection` as `[settled]` historical context only — explicitly dated to April 2026 — for readers who need to reason about the feature's evolution or who may be on an older CLI version; do not cite its "not task-aware" claim as current guidance. Note the model-pool caveat: the July source does not name specific models (unlike April's four-model enumeration), so the guide should not assume the April pool list (GPT-5.4, GPT-5.3-Codex, Sonnet 4.6, Haiku 4.5) is still accurate without checking GitHub's live supported-models documentation.
 
 Ch04 §Model Selection and Cost Management should update CLI auto's cost-management guidance to the AI-credits billing default (10% credit discount vs. direct model cost) from the July source, while flagging the legacy-annual-plan exception (Copilot Pro/Pro+ on existing annual plans remain on premium-request billing with the 10% multiplier discount) as a plan-dependent branch practitioners must check before applying cost formulas. Do not cite the July source's "no quality regression" claim (Claim 9) as verified — it is vendor-asserted with no disclosed methodology, consistent with how the guide should already be treating the equivalent Chat auto "maintaining high quality results" claim (issue #1218).
+
+## C-009: Default starting model: most intelligent GA model (July) vs. Opus 5.5 at medium (November)
+
+- **Filed**: 2026-11-11 by Miner agent (during extraction of issue #4639)
+- **Issue**: #4657
+- **Resolved**: 2026-12-05
+- **Verdict**: debated
+- **Affected guide sections**: Ch01 §Model and effort choice for daily work
+
+### Side A
+- **Source**: [blog-anthropic-choosing-claude-model](source-notes/blog-anthropic-choosing-claude-model.md)
+- **Claim**: "Our default recommendation is to start with the most intelligent generally available model and use effort level to dial in performance and cost." Starting with a smaller model also confounds model failures with setup failures (Claim 2).
+- **Evidence**: First-party Anthropic vendor guidance (claude.com, 2026-07-24) with reasoning but no measured data for the default itself. The mechanism behind it (Claim 7) is graded emerging and its curves are disclosed as illustrative. Claim 5 adds an evals-gated Opus-first branch, and Claim 3 endorses bottom-up starts.
+- **Confidence**: emerging (the issue text said settled; the Assayer found no measured evidence behind the default and a vendor-incentive caveat)
+
+### Side B
+- **Source**: [blog-claude-dev-osmani-which-claude-model-to-build-with](source-notes/blog-claude-dev-osmani-which-claude-model-to-build-with.md)
+- **Claim**: "The quick answer is that you should start most work on Opus 5.5 at its default effort level, medium." Fable 5.2, the most capable GA model (about 2x per token), is reserved for major migrations, architecture, deep research, or when Opus 5.5 at high still falls short.
+- **Evidence**: First-party Anthropic guidance (claude.dev, Addy Osmani, 2026-11-09) backed by Anthropic's own benchmark runs (FrontierCode 2.0, SWE-bench Pro), which are vendor-run and not independent support for the default.
+- **Confidence**: emerging (settled only as a description of what the vendor says)
+
+### Resolution
+Anthropic's guidance on the initial model for a new task differs between the July 2026 general explainer and the November 2026 Opus 5.5 playbook. The July post (Claims 1, 2 and 5) defaults to the most intelligent generally available model and tunes effort. It adds that if evals show Opus clearing the quality bar, Opus may be the better choice. The November post says to start most work on Opus 5.5 at medium effort and escalate to Fable 5.2 for migrations, architecture, deep research, or when Opus at high falls short.
+
+The two are reconcilable. Both defer to the user's own evals, and both reserve the top class for harder work. They differ on the unevaluated default for routine work, and the lineup changed between the posts (Fable 5/Sonnet 5 versus Opus 5.5/Fable 5.2). Side B's escalation path is largely a concrete instance of Side A's Claim 5. Neither side has independent evidence: both rest on vendor reasoning and vendor benchmarks.
+
+Supersession is plausible, because Side B is about 3.5 months newer and written for a newer lineup. It is not demonstrated, because Side B does not retract the July framing and the July principle (effort as the first dial, avoiding model-vs-setup confounds) is not contradicted. The verdict is `debated`. Revisit it as `superseded` if a later Anthropic document restates one default or explicitly replaces the July guidance. It could shift to `accepted-A` if independent cost-per-task data show top-tier at lower effort beating Opus at medium on routine tasks.
+
+### Citation in the guide
+Ch01 §Model and effort choice for daily work should present the choice as a conditional default, not a single rule, in a `**Debated:**` block:
+- Cite `blog-anthropic-choosing-claude-model` Claims 1, 2 and 5 as `[emerging]` for the "start at the top class, tune effort, escalate by evals" principle and the setup-failure confound.
+- Cite `blog-claude-dev-osmani-which-claude-model-to-build-with` Claim 1 as `[emerging]` for the current-lineup concrete default (Opus 5.5 at medium, Fable 5.2 for the hard cases), dated November 2026. Cite its effort-cost deltas as vendor-reported.
+- Do NOT describe the July post as superseded. Do NOT present "most intelligent GA" or "Opus 5.5 at medium" as the single official Anthropic default.
+- State that both are vendor guidance without independent cost-per-task data, and tell readers to confirm with their own evals (Claims 5 and 9 of the July note).
+- Do NOT cite the `settled` grade from either issue text.
