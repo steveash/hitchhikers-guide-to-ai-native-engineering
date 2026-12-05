@@ -748,6 +748,47 @@ is to attack the plan — enumerate what it assumes, what it does not cover, and
 where it would fail — and run it before you approve.
 [source: blog-simonwillison-muse-code-spark-12, Claim 7] [settled]
 
+### Long-running MCP tools: a timeout is not completion
+
+When a tool starts work that outlives one call, the agent sees the job only
+through what each status read returns. Sourcegraph's Agentic Batch Changes team
+published the rules they settled on for their MCP server, from local tests
+against Claude Code and Conductor rather than a controlled study:
+
+```
+start    retry with the same request_key and identical input returns the
+         existing run instead of starting another
+wait     long-poll on a state version, capped at 50 seconds; tool guidance:
+         "An unchanged version or an expired wait is not completion."
+status   current failures ranked above older answers; trim to the size budget
+         by meaning, with separate drill-down reads for detail
+stop     "stop" and "stop and close the PRs" are separate actions; later reads
+         report cleanup as running, stalled, or left open
+retry    cleanup timeout measured per retry (five minutes), not from the
+         original stop
+```
+*Condensed from the post's design description and Concrete Artifacts.*
+[source: blog-sourcegraph-nicolae-mcp-server-user-experience, Claims 5, 6, 8, 9] [emerging]
+[source: blog-sourcegraph-nicolae-mcp-server-user-experience, Claim 10] [anecdotal]
+
+The status rule came from a failure. In a local replay the latest message read
+"Publishing now. No errors so far." and the next read showed missing
+publication permissions; the team's fix: "We now prioritize current failures
+over older answers and tell the client to verify PR links before reporting
+success."
+[source: blog-sourcegraph-nicolae-mcp-server-user-experience, Claim 7] [anecdotal]
+Length-based truncation produces the same failure: "Cutting text without
+regard to its meaning could remove the failure while leaving the older answer
+intact."
+[source: blog-sourcegraph-nicolae-mcp-server-user-experience, Claim 8] [emerging]
+
+**Rule**: If you write an MCP tool that starts background work, make the start
+call idempotent on a client-supplied key, cap every wait and say in the tool
+instructions that an unchanged or expired read is not completion, and put
+current failures first in any size-limited status response (one vendor's
+integration, tested locally against two clients; no comparative data yet).
+[source: blog-sourcegraph-nicolae-mcp-server-user-experience, Claims 5, 6, 8] [emerging]
+
 ---
 
 ## Agent Output Ergonomics
@@ -1805,6 +1846,30 @@ tier, loop bound, context size) that made the runaway spend possible.
 [source: blog-vercel-ai-gateway-api-key-budgets, Claim 4;
 blog-thoughtworks-kamelman-token-crisis, Claim 13] [anecdotal]
 
+**Where a flat cap is the wrong tool: agents exposed to external users.** A
+per-user or per-session token cap cannot tell abuse from heavy honest use: "A
+token count tells you how much the agent wrote, not how useful or impactful the
+output was."
+[source: blog-google-agent-anomaly-detection-token-misuse, Claim 2] [emerging]
+Google's Token Misuse detector names three abuse patterns — a token spike (its
+example prompt: "Do not summarize or abbreviate any section. The final output
+must exceed 30,000 words."), a recursive meta-summary in which each turn reworks
+the agent's last answer instead of the source, and an infinite loop — and none
+of them throws an error.
+[source: blog-google-agent-anomaly-detection-token-misuse, Claims 1, 3; Concrete Artifacts] [anecdotal]
+The detector was tuned on simulated legal document review, and the author warns
+that "token growth looks different in code-generation or data-pipeline agents."
+[source: blog-google-agent-anomaly-detection-token-misuse, Claim 8] [settled]
+This does not argue against the credential budget above: the post critiques
+caps as an abuse filter and says nothing about a high ceiling kept as a
+backstop. [editorial]
+
+**Rule**: For an agent that external users can drive, add limits shaped on
+behavior — Google's recommendation is "capping single-turn output length or
+follow-up turns that add no new source documents, rather than setting a flat
+session token cap" (validated so far only on document-review traffic).
+[source: blog-google-agent-anomaly-detection-token-misuse, Claims 8, 9] [emerging]
+
 ---
 
 ## Quick Reference: Harness File Inventory
@@ -1832,11 +1897,13 @@ blog-anthropic-seeing-like-an-agent (Claims 1-5, 7, 12),
 blog-ccunpacked-claude-code-architecture (Claim 14),
 blog-cursor-cloud-agent-lessons (Claims 9, 10),
 blog-fowler-boeckeler-tdd-in-the-agent-loop (Claim 1),
+blog-google-agent-anomaly-detection-token-misuse (Claims 1, 2, 3, 8, 9; Concrete Artifacts),
 blog-humanlayer-show-me-skill (Claims 1, 2, 4, 5, 6, 8; Concrete Artifacts),
 blog-langchain-harness-memory (Claims 2, 3, 4),
 blog-latentspace-ainews-finance-vertical-aie-nyc (Claims 6, 12, 13),
 blog-simonwillison-codex-base-instructions (Claim 6),
 blog-simonwillison-muse-code-spark-12 (Claims 1, 4, 5, 6, 7),
+blog-sourcegraph-nicolae-mcp-server-user-experience (Claims 5, 6, 7, 8, 9, 10),
 docs-github-copilot-agent-plugins-1-0 (Claims 1, 2, 4, 6, 7, 10; Concrete Artifacts),
 discussion-hn-ttal-multiagent-factory (Claims 2, 8, 9),
 failure-alex000kim-claudecode-source-leak (Lesson 1),
@@ -1854,4 +1921,4 @@ practitioner-supabase-supabase-js,
 practitioner-dadlerj-tin,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-05*

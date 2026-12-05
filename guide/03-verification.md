@@ -382,6 +382,56 @@ agent discover this by reading the code? If yes, delete it from AGENTS.md.
 Keep only what requires human knowledge.
 [source: blog-addyosmani-code-agent-orchestra, Linked Source 1 (AGENTS.md post)] [stale]
 
+### Gate lifecycle: when a human gate has finished its work
+
+A human gate is a capacity-bound control. "A reviewer who checks 10 outputs a
+day can read closely and push back. A reviewer facing 100,000 approves whatever
+arrives."
+[source: blog-thoughtworks-kumar-govindarasu-sonawane-human-in-the-loop-not-enough, Claim 1] [emerging]
+Teams that treat review only as a safety control get no signal for when a gate
+has done its job, so gates either stay forever or get cut on instinct: "That
+view offers no way to tell when a review step has finished its work."
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Claim 7] [anecdotal]
+
+Thoughtworks' John Elliott proposes a four-step lifecycle that treats each gate
+as a way to turn expert judgment into written rules:
+
+```
+1. Place a checkpoint wherever you cannot yet state the rule.
+2. Log every decision with its reason.
+3. Convert repeated reasons into instructions, then rerun.
+4. Retire the checkpoint when your decision becomes predictable.
+Exception: gates for irreversible / non-delegable calls never retire.
+```
+*Step headings verbatim from the article.*
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Concrete Artifacts] [anecdotal]
+
+The reason is what you are collecting: "The one line matters more than the
+decision. Without it you have a record of outcomes and nothing to codify."
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Claim 2] [anecdotal]
+The exit criterion is fixed before the gate starts: "Set a threshold for the
+override rate and a number of runs in advance. When a gate stays under the
+threshold for that many runs, it has given up what it had. Remove it."
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Claim 5] [anecdotal]
+Two guards keep retirement from becoming erosion. Calls "that are irreversible,
+or that carry consequences the author wouldn’t delegate to a junior colleague,
+keep a human in place regardless of the override rate."
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Claim 6] [emerging]
+And retirement is reversible: "After a model change, reopen the retired gates
+for a few runs."
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Claim 13] [emerging]
+
+The evidence is thin. The article gives no thresholds or run counts, and its
+only case is the author's own research skill, where five day-one overrides
+became written rules and the pauses came out over the following months.
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Claim 15] [anecdotal]
+
+**Rule**: Give each human review gate a one-line reason log and a retirement
+criterion set in advance (an override-rate threshold held over N runs). Exempt
+irreversible calls from retirement, and reopen retired gates for a few runs
+after every model change.
+[source: blog-thoughtworks-elliott-judgment-checkpoints, Claims 2, 5, 6, 13] [anecdotal]
+
 ---
 
 ## Kill Criteria: When to Stop the Agent
@@ -975,6 +1025,23 @@ or treat every user-submitted field as untrusted and apply explicit format
 gates.
 [source: docs-ghaw-chatops, Claim 7] [settled]
 
+The trigger matters as much as the payload. Since December 2, 2026, GitHub
+Actions blocks `pull_request_target` workflows by default in affected public
+repositories unless an event policy explicitly allows them, because that event
+runs with the base repository's secrets: "Running untrusted code from a fork in
+that context can expose secrets or compromise your build pipeline." Private and
+internal repositories are unaffected.
+[source: docs-github-changelog-pull-request-target-enforcement, Claims 1, 2, 3] [settled]
+For an agent workflow, the untrusted code includes the fork PR's body and diff
+the agent reads while holding a token. [editorial]
+
+**Rule**: Run agent workflows that react to fork PRs on public repos under
+`pull_request`. If one genuinely needs `pull_request_target`, allow it with an
+event policy scoped to that workflow file, and "Only allow the event after
+confirming your workflow won't execute untrusted pull request code with access
+to secrets or a privileged token."
+[source: docs-github-changelog-pull-request-target-enforcement, Claims 4, 5] [settled]
+
 ### Secrets in agent memory stores
 
 Prompt injection is the input-side risk for an automated workflow; the
@@ -1272,10 +1339,13 @@ blog-jetbrains-caveman-token-savings-test (Claims 1, 2, 3, 6, 7),
 blog-simonwillison-condense-json-1-1 (Claim 10; Concrete Artifacts),
 blog-simonwillison-gruhn-meat-proxy (Claims 2, 4, 5),
 blog-thebatch-gpt55-hallucination-kimi-k26 (Claim 3),
+blog-thoughtworks-elliott-judgment-checkpoints (Claims 2, 5, 6, 7, 13, 15; Concrete Artifacts),
+blog-thoughtworks-kumar-govindarasu-sonawane-human-in-the-loop-not-enough (Claim 1),
 discussion-hn-airun-executable-markdown (Claim 7),
 discussion-hn-autofix-hybrid-review (Claims 1, 2, 3, 8),
 docs-ghaw-chatops (Claims 5, 6, 7),
 docs-ghaw-memory-ops (Claim 11),
+docs-github-changelog-pull-request-target-enforcement (Claims 1, 2, 3, 4, 5),
 failure-alex000kim-claudecode-source-leak (Lesson 4),
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
@@ -1288,4 +1358,4 @@ practitioner-supabase-supabase-js,
 practitioner-mikelane-pytest-test-categories,
 practitioner-dadlerj-tin*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-05*

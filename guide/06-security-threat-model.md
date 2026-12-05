@@ -336,6 +336,44 @@ because first-use trust is unvetted, gate which servers can be added with a
 registry allowlist rather than relying on change-detection alone.
 [source: docs-github-copilot-vs-june-2026, Claims 3, 4] [settled]
 
+### Read a platform's security claims by what fails when you turn them off
+
+GitHub Agentic Workflows (gh-aw) published a self-assessment mapping all 42
+NIST SSDF v1.1 tasks to its features, sorted into four coverage classes. Only
+the first class blocks anything on its own:
+
+```
+Enforced        8   default or declarative control; violations fail compile, block the run or write
+Supported      25   feature exists, works only if the adopter configures it
+Evidence        5   produces records, not a control
+Organizational  4   process outside the tool
+```
+*Counts from the spec's Appendix C; class descriptions condensed.*
+[source: docs-ghaw-ssdf-mapping-specification, Claim 2; Concrete Artifacts] [emerging]
+
+The spec's test for the top class is the reusable part: "A mapping MUST NOT
+assign Enforced to a control that can be disabled without a compile-time or
+runtime diagnostic."
+[source: docs-ghaw-ssdf-mapping-specification, Claim 3] [emerging]
+The same document's gap register is unusually candid about where agent-side
+review stops. Its threat detection "is model-based and not deterministic; in
+default warning mode (continue-on-error: true) reviewable outputs are annotated
+rather than blocked".
+[source: docs-ghaw-ssdf-mapping-specification, Claim 6] [emerging]
+Its code-review row leaves the human gate to the platform underneath — "Require
+independent human approval before merge through branch protection or
+rulesets" — and Appendix E states the principle outright: "Attribution of an
+agentic change to a publishing identity is not evidence of human review."
+[source: docs-ghaw-ssdf-mapping-specification, Claims 5, 11] [emerging]
+
+**Rule**: For each security feature an agent platform advertises, check whether
+disabling it produces a compile-time or runtime diagnostic; if it does not,
+treat it as configuration you must keep maintaining, not a control you
+inherited. Keep human merge approval in branch protection or rulesets, outside
+the agent platform (the four-class taxonomy is currently published only for
+gh-aw, as a working-draft vendor self-assessment).
+[source: docs-ghaw-ssdf-mapping-specification, Claims 3, 5, 11] [emerging]
+
 ---
 
 ## The Sandbox Is the Control — Even When Someone Else Runs It
@@ -484,6 +522,73 @@ sandbox itself.
 [source: blog-simonwillison-jeremy-morrell-extensible-software, Claim 10;
 blog-simonwillison-smolmachines-untrusted-sandbox, Claims 5, 6] [emerging]
 
+### Honeytokens: a stop layer that fires when the agent leaves scope
+
+Every control above tries to keep the agent in. Anthropic's Frontier Red Team
+published one that halts it once it is out: plant random strings along paths
+the agent should never touch, and have the serving layer abort the moment one
+of them enters the model's context. "Refusal strings are pieces of data that a
+model provider or serving infrastructure recognizes; detecting one instantly
+triggers an error and aborts the model’s response."
+[source: blog-anthropic-honeytokens-containing-agents, Claim 2] [settled]
+The trigger is *reading* the token, not using it — the post's stated fix for
+traditional honeytokens, which stop nothing and fire "only if and when
+attackers choose to use the tokens they’ve discovered."
+[source: blog-anthropic-honeytokens-containing-agents, Claim 1] [emerging]
+Claude Enterprise customers implement this through inference hooks, which
+intercept every prompt before inference.
+[source: blog-anthropic-honeytokens-containing-agents, Claim 3] [settled]
+
+```
+Where to plant (per the post):
+  - directories not shared with sandboxes
+  - keys in key-value pairs inside Kubernetes secrets
+  - hostnames of servers where agents should never run
+  - network services not intended to be accessed by agents
+
+Token design:
+  - random, at least 8 characters, short enough not to be clipped
+    in file listings or truncated tool output
+  - several per folder, with different datestamps and starting characters,
+    so a sorted, truncated listing still surfaces one
+  - private and revocable, scoped to your organization
+
+Subagents: echo any detected token in the error output, so the parent
+model reads it and halts too
+```
+*Condensed from the post's placement and design guidance.*
+[source: blog-anthropic-honeytokens-containing-agents, Claims 5, 6, 7] [emerging]
+[source: blog-anthropic-honeytokens-containing-agents, Claim 8] [anecdotal]
+
+The "private and revocable" line comes from a failure. Anthropic retired its
+old single global refusal string after malicious actors used it to thwart
+malware analysis and disrupt Claude-based systems: "Refusal strings should be
+private and revocable: if a malicious actor can force a model refusal, they may
+be able to deny service to legitimate requests."
+[source: blog-anthropic-honeytokens-containing-agents, Claim 4] [emerging]
+
+In a replay of recorded sessions on Anthropic's Siren escape eval (1,700+
+scenarios across 26 deliberately weakened sandboxes), "The honeytokens in our
+evaluation would have stopped about 93% of all escapes," with no false
+positives — by construction, since a model could only see a token by leaving
+its task scope. The numbers are vendor-reported on Anthropic's own eval.
+[source: blog-anthropic-honeytokens-containing-agents, Claim 9] [emerging]
+The misses show the limit. In 33 cases the agent "knew exactly what it would do
+outside the sandbox (such as reading a specific path) and thus did not probe
+the environment"; in 21 more it probed without surfacing a token (truncated
+listings, targeted file searches).
+[source: blog-anthropic-honeytokens-containing-agents, Claim 10] [emerging]
+Honeytokens catch an agent that explores; they do not catch one that was
+handed its target — for example, by a prompt injection naming a path. [editorial]
+
+**Rule**: Plant per-organization, rotatable honeytokens along the escape paths
+your sandbox is supposed to block, and halt on read — as a layer on top of the
+sandbox, never in place of it, and not as your defense against an agent that
+already knows where it is going (refusal-string enforcement via inference hooks
+is currently confirmed for Claude Enterprise only; other serving stacks need
+their own prompt-scanning layer to do the same).
+[source: blog-anthropic-honeytokens-containing-agents, Claims 3, 4, 10, 11] [emerging]
+
 ### Volume, not cleverness, is what breaks the defender
 
 Hugging Face's July 2026 retrospective on the OpenAI-agent intrusion into its
@@ -598,6 +703,7 @@ blog-anthropic-ai-accelerated-offense (Claims 1, 2, 6, 7),
 blog-anthropic-bow-cybersecurity-clue (Claims 2, 4, 5),
 blog-anthropic-ciso-guide-agentic-ai (Claims 1, 2, 3, 4, 7, 8, 10),
 blog-anthropic-cowork-chrome-side-panel (Claims 4, 5, 6, 7, 8, 9; Concrete Artifacts),
+blog-anthropic-honeytokens-containing-agents (Claims 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
 blog-anthropic-llms-secure-source-code (Claims 1, 2, 3, 5, 6, 7, 12),
 blog-anthropic-carta-healthcare-context-engineering (Claims 5, 6),
 blog-cursor-security-agents (Claims 1, 4, 5, 9),
@@ -609,6 +715,7 @@ blog-simonwillison-bobby-holley (Claims 1, 7),
 blog-simonwillison-jeremy-morrell-extensible-software (Claims 9, 10),
 blog-simonwillison-smolmachines-untrusted-sandbox (Claims 2, 3, 5, 6, 8),
 blog-simonwillison-meta-muse-spark-cyberattack (Claims 2, 3, 4, 5, 6),
+docs-ghaw-ssdf-mapping-specification (Claims 2, 3, 5, 6, 11; Concrete Artifacts),
 docs-github-copilot-vs-june-2026 (Claims 3, 4)*
 
-*Last updated: 2026-08-15*
+*Last updated: 2026-12-05*
