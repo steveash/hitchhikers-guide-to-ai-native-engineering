@@ -30,7 +30,7 @@ jobs:
     if: github.event.label.name == 'sticky-notes'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Write issue body to file
         env:

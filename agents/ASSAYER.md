@@ -147,6 +147,23 @@ Flag any text that matches the editorial constitution's anti-patterns:
   cliché; a clever metaphor reused across chapters like "load-bearing"). See the
   "AI tells" anti-pattern in the editorial constitution.
 
+### Source Cap and Ledger Check
+
+The workflow runs `scripts/check_chapter_source_cap.py --gate` and gives you
+its report. A FAIL there is a deterministic REQUEST CHANGES: the workflow
+enforces it even if you approve, so say what must change. Beyond the
+mechanical gate, judge the substance of every new chapter-ledger entry
+(`chapter-ledgers/*.md`):
+- **SWAP and PRUNE entries.** Was the removed citation really the weaker one?
+  Does the claim it supported still stand without it, with its other
+  citations or reworded? Flag a swap that drops a `[settled]` or
+  first-party source for a weaker one.
+- **CAP entries.** Is the `Why` specific to this chapter's evidence, rather
+  than "we needed room"? Does `Prior decisions consulted` actually engage
+  with earlier ledger entries? A raise that a swap could have avoided, or
+  one that reverses a recent decision without new evidence, is REQUEST
+  CHANGES.
+
 ### Staleness Check
 
 - Are all cited source notes still current (not tagged `[stale]`)?

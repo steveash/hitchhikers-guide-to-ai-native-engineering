@@ -97,7 +97,7 @@ jobs:
             echo "Mode: rework (incremental fix)"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ steps.pr.outputs.head_ref }}
           fetch-depth: 0
@@ -226,6 +226,9 @@ jobs:
              scope, do not refactor, do not "improve" things they didn't
              mention.
           4. Do NOT edit source-notes/, agents/, scripts/, or .github/.
+             You may APPEND SWAP / PRUNE / CAP entries to chapter-ledgers/
+             (agents/SMITH.md → "Source cap and the chapter ledger"); never
+             edit existing entries. Check with: python3 scripts/check_chapter_source_cap.py --gate origin/main
 
           ## Sticky note extraction
 
@@ -246,7 +249,7 @@ jobs:
           ## Commit and push
 
           After all changes (guide fixes + any new sticky notes):
-            git add guide/ sticky-notes/
+            git add guide/ sticky-notes/ chapter-ledgers/
             if git diff --staged --quiet; then
               echo "No changes needed."
               exit 0
@@ -301,10 +304,13 @@ jobs:
              following SMITH.md rules, sticky notes, and reviewer
              feedback.
           8. Do NOT edit source-notes/, agents/, scripts/, or .github/.
+             You may APPEND SWAP / PRUNE / CAP entries to chapter-ledgers/
+             (agents/SMITH.md → "Source cap and the chapter ledger"); never
+             edit existing entries. Check with: python3 scripts/check_chapter_source_cap.py --gate origin/main
 
           ## Commit and push
 
-            git add guide/ sticky-notes/
+            git add guide/ sticky-notes/ chapter-ledgers/
             if git diff --staged --quiet; then
               echo "No changes needed after rebase."
               exit 0

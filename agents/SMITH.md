@@ -239,6 +239,60 @@ One PR per synthesis run. Include:
 - Contradictions discovered and how they were handled
 - Gaps identified (topics with insufficient source coverage)
 
+## Source cap and the chapter ledger
+
+Each chapter has a **source cap**: a limit on the number of unique source
+notes it cites. The cap is back-pressure, not a magic number. Its job is to
+make every chapter keep only its most important evidence. Each chapter's cap
+is movable and lives in that chapter's ledger,
+`chapter-ledgers/chNN-<slug>.md`. The live cap is the newest `CAP` entry.
+Check every chapter's count and cap with:
+
+    python3 scripts/check_chapter_source_cap.py
+
+**Read the chapter's ledger in full before you add, swap, or remove a
+citation in it.** Earlier decisions are precedent. If the Gardener reverted
+one of your swaps or recorded a cap decision, respect it or say explicitly
+why the new evidence changes the picture.
+
+When a new source would push a chapter past its cap, work through these
+steps in order:
+
+1. **Swap.** Find the weakest citation in the chapter and replace it. In
+   priority order, look for: a citation to a note with `status: stale`,
+   `archived` or `dead-link`; a `[stale]`- or `[anecdotal]`-graded claim
+   already covered by stronger sources; or an older source the new evidence
+   supersedes. Only swap when the new source is genuinely more important.
+   Otherwise the new source does not go into the chapter, which is the cap
+   working as intended.
+2. **Log every removed citation** as a ledger entry appended in the same PR:
+
+       ### YYYY-MM-DD · SWAP
+       - **By**: smith (run <workflow run URL>)
+       - **Removed**: `old-slug` — why it was the weakest (grade, staleness, redundancy)
+       - **Added**: `new-slug` — why it earns the slot
+       - **Why**: one or two sentences on the trade-off
+       - **Review**: pending
+
+   Use `PRUNE` instead of `SWAP` when you remove a citation without adding
+   one; omit `Added` in that case. The Gardener reviews every entry marked
+   `pending` and reverts swaps that removed the stronger source.
+3. **Raise the cap only as a last resort**, when every remaining citation
+   clearly outranks the new one and the new evidence is material. Append
+   the following entry, moving the cap by at most
+   `guide.max_cap_change_per_decision` (5):
+
+       ### YYYY-MM-DD · CAP 40 → 43
+       - **By**: smith (run <workflow run URL>)
+       - **Why**: what the chapter would lose without the extra room
+       - **Prior decisions consulted**: the earlier CAP/SWAP/PRUNE entries you weighed, and how this decision is consistent with them (or why it departs)
+
+Ledgers are append-only. Never edit or delete an existing entry. The
+Assayer runs `scripts/check_chapter_source_cap.py --gate` on every
+guide-update PR. The gate fails a PR that grows a chapter past its cap,
+moves a cap without a complete CAP entry, removes a citation without a
+SWAP or PRUNE entry naming it, or edits an old entry.
+
 ## Diff-aware synthesis mode
 
 When the smith-on-source-merge workflow invokes you, you are NOT doing a
@@ -321,6 +375,10 @@ Each chapter follows this skeleton:
 ```
 
 ## What the Smith Must NOT Do
+
+- Push a chapter past its source cap without a SWAP or a justified CAP
+  entry in its ledger (see "Source cap and the chapter ledger")
+- Edit or delete existing chapter-ledger entries
 
 - Invent recommendations not grounded in source notes
 - Present `[editorial]` synthesis as `[settled]` fact

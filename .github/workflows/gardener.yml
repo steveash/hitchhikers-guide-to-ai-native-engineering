@@ -24,9 +24,9 @@ jobs:
   garden:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -72,3 +72,148 @@ jobs:
             source-notes
             guide
             sticky-notes
+
+  # -------------------------------------------------------------------------
+  # Ledger review + source-cap management (Claude). See agents/GARDENER.md →
+  # "Source cap and the chapter ledger". Independent of the deterministic
+  # staleness sweep above; opens its own guide-update PR, which the Assayer
+  # gates with scripts/check_chapter_source_cap.py --gate.
+  # -------------------------------------------------------------------------
+  ledger-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write          # dispatch the Assayer for the PR it opens
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Skip if a ledger-review PR is still open
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OPEN=$(gh pr list --repo "${{ github.repository }}" --state open --limit 100 \
+            --json headRefName --jq '[.[] | select(.headRefName | startswith("gardener/ledger-review-"))] | length')
+          if [ "$OPEN" -gt 0 ]; then
+            echo "A ledger-review PR is still open; skipping this week."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+          python3 scripts/check_chapter_source_cap.py || true
+
+      - name: Install Claude Code CLI
+        if: steps.guard.outputs.skip != 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Configure git
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          PROJECT_PAT: ${{ secrets.PROJECT_PAT }}
+        run: |
+          git config user.name  "hitchhiker-gardener[bot]"
+          git config user.email "hitchhiker-gardener@users.noreply.github.com"
+          if [ -n "$PROJECT_PAT" ]; then
+            git remote set-url origin \
+              "https://x-access-token:${PROJECT_PAT}@github.com/${{ github.repository }}.git"
+          fi
+
+      - name: Run Gardener ledger review
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ secrets.PROJECT_PAT }}
+        run: |
+          cat > /tmp/gardener-prompt.txt <<'PROMPT_EOF'
+          You are the Gardener agent for the hitchhiker-guide repo. Read
+          `agents/GARDENER.md` → "Source cap and the chapter ledger" first;
+          it is your protocol for this run. Entry formats are in
+          `agents/SMITH.md` → "Source cap and the chapter ledger".
+
+          ## Inputs
+
+          - `python3 scripts/check_chapter_source_cap.py --json`: each
+            chapter's source count, cap, and number of pending reviews.
+          - `chapter-ledgers/chNN-<slug>.md`: one ledger per chapter. READ
+            THE WHOLE LEDGER of any chapter before deciding anything about it.
+          - `guide/NN-<slug>.md`: the chapters.
+          - `source-notes/<slug>.md`: frontmatter `status` / `last_checked`
+            and each note's claims, to judge citation strength.
+
+          ## Your task (in this order)
+
+          1. Review every ledger entry whose line is `- **Review**: pending`.
+             Uphold or revert it exactly as GARDENER.md describes. A revert
+             restores the removed citation in the chapter.
+          2. Prune any chapter at or over its cap, logging each removal as
+             a PRUNE entry. At most 8 removals per chapter per run. When you
+             remove a citation, adjust the surrounding sentence only as much
+             as needed for it to stay accurate (drop the claim if nothing
+             else supports it). Never remove a chapter's only citation for
+             a claim without removing or softening the claim.
+          3. Re-evaluate each chapter's cap. Move it (≤ 5 per decision) only
+             when the evidence clearly favors it, with a CAP entry whose
+             `Prior decisions consulted` engages with the earlier entries.
+             Leaving the cap unchanged is the default.
+
+          Use this run's URL in every `By` field:
+          ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          ## Check, then open ONE PR (or none)
+
+              python3 scripts/check_chapter_source_cap.py --gate origin/main
+
+          must PASS before you commit. If you changed nothing, exit without
+          a PR. Otherwise:
+
+              git checkout -b gardener/ledger-review-${{ github.run_id }}
+              git add guide/ chapter-ledgers/
+              git commit -m "chore(gardener): ledger review, pruning, and cap review"
+              git push -u origin gardener/ledger-review-${{ github.run_id }}
+
+          Write the PR body to /tmp/pr-body.md: per chapter, the swaps you
+          upheld or reverted, the citations you pruned, and any cap changes,
+          each with a one-line reason. Then:
+
+              gh pr create --repo ${{ github.repository }} --base main \
+                --head gardener/ledger-review-${{ github.run_id }} \
+                --title "[gardener] Ledger review, pruning, and cap review" \
+                --body-file /tmp/pr-body.md --label guide-update --label gardener
+
+          ## Constraints
+
+          - Edit ONLY `guide/NN-*.md` (citation removals/restorations and
+            the minimal rewording they require) and `chapter-ledgers/`.
+          - Ledgers are append-only; the sole permitted edit to an existing
+            entry is its `- **Review**:` line.
+          - Do NOT add new sources, new claims, or new prose.
+          - Do NOT merge your own PR.
+          PROMPT_EOF
+
+          claude -p "$(cat /tmp/gardener-prompt.txt)" \
+            --model opus \
+            --append-system-prompt "$(cat agents/GARDENER.md)" \
+            --max-turns 60 \
+            --output-format stream-json --verbose \
+            --allowedTools "Bash(*)" "Read" "Write" "Edit" "Glob" "Grep"
+
+      - name: Dispatch Assayer for the ledger-review PR
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_PAT }}
+        run: |
+          PR_NUM=$(gh pr list --repo "${{ github.repository }}" \
+            --head "gardener/ledger-review-${{ github.run_id }}" --state open \
+            --json number --jq '.[0].number // empty')
+          if [ -z "$PR_NUM" ]; then
+            echo "Gardener made no ledger/cap changes this run."
+            exit 0
+          fi
+          gh workflow run assayer.yml --repo "${{ github.repository }}" --field pr_number="$PR_NUM"

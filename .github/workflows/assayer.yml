@@ -118,7 +118,7 @@ jobs:
     if: needs.prepare.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ needs.prepare.outputs.head_sha }}
@@ -128,6 +128,30 @@ jobs:
           git fetch origin "${{ needs.prepare.outputs.base_ref }}"
           git diff "origin/${{ needs.prepare.outputs.base_ref }}...HEAD" > /tmp/pr.diff
           echo "Diff size: $(wc -l < /tmp/pr.diff) lines"
+
+      - name: Source-cap gate (guide-update PRs)
+        # Deterministic soft gate on per-chapter source caps and the
+        # chapter ledgers (see scripts/check_chapter_source_cap.py). Runs the
+        # BASE branch's copy of the script so a PR can't loosen its own gate.
+        id: capgate
+        if: contains(fromJSON(needs.prepare.outputs.labels), 'guide-update')
+        run: |
+          BASE="origin/${{ needs.prepare.outputs.base_ref }}"
+          if git show "$BASE:scripts/check_chapter_source_cap.py" > /tmp/capgate.py 2>/dev/null; then
+            GATE="/tmp/capgate.py"
+          else
+            GATE="scripts/check_chapter_source_cap.py"
+          fi
+          set +e
+          HITCHHIKER_REPO_ROOT="$PWD" python3 "$GATE" --gate "$BASE" --markdown /tmp/cap-report.md
+          RC=$?
+          set -e
+          if [ "$RC" -eq 1 ]; then
+            echo "failed=true" >> "$GITHUB_OUTPUT"
+          else
+            [ "$RC" -ne 0 ] && echo "::warning::source-cap gate errored (rc=$RC); not blocking"
+            echo "failed=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Load Assayer role into APPEND_SYSTEM_PROMPT
         # Cache the ~600-line role definition in the system-prompt prefix
@@ -151,6 +175,11 @@ jobs:
 
             The pull request diff is at /tmp/pr.diff. The PR labels are:
             ${{ needs.prepare.outputs.labels }}
+
+            For guide-update PRs, the deterministic source-cap gate report
+            is at /tmp/cap-report.md. Read it and apply "Source Cap and
+            Ledger Check" from agents/ASSAYER.md, including a substantive
+            review of any new entries under chapter-ledgers/.
 
             Pick the review standards that apply:
             - source-note label        → "Review Standards for Source Note PRs"
@@ -211,6 +240,18 @@ jobs:
               echo ""
               echo "The Assayer agent failed to produce a review. Check the workflow logs."
             } > /tmp/assayer-review.md
+          fi
+
+          # The source-cap gate is deterministic: if it failed, the PR
+          # cannot be approved no matter what the model concluded.
+          if [ "${{ steps.capgate.outputs.failed }}" = "true" ]; then
+            sed -i -E 's/^\*\*Verdict\*\*:[[:space:]]*APPROVE.*$/**Verdict**: REQUEST CHANGES/' /tmp/assayer-review.md
+            {
+              echo ""
+              cat /tmp/cap-report.md
+              echo ""
+              echo "_The source-cap gate failed, so this PR cannot merge until the items above are fixed. See agents/SMITH.md → \"Source cap and the chapter ledger\"._"
+            } >> /tmp/assayer-review.md
           fi
 
           # Append a command cheatsheet on non-approve verdicts so the
@@ -384,6 +425,21 @@ jobs:
       # Rework must be the LAST step. It pushes a fix commit and then
       # explicitly dispatches Assayer for the next round (push synchronize
       # events are rate-limited and unreliable; see workflow header).
+      - name: Flag failed contradiction-resolution PR for a human
+        # The Smith can't rework CONTRADICTIONS.md entries, so a flagged
+        # resolution PR needs a person. Labeling it lets the contradiction
+        # drain (contradiction-resolver.yml) stop treating it as in-flight.
+        if: |
+          failure() &&
+          startsWith(needs.prepare.outputs.head_ref, 'assayer/contradiction-')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ needs.prepare.outputs.pr_number }}
+        run: |
+          gh label create needs-human --repo "${{ github.repository }}" --color d93f0b \
+            --description "Automation can't fix this; a maintainer needs to look" 2>/dev/null || true
+          gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --add-label needs-human || true
+
       - name: Smith rework or auto-close (guide-update)
         # No human exception queue: the Smith gets up to MAX_REWORK rounds to fix
         # a flagged guide PR (each round sees the Assayer review and re-gates). On
@@ -425,8 +481,20 @@ jobs:
           echo "guide-update PR #$PR_NUMBER verdict=$VERDICT prior_rework_rounds=$ATTEMPTS"
 
           close_stuck() {
+            # Smith batch PRs are labeled synthesis-dropped so the next
+            # Smith run retries their source notes once (see
+            # smith-on-source-merge.yml). Without this, closing the PR
+            # silently lost those notes — the baseline had already moved.
+            if [[ "$PR_HEAD_REF" == smith/source-merge-* ]]; then
+              gh label create synthesis-dropped --repo "${{ github.repository }}" --color fbca04 \
+                --description "Smith PR auto-closed; its notes are retried on the next Smith run" 2>/dev/null || true
+              gh pr edit "$PR_NUMBER" --repo "${{ github.repository }}" --add-label synthesis-dropped || true
+              NEXT="Its source notes will be retried once on the next Smith run (label \`synthesis-dropped\`)."
+            else
+              NEXT="The changes can be re-proposed by the agent that opened this PR on its next run."
+            fi
             gh pr close "$PR_NUMBER" --repo "${{ github.repository }}" --delete-branch \
-              --comment "🛑 **Auto-closed by the Assayer gate** — $1. This guide synthesis could not reach the quality bar automatically. No action needed: the affected chapter(s) will be re-synthesized on a future Smith run when their source notes next change." || true
+              --comment "🛑 **Auto-closed by the Assayer gate** — $1. This guide change could not reach the quality bar automatically. $NEXT" || true
           }
 
           # Hard reject, or out of auto-rework rounds -> close. No human queue.
@@ -473,10 +541,16 @@ jobs:
           2. Read the files the Assayer flagged and fix ONLY what was flagged.
           3. Do NOT expand scope beyond the Assayer's feedback.
           4. Do NOT edit source-notes/, agents/, scripts/, or .github/.
+             You MAY append entries to chapter-ledgers/ (SWAP / PRUNE /
+             CAP, per agents/SMITH.md → "Source cap and the chapter
+             ledger") but never edit existing entries. If the review
+             includes a failed "Source-cap gate", fix every item it lists
+             and re-run `python3 scripts/check_chapter_source_cap.py
+             --gate origin/main` before pushing.
           5. Commit and push your fixes to the current branch.
 
           After fixing:
-            git add guide/ sticky-notes/
+            git add guide/ sticky-notes/ chapter-ledgers/
             git commit -m "smith: address assayer feedback"
             git push
           REWORK_EOF

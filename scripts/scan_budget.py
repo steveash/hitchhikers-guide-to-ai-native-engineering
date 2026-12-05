@@ -41,6 +41,7 @@ scanners so `import scan_budget` works without any sys.path gymnastics.
 
 import json
 import os
+import time
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -139,6 +140,26 @@ def record_filed(n: int = 1) -> None:
     # Keep daily_cap fresh so the JSON record is self-describing.
     state["daily_cap"] = get_daily_cap()
     _save_state(state)
+    _pace()
+
+
+def _pace() -> None:
+    """Sleep between filings so the source pipeline isn't hit in a burst.
+
+    Every filed issue starts a Claude pre-screen + Prospector run. When the
+    scanners filed 10-20 issues within seconds (2026-09-13, 2026-10-11,
+    2026-10-24/25), the simultaneous runs failed with Claude errors and
+    the issues were stranded. Spacing filings keeps concurrency at about
+    one or two runs. Override with SCAN_FILING_SPACING_SECONDS (0 disables;
+    the default only applies inside GitHub Actions so local runs stay fast).
+    """
+    default = "45" if os.environ.get("GITHUB_ACTIONS") == "true" else "0"
+    try:
+        delay = float(os.environ.get("SCAN_FILING_SPACING_SECONDS", default))
+    except ValueError:
+        delay = 0.0
+    if delay > 0:
+        time.sleep(delay)
 
 
 def queue_item(scanner: str, payload: dict) -> None:

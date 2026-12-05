@@ -6,8 +6,8 @@ git history to compute four metrics per chapter that GitHub Projects can't
 show natively:
 
 1. **Source count vs cap** — number of unique source-note slugs cited in the
-   chapter, against ``guide.max_sources_per_chapter`` from
-   ``hitchhiker.config.json``. Mirrors ``check_chapter_source_cap.py``.
+   chapter, against that chapter's cap from its ledger in ``chapter-ledgers/`` (default ``guide.max_sources_per_chapter`` in
+   ``hitchhiker.config.json``). Mirrors ``check_chapter_source_cap.py``.
 2. **Oldest source** — earliest ``date_published`` among the chapter's cited
    source notes. Surfaces decay candidates for the Gardener.
 3. **Staleness percentage** — fraction of cited source notes whose
@@ -17,6 +17,14 @@ show natively:
    commit from at least 7 days ago. Cheap proxy for "is this chapter
    actively churning."
 
+It also renders a **Pipeline health** section from the GitHub API (via the
+``gh`` CLI) and git: alerts, how long since the guide last changed and was
+released, the Smith's synthesis backlog, each workflow's last result and
+failure streak, and where open issues are queued. That section exists
+because the Smith failed 28 runs in a row (2026-09 to 2026-12) without
+anyone noticing. If ``gh`` is unavailable, the section says so and the
+content metrics still render.
+
 Run by ``.github/workflows/daily-scan.yml`` once per UTC day; the workflow
 commits the regenerated ``DASHBOARD.md`` alongside the registry/state diff.
 Linked from README.md alongside the GitHub Project link. See bead hi-4yk.18.
@@ -25,11 +33,14 @@ Linked from README.md alongside the GitHub Project link. See bead hi-4yk.18.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
+
+import check_chapter_source_cap as capcheck
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GUIDE_DIR = REPO_ROOT / "guide"
@@ -52,7 +63,8 @@ STALE_DAYS = 90
 
 
 def load_cap() -> int:
-    return int(json.loads(CONFIG_PATH.read_text())["guide"]["max_sources_per_chapter"])
+    """Default cap for chapters whose ledger has no CAP entry."""
+    return capcheck.default_cap()
 
 
 def parse_frontmatter_date(path: Path, regex: re.Pattern[str]) -> date | None:
@@ -138,7 +150,7 @@ def line_count_at(chapter: Path, ref: str) -> int | None:
 
 
 def render(chapters: list[Path], today: date) -> str:
-    cap = load_cap()
+    default_cap = load_cap()
     notes = collect_source_notes()
     known = set(notes)
     week_ref = commit_a_week_ago()
@@ -154,8 +166,11 @@ def render(chapters: list[Path], today: date) -> str:
         cur_lines = chapter.read_text().count("\n")
         prev_lines = line_count_at(chapter, week_ref) if week_ref else None
         delta = cur_lines - prev_lines if prev_lines is not None else None
+        rel = chapter.relative_to(REPO_ROOT).as_posix()
         rows.append({
-            "rel": chapter.relative_to(REPO_ROOT).as_posix(),
+            "rel": rel,
+            "cap": capcheck.effective_cap(rel, default_cap),
+            "pending": len(capcheck.pending_reviews(rel)),
             "count": len(slugs),
             "oldest_date": oldest_date,
             "oldest_slug": oldest_slug,
@@ -169,14 +184,15 @@ def render(chapters: list[Path], today: date) -> str:
         "",
         f"_Generated {today.isoformat()} (UTC) by `scripts/generate_dashboard.py`._",
         "",
-        "Content-derived metrics for the living guide. Refreshed daily by",
-        "`.github/workflows/daily-scan.yml`. For workflow status (PRs, issues,",
-        "scanner queues) see the GitHub Project linked from README.md.",
+        "Content metrics for the living guide, plus pipeline health (see",
+        "[Pipeline health](#pipeline-health) below). Refreshed daily by",
+        "`.github/workflows/daily-scan.yml`.",
         "",
-        "| Chapter | Sources | Oldest source | Stale % | Lines (Δ7d) |",
-        "|---|---|---|---|---|",
+        "| Chapter | Sources / cap | Ledger reviews pending | Oldest source | Stale % | Lines (Δ7d) |",
+        "|---|---|---|---|---|---|",
     ]
     for r in rows:
+        cap = r["cap"]
         sat_marker = " ⚠" if r["count"] >= cap else ""
         if r["oldest_date"]:
             oldest = f"{r['oldest_date'].isoformat()} (`{r['oldest_slug']}`)"
@@ -187,14 +203,16 @@ def render(chapters: list[Path], today: date) -> str:
         else:
             delta_cell = f"{r['lines']} ({r['delta']:+d})"
         out.append(
-            f"| `{r['rel']}` | {r['count']}/{cap}{sat_marker} | {oldest} | "
+            f"| `{r['rel']}` | {r['count']}/{cap}{sat_marker} | {r['pending'] or '—'} | {oldest} | "
             f"{r['stale_pct']}% | {delta_cell} |"
         )
     out += [
         "",
-        f"**Source cap**: {cap} per chapter (see `hitchhiker.config.json`). ",
-        f"Chapters at the cap are marked ⚠ and block new Smith additions until ",
-        f"the Gardener prunes.",
+        "**Source cap**: each chapter's movable cap is recorded in its ledger ",
+        "(`chapter-ledgers/`). Chapters at the cap are marked ⚠; there the ",
+        "Smith must swap out a weaker citation or justify a cap change, and the ",
+        "Gardener prunes or re-evaluates the cap weekly. *Ledger reviews pending* ",
+        "counts SWAP/PRUNE decisions awaiting the Gardener's double-check.",
         "",
         f"**Staleness**: percentage of cited source notes whose `last_checked` ",
         f"frontmatter field is more than {STALE_DAYS} days old. Matches the ",
@@ -204,7 +222,188 @@ def render(chapters: list[Path], today: date) -> str:
         "days ago. `n/a` means the repo (or this chapter) is younger than a week.",
         "",
     ]
+    out += render_pipeline(today, rows)
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Pipeline health
+# ---------------------------------------------------------------------------
+
+WORKFLOWS = [
+    # (file, display name, failure streak that raises an alert)
+    ("daily-scan.yml", "Daily Scanner", 2),
+    ("source-pipeline.yml", "Source Processing Pipeline", 5),
+    ("miner-batch.yml", "Batch Miner", 3),
+    ("smith-on-source-merge.yml", "Smith synthesis", 2),
+    ("assayer.yml", "Assayer (PR gate)", 5),
+    ("contradiction-resolver.yml", "Contradiction Resolver", 3),
+    ("gardener.yml", "Weekly Gardener", 2),
+    ("herald-weekly.yml", "Herald weekly changelog", 2),
+]
+INTAKE = {"new-source", "new-repo", "new-failure", "new-seed", "source-submission", "seed-submission"}
+TRIAGED = {"rejected", "mining-queued", "mining-complete", "feed-candidate", "site-seed-candidate"}
+
+
+def _gh_json(*args: str):
+    out = subprocess.check_output(["gh", *args], text=True, stderr=subprocess.DEVNULL)
+    return json.loads(out or "null")
+
+
+def _git(*args: str) -> str:
+    return subprocess.check_output(["git", "-C", str(REPO_ROOT), *args], text=True,
+                                   stderr=subprocess.DEVNULL).strip()
+
+
+def _days(iso: str | None, today: date) -> int | None:
+    if not iso:
+        return None
+    return (today - datetime.fromisoformat(iso.replace("Z", "+00:00")).date()).days
+
+
+def _ago(iso: str | None, today: date) -> str:
+    d = _days(iso, today)
+    return "never" if d is None else f"{iso[:10]} ({d}d ago)"
+
+
+def workflow_health(repo: str, today: date) -> tuple[list[str], list[str]]:
+    lines = ["| Workflow | Last meaningful run | Last success | Failure streak |", "|---|---|---|---|"]
+    alerts = []
+    for wf, name, threshold in WORKFLOWS:
+        runs = _gh_json("run", "list", "--repo", repo, "-w", wf, "-L", "60",
+                        "--json", "conclusion,status,createdAt")
+        # "skipped"/"cancelled" runs are label-triggered no-ops or superseded
+        # duplicates; they say nothing about health.
+        real = [r for r in runs if r["conclusion"] not in ("skipped", "cancelled", "")
+                and r["status"] == "completed"]
+        last = real[0] if real else None
+        succ = next((r for r in real if r["conclusion"] == "success"), None)
+        streak = 0
+        for r in real:
+            if r["conclusion"] != "failure":
+                break
+            streak += 1
+        flag = " 🔴" if streak >= threshold else ""
+        lines.append(f"| {name} | {(last['conclusion'] + ' · ' + _ago(last['createdAt'], today)) if last else '—'} "
+                     f"| {_ago(succ['createdAt'], today) if succ else 'none in last 60 runs'} | {streak}{flag} |")
+        if streak >= threshold:
+            alerts.append(f"**{name}** has failed {streak} run(s) in a row.")
+    return lines, alerts
+
+
+def issue_queues(repo: str, today: date) -> tuple[list[str], list[str]]:
+    issues = _gh_json("issue", "list", "--repo", repo, "--state", "open", "--limit", "1000",
+                      "--json", "number,labels,createdAt")
+    buckets: dict[str, list[dict]] = {k: [] for k in (
+        "Intake: awaiting pre-screen", "Intake: passed pre-screen, awaiting triage",
+        "Intake: queued for mining", "Intake: stuck (sweep gave up)",
+        "Contradiction: awaiting assessment", "Contradiction: awaiting approval",
+        "Contradiction: approved, awaiting resolution PR", "Other")}
+    for it in issues:
+        labels = {l["name"] for l in it["labels"]}
+        if "contradiction" in labels:
+            if "resolution-approved" in labels:
+                k = "Contradiction: approved, awaiting resolution PR"
+            elif "assessment-complete" in labels:
+                k = "Contradiction: awaiting approval"
+            else:
+                k = "Contradiction: awaiting assessment"
+        elif labels & INTAKE:
+            if "intake-stuck" in labels:
+                k = "Intake: stuck (sweep gave up)"
+            elif "mining-queued" in labels:
+                k = "Intake: queued for mining"
+            elif labels & TRIAGED or any(l.startswith("triaged:") for l in labels):
+                k = "Other"
+            elif "pre-screen:pass" in labels:
+                k = "Intake: passed pre-screen, awaiting triage"
+            else:
+                k = "Intake: awaiting pre-screen"
+        else:
+            k = "Other"
+        buckets[k].append(it)
+    lines = [f"Open issues: **{len(issues)}**", "", "| Queue | Open | Oldest |", "|---|---|---|"]
+    alerts = []
+    for k, items in buckets.items():
+        oldest = min((i["createdAt"] for i in items), default=None)
+        lines.append(f"| {k} | {len(items)} | {_ago(oldest, today) if oldest else '—'} |")
+        age = _days(oldest, today) if oldest else None
+        if k.startswith("Intake: awaiting") and items and age is not None and age >= 2:
+            alerts.append(f"{len(items)} intake issue(s) waiting for the pipeline, oldest {age} days.")
+        if k == "Intake: stuck (sweep gave up)" and items:
+            alerts.append(f"{len(items)} intake issue(s) labeled `intake-stuck` need a human.")
+    return lines, alerts
+
+
+def render_pipeline(today: date, rows: list[dict]) -> list[str]:
+    out = ["## Pipeline health", "",
+           "Workflow and queue status, regenerated with the table above. ",
+           "🔴 marks a failure streak at or above that workflow's alert threshold.", ""]
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    try:
+        if not repo:
+            repo = _gh_json("repo", "view", "--json", "nameWithOwner")["nameWithOwner"]
+        alerts: list[str] = []
+        flow: list[str] = ["| Signal | Value |", "|---|---|"]
+
+        last_guide = _git("log", "-1", "--format=%cI", "--", "guide/*.md", ":(exclude)guide/SOURCES.md")
+        flow.append(f"| Last guide content change | {_ago(last_guide, today)} |")
+        rel = _gh_json("release", "list", "--repo", repo, "-L", "1", "--json", "tagName,publishedAt")
+        rel_iso = rel[0]["publishedAt"] if rel else None
+        flow.append(f"| Last release | {(rel[0]['tagName'] + ' · ' + _ago(rel_iso, today)) if rel else 'none'} |")
+
+        try:
+            base = _git("rev-parse", "smith-last-run")
+            pending = len([l for l in _git("diff", "--name-only", "--diff-filter=AM", base, "HEAD", "--",
+                                           "source-notes/*.md").splitlines()
+                           if l and not l.split("/")[-1].startswith(".")])
+            base_date = _git("log", "-1", "--format=%cI", base)
+        except subprocess.CalledProcessError:
+            pending, base_date = None, None
+        chunk = json.loads(CONFIG_PATH.read_text()).get("smith", {}).get("max_notes_per_run", 25)
+        flow.append(f"| Smith backlog (source notes not yet synthesized) | "
+                    f"{'unknown' if pending is None else pending} (baseline {_ago(base_date, today)}; "
+                    f"{chunk} per run) |")
+
+        prs = _gh_json("pr", "list", "--repo", repo, "--state", "open", "--limit", "200",
+                       "--json", "number,headRefName,labels,createdAt")
+        smith_open = [p for p in prs if p["headRefName"].startswith("smith/source-merge-")]
+        needs_human = [p for p in prs if any(l["name"] == "needs-human" for l in p["labels"])]
+        flow.append(f"| Open PRs (Smith in flight / needs-human / total) | "
+                    f"{len(smith_open)} / {len(needs_human)} / {len(prs)} |")
+        abandoned = _gh_json("pr", "list", "--repo", repo, "--state", "closed", "--label",
+                             "synthesis-abandoned", "--limit", "100", "--json", "number")
+        flow.append(f"| Smith PRs abandoned after a retry | {len(abandoned)} |")
+        pending_reviews = sum(r["pending"] for r in rows)
+        flow.append(f"| Ledger decisions awaiting Gardener review | {pending_reviews} |")
+
+        gd = _days(last_guide, today)
+        if pending and gd is not None and gd > 14:
+            alerts.append(f"The guide hasn't changed in {gd} days while {pending} source notes await synthesis.")
+        if pending and pending > 4 * chunk:
+            alerts.append(f"Smith backlog is {pending} notes (> {4 * chunk}).")
+        rd = _days(rel_iso, today)
+        if rd is not None and rd > 21:
+            alerts.append(f"No release in {rd} days.")
+        if abandoned:
+            alerts.append(f"{len(abandoned)} Smith PR(s) labeled `synthesis-abandoned`: their notes failed review twice.")
+        if needs_human:
+            alerts.append(f"{len(needs_human)} open PR(s) labeled `needs-human`.")
+        old_smith = [p for p in smith_open if (_days(p["createdAt"], today) or 0) >= 3]
+        if old_smith:
+            alerts.append(f"A Smith PR has been open {_days(old_smith[0]['createdAt'], today)} days, which blocks further synthesis.")
+
+        wf_lines, wf_alerts = workflow_health(repo, today)
+        q_lines, q_alerts = issue_queues(repo, today)
+        alerts = wf_alerts + alerts + q_alerts
+
+        out += ["### Alerts", ""] + ([f"- ⚠ {a}" for a in alerts] or ["- None. All signals are within thresholds."]) + [""]
+        out += ["### Flow", ""] + flow + [""]
+        out += ["### Workflows", ""] + wf_lines + [""]
+        out += ["### Issue queues", ""] + q_lines + [""]
+    except (subprocess.CalledProcessError, FileNotFoundError, KeyError, TypeError, ValueError) as exc:
+        out += [f"_Pipeline health unavailable: `gh` CLI/API not reachable ({type(exc).__name__})._", ""]
+    return out
 
 
 def main() -> int:
