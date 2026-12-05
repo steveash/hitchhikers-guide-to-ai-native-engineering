@@ -400,6 +400,19 @@ substantive edits, haiku for trivial ones), recording its own rationale that
 "implementation work rarely needs the top-tier model."
 [source: blog-simonwillison-fable-judgement, Claims 4, 6, 7] [anecdotal]
 
+Drew Breunig runs the same split across vendors, by hand: "I frequently chat
+with Fable to interrogate and shape a design, before handing off a brief to
+GLM." His cost case is that GLM 5.2 is "roughly 1/9th the cost" of Fable and
+"for most rote coding it's more than sufficient. Especially when provided with
+great context."
+[source: blog-simonwillison-fable-end-free-lunch, Claims 4, 5] [anecdotal]
+He also argues the split changes what harness work is worth: "Prior to Fable,
+it felt silly to waste too much time improving your coding harness or context
+strategies. A new model would arrive at the same price (or cheaper!) and paper
+over most of your problems." Better harnesses, in his view, are what keep the
+cheaper tier viable as prices fall.
+[source: blog-simonwillison-fable-end-free-lunch, Claims 1, 6] [anecdotal]
+
 **Debated: which role gets the capable model.** Spiral puts the capable model
 in the subagents (they draft) and the cheap model in the orchestrator; Fable
 puts the capable model in the orchestrator (it judges and reviews) and the
@@ -419,7 +432,8 @@ task's quality-sensitivity — capable model for drafting, judgment, and
 synthesis; cheaper model for quality-tolerant execution — rather than
 assigning by orchestrator-vs-subagent layer.
 [source: blog-anthropic-managed-agents-dreaming-outcomes, Claim 8;
-blog-simonwillison-fable-judgement, Claims 6, 7] [anecdotal]
+blog-simonwillison-fable-judgement, Claims 6, 7;
+blog-simonwillison-fable-end-free-lunch, Claim 5] [emerging]
 
 ### Cross-model audit for shortcut detection
 
@@ -733,6 +747,7 @@ Linked Sources 2, 3, 4, 5, 6),
 blog-anthropic-managed-agents-dreaming-outcomes (Claim 8),
 blog-anthropic-session-management-1m-context (Claims 1, 2, 4, 10),
 blog-cursor-cfo-council (Claims 8, 9),
+blog-simonwillison-fable-end-free-lunch (Claims 1, 4, 5, 6),
 blog-simonwillison-fable-judgement (Claims 2, 4, 6, 7),
 blog-simonwillison-gpt55-codex-plugin (Claim 3),
 blog-simonwillison-liteparse-browser (Claims 5, 11),
@@ -744,4 +759,4 @@ practitioner-frankray78-netpace,
 practitioner-dadlerj-tin,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-07-09*
+*Last updated: 2026-12-05*
