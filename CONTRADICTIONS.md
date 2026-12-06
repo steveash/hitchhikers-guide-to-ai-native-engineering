@@ -96,6 +96,7 @@ stay in this file with their original ID.
 | C-012 | gh-aw strict mode: default vs. opt-in, and whether custom domains are allowed in strict mode | 2026-05-11 | resolved | unresolved |
 | C-013 | Inline sub-agent model default: inherits parent model vs. defaults to `small` alias | 2026-05-12 | resolved | unresolved |
 | C-014 | Compliance API conversation content: excluded (March 2026) vs. accessible to security partners (May 2026) | 2026-05-22 | resolved | superseded |
+| C-015 | Anthropic/Colossus compute scope: Colossus 1 only vs. both COLOSSUS and COLOSSUS II | 2026-05-30 | resolved | superseded |
 
 ---
 
@@ -661,3 +662,44 @@ What would change this verdict: Anthropic documentation showing that "conversati
 - Keep the original note's advice on no-retroactive-logging and account-team-gated enablement. This contradiction does not affect those claims.
 - Treat `blog-anthropic-compliance-api` Claim 4 as partially superseded: accurate for Claude Platform, superseded for Claude Enterprise as of 2026-05-21.
 - Cite as: _[superseded for Claude Enterprise as of 2026-05-21; see C-014]_ in any guide section that references the original inference-logging gap claim.
+
+## C-015: Anthropic/Colossus compute scope: Colossus 1 only vs. both COLOSSUS and COLOSSUS II
+
+- **Filed**: 2026-05-30 by steveash (Miner extraction of issue #998)
+- **Issue**: #1007
+- **Resolved**: 2026-12-06
+- **Verdict**: superseded
+- **Affected guide sections**: Ch03 §Economics, Governance, Supply Chain; Ch05 §Commercial dynamics of AI infrastructure
+
+### Side A
+- **Source**: [blog-simonwillison-xai-anthropic-datacenter](source-notes/blog-simonwillison-xai-anthropic-datacenter.md), Claim 2
+- **Claim**: Anthropic receives access only to Colossus 1; xAI retains the larger Colossus 2 for their own AI development.
+- **Evidence**: Simon Willison's May 7, 2026 analysis post, one day after the Code w/ Claude announcement. It characterizes the deal scope from the public announcement framing: "Anthropic are getting Colossus 1, but xAI are keeping their larger Colossus 2 data center for their own work."
+- **Confidence**: emerging (rated `settled` in the source note, but this was a secondary inference from an announcement, not a primary contractual disclosure)
+
+### Side B
+- **Source**: [blog-simonwillison-spacex-s1-anthropic](source-notes/blog-simonwillison-spacex-s1-anthropic.md), Claim 1 (see also Claim 5)
+- **Claim**: The Cloud Services Agreements grant Anthropic access to compute capacity across both COLOSSUS and COLOSSUS II, not Colossus 1 alone.
+- **Evidence**: Verbatim passage from SpaceX's S-1 SEC filing (May 20, 2026), the binding contractual disclosure: "we entered into Cloud Services Agreements with Anthropic PBC ("Anthropic")...with respect to access to compute capacity across COLOSSUS and COLOSSUS II".
+- **Confidence**: settled (SEC filing; subject to securities-law accuracy requirements)
+
+### Resolution
+
+Side A is superseded by Side B. The May 7 Willison post was published 13 days before the SpaceX S-1 filing (May 20, 2026). Its characterization that Anthropic was "getting Colossus 1" while "xAI are keeping their larger Colossus 2 for their own work" was a reasonable inference from the announcement framing available at the time, but it was secondary evidence, an analyst's interpretation rather than a contractual disclosure.
+
+The S-1 is the primary, legally authoritative document. Its language, "access to compute capacity across COLOSSUS and COLOSSUS II", explicitly names both facilities.
+
+Partial reconciliation: xAI/SpaceX does retain use of COLOSSUS II. The S-1 discloses that SpaceX is simultaneously training Grok 5 there and offering only "select compute capacity" to third parties. Side A was correct that xAI keeps using Colossus 2 for its own work. It was incorrect in implying Anthropic receives no access to it. Capacity at COLOSSUS II is shared, not dedicated to Anthropic, and is bounded by SpaceX's own priority workloads.
+
+The mediating variables are time (the S-1 postdates the analysis by 13 days) and evidence type (primary legal filing vs. secondary analyst inference), plus the meaning of "keeping" (continued own use vs. exclusion of Anthropic).
+
+What would change this verdict: evidence that the S-1 language was later amended, or an Anthropic or SpaceX statement that Anthropic's operational access is in practice limited to Colossus 1. That would move the verdict toward `debated`.
+
+### Citation in the guide
+
+- Ch03 §Economics, Governance, Supply Chain and Ch05 §Commercial dynamics of AI infrastructure: cite `blog-simonwillison-spacex-s1-anthropic` Claim 1 as `[settled]` for deal scope. Anthropic's capacity access extends across both COLOSSUS and COLOSSUS II.
+- State that COLOSSUS II capacity is shared with xAI/SpaceX's own Grok 5 training. Anthropic does not have dedicated access to the second facility.
+- Update any guide text that repeats the "Colossus 1 only" characterization (Side A Claim 2) to reflect the S-1 scope.
+- The governance-clause risk (Musk reclaim clause, `blog-simonwillison-xai-anthropic-datacenter` Claim 8) potentially applies to a larger capacity pool than originally documented, with a $1.25B/month commitment across both facilities.
+- Keep `blog-simonwillison-xai-anthropic-datacenter` for its other claims (compute constraint, environmental violations, governance clause, supply chain risk, model deprecation). None are affected by this contradiction.
+- Do not cite Side A Claim 2 as `[settled]`. If mentioned for historical context, rate it `[anecdotal]` and cite as: _[superseded as of 2026-05-20; see C-015]_.
