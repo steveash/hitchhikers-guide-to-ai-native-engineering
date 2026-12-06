@@ -1,0 +1,113 @@
+{
+  "episode": "2026-W41",
+  "kind": "weekly",
+  "title": "Same Words, New Badges | AI-Native Engineering Guide — Week 41, 2026",
+  "description": "Week 41 is a re-grade week: not a single line of guidance was reworded, but the evidence underneath it moved a lot. A hundred and thirty claims slid from emerging to stale as their sources aged past the ninety-day window, and nineteen claims were demoted from settled to emerging.\n\nThe demotions that matter most: the MCP token-cost claims in Context Engineering (every MCP server loads its tool definitions before you start working; burn 100k of a 200k window on tool definitions and you have lost half your capacity), two of Sankalp's Claude Code 2.0 claims, and Miller's speed, cost and quality findings in Team Adoption, including the 281% month-one velocity spike that decays to zero by month three.\n\nWhat to do: nothing to re-read, since the advice is unchanged. But check the evidence badge before you quote the MCP cost numbers or the Miller figures. Security and Threat Model was untouched this week.",
+  "tags": ["AI-native engineering", "AI coding agents", "Claude Code", "MCP token cost", "context engineering", "evidence grading", "team adoption", "developer productivity"],
+  "thumbnail": {"kicker": "Week 41", "headline": "Same Words, New Badges", "emoji": "🏷️"},
+  "scenes": [
+    {
+      "id": "cold-open",
+      "narration": "[sighs] This week, not a single sentence in the guide was reworded. Zero. [short pause] And yet, a hundred and thirty claims went stale.",
+      "visual": {
+        "type": "cold_open",
+        "headline": "Zero words changed. The evidence moved",
+        "subline": "130 claims went stale overnight",
+        "emoji": "🏷️"
+      }
+    },
+    {
+      "id": "title",
+      "narration": "Hey, fellow hitchhiker. Week forty-one: same words, new badges.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Week 41",
+        "title": "Same Words, New Badges",
+        "subtitle": "A re-grade week, in about a minute and a half"
+      }
+    },
+    {
+      "id": "map",
+      "narration": "Six of seven chapters got re-graded. Team Adoption led with fifty-two, Context Engineering took thirty-eight, and Security didn't move at all.",
+      "visual": {
+        "type": "chapter_map",
+        "caption": "Re-grades per chapter",
+        "chapters": [
+          {"title": "Principles", "changes": 11},
+          {"title": "Daily Workflows", "changes": 15},
+          {"title": "Harness Engineering", "changes": 18},
+          {"title": "Verification", "changes": 15},
+          {"title": "Context Engineering", "changes": 38, "highlight": true, "note": "8 demotions"},
+          {"title": "Team Adoption", "changes": 52, "highlight": true, "note": "10 demotions"},
+          {"title": "Security", "changes": 0}
+        ]
+      }
+    },
+    {
+      "id": "shift",
+      "narration": "Two moves. A hundred and thirty claims slid from emerging to stale: their sources passed ninety days without a re-check. And nineteen stepped down from settled to emerging.",
+      "visual": {
+        "type": "claim_shift",
+        "caption": "Where the evidence went",
+        "shifts": [
+          {"from": "emerging", "to": "stale", "count": 130, "label": "sources aged out", "cue": "stale"},
+          {"from": "settled", "to": "emerging", "count": 19, "label": "demoted", "cue": "settled"}
+        ]
+      }
+    },
+    {
+      "id": "mcp-demotion",
+      "narration": "The ones that sting are the MCP cost claims. Every MCP server loading its tool definitions before you even start working? Same words. Different badge.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Context Engineering",
+        "label": "MCP token cost, Claim 1",
+        "before": "\"Every MCP server you connect loads all its tool definitions into Claude's system prompt... before you even start working.\" [settled]",
+        "after": "\"Every MCP server you connect loads all its tool definitions into Claude's system prompt... before you even start working.\" [emerging]"
+      }
+    },
+    {
+      "id": "mcp-arithmetic",
+      "narration": "Same for Cowrie's brutal arithmetic. [dramatically] Burn a hundred k of a two hundred k window on tool definitions, and you've lost half your capacity. Also now emerging.",
+      "visual": {
+        "type": "quote",
+        "text": "If you have a 200k context window and burn 100k on tool definitions, you've already lost half your capacity.",
+        "attribution": "Cowrie, in Context Engineering (now emerging)"
+      }
+    },
+    {
+      "id": "miller-spike",
+      "narration": "Over in Team Adoption, Miller's famous spike, two hundred and eighty-one percent velocity in month one, decaying to zero by month three, also drops from settled to emerging.",
+      "visual": {
+        "type": "big_number",
+        "value": 281,
+        "suffix": "%",
+        "label": "Month-one velocity spike (Miller et al.)",
+        "sublabel": "Decays to zero by month three. Was settled, now emerging."
+      }
+    },
+    {
+      "id": "takeaway",
+      "narration": "So what do you do? No re-reading needed: the advice hasn't changed. But before the MCP numbers or the Miller spike go in your next slide deck, check the badge. [chuckles] Don't panic. Just check.",
+      "visual": {
+        "type": "bullets",
+        "heading": "What to do about it",
+        "items": [
+          {"text": "Advice unchanged: no re-read needed", "icon": "📖", "cue": "re-reading"},
+          {"text": "Quoting MCP token costs? Check the badge", "icon": "🔌", "cue": "MCP numbers"},
+          {"text": "Same for Miller's 281% spike", "icon": "📉", "cue": "Miller spike"}
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "narration": "That's week forty-one. Grab your towel, and I'll see you next week.",
+      "visual": {
+        "type": "outro",
+        "headline": "Same words, new badges",
+        "items": ["130 went stale", "19 settled to emerging", "MCP costs: check badge", "Security untouched"],
+        "signoff": "Keep your towel handy. See you next week."
+      }
+    }
+  ]
+}
