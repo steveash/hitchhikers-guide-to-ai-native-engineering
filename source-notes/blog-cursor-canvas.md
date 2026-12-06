@@ -6,7 +6,7 @@ author: Alex Vandak Maloney (Cursor)
 date_published: 2026-04-15
 date_extracted: 2026-04-20
 last_checked: 2026-04-20
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#244"
 ---

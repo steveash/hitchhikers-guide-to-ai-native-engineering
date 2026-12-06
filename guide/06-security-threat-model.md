@@ -23,7 +23,7 @@ and Claude Mythos Preview, makes an explicit timeline claim:
 > "Within the next 24 months, vast numbers of bugs that sat unnoticed in code,
 > possibly for years, will be found by AI models and chained into working
 > exploits."
-> [source: blog-anthropic-ai-accelerated-offense, Claim 1] [emerging]
+> [source: blog-anthropic-ai-accelerated-offense, Claim 1] [stale]
 
 The operative word is *chained*. The companion claim — that "publicly
 available models can find serious vulnerabilities that traditional reviews
@@ -87,7 +87,7 @@ production deployment in our corpus:
 2. **AI model at the front of the alert queue, for 100% alert coverage.**
    Human-only SOCs sample alerts under fatigue. An AI triage agent that
    processes every alert at low depth ensures none goes uninvestigated.
-   [source: blog-anthropic-ai-accelerated-offense, Claim 7] [emerging]
+   [source: blog-anthropic-ai-accelerated-offense, Claim 7] [stale]
    Anthropic's own production deployment of this pattern — CLUE (Claude
    Looks Up Evidence), built by their Detection Platform Engineering team —
    reduced the false positive rate on triaged alerts from approximately 33%
@@ -307,7 +307,7 @@ each failure to one of three root causes — and the fix differs by axis.
 > "When something underperforms, you can trace it back to a specific prompt,
 > a context issue, or a retrieval gap rather than staring at an aggregate
 > score wondering what went wrong." — Matthew Mazzanti, Carta Healthcare
-> [source: blog-anthropic-carta-healthcare-context-engineering, Claim 5] [emerging]
+> [source: blog-anthropic-carta-healthcare-context-engineering, Claim 5] [stale]
 
 ```
 Three-axis evaluation attribution
@@ -324,7 +324,7 @@ component that broke.
 **Rule**: Build evaluation that attributes each failure to one of prompt,
 context, or retrieval before iterating. Skip this and you will spend more
 time debugging than building.
-[source: blog-anthropic-carta-healthcare-context-engineering, Claims 5, 6] [emerging]
+[source: blog-anthropic-carta-healthcare-context-engineering, Claims 5, 6] [stale]
 
 
 ---

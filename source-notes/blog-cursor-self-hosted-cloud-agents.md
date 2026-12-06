@@ -6,7 +6,7 @@ author: Katia Bazzi (Cursor)
 date_published: 2026-03-25
 date_extracted: 2026-04-20
 last_checked: 2026-04-20
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#180"
 ---

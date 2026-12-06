@@ -6,7 +6,7 @@ author: Anthropic (product announcement)
 date_published: 2026-04-08
 date_extracted: 2026-04-20
 last_checked: 2026-04-20
-status: current
+status: stale
 confidence_overall: anecdotal
 issue: "#205"
 ---
