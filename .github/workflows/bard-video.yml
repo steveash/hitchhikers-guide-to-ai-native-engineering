@@ -1,0 +1,380 @@
+name: Bard video
+# Turns guide changelog reports into short, narrated, animated "what's new"
+# videos and publishes them to YouTube (see agents/BARD.md and video/README.md).
+#
+#   weekly  — when the Herald publishes a `guide-YYYY-MM-DD` release, one
+#             episode for that week's report (episode id = ISO week, 2026-W41).
+#   monthly — on the 1st of each month, a roll-up of every weekly report
+#             generated in the previous month (episode id = 2026-10).
+#
+# Jobs:
+#   produce — context bundle → Bard storyboard (Claude) → ElevenLabs voice →
+#             Remotion render. Uploads the MP4 + storyboard as a run artifact and
+#             prints the script to the run summary for review.
+#   publish — runs in the `youtube` environment. Add required reviewers to that
+#             environment (Settings → Environments) to approve each video before
+#             it goes out; without reviewers it publishes automatically. Uploads
+#             to YouTube, adds it to the weekly/monthly playlist, attaches the MP4
+#             to the guide release (weekly), and archives the storyboard +
+#             YouTube id to video/episodes/<episode>.json on main.
+#
+# Secrets: CLAUDE_CODE_OAUTH_TOKEN, ELEVENLABS_API_KEY, YT_CLIENT_ID,
+#          YT_CLIENT_SECRET, YT_REFRESH_TOKEN, PROJECT_PAT
+# Variables (all optional): ELEVENLABS_VOICE_ID, ELEVENLABS_MODEL,
+#          YT_PLAYLIST_WEEKLY, YT_PLAYLIST_MONTHLY, YT_PRIVACY (default public)
+
+on:
+  release:
+    # The Herald cuts releases with PROJECT_PAT, so this event does fire.
+    types: [published]
+  schedule:
+    - cron: '0 18 1 * *'      # 1st of the month, 18:00 UTC: previous month's roll-up
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Episode kind'
+        type: choice
+        options: [weekly, monthly]
+        default: weekly
+      episode:
+        description: 'Episode id: 2026-W41 (weekly) or 2026-10 (monthly). Blank = latest weekly report / previous month.'
+        type: string
+        default: ''
+      publish:
+        description: 'Upload to YouTube (off = render only, download the MP4 from the run artifacts)'
+        type: boolean
+        default: true
+      privacy:
+        description: 'YouTube privacy (blank = repo variable YT_PRIVACY, else public)'
+        type: choice
+        options: ['', public, unlisted, private]
+        default: ''
+      force:
+        description: 'Re-make an episode that was already published'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write            # release asset + episode record commit
+  id-token: write            # required by anthropics/claude-code-action OIDC auth
+
+concurrency:
+  # One video at a time; never cancel a run that may already have uploaded.
+  group: bard-video
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'guide-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      skip: ${{ (steps.resolve.outputs.skip == 'true' || steps.context.outputs.skip == 'true') && 'true' || 'false' }}
+      kind: ${{ steps.resolve.outputs.kind }}
+      episode: ${{ steps.resolve.outputs.episode }}
+      release_tag: ${{ steps.resolve.outputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0       # context.mjs diffs across arbitrary report ranges
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Resolve episode
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          IN_KIND: ${{ inputs.kind }}
+          IN_EPISODE: ${{ inputs.episode }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          prev_month() { date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m; }
+          # Weekly report whose front-matter `generated:` date is $1.
+          report_for_date() {
+            grep -l "^generated: $1" changelog/20*-W*.md 2>/dev/null | sort | tail -1 || true
+          }
+          RELEASE=""
+          case "$EVENT" in
+            release)
+              KIND=weekly
+              REPORT=$(report_for_date "${RELEASE_TAG#guide-}")
+              if [ -z "$REPORT" ]; then
+                echo "::error::No changelog report has generated: ${RELEASE_TAG#guide-} (release $RELEASE_TAG)."
+                exit 1
+              fi
+              EPISODE=$(basename "$REPORT" .md)
+              RELEASE="$RELEASE_TAG"
+              ;;
+            schedule)
+              KIND=monthly
+              EPISODE=$(prev_month)
+              ;;
+            *)
+              KIND="$IN_KIND"
+              EPISODE="$IN_EPISODE"
+              if [ -z "$EPISODE" ]; then
+                if [ "$KIND" = weekly ]; then
+                  EPISODE=$(ls changelog/20*-W*.md | sort | tail -1 | xargs basename | sed 's/\.md$//')
+                else
+                  EPISODE=$(prev_month)
+                fi
+              fi
+              ;;
+          esac
+
+          if [ "$KIND" = weekly ]; then
+            [[ "$EPISODE" =~ ^[0-9]{4}-W[0-9]{2}$ ]] || { echo "::error::Bad weekly episode id '$EPISODE'"; exit 1; }
+            if [ -z "$RELEASE" ]; then
+              GEN=$(grep -m1 '^generated:' "changelog/$EPISODE.md" | awk '{print $2}' | cut -c1-10)
+              if gh release view "guide-$GEN" >/dev/null 2>&1; then RELEASE="guide-$GEN"; fi
+            fi
+          else
+            [[ "$EPISODE" =~ ^[0-9]{4}-[0-9]{2}$ ]] || { echo "::error::Bad monthly episode id '$EPISODE'"; exit 1; }
+          fi
+
+          SKIP=false
+          if [ -f "video/episodes/$EPISODE.json" ] && [ "$FORCE" != "true" ]; then
+            echo "::notice::Episode $EPISODE already published (video/episodes/$EPISODE.json). Use force to re-make it."
+            SKIP=true
+          fi
+          echo "kind=$KIND episode=$EPISODE release=$RELEASE skip=$SKIP"
+          {
+            echo "kind=$KIND"
+            echo "episode=$EPISODE"
+            echo "release_tag=$RELEASE"
+            echo "skip=$SKIP"
+            echo "out=video/out/$EPISODE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build context bundle
+        id: context
+        if: steps.resolve.outputs.skip != 'true'
+        run: |
+          set +e
+          node video/scripts/context.mjs --kind "${{ steps.resolve.outputs.kind }}" --episode "${{ steps.resolve.outputs.episode }}"
+          rc=$?
+          if [ $rc -eq 3 ]; then
+            echo "::notice::No changelog reports for ${{ steps.resolve.outputs.episode }} — nothing to make."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit $rc
+
+      - name: Load Bard role into APPEND_SYSTEM_PROMPT
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        run: |
+          {
+            echo 'APPEND_SYSTEM_PROMPT<<APPEND_EOF'
+            cat agents/BARD.md
+            echo 'APPEND_EOF'
+          } >> "$GITHUB_ENV"
+
+      - name: Run Bard (storyboard)
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          show_full_output: true
+          prompt: |
+            You are the Bard. Read agents/BARD.md first — it is your role, voice,
+            episode structure, scene catalog and accuracy rules. Then read
+            video/src/sample-storyboard.json for a complete example of the format.
+
+            ## This episode
+
+            - kind: ${{ steps.resolve.outputs.kind }}
+            - episode: ${{ steps.resolve.outputs.episode }}
+            - context: ${{ steps.resolve.outputs.out }}/context.md
+            - full guide diff: ${{ steps.resolve.outputs.out }}/guide.diff
+            - write the storyboard to: ${{ steps.resolve.outputs.out }}/storyboard.json
+
+            ## Your task
+
+            1. Read the context, then the parts of the diff you need for specifics.
+            2. Write the storyboard JSON to the path above with a Bash heredoc
+               (`cat > path <<'EOF' … EOF`). NOT the Write tool: it is sandboxed
+               here and the render steps would never see the file.
+            3. Validate:
+               node video/scripts/validate-storyboard.mjs ${{ steps.resolve.outputs.out }}/storyboard.json --kind ${{ steps.resolve.outputs.kind }} --episode ${{ steps.resolve.outputs.episode }}
+               Fix every problem it reports and re-run until it prints OK.
+
+            Then exit.
+          claude_args: |
+            --model opus
+            --max-turns 40
+            --allowedTools "Bash(*)" "Read" "Glob" "Grep"
+
+      - name: Validate storyboard
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        run: |
+          node video/scripts/validate-storyboard.mjs "${{ steps.resolve.outputs.out }}/storyboard.json" \
+            --kind "${{ steps.resolve.outputs.kind }}" --episode "${{ steps.resolve.outputs.episode }}"
+
+      - name: Install render dependencies
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        working-directory: video
+        run: |
+          # Emoji font: without it every emoji in the video renders as a box.
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji
+          npm ci
+          npx remotion browser ensure
+
+      - name: Voice narration (ElevenLabs)
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        working-directory: video
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          ELEVENLABS_MODEL: ${{ vars.ELEVENLABS_MODEL }}
+        run: node scripts/tts.mjs "out/${{ steps.resolve.outputs.episode }}/storyboard.json"
+
+      - name: Render video (Remotion)
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        working-directory: video
+        run: node scripts/render.mjs "${{ steps.resolve.outputs.episode }}"
+
+      - name: Script to run summary
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        run: |
+          node - "${{ steps.resolve.outputs.out }}/storyboard.json" >> "$GITHUB_STEP_SUMMARY" <<'JS'
+          const sb = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
+          const out = [`## 🎬 ${sb.title}`, '', `*${sb.kind} episode ${sb.episode} — download the MP4 from this run's artifacts to review it.*`, ''];
+          for (const s of sb.scenes) out.push(`**${s.id}** · \`${s.visual.type}\``, '', `> ${s.narration}`, '');
+          out.push('### YouTube description', '', sb.description);
+          console.log(out.join('\n'));
+          JS
+
+      - name: Upload episode artifact
+        if: steps.resolve.outputs.skip != 'true' && steps.context.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-${{ steps.resolve.outputs.episode }}
+          retention-days: 30
+          path: |
+            ${{ steps.resolve.outputs.out }}/storyboard.json
+            ${{ steps.resolve.outputs.out }}/episode.mp4
+            ${{ steps.resolve.outputs.out }}/thumbnail.png
+            ${{ steps.resolve.outputs.out }}/context.md
+            ${{ steps.resolve.outputs.out }}/context.json
+
+  publish:
+    needs: produce
+    if: needs.produce.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: youtube
+    env:
+      EPISODE: ${{ needs.produce.outputs.episode }}
+      KIND: ${{ needs.produce.outputs.kind }}
+      RELEASE_TAG: ${{ needs.produce.outputs.release_tag }}
+      OUT: video/out/${{ needs.produce.outputs.episode }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          token: ${{ secrets.PROJECT_PAT }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Install upload dependencies
+        working-directory: video
+        run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: episode-${{ needs.produce.outputs.episode }}
+          path: ${{ env.OUT }}
+
+      - name: Upload to YouTube
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          PRIVACY: ${{ inputs.privacy || vars.YT_PRIVACY || 'public' }}
+          PLAYLIST_WEEKLY: ${{ vars.YT_PLAYLIST_WEEKLY }}
+          PLAYLIST_MONTHLY: ${{ vars.YT_PLAYLIST_MONTHLY }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$KIND" = monthly ]; then PLAYLIST="$PLAYLIST_MONTHLY"; else PLAYLIST="$PLAYLIST_WEEKLY"; fi
+          [ -n "$PLAYLIST" ] || echo "::warning::No YT_PLAYLIST_${KIND^^} variable set — not adding to a playlist."
+          # Footer links: the changelog report(s) this episode covers + the guide.
+          FOOTER=$(node -e '
+            const c = require(process.argv[1]);
+            const repo = process.argv[2];
+            const lines = c.reports.map(r => `Changelog ${r.week}: ${repo}/blob/main/${r.file}`);
+            lines.push(`Read the guide: ${repo}`);
+            lines.push("Narrated with an AI voice. Script written by an AI agent from the guide changelog.");
+            console.log(lines.join("\n"));
+          ' "$PWD/$OUT/context.json" "$REPO_URL")
+          node video/scripts/youtube-upload.mjs \
+            --storyboard "$OUT/storyboard.json" \
+            --video "$OUT/episode.mp4" \
+            --thumbnail "$OUT/thumbnail.png" \
+            --privacy "$PRIVACY" \
+            ${PLAYLIST:+--playlist "$PLAYLIST"} \
+            --footer "$FOOTER" \
+            --result "$OUT/youtube.json"
+          URL=$(node -p 'require(process.argv[1]).url' "$PWD/$OUT/youtube.json")
+          echo "### ▶️ Published: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attach to guide release
+        if: env.RELEASE_TAG != ''
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_PAT }}
+        run: |
+          set -euo pipefail
+          URL=$(node -p 'require(process.argv[1]).url' "$PWD/$OUT/youtube.json")
+          cp "$OUT/episode.mp4" "$RUNNER_TEMP/$EPISODE-recap.mp4"
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/$EPISODE-recap.mp4" --clobber
+          gh release view "$RELEASE_TAG" --json body -q .body > "$RUNNER_TEMP/notes.md"
+          if ! grep -q "Watch the recap" "$RUNNER_TEMP/notes.md"; then
+            { echo "🎬 **Watch the recap:** $URL"; echo; cat "$RUNNER_TEMP/notes.md"; } > "$RUNNER_TEMP/notes2.md"
+            gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/notes2.md"
+          fi
+
+      - name: Archive episode record on main
+        env:
+          PROJECT_PAT: ${{ secrets.PROJECT_PAT }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p video/episodes
+          node -e '
+            const fs = require("fs");
+            const [out, ep, tag, run] = process.argv.slice(1);
+            const ctx = JSON.parse(fs.readFileSync(`${out}/context.json`, "utf8"));
+            const rec = {
+              storyboard: JSON.parse(fs.readFileSync(`${out}/storyboard.json`, "utf8")),
+              youtube: JSON.parse(fs.readFileSync(`${out}/youtube.json`, "utf8")),
+              release_tag: tag || null,
+              from_commit: ctx.from_commit,
+              to_commit: ctx.to_commit,
+              reports: ctx.reports.map(r => r.file),
+              published_at: new Date().toISOString(),
+              run_url: run,
+            };
+            fs.writeFileSync(`video/episodes/${ep}.json`, JSON.stringify(rec, null, 2) + "\n");
+          ' "$OUT" "$EPISODE" "$RELEASE_TAG" "$RUN_URL"
+          git config user.name  "hitchhiker-bard[bot]"
+          git config user.email "hitchhiker-bard@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${PROJECT_PAT}@github.com/${{ github.repository }}.git"
+          git add "video/episodes/$EPISODE.json"
+          git commit -m "bard: publish $KIND episode $EPISODE"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          echo "::error::Could not push video/episodes/$EPISODE.json — the video IS on YouTube; commit the record by hand."
+          exit 1

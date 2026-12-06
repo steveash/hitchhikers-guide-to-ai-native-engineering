@@ -40,6 +40,7 @@ COMMUNITY ──[sticky-notes issue]──→ SCRIBE ──→ sticky-notes/ ─
 | [Gardener](GARDENER.md) | Staleness patrol + source-cap steward | Weekly | Staleness tags, metadata; reviews chapter-ledger swaps, prunes saturated chapters, moves caps (with ledger entries) | Add new guide content, create notes |
 | [Quartermaster](QUARTERMASTER.md) | Backlog steward | Weekly (Mon) | Duplicate closures, label fixes, mining priority, `needs-human` escalation, weekly report on the `quartermaster-report` issue | Close contradictions or human-commented issues, reopen issues, edit repo files |
 | [Scribe](../.github/workflows/scribe.yml) | Parse sticky-note issues into structured repo files | `issues.labeled` with `sticky-notes` | `sticky-notes/*.md` files, SN-ID assignment | Edit guide chapters, approve notes into the guide |
+| [Bard](BARD.md) | Video storyboards | Herald's weekly release / monthly cron (1st) | Episode storyboards, `video/episodes/` records | Edit guide or changelog, invent changes |
 
 ### Prospector Outcomes
 
@@ -90,6 +91,7 @@ pipeline does the rest.
 | `gardener.yml` (ledger-review job) | Gardener | Same schedule | Opus | Reviews pending SWAP/PRUNE entries in `chapter-ledgers/` (upholds them or reverts them), prunes chapters at or over their cap, and re-evaluates each cap with a justified CAP entry. Opens one `guide-update` PR |
 | `quartermaster.yml` | Quartermaster | Weekly cron Mon 10:00 UTC + workflow_dispatch (dry run by default) | Sonnet (plan only) | `backlog_audit.py` audits the tracker; the agent writes a JSON action plan with read-only `gh`; `apply_backlog_actions.py` applies only the actions that pass its guardrails and posts the weekly report |
 | `daily-scan.yml` (sweep + dashboard steps) | — | Daily 06:00 UTC | Python (no LLM) | `requeue_stuck_intake.py` re-dispatches `source-pipeline.yml` for intake issues whose run failed (spaced, capped, max 3 tries, then `intake-stuck`). `generate_dashboard.py` writes the content metrics and the **Pipeline health** section of `DASHBOARD.md` |
+| `bard-video.yml` | Bard | `release:[published]` for `guide-*` tags (weekly), cron 1st of month 18:00 UTC (monthly roll-up), workflow_dispatch | Opus (storyboard) + ElevenLabs (voice) + Remotion (render) | Writes a storyboard from the changelog + guide diff, voices and renders it, then (in the `youtube` environment) uploads to YouTube, adds it to the weekly/monthly playlist, attaches the MP4 to the release and archives `video/episodes/<episode>.json`. See `video/README.md` |
 
 ## Failure modes and self-healing
 
