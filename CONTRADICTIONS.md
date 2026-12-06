@@ -97,6 +97,7 @@ stay in this file with their original ID.
 | C-013 | Inline sub-agent model default: inherits parent model vs. defaults to `small` alias | 2026-05-12 | resolved | unresolved |
 | C-014 | Compliance API conversation content: excluded (March 2026) vs. accessible to security partners (May 2026) | 2026-05-22 | resolved | superseded |
 | C-015 | Anthropic/Colossus compute scope: Colossus 1 only vs. both COLOSSUS and COLOSSUS II | 2026-05-30 | resolved | superseded |
+| C-016 | Gemini in Copilot CLI/agent surfaces: absent (May 20) vs. available (June 2) | 2026-06-03 | resolved | superseded |
 
 ---
 
@@ -703,3 +704,40 @@ What would change this verdict: evidence that the S-1 language was later amended
 - The governance-clause risk (Musk reclaim clause, `blog-simonwillison-xai-anthropic-datacenter` Claim 8) potentially applies to a larger capacity pool than originally documented, with a $1.25B/month commitment across both facilities.
 - Keep `blog-simonwillison-xai-anthropic-datacenter` for its other claims (compute constraint, environmental violations, governance clause, supply chain risk, model deprecation). None are affected by this contradiction.
 - Do not cite Side A Claim 2 as `[settled]`. If mentioned for historical context, rate it `[anecdotal]` and cite as: _[superseded as of 2026-05-20; see C-015]_.
+
+## C-016: Gemini in Copilot CLI/agent surfaces: absent (May 20) vs. available (June 2)
+
+- **Filed**: 2026-06-03 by Miner agent (for issue #1035)
+- **Issue**: #1042
+- **Resolved**: 2026-12-06
+- **Verdict**: superseded
+- **Affected guide sections**: Ch02 §Harness Engineering / Tooling Landscape (model roster tables, cross-surface availability)
+
+### Side A
+- **Source**: [docs-github-copilot-web-model-consolidation](source-notes/docs-github-copilot-web-model-consolidation.md), Claim 7
+- **Claim**: As of May 20, 2026, Gemini models had never appeared in CLI or agent surfaces, inferred from the absence of any corpus documentation of Gemini in those surfaces.
+- **Evidence**: Derived claim comparing the web-consolidation source against the April 2026 CLI auto pool (GPT-5.4, GPT-5.3-Codex, Sonnet 4.6, Haiku 4.5; no Gemini) and the cloud agent roster (Claude and Codex models only; no Gemini).
+- **Confidence**: emerging (explicitly flagged in the source note as an inference from absence of evidence, not a positive statement from GitHub)
+
+### Side B
+- **Source**: [docs-github-copilot-gemini-cli-cloud-agent-app](source-notes/docs-github-copilot-gemini-cli-cloud-agent-app.md), Claim 1
+- **Claim**: Gemini 3.1 Pro (Preview) and Gemini 3.5 Flash are available in Copilot CLI, cloud agent, the Copilot app, and the Copilot SDK as of June 2, 2026.
+- **Evidence**: Official GitHub product changelog (June 2, 2026) announcing Gemini availability across four developer-facing surfaces.
+- **Confidence**: settled (official announcement of an implemented change)
+
+### Resolution
+
+Side A's "never in CLI or agent" inference was accurate when made. The April 2026 source notes for CLI auto mode and cloud agent model selection enumerate specific model pools (GPT-5.4, GPT-5.3-Codex, Sonnet 4.6, Haiku 4.5 for CLI; Claude and Codex models for cloud agents) with no Gemini entries. The absence was real, not merely undocumented. Side A correctly graded the claim `emerging`, acknowledging it was a corpus-absence inference rather than a positive statement from GitHub.
+
+The June 2 announcement is a new product introduction: Gemini added to CLI, cloud agent, app, and SDK for the first time. It does not correct the May 20 understanding. Both claims were accurate at their respective dates: Gemini was absent before June 2 and available from June 2 onward. This is a temporal supersession, not a logical contradiction.
+
+Side A's broader conclusion, that surface-specific model policies exist and practitioners should verify model availability per surface, is unaffected and is reinforced. The May 20 web-chat Gemini removal and the June 2 CLI/agent introduction show GitHub making independent, divergent model-availability decisions across surfaces 13 days apart. Only the specific "never in CLI/agent" predicate is outdated.
+
+What would change this verdict: evidence that Gemini was available in CLI or agent surfaces before June 2 and was simply undocumented in the corpus. Given how specifically the April rosters name every model in the pools, this is unlikely.
+
+### Citation in the guide
+
+- Ch02 §Harness Engineering / Tooling Landscape: update cross-surface model availability tables to show Gemini as available in CLI, cloud agent, app, and SDK as of June 2, 2026, and absent from web chat (removed May 20, 2026). Cite `docs-github-copilot-gemini-cli-cloud-agent-app` Claim 1 as `[settled]` for current CLI/agent availability.
+- Retain the surface-specific-policies principle as `[emerging]`, citing `docs-github-copilot-web-model-consolidation` Claim 7.
+- Do not cite the historical "never in CLI/agent" statement as settled. It was always an `emerging` inference. Any text asserting Gemini was never in CLI or agent surfaces must carry the qualifier "before June 2, 2026" or be removed. If mentioned for history, cite as: _[superseded as of 2026-06-02; see C-016]_.
+- Suggested framing: "Gemini models (3.1 Pro Preview and 3.5 Flash) were added to Copilot CLI, cloud agent, the Copilot app, and the Copilot SDK on June 2, 2026 [settled]. Gemini remains absent from Copilot web chat, where all Gemini models were removed on May 20, 2026 [settled]. This divergence illustrates that model availability in one Copilot surface does not imply availability in another [emerging]."
