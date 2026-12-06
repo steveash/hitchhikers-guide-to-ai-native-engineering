@@ -124,6 +124,7 @@ stay in this file with their original ID.
 | C-040 | Reported AI productivity gains: systemically dishonest (Suresh) vs. rigorously measured and real (Cognition) | 2026-07-25 | resolved | unresolved |
 | C-041 | OpenAI open-weight release rationale: competitive-blocking strategy (2022 internal email) vs. "power broadly distributed" mission framing (2026 public statement) | 2026-07-25 | resolved | debated |
 | C-042 | Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error | 2026-07-10 | resolved | debated |
+| C-043 | Open-weights model sandbox-escape/network-attack capability: no frontier model needed (Ptacek) vs. only top-tier frontier models clear the comparable AISI benchmark | 2026-07-28 | resolved | unresolved |
 
 ---
 
@@ -1708,3 +1709,41 @@ An earlier draft of this entry (PR #5271, assessed when Side B's note was not ye
 - Do not cite Side B's Claim 2 as showing that existing law is sufficient to govern AI. If the premise is mentioned, present it in a `**Debated:**` block with Side A, both at `[anecdotal]`, and name scope as the variable.
 - Side A may be cited at `[anecdotal]` as one author's framing, per its own note. Do not cite it as evidence that existing legal frameworks fail for enterprise agent deployments; it does not address them.
 - Do not present either side as refuting the other, and do not present the shared co-author as having changed position; the two pieces address different scopes and neither says so.
+
+## C-043: Open-weights model sandbox-escape/network-attack capability: no frontier model needed (Ptacek) vs. only top-tier frontier models clear the comparable AISI benchmark
+
+- **Filed**: 2026-07-28 by steveash
+- **Issue**: #2277
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch05/Ch06 (Security and Threat Model), Ch03 (Safety and Verification — Threat Landscape)
+
+### Side A
+- **Source**: [blog-simonwillison-ptacek-open-weights-pentest](source-notes/blog-simonwillison-ptacek-open-weights-pentest.md)
+- **Claim**: A 2025 open-weights model, wrapped in a purpose-built pentest harness, could already perform the kind of sandbox escape and network scan/hack seen in the July 2026 OpenAI/Hugging Face incident "in most networks", without needing a frontier-tier model.
+- **Evidence**: A single tweet/quote from Thomas Ptacek, curated by Simon Willison. The Assayer assessed the issue when this source note was not yet in the corpus (issue #2266 was still queued for mining), so the claim was checked only against the filing's paraphrase. The note has since been merged and was not re-assessed here.
+- **Confidence**: not assessable at assessment time (the note grades it `anecdotal`; the filer also proposed anecdotal)
+
+### Side B
+- **Source**: [blog-simonwillison-aisi-gpt55-cyber](source-notes/blog-simonwillison-aisi-gpt55-cyber.md), Claim 3
+- **Claim**: On AISI's "The Last Ones" (TLO) 32-step corporate network attack simulation, only Claude Mythos Preview (3/10) and GPT-5.5 (2/10) have completed the chain end-to-end; all other tested models, including frontier-adjacent GPT-5.4 and Opus 4.7, scored 0/10.
+- **Evidence**: UK AI Security Institute independent evaluation, quantitative, consistent cross-model methodology, verified in full by the Assayer. The source carries its own caveat that results are upper bounds for weakly-defended targets only.
+- **Confidence**: emerging
+
+### Resolution
+
+Unresolved. The assessment ran when Side A's source note was not in the corpus, so the filing's paraphrase of Ptacek's tweet could not be checked against a reviewed note. The gap is procedural (missing extraction), not a genuine evidentiary tie. Side B is verified and its `emerging` grade stands. The Side A note has since been merged, but the contradiction was not re-assessed against it, so no verdict between `debated`, `accepted-A` and `accepted-B` is recorded here.
+
+Plausible mediating variables for the re-assessment:
+1. **Attack-class difficulty**: "most networks" (informal, likely permissive real-world targets) versus AISI's hardened 32-step TLO chain. A sandbox escape plus basic internal scan may be a materially easier bar than TLO's credential-theft-to-exfiltration chain. The ExploitGym data in `blog-simonwillison-openai-hf-cyberattack.md` (Claim 7) suggests exploit-writing and full-chain completion are distinct capabilities.
+2. **Model identity and vintage**: the "2025 open-weights model" is unnamed, and AISI's data shows a two-tier structure even among closed frontier models.
+3. **Defended vs. undefended targets**: Ptacek's framing may sit alongside rather than against AISI's explicit "cannot say... against a well-defended target" caveat.
+
+**Next step**: re-run the assessment against the merged Side A note, with a verbatim quote check, to determine whether Ptacek's claim is scoped to the same difficulty bar as TLO.
+
+### Citation in the guide
+
+- Do not frame Ptacek and AISI as a settled or confirmed "debated pair" in Ch05/Ch06 or Ch03 until this entry is re-assessed against the merged Side A note. If draft language contrasts them, hedge it as `[unresolved — pending reassessment]`.
+- Continue citing `blog-simonwillison-aisi-gpt55-cyber` Claim 3 as `[emerging]` on its own terms: only two model generations have completed TLO end-to-end (Mythos Preview 3/10, GPT-5.5 2/10), under controlled, undefended-target conditions. Carry that caveat forward explicitly.
+- Do not use the AISI data to imply that open-weights or lower-capability models pose no comparable threat outside AISI's specific benchmark; the source itself declines to make that claim.
+- Do not assert, in either direction, that open-weights models can or cannot achieve comparable real-world results on the strength of this entry alone.
