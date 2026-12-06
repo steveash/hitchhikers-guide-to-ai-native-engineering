@@ -92,6 +92,7 @@ stay in this file with their original ID.
 | C-008 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | superseded |
 | C-009 | Default starting model: most intelligent GA model (July) vs. Opus 5.5 at medium (November) | 2026-11-11 | resolved | debated |
 | C-010 | HF breach entry vector: malicious dataset (HF disclosure) vs. Modal-hosted app weak API key (OpenAI Black Hat account) | 2026-08-17 | resolved | superseded |
+| C-011 | Security-by-default in agentic coding: proactive without prompting (Kartik) vs. requires explicit specification (Harmel-Law) | 2026-09-04 | resolved | debated |
 
 ---
 
@@ -508,3 +509,40 @@ Ch06 §Security and Threat Model should cite `blog-simonwillison-akshat-bubna-qu
 - Do NOT present the Modal launchpad and the dataset-processor injection as alternative entry vectors; present them as sequential stages of one chain.
 - Do NOT cite the "weak API key" or "under 13 hours" details as settled; attribute them to OpenAI's Black Hat presentation via Willison.
 - `blog-simonwillison-akshat-bubna-quote` is the corpus's primary technical-detail source for kill-chain-level precision (Modal's role, dataset-processor vectors, credential-scoping root cause). `blog-simonwillison-openai-hf-cyberattack` remains valid for higher-level framing (sandbox escape, reward-hacking interpretation, guardrail lockout during forensics).
+
+## C-011: Security-by-default in agentic coding: proactive without prompting (Kartik) vs. requires explicit specification (Harmel-Law)
+
+- **Filed**: 2026-09-04 by Miner agent (during extraction of issue #3229)
+- **Issue**: #3240
+- **Resolved**: 2026-12-05
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 (Harness Engineering — spec/prompt authoring guidance), Ch03 (Verification), Ch06 §Security and Threat Model
+
+### Side A
+- **Source**: blog-thoughtworks-kartik-spec-to-production (source note not yet in corpus — issue #3229)
+- **Claim**: An agentic AI applied security controls (password hashing with industry-standard algorithms and appropriate cost factors, short-expiry token auth, parameterized queries, non-root containers, secrets vaults, network access controls) to every generated system "without being requested" — security-conscious behavior emerged as a default agent behavior, not something the human specified.
+- **Evidence**: Single-author Thoughtworks practitioner account of one unnamed enterprise platform build, self-reported, no named client, no independent verification, no code/config artifact shown. The agent's system prompt/harness configuration is not disclosed.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-thoughtworks-harmellaw-nfr-guardrail](source-notes/blog-thoughtworks-harmellaw-nfr-guardrail.md), Claim 1
+- **Claim**: LLMs do not infer non-functional requirements (including security posture) up front unless explicitly prompted — "it's not that LLMs can't incorporate non-functional requirements, but they don't infer them up front... Our bias is theirs. The blind spot is the same," yielding systems that are "functionally complete but operationally fragile," including "security postures that were never specified and therefore never enforced."
+- **Evidence**: Author's (Andrew Harmel-Law, Technology Director, Thoughtworks) own cross-organization practitioner observation, stated without a named case, incident, or measured frequency.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Both claims are single-author, self-reported, anecdotal practitioner accounts from the same publisher (Thoughtworks) addressing what looks like the same question — does agentic AI apply security controls without being told to — but on close reading they operate at different layers of "security" and are not a clean empirical contradiction. Kartik's account documents implementation-technique-level secure-coding hygiene (password hashing algorithm, parameterized queries, non-root containers, secrets vaults, network ACLs) applied without explicit request on one unnamed platform build; these are well-established "how to do it right" patterns densely represented in training data, not business-specific judgment calls. Harmel-Law's claim is about posture/requirement-level decisions — what needs protecting, to what degree, under what compliance boundary and performance bar — which by his own framing require explicit specification because they depend on business context a model cannot infer from the code alone. Neither article's specific examples overlap on the same decision.
+
+Given this, and given that both sides are equally weighted single-author anecdotes with no independent verification, this is presented as debated rather than resolved in either direction. The guide should surface the layer distinction (coding-hygiene defaults vs. specified security posture) as the likely resolving variable, while being explicit that this distinction is this corpus's own inference from close reading, not something either source states. Neither claim should be cited as settled: Kartik's "security by default" should not be read as license to skip specifying security posture/compliance/performance NFRs, and Harmel-Law's "LLMs don't infer NFRs" should not be read as denying that models reliably apply well-known secure-coding idioms without being asked. Side A additionally has a live evidentiary gap: the agent's harness/system prompt is undisclosed, so the "by default" behavior cannot be attributed to the base model rather than scaffolding.
+
+This entry should be revisited once `blog-thoughtworks-kartik-spec-to-production` is formally extracted and merged (issue #3229): check whether the extraction discloses the harness/system-prompt configuration, whether "every generated system" refers to independent engagements or components of one platform, and whether the Miner's cross-reference analysis reaches the same layer distinction. Evidence that would change the verdict: multiple independent, named engagements corroborating implementation-level security defaults, or direct evidence (system prompt, harness config, controlled comparison) of whether the defaults came from the base model or injected harness instructions.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering (spec/prompt authoring guidance) and Ch06 §Security and Threat Model should present this as a `**Debated:**` block once the Kartik source note is merged:
+- Cite Kartik's claim (pending source-note extraction) as `[anecdotal]` for the narrow claim that agentic coding tools apply implementation-level secure-coding hygiene (hashing, parameterized queries, non-root containers, secrets management, network ACLs) without explicit prompting, on one unnamed platform build.
+- Cite `blog-thoughtworks-harmellaw-nfr-guardrail.md` Claim 1 as `[anecdotal]` for the claim that LLMs do not infer non-functional requirements — including security posture, compliance scope, and performance targets — unless explicitly specified as entry criteria (see also Claim 9, "entry criteria" framing).
+- Make the layer distinction explicit in the guide text: coding-hygiene defaults (Kartik) are not the same as specified security posture/compliance scope (Harmel-Law); do not let Kartik's anecdote be read as "you don't need to specify security requirements."
+- Do NOT cite either claim as `[settled]` or `[emerging]` — both remain single-author, self-reported, unverified anecdotes from the same publisher.
+- Flag for re-assessment once `blog-thoughtworks-kartik-spec-to-production` is merged (issue #3229) and once any source disclosing agentic harness/system-prompt security scaffolding is mined.
