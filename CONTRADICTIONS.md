@@ -122,6 +122,7 @@ stay in this file with their original ID.
 | C-038 | Eval grading for complex scientific-reasoning tasks: deterministic synthetic-target grading (GeneBench-Pro) vs. granular partial-credit rubric grading (LifeSciBench) | 2026-07-21 | resolved | debated |
 | C-039 | Parallel-writer multi-agent swarms: "no meaningful adoption" (Cognition) vs. actively-invested production harness (Cursor) | 2026-07-22 | resolved | debated |
 | C-040 | Reported AI productivity gains: systemically dishonest (Suresh) vs. rigorously measured and real (Cognition) | 2026-07-25 | resolved | unresolved |
+| C-041 | OpenAI open-weight release rationale: competitive-blocking strategy (2022 internal email) vs. "power broadly distributed" mission framing (2026 public statement) | 2026-07-25 | resolved | debated |
 
 ---
 
@@ -1627,3 +1628,41 @@ A likely mediating variable is methodological disclosure: ground-truth validatio
 - Do not frame the Suresh and Cognition positions as a settled or confirmed "debated pair" in Ch05 §Measuring AI ROI until this entry is re-assessed against the merged Side A note. If draft language contrasts them, hedge it as `[unresolved — pending reassessment]`.
 - Continue citing `blog-cognition-devin-productivity-estimation` as `[emerging]`, per that note's own Guide Impact section, including its self-disclosed Threats-to-Validity caveats, alongside the individual-vs-organizational framing in C-003.
 - Do not add general "skepticism toward vendor productivity claims" framing on the strength of this entry alone.
+
+## C-041: OpenAI open-weight release rationale: competitive-blocking strategy (2022 internal email) vs. "power broadly distributed" mission framing (2026 public statement)
+
+- **Filed**: 2026-07-25 by Miner agent (during extraction of issue #2213)
+- **Issue**: #2235
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch00 §Principles (how much weight to give frontier-lab mission/access statements)
+
+### Side A
+- **Source**: [blog-simonwillison-sam-altman-quote](source-notes/blog-simonwillison-sam-altman-quote.md)
+- **Claim**: In an October 1, 2022 email to OpenAI's board (exposed via *Musk v. Altman* litigation discovery), Sam Altman proposed releasing a locally-runnable, GPT-3-capability open-weight model, reasoning that it "helps discourage others from releasing similarly-powerful models, and makes it harder for new efforts to get funded" — a stated competitive-blocking rationale for an open release, not an access/benefit rationale.
+- **Evidence**: Direct primary-source quote reproduced by Simon Willison, sourced to litigation discovery material. The Assayer did not independently re-fetch the live page; the maintainer reported re-verifying the quoted text character-for-character against the live source after the note was extracted.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-openai-built-to-benefit-everyone](source-notes/blog-openai-built-to-benefit-everyone.md), Claim 3 and Claim 7
+- **Claim**: OpenAI's June 2026 public strategy statement states its "first commitment is to build AI in service of humanity," that "the safer future is one where power is broadly distributed," and states a goal to "give everyone on Earth a personal AGI."
+- **Evidence**: First-party mission/strategy statement published under the CEO and Chief Research Officer's bylines on openai.com.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Debated. This is a genuine tension rather than a simple factual dispute: Side A is strong, pre-PR-pressure primary evidence (an internal board email) about one narrow 2022 decision (why release a specific open-weight model), while Side B is a broad, unoperationalized 2026 public mission statement about the company's overall strategy. The two sources never address the identical fact, so neither directly refutes the other. Together they show that OpenAI's own communications contain both a competitive-strategic rationale (internal, candid, decision-specific) and a benefit/access rationale (external, aspirational, general) for openness-adjacent behavior, four years apart.
+
+Likely mediating variables: audience/candor (internal board email vs. PR-reviewed public statement), time (October 2022 vs. 2026, before vs. after OpenAI's self-declared "third phase"), and decision-mechanism specificity (one concrete release decision vs. company-wide mission language with no mechanism attached). None fully dissolves the tension.
+
+`blog-openai-built-to-benefit-everyone.md` already flags Claim 7 as unoperationalized rhetoric not to be cited as evidence of actual OpenAI behavior, and it is paired with a separate open contradiction (#1597) on a different mechanism (nationality-gated access versus who gets access, rather than why an open release is made). `blog-ronacher-gaslighting-openness.md` (Claims 1, 3) independently corroborates the general pattern that frontier labs' safety/access rhetoric can coexist with commercially motivated restriction, for Anthropic specifically. It lends cross-vendor plausibility to the mechanism without speaking to this OpenAI case.
+
+Note: the original assessment was provisional because Side A's source note was not yet in the corpus. That note has since been extracted and merged, and the maintainer reported verifying the quote against the live source, so the blocker is cleared.
+
+### Citation in the guide
+
+- Ch00 §Principles may present this pairing as a `**Debated:**` block with both sides at `[anecdotal]`, framed around the internal-candor-vs-external-PR and 2022-vs-2026 conditioning variables rather than picking a winner.
+- Cite Side A's email quote as "one executive's internal rationale for one 2022 decision, later exposed via litigation" — not as OpenAI's general or current operating principle.
+- Cite Side B (Claim 3, Claim 7) only as `[anecdotal]` mission language, per the source note's own guidance; never as evidence of what OpenAI is actually doing.
+- Do not treat Side B's "broadly distributed power" language as OpenAI's settled operative motive for openness-adjacent decisions, and do not treat Side A's single 2022 email as proof of OpenAI's current strategy.
+- Cross-link to the related but mechanistically distinct tension in #1597 (nationality-gated access) once it is resolved, and note `blog-ronacher-gaslighting-openness.md` as general cross-vendor corroboration of the mechanism only.
