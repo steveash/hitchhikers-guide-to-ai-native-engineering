@@ -19,7 +19,7 @@ issue: "#5185"
 
 - **Type**: paper (arXiv cs.SE, v1, submitted 18 Nov 2026; not shown to be peer-reviewed)
 - **Author credibility**: Oertel, Klünder, Hebig — software-engineering researchers; empirical design with mixed-effects models, Holm correction, and thematic interview analysis.
-- **Scope**: Single-method Java tasks, one locally hosted chat LLM (Qwen3-32B Q8_0 via Llama.cpp, thinking disabled). Does not cover agentic tools, autocomplete, large systems, or longitudes beyond one session.
+- **Scope**: Single-method Java tasks, one locally hosted chat LLM (Qwen3-32B Q8_0 via Llama.cpp, thinking disabled). Does not cover agentic tools, autocomplete, large systems, or longitudinal effects beyond one session.
 
 ## Extracted Claims
 
