@@ -116,6 +116,7 @@ stay in this file with their original ID.
 | C-032 | "inner loop" / "outer loop" terminology: agent-execution boundary (Osmani) vs. primary-system-vs-autoresearch-system boundary (Gavrilescu/Introspection) | 2026-07-16 | resolved | unresolved |
 | C-033 | Fable 5 safety-classifier fallback to Opus: users always informed (Anthropic) vs. silent, unnotified downgrade (Willison, observed) | 2026-07-17 | resolved | unresolved |
 | C-034 | Lobsters SQLite migration: unqualified success vs. data-loss incident + unresolved perf regression | 2026-07-18 | resolved | unresolved |
+| C-035 | Copilot usage metrics granularity: team-level tier existed since May 14 (existing note) vs. "stopped at organization and user level" until July 17 (new changelog) | 2026-07-18 | resolved | accepted-A |
 
 ---
 
@@ -1411,3 +1412,37 @@ The assessment ran when `blog-simonwillison-lobsters-sqlite-migration.md` was no
 - Do not cite the Lobsters migration as a clean production success or as a cautionary tale until the incident reaches a resolution.
 - If cited before then, present both Claim 1 and Claims 8–9 together as `[anecdotal]`, with the incident explicitly marked as unresolved at the time of extraction.
 - Do not cite Claim 1 alone as evidence that SQLite migrations are low-risk.
+
+## C-035: Copilot usage metrics granularity: team-level tier existed since May 14 (existing note) vs. "stopped at organization and user level" until July 17 (new changelog)
+
+- **Filed**: 2026-07-18 by Miner agent (during extraction of issue #1990)
+- **Issue**: #2018
+- **Resolved**: 2026-12-06
+- **Verdict**: accepted-A
+- **Affected guide sections**: Ch05 §Measurement (Copilot usage metrics granularity hierarchy); Ch02 §Harness Engineering (observability pipeline layering)
+
+### Side A
+- **Source**: [docs-github-copilot-team-level-usage-metrics](source-notes/docs-github-copilot-team-level-usage-metrics.md) (Claims 1–4)
+- **Claim**: A team-level Copilot usage metrics tier (the `user-teams-1-day` report, joined against the per-user usage report on `user_id`+`day`) has been generally available via the REST API since 2026-05-14, a distinct granularity tier between org/enterprise aggregate counts and per-user rows, covering all five Copilot feature surfaces.
+- **Evidence**: Official GitHub changelog ("Team-level Copilot usage metrics now available via API," 2026-05-14) with endpoint names (enterprise and org scope), field-level data model, join recipe and access controls.
+- **Confidence**: settled (product existence fact with explicit GA date)
+
+### Side B
+- **Source**: [docs-github-copilot-repository-level-usage-metrics](source-notes/docs-github-copilot-repository-level-usage-metrics.md) (Claim 6)
+- **Claim**: Prior to the 2026-07-17 repository-level release, "Copilot usage metrics stopped at the organization and user level," implying no team-level tier existed in the interim.
+- **Evidence**: Official GitHub changelog ("Repository-level GitHub Copilot usage metrics generally available," 2026-07-17), "Why this matters" section. The quote was independently re-verified against the live changelog by the Assayer. That section introduces `repos-1-day` endpoints that cover only PR activity from Copilot coding agent and Copilot code review.
+- **Confidence**: anecdotal (scene-setting framing prose, not a field-level technical definition)
+- **Quote**: "Until now, Copilot usage metrics stopped at the organization and user level."
+
+### Resolution
+
+Side A wins. Its claim is fully documented in a first-party changelog (named endpoints, field-level data model, stated join recipe) and is unchallenged by any other corpus source or by independent verification. Side B's sentence is accurate as verbatim text but is narrative framing in a "why this matters" section, not a technical claim about the full metrics tier structure, and it omits the team-level tier GitHub itself announced ten weeks earlier. No mediating variable (plan tier, access control, API namespace split) reconciles the two. The most likely explanation is authorial imprecision: the July 17 author, introducing a narrower PR-activity-specific repository report, did not count the JOIN-based team tier as a distinct level.
+
+The guide's metrics granularity hierarchy should document four distinct, additive tiers: enterprise/org aggregate, team-level (JOIN-based, full feature surface, since 2026-05-14), per-user, and repository-level (PR-activity-only, coding agent + code review, since 2026-07-17). Side B's "stopped at org and user level" framing should not be cited as an accurate historical description of the tier structure.
+
+### Citation in the guide
+
+- Ch05 §Measurement: cite `docs-github-copilot-team-level-usage-metrics` Claims 1–4 as `[settled]` for the team-level tier's existence and 2026-05-14 GA date.
+- Cite `docs-github-copilot-repository-level-usage-metrics` as `[settled]` only for the `repos-1-day` endpoint's actual technical scope (per-repository PR activity from Copilot coding agent and code review). Do NOT cite its "why this matters" framing sentence as an accurate historical claim; treat it as `[anecdotal]` framing, superseded by omission.
+- Add repository-level as a fifth, narrower-scope tier in the hierarchy rather than using it to replace or cast doubt on the team-level tier.
+- Ch02 §Harness Engineering: treat team-level (JOIN-based) and repository-level (direct per-repo PR activity) as separate, additive observability-pipeline components, not sequential replacements.
