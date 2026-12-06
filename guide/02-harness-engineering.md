@@ -377,6 +377,45 @@ Always run `nx affected:test` before commits, not `npm test`.
 Three lines instead of six. Every surviving line carries information
 the agent cannot discover on its own.
 
+### Most real context files fail the filter test
+
+A June 2026 study of 100 popular open-source repositories with AGENTS.md or
+CLAUDE.md files (dos Santos et al., arXiv:2606.15828) found lint leakage in
+62% of files, context bloat in 42%, and skill leakage in 35%
+[source: blog-addyosmani-audit-agent-files, Claim 2] [emerging]. A second
+study points the same way on prose: summaries of code "answered 4 of 45
+behavioral questions about code while the source itself answered 27 of 45"
+(Sam-Bodden, arXiv:2607.09691)
+[source: blog-addyosmani-audit-agent-files, Claim 8] [emerging].
+
+**Debated: does a good developer-written file improve correctness?**
+
+Gloaguen et al. measured a ~4% success gain from developer-written files on
+AGENTbench [source: paper-gloaguen-agentsmd-effectiveness, Claims 1-2] [stale].
+A later two-agent ablation (Khatri, arXiv:2607.27250, Claude Code and Codex)
+found no measurable correctness effect: "Across 288 runs on 17 real tasks, they
+didn't make a clear difference to correctness." The files changed *how* the
+agent worked instead: "In one repository, the guide warned that the full test
+suite was very slow. Claude responded by running more targeted tests and wasting
+less time."
+[source: blog-addyosmani-audit-agent-files, Claim 6] [emerging]
+The two studies vary different things (how the file was generated vs. which
+context strategy was used) on different task sets, and both find
+auto-generated content is the worst case
+[source: blog-addyosmani-audit-agent-files, Claim 6] [emerging].
+
+**Our take** [editorial]: Write the file for workflow efficiency and
+guardrails, not to raise task success. Osmani's scoping line: "A context file
+can tell an agent about expensive commands, generated files, architectural
+boundaries, or project-specific safety rules. It can't necessarily teach the
+agent how to make a subtle design decision"
+[source: blog-addyosmani-audit-agent-files, Claim 7] [emerging].
+
+**Rule**: Limit CLAUDE.md/AGENTS.md to operational facts the code does not
+encode (slow commands, generated paths, boundaries, safety rules). Point the
+agent at the real source file instead of a prose summary of it.
+[source: blog-addyosmani-audit-agent-files, Claims 7, 8] [emerging]
+
 ---
 
 ## The Three-Tier Boundary System
@@ -866,6 +905,38 @@ retaining the same capability level."
 suite shows no regression with the scaffolding gone; a smaller prompt that
 loses tasks is a regression, not a simplification.
 [source: blog-latentspace-mcateer-attention-interface, Claim 11] [anecdotal]
+
+### Audit on a calendar, not only at upgrades
+
+Your own config decays even between model releases: "Your coding agent's
+configuration has a half-life. Models improve, harnesses add capabilities,
+codebases change, and the instructions we wrote for an older version stay
+behind." [source: blog-addyosmani-audit-agent-files, Claim 1] [emerging]
+Osmani's own files had passed 200 lines through "Add a rule every time the
+agent errors" [source: blog-addyosmani-audit-agent-files, Claim 3] [anecdotal].
+
+His audit loop has two steps:
+
+1. Every two to four weeks, run `/doctor` *inside* a Claude Code session. He
+   reports it checks unused skills, MCP servers and plugins against their
+   context cost, over-specified CLAUDE.md files, and slow hooks
+   [source: blog-addyosmani-audit-agent-files, Claim 10] [emerging]. Running
+   `claude doctor` from a shell prints only installation diagnostics, so
+   people who run that one conclude the audit is just a status check
+   [source: blog-addyosmani-audit-agent-files, Claim 11] [emerging]
+2. Periodically run a task with local skills disabled ("Only try to complete
+   this task using the raw model and harness") and check whether the result is
+   actually worse [source: blog-addyosmani-audit-agent-files, Concrete Artifacts] [anecdotal].
+
+When the audit flags a rule, "archive first, and if a rule must always hold,
+encode it in a test, hook, or permission rather than leaving it as prose the
+model might lose." [source: blog-addyosmani-audit-agent-files, Concrete Artifacts] [anecdotal]
+
+**Rule**: Schedule a config audit every few weeks and re-test each skill with
+skills disabled. Move any rule that must always hold into a hook or permission
+(the `/doctor` audit is Claude Code-specific; no source here documents an
+equivalent for other harnesses).
+[source: blog-addyosmani-audit-agent-files, Claims 1, 10, Concrete Artifacts] [anecdotal]
 
 ### Delete the process scaffolding, keep the verification
 
