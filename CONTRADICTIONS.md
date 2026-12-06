@@ -130,6 +130,7 @@ stay in this file with their original ID.
 | C-046 | Enterprise semantic layer/ontology: build and maintain as core infrastructure vs. inherently illusory, replace with federated layered-context pull model | 2026-08-03 | resolved | debated |
 | C-047 | Chinese open-weight labs' capability gains: distillation as recurring structural advantage vs. marginal ~1-month speedup | 2026-08-06 | resolved | debated |
 | C-048 | Diagnosing coding-agent failures: harness/config first (HumanLayer) vs. a clean model-attributable regression (Yegge/Gas Town) | 2026-08-11 | resolved | unresolved |
+| C-049 | GitHub Copilot deprecation-notice "affected surfaces" sentence: fixed boilerplate vs. variable per-notice | 2026-08-12 | resolved | unresolved |
 
 ---
 
@@ -1940,3 +1941,35 @@ What would change this: a fresh assessment of the entry against the merged Side 
 ### Citation in the guide
 
 Do not present either side as having won. Side A (`blog-humanlayer-skill-issue-harness-engineering` Claim 1) may be cited at `[emerging]`, but not as uncontested. Ch04 should note that "check your harness first" does not mean "the model is never the cause", citing `blog-anthropic-opus47-best-practices` Claims 5/13/14 and `blog-anthropic-claudecode-quality-postmortem` Claims 11/13 as background for model-version regressions being a real category. Side B (`blog-simonwillison-yegge-gastown-opus47`) may be cited at `[anecdotal]` at most, as a single practitioner incident with harness mitigations undocumented. Do not assert a general "model-first" or "harness-first" diagnostic rule from this pair. Revisit once the contradiction is re-assessed against the Side B source note.
+
+## C-049: GitHub Copilot deprecation-notice "affected surfaces" sentence: fixed boilerplate vs. variable per-notice
+
+- **Filed**: 2026-08-12 by steveash
+- **Issue**: #2650
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering / Tooling Landscape (model roster hygiene, changelog-reading guidance)
+
+### Side A
+- **Source**: [docs-github-copilot-aug2026-model-deprecations](source-notes/docs-github-copilot-aug2026-model-deprecations.md), Claim 2
+- **Claim**: The "affected surfaces" sentence in GitHub Copilot model-deprecation changelogs ("all GitHub Copilot experiences (including Copilot Chat, inline edits, ask and agent modes, and code completions)") is fixed boilerplate GitHub reuses verbatim regardless of provider or model count.
+- **Evidence**: Five consecutive corpus deprecation notices spanning four providers (OpenAI, Anthropic, Google, Microsoft) and 1-6 models per notice carry the identical enumerated sentence, verified by verbatim quote match.
+- **Confidence**: settled
+
+### Side B
+- **Source**: docs-github-copilot-mai-code-1-flash-deprecation (NOT IN CORPUS: the cited source note does not exist; the underlying mining issue #2637 was unmined at assessment time)
+- **Claim**: GitHub's August 11, 2026 changelog deprecating MAI-Code-1-Flash (in favor of MAI-Code-1.1-Flash, effective September 10, 2026) omits the enumerated surface list and says only "across all GitHub Copilot experiences."
+- **Evidence**: Quoted in the contradiction issue from a raw-HTML fetch, and independently re-verified by the Assayer against the live page on 2026-08-12. The quote is accurate, but it has not passed through the source-note pipeline.
+- **Confidence**: unverifiable as corpus evidence (no source note); the underlying fact was independently confirmed.
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. The cited Side B source note is not in the corpus, so Side B cannot be weighed as corpus evidence. The Assayer's live fetch confirms the quote, so the contradiction is likely real. A sixth notice breaking a "five-for-five" pattern would falsify Side A's "regardless of provider or model count" wording.
+
+The most likely eventual verdict is `superseded`, with the claim narrowed to "GitHub usually includes the enumerated surface list, but it is not guaranteed." One hypothesis is that the omission correlates with single-model, single-provider notices. This is the corpus's first such notice, so n=1 and the hypothesis is untested. The divergence is isolated to the surface-enumeration sentence: the enable-then-verify admin procedure and the closing line are the same in both notices.
+
+What would change this: mine issue #2637 into a source note, merge it, and re-run the assessment against it.
+
+### Citation in the guide
+
+Make no guide changes from this issue yet. Continue citing `docs-github-copilot-aug2026-model-deprecations` Claim 2 at `[settled]` only for the observation across five notices (August 2026). Do not extend it into an unconditional "always" or "regardless of provider or model count" claim. Do not cite `docs-github-copilot-mai-code-1-flash-deprecation` anywhere, since it is not a corpus artifact. Once Side B is mined and the contradiction is re-assessed, expect to add a caveat ("usually but not universally") and to re-grade the unconditional framing from `settled` to `emerging`.
