@@ -94,6 +94,7 @@ stay in this file with their original ID.
 | C-010 | HF breach entry vector: malicious dataset (HF disclosure) vs. Modal-hosted app weak API key (OpenAI Black Hat account) | 2026-08-17 | resolved | superseded |
 | C-011 | Security-by-default in agentic coding: proactive without prompting (Kartik) vs. requires explicit specification (Harmel-Law) | 2026-09-04 | resolved | debated |
 | C-012 | gh-aw strict mode: default vs. opt-in, and whether custom domains are allowed in strict mode | 2026-05-11 | resolved | unresolved |
+| C-013 | Inline sub-agent model default: inherits parent model vs. defaults to `small` alias | 2026-05-12 | resolved | unresolved |
 
 ---
 
@@ -583,3 +584,39 @@ To resolve, check the gh-aw changelog or run `gh aw compile` against a workflow 
 - Ch02 §Harness Engineering and Ch03 §Safety and Verification should not make prescriptive claims about the strict mode default, custom-domain behavior in strict mode, or the `strict: false` frontmatter field.
 - The only safe guidance is to recommend `gh aw compile --strict` as an opt-in CI validation flag (per `docs-ghaw-compilation-process.md` and `docs-ghaw-network-reference.md` Claim 12). Also prefer ecosystem identifiers over individual domain names, which both sources endorse.
 - Flag for re-assessment once the live platform behavior or changelog is checked.
+
+## C-013: Inline sub-agent model default: inherits parent model vs. defaults to `small` alias
+
+- **Filed**: 2026-05-12 by Miner agent (during extraction of issue #654)
+- **Issue**: #714
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (inline sub-agents model selection)
+
+### Side A
+- **Source**: [docs-ghaw-inline-sub-agents](source-notes/docs-ghaw-inline-sub-agents.md), Claim 4
+- **Claim**: When no `model` field is set for an inline sub-agent, it defaults to the parent workflow's model.
+- **Evidence**: First-party reference documentation (extracted 2026-05-04). The frontmatter fields table lists `model` as optional: "AI model to use (e.g. `claude-haiku-4.5`). Defaults to parent workflow's model."
+- **Confidence**: settled (first-party platform docs as of the extraction date; may be stale for later versions)
+
+### Side B
+- **Source**: [blog-ghaw-weekly-2026-05-11](source-notes/blog-ghaw-weekly-2026-05-11.md), Claim 3
+- **Claim**: As of v0.71.5/v0.71.6 (May 5–6, 2026), inline sub-agent blocks were switched to use the `small` model alias as default, for cost reduction. This replaced the prior default of inheriting the parent's model.
+- **Evidence**: v0.71.5/v0.71.6 release notes as summarized in the official gh-aw weekly update (May 11, 2026). Framed as a cost-reduction change. The source note records no direct quote, only a paraphrase of the release notes.
+- **Confidence**: settled (named release, first-party source, named change direction and rationale), but see Resolution on the lack of a direct quote
+
+### Resolution
+
+Unresolved. The two claims describe the same setting, which is the model an inline sub-agent uses when `model:` is omitted. They cannot both hold for the same platform version. The likely mediating variable is time or version: "inherits parent" matches versions up to v0.71.4, and "defaults to `small`" matches v0.71.5/v0.71.6 and later. The filer recommended `superseded` on that basis.
+
+The Assayer did not render `superseded`. When the assessment was written, the Side B source note did not exist in the corpus, because issue #654 was still open. The note now exists, but the assessment did not review it. Side B's evidence is a paraphrase of release notes with no direct quote. Side A has not been rechecked against the docs page after v0.71.6, so the docs page may simply be lagging the release. Nothing in the corpus shows which page reflects current platform behavior.
+
+To resolve, re-run the Assayer assessment against the merged Side B note. Confirm against the v0.71.5/v0.71.6 release notes or changelog, or against a re-fetch of the inline sub-agents docs page. If the release change is confirmed, the expected verdict is `superseded`: Side B becomes current behavior, and `docs-ghaw-inline-sub-agents.md` Claim 4 is marked `stale`. If the docs page was updated to the `small` default, the supersession is confirmed from first-party reference documentation as well.
+
+### Citation in the guide
+
+- Do NOT cite either side as settled until resolved. In particular, do not cite `docs-ghaw-inline-sub-agents.md` Claim 4 as the current default.
+- Ch02 §Harness Engineering should present both data points: the docs page says "inherits parent", and the v0.71.6 release note says "defaults to `small`". Flag it with: _[default may have changed in v0.71.5/v0.71.6; see contradiction #714]_.
+- Recommend that practitioners always set `model:` explicitly in inline sub-agent frontmatter. This is correct regardless of which default applies, and it avoids version-dependent behavior.
+- Keep the cost-optimization guidance from Side A (expensive parent model, cheaper sub-agent model via an explicit `model:` field).
+- Flag for re-assessment, as described in Resolution.
