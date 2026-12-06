@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/hitchhikers-guide-to-ai-native_small.png" alt="The Hitchhiker's Guide to AI-Native Engineering" width="420">
+</p>
+
 # The Hitchhiker's Guide to AI-Native Engineering
 
 A living, opinionated, citation-backed handbook for practitioners building software
