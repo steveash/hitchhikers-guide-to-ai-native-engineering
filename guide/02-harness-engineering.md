@@ -867,6 +867,31 @@ suite shows no regression with the scaffolding gone; a smaller prompt that
 loses tasks is a regression, not a simplification.
 [source: blog-latentspace-mcateer-attention-interface, Claim 11] [anecdotal]
 
+### Delete the process scaffolding, keep the verification
+
+Robert C. "Uncle Bob" Martin spent several weeks building a harness of "gates, and
+tests, and tools, and protocols" to make agents work his way, then found the
+agents had improved enough that "the need for any but the most liberal of
+harnesses may be obviated."
+[source: blog-fowler-fragments-2026-09-16, Claim 10] [anecdotal]
+The excerpt Fowler quoted stops there. The rest of the same post keeps the checks:
+"I have not given up on constraints and tooling. Unit testing is still important.
+So is CRAP and Mutation testing." His current loop is to hand the agent "a very
+significant task with a few guidelines," walk away for 40 minutes, and come back to
+check that CRAP (Change Risk Anti-Patterns) is satisfied, coverage is high, and
+mutation testing is complete.
+[source: blog-fowler-fragments-2026-09-16, Claim 11] [anecdotal]
+
+| Harness layer | Before the model jump | After |
+|---|---|---|
+| Upfront process (gates, protocols telling the agent *how* to work) | Weeks of build effort | Mostly deleted; "a few guidelines" |
+| Output verification (unit tests, CRAP, coverage, mutation testing) | In place | Still in place, still "find bugs" |
+
+**Rule**: When an upgrade lets you delete harness, delete the instructions that
+prescribe *how* the agent works and keep the checks that verify *what* it
+produced. If someone quotes "the harness is obsolete," read the full post first.
+[source: blog-fowler-fragments-2026-09-16, Claims 10, 11] [anecdotal]
+
 ### What stays behind: the harness owns your memory
 
 The audit above moves logic *out* of the harness, which invites the question:

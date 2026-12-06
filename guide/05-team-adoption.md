@@ -955,6 +955,66 @@ These fields are a no-cost starting point for teams before investing in
 a full Faros-style cohort study — if you are on GitHub Enterprise Cloud,
 you already have access.
 
+### Measure whether the shared harness is used, not just the tool
+
+Seat and DAU counts say nothing about whether the shared skills, agents, and MCP
+servers recommended above are actually being used. Two September 2026 additions
+to the same API measure that. The first breaks Copilot CLI activity down by
+customization type
+[source: docs-github-copilot-cli-agentic-customization-metrics, Claims 3, 4] [settled]:
+
+```
+totals_by_skill / _custom_agent / _mcp / _slash_cmd / _plugin
+  → Top five items by interaction_count. The unit differs by array:
+    invocations (skills, slash commands, plugin skills), starts (custom
+    agents), connection attempts (MCP servers).
+  → Customer-defined names are hidden: grouped as `other`
+    (`custom` for slash commands).
+
+distinct_<type>_use_count
+  → How many different items were used, including ones outside the top five.
+  → Aggregate value counts each item once org-wide; it is not a sum
+    of per-user counts.
+```
+
+The second adds a 28-day engagement count per feature. A user counts only after
+using a feature "on at least two days during the 28-day period."
+[source: docs-github-copilot-impact-dashboard-feature-engagement, Claim 1] [settled]
+Code review is split into *active* (the user "manually requested a Copilot review
+or applied a Copilot review suggestion") and *passive* (Copilot "was
+automatically assigned to review the user's pull request without the user
+actively engaging with the review").
+[source: docs-github-copilot-impact-dashboard-feature-engagement, Claim 4] [settled]
+
+Several traps are built into the field definitions:
+- **Plugin counts are a subset of skill counts.** "you should not add the two
+  together." [source: docs-github-copilot-cli-agentic-customization-metrics, Claim 9] [settled]
+- **MCP `interaction_count` counts connections, not tool calls.** Two hundred
+  tool calls on one connection count as 1.
+  [source: docs-github-copilot-cli-agentic-customization-metrics, Claim 8] [settled]
+- **Null is not zero.** Empty or zero means no activity. Null or absent means no
+  data, for example during rollout.
+  [source: docs-github-copilot-cli-agentic-customization-metrics, Claim 10] [settled]
+- **Engagement counts overlap.** One user can count under several features, so
+  the per-feature counts do not add up to a headcount.
+  [source: docs-github-copilot-impact-dashboard-feature-engagement, Claim 5] [settled]
+
+Because custom items are hidden, a team that standardized on its own skills will
+see a top-five list dominated by `other`. The `distinct_*` counts are where
+growth in the number of skills in use still shows up
+[source: docs-github-copilot-cli-agentic-customization-metrics, Claims 5, 7] [settled].
+GitHub presents the data as a way to "find enablement gaps." Nothing in the
+source shows that customers changed course because of it
+[source: docs-github-copilot-cli-agentic-customization-metrics, Claim 6] [anecdotal].
+
+**Rule**: Track adoption of your shared harness with the `distinct_*` counts and
+the two-of-28-days engagement figure. Count a high passive-to-active code-review
+ratio as auto-assignment, not developer adoption. (GitHub Enterprise Cloud
+Copilot only. For per-skill detail on custom skills, you need your own
+telemetry.) [editorial]
+[source: docs-github-copilot-cli-agentic-customization-metrics, Claims 5, 7;
+docs-github-copilot-impact-dashboard-feature-engagement, Claims 1, 4] [settled]
+
 ### A measurement discontinuity to watch: June 15, 2026
 
 Copilot daily-active-user counts are not comparable across June 15, 2026. Before

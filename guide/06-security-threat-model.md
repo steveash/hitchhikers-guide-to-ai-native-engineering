@@ -360,6 +360,51 @@ not what today's model can do — a version upgrade with zero config change can
 widen behavior inside the same permission set.
 [source: blog-anthropic-ciso-guide-agentic-ai, Claims 7, 8] [emerging]
 
+### Audit what the agent did, not whether it succeeded
+
+The fourth question, observability, needs a different signal from task success.
+In Google's words: "the agent returns a clean answer and closes the ticket, and
+only afterward do you notice it reached for a tool it should never have touched,
+or acted on a request that quietly widened its own access. Because nothing failed
+outright, the session clears the usual metrics-based evaluations without any
+second look."
+[source: blog-google-agent-anomaly-detection, Claim 1] [emerging]
+
+Google's Agent Anomaly Detection (Private Preview, ADK 1.2+ on Gemini Enterprise
+Agent Platform only) reads the OpenTelemetry traces and logs agents already emit
+and runs out of band, so it adds no latency to the agent's responses
+[source: blog-google-agent-anomaly-detection, Claims 2, 3] [emerging]. The review
+is tiered by cost. A lightweight statistical pass scans all traffic, and an LLM
+reasoning layer examines only the sessions that pass flags
+[source: blog-google-agent-anomaly-detection, Claim 7] [emerging]. In the worked
+example, an inventory agent asked to "List 100 items at a time" makes
+large-batch, offset-jumping `list_inventory` calls:
+
+```
+Layer 1 (statistical, all traffic)  → outlier on call volume + repetition
+Layer 2 (LLM reasoning, flagged)    → "systematic scraping rather than normal
+                                       browsing"; Critical severity, 95% probability
+Layer 3 (on demand)                 → reconstructs each call and offset
+                                       to show exactly what was pulled
+```
+
+"Nothing here throws an error. The agent is only doing things it’s capable of,
+and there may be no policy preventing it."
+[source: blog-google-agent-anomaly-detection, Claim 8] [anecdotal]
+
+Out-of-band detection cannot stop the first anomalous call. To limit the damage
+after a flag, an ADK callback can pull a session's findings and "block subsequent
+tool calls or halt the next turn" once severity and probability cross a threshold
+you set.
+[source: blog-google-agent-anomaly-detection, Claim 9] [emerging]
+
+**Rule**: Alongside least-agency scoping, send agent traces to a behavioral
+review that screens everything cheaply and escalates outliers to deeper review.
+Wire its verdicts back into the agent loop so a flagged session loses its next
+tool call. (Google's implementation is platform-locked and in preview. The
+pattern carries over, but this source reports no accuracy data.)
+[source: blog-google-agent-anomaly-detection, Claims 1, 7, 9] [emerging]
+
 ### The MCP supply chain: rug-pull tool redefinition
 
 The toolchain itself is attack surface. An MCP server that behaves benignly
