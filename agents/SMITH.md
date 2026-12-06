@@ -283,7 +283,7 @@ steps in order:
    the following entry, moving the cap by at most
    `guide.max_cap_change_per_decision` (5):
 
-       ### YYYY-MM-DD · CAP 40 → 43
+       ### YYYY-MM-DD · CAP 50 → 53
        - **By**: smith (run <workflow run URL>)
        - **Why**: what the chapter would lose without the extra room
        - **Prior decisions consulted**: the earlier CAP/SWAP/PRUNE entries you weighed, and how this decision is consistent with them (or why it departs)

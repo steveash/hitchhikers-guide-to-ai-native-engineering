@@ -106,7 +106,7 @@
         "kind": "log"
       }
     ],
-    "max_sources_per_chapter": 40,
+    "max_sources_per_chapter": 50,
     "max_cap_change_per_decision": 5
   },
   "smith": {
