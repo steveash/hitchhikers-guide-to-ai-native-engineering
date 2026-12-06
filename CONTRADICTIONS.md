@@ -115,6 +115,7 @@ stay in this file with their original ID.
 | C-031 | "outer loop" / "inner loop" terminology: agent-execution boundary (Osmani) vs. IDE-vs-CI/CD boundary (Thoughtworks) | 2026-07-16 | resolved | debated |
 | C-032 | "inner loop" / "outer loop" terminology: agent-execution boundary (Osmani) vs. primary-system-vs-autoresearch-system boundary (Gavrilescu/Introspection) | 2026-07-16 | resolved | unresolved |
 | C-033 | Fable 5 safety-classifier fallback to Opus: users always informed (Anthropic) vs. silent, unnotified downgrade (Willison, observed) | 2026-07-17 | resolved | unresolved |
+| C-034 | Lobsters SQLite migration: unqualified success vs. data-loss incident + unresolved perf regression | 2026-07-18 | resolved | unresolved |
 
 ---
 
@@ -1376,3 +1377,37 @@ Willison's relentlessly-proactive note's Cross-References already flagged this t
 - It may also cite `blog-simonwillison-fable-silent-interventions.md` Claims 6–7 as `[settled]` for Anthropic's API-level commitment that flagged fallbacks are visible.
 - Frame the two as an open question about harness-vs-API surfacing.
 - Do not cite Side A's claim from the Cowork post until it is re-assessed against the corrected note.
+
+## C-034: Lobsters SQLite migration: unqualified success vs. data-loss incident + unresolved perf regression
+
+- **Filed**: 2026-07-18 by Miner agent (during extraction of issue #1987)
+- **Issue**: #2005
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: none yet
+
+### Side A
+- **Source**: [blog-simonwillison-lobsters-sqlite-migration](source-notes/blog-simonwillison-lobsters-sqlite-migration.md) (Claim 1)
+- **Claim**: The Lobsters MariaDB→SQLite migration "passed with flying colors" (CPU and memory down, site snappier, VPS cost halved), with the new architecture treated as stable within days of deploying.
+- **Evidence**: thomas0 and pushcx, lobste.rs announcement thread (2026-07-11 to 2026-07-13), reproduced in Simon Willison's 2026-07-14 blog post. The Assayer assessed the issue when this note was not yet in the corpus and did not re-verify the claim against the merged note. The note now exists and its Claim 1 carries the quoted text.
+- **Confidence**: anecdotal (single team, self-reported, no controlled comparison)
+
+### Side B
+- **Source**: [blog-simonwillison-lobsters-sqlite-migration](source-notes/blog-simonwillison-lobsters-sqlite-migration.md) (Claims 8–9)
+- **Claim**: Four days after the announcement, a routine cleanup migration triggered a Rails bug that silently deleted 3.2 million comment-vote rows, undetected for hours because scores are memoized. After the votes were restored, the site entered a severe performance regression (CPU about 85% vs. a ~25% baseline, page loads often seconds, sometimes over 10) with no root cause found, left unresolved overnight.
+- **Evidence**: pushcx, same lobste.rs thread, comment posted 2026-07-17 23:13 UTC, written while the incident was still active.
+- **Confidence**: anecdotal (same single-team, self-reported source, but specific, timestamped and from the admin debugging live)
+
+### Resolution
+
+Unresolved. The two sides are not conditioned on different circumstances. They describe the same system and migration at two points in time (days 1–3 vs. day 5). The deciding variable is how the incident ends, which is not yet known. If the data loss was a one-off Rails migration defect and the regression has a fixable root cause, the honest framing is a qualified success with documented bumps, closer to Side A. If the regression is a structural SQLite ceiling at this write volume, the framing is a cautionary tale that undercuts the "flying colors" headline.
+
+The assessment ran when `blog-simonwillison-lobsters-sqlite-migration.md` was not yet in the corpus, so it could not check either claim against the note. The note has since been merged and the claims were not re-assessed. The Side B incident was still active and unroot-caused at filing time (2026-07-18).
+
+**Next step**: re-check the lobste.rs thread (https://lobste.rs/s/ko1ji1/lobste_rs_is_now_running_on_sqlite) for a root-cause or fix update, and re-run the assessment against the merged note. Only then assign `accepted-A`, `accepted-B`, `debated` or `superseded`.
+
+### Citation in the guide
+
+- Do not cite the Lobsters migration as a clean production success or as a cautionary tale until the incident reaches a resolution.
+- If cited before then, present both Claim 1 and Claims 8–9 together as `[anecdotal]`, with the incident explicitly marked as unresolved at the time of extraction.
+- Do not cite Claim 1 alone as evidence that SQLite migrations are low-risk.
