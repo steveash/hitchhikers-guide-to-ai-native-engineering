@@ -128,7 +128,7 @@ curation. For the full pipeline design, see [`agents/README.md`](agents/README.m
 
 Additional references:
 
-- [**DASHBOARD.md**](DASHBOARD.md) — Content health metrics: per-chapter source counts, oldest cited source, staleness percentage, weekly delta
+- [**DASHBOARD.md**](DASHBOARD.md) — Content health metrics: per-chapter source counts, oldest and newest cited source, staleness percentage, weekly delta, aging sections, and topics common in recent sources that the guide barely covers
 - [**changelog/**](changelog/) — Weekly executive summary of what changed in the guide; each change-week also cuts a `guide-YYYY-MM-DD` [GitHub Release](../../releases)
 - [**CONTRADICTIONS.md**](CONTRADICTIONS.md) — Where sources disagree and how the guide resolves it
 - [**docs/PROJECT-SETUP.md**](docs/PROJECT-SETUP.md) — Development environment and project setup
