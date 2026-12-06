@@ -99,6 +99,7 @@ stay in this file with their original ID.
 | C-015 | Anthropic/Colossus compute scope: Colossus 1 only vs. both COLOSSUS and COLOSSUS II | 2026-05-30 | resolved | superseded |
 | C-016 | Gemini in Copilot CLI/agent surfaces: absent (May 20) vs. available (June 2) | 2026-06-03 | resolved | superseded |
 | C-017 | Primary gh-aw cost metric: ET (normalized, billing-independent) vs AIC (direct USD, billing-aligned) | 2026-06-08 | resolved | unresolved |
+| C-018 | Cross-vendor flagship pricing trend: labs raising prices (May 2026) vs. OpenAI GPT-5.6 holding flat/cutting (June 2026) | 2026-07-02 | resolved | debated |
 
 ---
 
@@ -783,3 +784,41 @@ To resolve, re-run the Assayer assessment against the merged Side B note, and co
 - ET mechanics (the formula, token classes, multipliers) may still be cited from `docs-ghaw-effective-tokens-specification` for describing how ET is computed.
 - In Ch05 §Cost Tracking, flag the interplay between the ET-based 24-hour guardrails and AIC as an open question pending platform documentation.
 - Flag for re-assessment, as described in Resolution.
+
+## C-018: Cross-vendor flagship pricing trend: labs raising prices (May 2026) vs. OpenAI GPT-5.6 holding flat/cutting (June 2026)
+
+- **Filed**: 2026-07-02 by Miner agent (during extraction of issue #1427)
+- **Issue**: #1448
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch03 §Model Selection (Cost Economics / Market Dynamics)
+
+### Side A
+- **Source**: [blog-simonwillison-gemini35-flash-pricing](source-notes/blog-simonwillison-gemini35-flash-pricing.md), Claims 5-6
+- **Claim**: All three major AI labs raised prices on their newest flagship models: OpenAI's GPT-5.5 launched at 2x GPT-5.4, Anthropic's Opus 4.7 at ~1.46x Opus 4.6 (tokenizer-adjusted), and Google's Gemini 3.5 Flash at 3-6x its predecessors. Willison reads this as the labs "probing the price tolerance" of API customers.
+- **Evidence**: Simon Willison's cross-vendor pricing synthesis from published vendor pricing, May 19, 2026: "It feels like all three of the major AI labs are starting to probe the price tolerance of their API customers." The note grades the multipliers (Claim 5) as published pricing data and the "probing price tolerance" interpretation (Claim 6) as `anecdotal` editorial opinion.
+- **Confidence**: emerging (pricing figures are settled; the trend interpretation is Willison's own editorial synthesis, not documented coordination)
+
+### Side B
+- **Source**: [blog-simonwillison-gpt56-sol-launch](source-notes/blog-simonwillison-gpt56-sol-launch.md), Claims 1-3
+- **Claim**: OpenAI's next generation (GPT-5.6, announced June 26, 2026) did not continue the escalation: flagship Sol is priced identically to GPT-5.5 ($5/$30 per million tokens), and the new Terra tier is positioned as GPT-5.5-competitive performance at half the price ($2.50/$15).
+- **Evidence**: OpenAI's GPT-5.6 announcement as quoted by Simon Willison, June 26, 2026: "Terra has competitive performance to GPT-5.5 while being 2x cheaper and Luna brings strong capability at our lowest cost." The primary OpenAI page returned HTTP 403 during extraction, so verification rests on Willison's quotation.
+- **Confidence**: emerging (pricing figures are settled and published; Terra's performance parity is OpenAI's own unverified marketing language, not an independent benchmark)
+
+### Resolution
+
+This contradiction concerns an interpretive trend claim, not a factual dispute. All cited pricing figures (GPT-5.5 vs. 5.4, Opus 4.7 vs. 4.6, Gemini 3.5 Flash vs. predecessors, and GPT-5.6 Sol/Terra/Luna vs. GPT-5.5/5.4) are settled, published, and uncontested. The dispute is whether they support an ongoing cross-vendor "flagship prices keep rising" narrative (Side A) or whether OpenAI's next generation already broke that pattern (Side B).
+
+Side A's own source note hedges its Claim 6 framing as anecdotal editorial interpretation and recommends presenting the multipliers "as a data set rather than extrapolating a single industry rate." Side B's counter-evidence is real (Sol flat, Terra positioned as a half-price GPT-5.5 equivalent), but it is one vendor's single subsequent data point. Its core substantive claim, that Terra matches GPT-5.5 performance, is unverified OpenAI marketing language.
+
+Neither side has a decisive evidentiary advantage. Side B is more recent but narrower (one vendor vs. three) and less independently verified. Both the "trend" and "reversal" framings rest on thin data: a handful of vendor-generation transitions across six weeks. The guide should present flagship pricing direction as volatile and vendor/generation-specific, rather than asserting either a monotonic upward trend or a reversal.
+
+What would change this verdict: if further generations from OpenAI, Anthropic, or Google also broke the escalation pattern, that would favor Side B (the trend framing was wrong). If OpenAI's next generation after Sol resumed raising flagship prices, that would suggest Side B was a one-off dip and strengthen Side A. Revisit once additional generations of pricing data accumulate.
+
+### Citation in the guide
+
+- Ch03 §Model Selection, Market Dynamics: present this as a `**Debated:**` block.
+- Cite `blog-simonwillison-gemini35-flash-pricing` Claim 5 as `[emerging]` for the cross-vendor multipliers (GPT-5.5 2x, Opus 4.7 ~1.46x, Gemini 3.5 Flash 3-6x) as of May 2026. Cite Claim 6 separately as `[anecdotal]` for the "probing price tolerance" framing. Do not present it as a settled industry trend.
+- Cite `blog-simonwillison-gpt56-sol-launch` Claims 2 and 4 as `[settled]` for GPT-5.6 pricing (Sol flat at $5/$30, Luna undercutting GPT-5.4's prior cheap tier). Cite Claim 3 (Terra "matches" GPT-5.5 at half price) as `[emerging]` and flag it as OpenAI's own unverified marketing language.
+- State the conditioning point explicitly: "Flagship model pricing direction is not a stable industry-wide trend; it varies by vendor and by generation. As of mid-2026, the most recent flagship launches from Google, Anthropic, and OpenAI priced up versus their immediate predecessors, but OpenAI's very next release (GPT-5.6) held its flagship price flat and introduced a cheaper mid-tier claimed to match the prior flagship's performance. Budget planning should track each vendor's pricing trajectory independently rather than assuming a single cross-industry direction."
+- Do NOT cite either "prices keep rising" or "prices are now flattening/falling" as `[settled]`. Revisit if a subsequent generation from any of the three vendors provides another data point in either direction.
