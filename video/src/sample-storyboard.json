@@ -1,0 +1,220 @@
+{
+  "episode": "2026-W41",
+  "kind": "weekly",
+  "title": "The Great Staleness Sweep | Hitchhiker's Guide to AI-Native Engineering, Week 41",
+  "description": "Example storyboard built from the real 2026-W41 changelog. Used by Remotion Studio, test renders and as the Bard's model of the format.",
+  "tags": [
+    "AI-native engineering",
+    "Claude Code",
+    "agents"
+  ],
+  "thumbnail": {
+    "kicker": "Week 41",
+    "headline": "The Great Staleness Sweep",
+    "emoji": "🧹"
+  },
+  "scenes": [
+    {
+      "id": "cold-open",
+      "narration": "[excited] Okay. So you blinked, and a hundred and thirty claims in the guide got a little... [whispers] crusty.",
+      "visual": {
+        "type": "cold_open",
+        "headline": "130 claims went stale",
+        "subline": "and that's actually good news",
+        "emoji": "🧀"
+      }
+    },
+    {
+      "id": "title",
+      "narration": "Welcome back, fellow hitchhiker. This is week forty-one, and it's all about the great staleness sweep.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Week 41",
+        "title": "The Great Staleness Sweep",
+        "subtitle": "What changed in the guide, in under three minutes"
+      }
+    },
+    {
+      "id": "map",
+      "narration": "Six of the seven chapters got touched. Team adoption and context engineering took the biggest hits, while security sat this one out.",
+      "visual": {
+        "type": "chapter_map",
+        "caption": "Where the action was",
+        "chapters": [
+          {
+            "title": "Principles",
+            "changes": 11
+          },
+          {
+            "title": "Daily Workflows",
+            "changes": 15
+          },
+          {
+            "title": "Harness Engineering",
+            "changes": 18
+          },
+          {
+            "title": "Verification",
+            "changes": 15
+          },
+          {
+            "title": "Context Engineering",
+            "changes": 38,
+            "note": "8 demotions"
+          },
+          {
+            "title": "Team Adoption",
+            "changes": 52,
+            "note": "10 demotions"
+          },
+          {
+            "title": "Security",
+            "changes": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "shift",
+      "narration": "Here's the mechanics. A hundred and thirty claims slid from emerging to stale, simply because their sources aged out. And nineteen got demoted from settled back down to emerging.",
+      "visual": {
+        "type": "claim_shift",
+        "caption": "Where the evidence moved",
+        "shifts": [
+          {
+            "from": "emerging",
+            "to": "stale",
+            "count": 130,
+            "label": "sources aged out",
+            "cue": "emerging"
+          },
+          {
+            "from": "settled",
+            "to": "emerging",
+            "count": 19,
+            "label": "demoted",
+            "cue": "settled"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow",
+      "narration": "Why does this happen? The gardener patrols every week. When a source passes its freshness window, its claims get re-graded, and the guide text stays put until a newer source backs it up.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "How a claim goes stale",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "Source ages out",
+            "icon": "⏳",
+            "cue": "source"
+          },
+          {
+            "id": "gardener",
+            "label": "Gardener patrol",
+            "icon": "🌱",
+            "cue": "gardener"
+          },
+          {
+            "id": "regrade",
+            "label": "Claim re-graded",
+            "icon": "🏷️",
+            "cue": "re-graded"
+          },
+          {
+            "id": "guide",
+            "label": "Text unchanged",
+            "icon": "📖",
+            "cue": "guide"
+          }
+        ],
+        "edges": [
+          {
+            "from": "src",
+            "to": "gardener"
+          },
+          {
+            "from": "gardener",
+            "to": "regrade",
+            "label": "weekly"
+          },
+          {
+            "from": "regrade",
+            "to": "guide"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demotions",
+      "narration": "The demotions are the interesting bit. Two of Sankalp's Claude Code claims, the MCP token-cost claims, and Miller's speed and cost claims all dropped from settled to emerging.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Demoted: settled → emerging",
+        "items": [
+          {
+            "text": "Sankalp's Claude Code 2.0 claims 6 and 7",
+            "icon": "🧠",
+            "cue": "Sankalp"
+          },
+          {
+            "text": "MCP token-cost claims 1 and 3",
+            "icon": "🔌",
+            "cue": "MCP"
+          },
+          {
+            "text": "Miller's speed/cost/quality claims 1 and 4",
+            "icon": "📊",
+            "cue": "Miller"
+          }
+        ]
+      }
+    },
+    {
+      "id": "number",
+      "narration": "And the headline number: zero words of guidance actually changed. [laughs] The advice is the same. The confidence label is just more honest.",
+      "visual": {
+        "type": "big_number",
+        "value": 0,
+        "label": "guidance sentences rewritten",
+        "sublabel": "only the evidence labels moved"
+      }
+    },
+    {
+      "id": "before-after",
+      "narration": "Here's what that looks like on the page. Context engineering's compaction-cost line: same sentence, new badge.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Context Engineering",
+        "label": "Same words, new badge",
+        "before": "Compaction destroys the prompt cache. Cached prefix reads cost 0.1x base input pricing. [settled]",
+        "after": "Compaction destroys the prompt cache. Cached prefix reads cost 0.1x base input pricing. [emerging]"
+      }
+    },
+    {
+      "id": "quote",
+      "narration": "Which is a nice reminder of the verification chapter's own thesis.",
+      "visual": {
+        "type": "quote",
+        "text": "The bottleneck is no longer generation. It is verification.",
+        "attribution": "Chapter 3, Verification"
+      }
+    },
+    {
+      "id": "outro",
+      "narration": "That's week forty-one. If you lean on team adoption or MCP cost claims, check the badges before you quote them. [cheerfully] See you next week!",
+      "visual": {
+        "type": "outro",
+        "headline": "That's the week!",
+        "items": [
+          "Check the badges",
+          "Team + Context",
+          "Nothing to relearn"
+        ],
+        "signoff": "See you next week, hitchhiker 👋"
+      }
+    }
+  ]
+}

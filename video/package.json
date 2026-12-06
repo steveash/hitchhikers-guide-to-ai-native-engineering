@@ -1,0 +1,35 @@
+{
+  "name": "hitchhiker-guide-video",
+  "private": true,
+  "description": "Bard: renders a narrated, animated 'what changed' video for each guide changelog report.",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "context": "node scripts/context.mjs",
+    "validate": "node scripts/validate-storyboard.mjs",
+    "tts": "node scripts/tts.mjs",
+    "render": "node scripts/render.mjs",
+    "youtube:auth": "node scripts/youtube-auth.mjs",
+    "youtube:upload": "node scripts/youtube-upload.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/media-parser": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@remotion/transitions": "4.0.548",
+    "googleapis": "191.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}
