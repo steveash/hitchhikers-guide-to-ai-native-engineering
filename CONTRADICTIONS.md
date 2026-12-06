@@ -120,6 +120,7 @@ stay in this file with their original ID.
 | C-036 | SWE-Bench Pro trustworthiness: "less contaminated" successor benchmark (Cognition) vs. severe runtime-contamination inflation under standard harness (Cursor) | 2026-07-19 | resolved | unresolved |
 | C-037 | Linux kernel maintainer AI policy: pro-AI non-negotiable stance (Torvalds) vs. Zig's firm anti-AI contribution ban (Cro/ZSF) | 2026-07-20 | resolved | unresolved |
 | C-038 | Eval grading for complex scientific-reasoning tasks: deterministic synthetic-target grading (GeneBench-Pro) vs. granular partial-credit rubric grading (LifeSciBench) | 2026-07-21 | resolved | debated |
+| C-039 | Parallel-writer multi-agent swarms: "no meaningful adoption" (Cognition) vs. actively-invested production harness (Cursor) | 2026-07-22 | resolved | debated |
 
 ---
 
@@ -1554,3 +1555,40 @@ Ch03 §Benchmark Interpretation should present this as a `**Debated:**` block:
 - Cite GeneBench-Pro's deterministic-synthetic-target rationale as `[emerging]`, citing `blog-openai-genebench-pro-case-studies` Claim 7. The note has merged, but flag the entry for a quick re-check; if its content materially differs from what is cited in issue #2121, re-run the assessment.
 - Lead with the conditioning variable: use deterministic/programmatic grading against a known target when the benchmark can be constructed with a closed-form ground truth (e.g., simulated data-generating processes); use granular partial-credit rubrics when tasks are open-ended free response without a single checkable answer. Do not present either as the general-case recommendation for grading complex scientific-reasoning tasks.
 - Do not cite GeneBench-Pro's "avoiding ... standard rubric-based evaluation" language as a general critique of rubric grading. It is scoped, implicitly and not explicitly by the source, to tasks with synthetic closed-form targets, which LifeSciBench's task family does not share.
+
+## C-039: Parallel-writer multi-agent swarms: "no meaningful adoption" (Cognition) vs. actively-invested production harness (Cursor)
+
+- **Filed**: 2026-07-22 by Miner agent (during extraction of issue #2139)
+- **Issue**: #2149
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering, Ch03 §Patterns and anti-patterns / Multi-Agent Coordination
+
+### Side A
+- **Source**: [blog-cognition-multi-agents-working](source-notes/blog-cognition-multi-agents-working.md)
+- **Claim**: "Parallel-writer" multi-agent swarms with concurrent writes to a shared codebase still see no meaningful adoption in production; the pattern Cognition finds actually works is narrower: writes stay single-threaded while additional agents contribute intelligence, not write actions. Cognition explicitly limits its skepticism to "unstructured swarms" (arbitrary agent-to-agent negotiation), calling that "mostly a distraction," while separately extending a manager/children map-reduce delegation pattern to larger scope ("live in Devin today"). Cognition also carves out "sensational demos" with a simple, verifiable success criterion as a known exception to its skepticism about "real software."
+- **Evidence**: First-party narrative from Cognition (Walden Yan), revising the same author's earlier "Don't Build Multi-Agents" post with ~10 months of subsequent production deployment experience across Devin and Windsurf. Unquantified for the specific adoption claim (no customer counts, no named failed swarms). The Assayer verified the quotes against the live post (https://cognition.com/blog/multi-agents-working) because the source note had not yet merged at assessment time. The note has since merged, but the assessment was not re-run against it.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-cursor-agent-swarm-model-economics](source-notes/blog-cursor-agent-swarm-model-economics.md), Claims 1, 2, 4, 12
+- **Claim**: A parallel-writer, tree-shaped planner/worker swarm, with multiple workers concurrently committing to a shared codebase, is a working, actively-invested internal research harness at Cursor. It required a from-scratch VCS (raising commit throughput ~3,600x) and five named coordination-failure-mode fixes. A controlled same-task/same-model/same-budget experiment showed the new harness reaching 100% of a held-out SQL test suite across all four tested model configurations vs. 11%-77% for the prior harness.
+- **Evidence**: First-party, methodologically disclosed controlled experiment (same task, same models, same time budget; anti-cheating review; one configuration's codebase publicly inspectable). The note itself caveats that this is one experiment on one unusually well-specified, verifiable-success-criterion task type.
+- **Confidence**: emerging
+
+### Resolution
+
+Both sides hold up under scrutiny but answer different questions once read past the headline framing. Cognition's claim is about *breadth of production adoption* across the market for a category it calls "parallel-writer swarms," and its own post (a) carves out simple-verifiable-success-criterion demos as a known exception to its "real software" skepticism, and (b) limits its rejection to *unstructured*, arbitrary agent-negotiation swarms, not to manager/children tree delegation, which it separately endorses and is extending in Devin today. Cursor's claim is a technical existence proof: one well-resourced internal research team built a working concurrent-write tree-shaped swarm, on a single benchmark task (SQLite-from-manual) that sits inside Cognition's own carved-out exception (simple, verifiable success criterion via `sqllogictest`), after investing in substantial bespoke coordination infrastructure (custom VCS, reconciler agents, five named failure-mode fixes) that most teams have not built. Cursor's post is filed in its "research" category and does not claim customer-facing production adoption of this swarm architecture.
+
+These claims are not mutually exclusive: one vendor demonstrating technical feasibility on a verifiable-benchmark task, after heavy bespoke investment, does not refute an assertion about limited adoption breadth across the market for less-verifiable "real software" tasks. The guide should present this as debated and surface the conditioning variables (task verifiability, swarm structure, infrastructure investment) rather than picking a winner.
+
+This verdict is provisional. Side A was verified against the live URL because its source note had not merged at assessment time; the note has since merged but the assessment was not re-run against it. Re-check against the note's claim numbering and confidence grade, and in particular check whether the earlier browser-building Cursor post referenced in Side B's note is the same demo Cognition cites in its "sensational demos" list.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering and Ch03 §Multi-Agent Coordination should present this as a `**Debated:**` block:
+- Cite Cognition's "writes stay single-threaded, additional agents contribute intelligence" pattern as `[anecdotal]` (`blog-cognition-multi-agents-working`), and explicitly note its stated exceptions: simple-verifiable-success-criterion tasks, and manager/children tree delegation (both of which Cognition treats differently from "unstructured swarms").
+- Cite `blog-cursor-agent-swarm-model-economics` Claims 1, 2, 4, 12 as `[emerging]` for the concurrent-write tree-shaped architecture and its controlled-experiment results, with the caveat (from the source note itself) that this is one experiment on one unusually well-specified task type.
+- State the conditioning variables explicitly: task verifiability (simple graded benchmark vs. fuzzy real-world correctness), swarm structure (unstructured peer negotiation vs. tree-shaped manager/children delegation), and bespoke infrastructure investment (custom VCS, reconciler agents) as the axis that likely separates "doesn't see meaningful adoption" from "works, if you build for it."
+- Do not cite the Cognition claim as evidence that concurrent-write swarms are technically infeasible; Cursor's note is direct counter-evidence to that stronger reading. Do not cite the Cursor claim as evidence that concurrent-write swarms are broadly production-ready; it is a single-experiment existence proof, not an adoption survey.
+- Flag this entry for a quick re-check against the merged Cognition note; if its content materially differs from what is cited in issue #2149, re-run the assessment.
