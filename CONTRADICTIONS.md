@@ -136,6 +136,7 @@ stay in this file with their original ID.
 | C-052 | Same-agent screenshot QA: coarse visual bug caught (Claude Fable 5) vs. missed (Codex/GPT-5.6 Sol Ultra) | 2026-08-17 | resolved | debated |
 | C-053 | Restored Fable 5 capability: unchanged model, only classifiers updated (Vercel) vs. "much dumber" for cyber defense (Stamos) | 2026-08-19 | resolved | unresolved |
 | C-054 | workflow_run:completed chaining: "standard" event-chaining primitive vs. 3-12% empirical success rate | 2026-08-19 | resolved | debated |
+| C-055 | managed-settings.json `telemetry` key: does it support JetBrains IDEs? | 2026-08-19 | resolved | unresolved |
 
 ---
 
@@ -2161,3 +2162,37 @@ Ch02 (Harness Engineering / orchestration patterns) should present this as a `**
 - Cite `docs-ghaw-audit-with-agents` Claim 2 as `[emerging]` for its use in two first-party audit-consumer specs. Do not use the phrase "the standard event-chaining primitive".
 - Cite `docs-ghaw-wizard` Claim 5 as `[emerging]` and `docs-ghaw-editors-reference` Claim 6 as `[anecdotal]` for the 3-13% empirical success. State that the figures are for sole or compound-trigger workflows, that independent n is small, and that "success" is undefined.
 - Offer `schedule`, `workflow_dispatch`, or pre-steps as the alternatives both datasets recommend. Do NOT tell readers to avoid `workflow_run` outright, and do NOT present it as settled, reliable guidance, until a source isolates the trigger or defines success.
+
+## C-055: managed-settings.json `telemetry` key: does it support JetBrains IDEs?
+
+- **Filed**: 2026-08-19 by steveash
+- **Issue**: #2802
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (Enterprise Configuration / Observability)
+
+### Side A
+- **Source**: [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md)
+- **Claim**: The `telemetry` key in enterprise `managed-settings.json` is supported for JetBrains IDEs, per the "Enterprise managed settings reference" page's Supported-keys table and the Aug 18, 2026 changelog's "Managed OpenTelemetry" section.
+- **Evidence**: The note records the table's JetBrains cell for `telemetry` as Supported (Claim 6) and the changelog's statement that administrators can centrally configure OpenTelemetry for Copilot in JetBrains IDEs, with managed values taking precedence over developer settings (Claim 4).
+- **Confidence**: settled (per the note; the note itself flags the conflict with the reference-page prose)
+
+### Side B
+- **Source**: [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md)
+- **Claim**: The `telemetry` key's own prose description on the same reference page says "This property is supported for Copilot CLI and VS Code," omitting JetBrains.
+- **Evidence**: A verbatim quote from the reference page, recorded in the note's Extraction Notes. The filer suspects it is a leftover from before JetBrains support existed. The corpus's 2026-07-31 snapshot (`docs-github-copilot-cli-remote-control-managed-devices.md`, issue #2353) shows a table with no JetBrains column and `telemetry` supported for CLI and VS Code only, which is consistent with the prose having been accurate at that time.
+- **Confidence**: settled (as a direct quote); likely stale documentation rather than a considered restriction (unconfirmed)
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. The assessment was written when the cited source note was not yet in the corpus, so neither side could be verified. The note has since been merged (issue #2775), but the verdict was not revised. No independent evidence beyond the single reference page and changelog has been gathered to decide which statement reflects actual product behavior.
+
+The most plausible reading is that the Supported-keys table and the Aug 18 changelog are current, and the "CLI and VS Code" prose sentence is stale. Time is the likely mediating variable: the table had no JetBrains column on 2026-07-31, and the prose sentence may predate the Aug 18 rollout. This is not confirmed, because the corpus has no later re-check of the live reference page.
+
+What would change this: re-fetch the live "Enterprise managed settings reference" page (raw HTML for the table cells, plus the `telemetry` prose paragraph) and check whether the prose was reconciled. A direct test of a JetBrains client against a managed `telemetry` block would also settle it. Likely eventual verdict: `accepted-A` or `debated`. Related but distinct: #1737 covers the `permissions` nesting consistency in the same schema family.
+
+### Citation in the guide
+
+- Do not state flatly that the `telemetry` key does or does not support JetBrains IDEs in any chapter yet.
+- If JetBrains OpenTelemetry governance is mentioned, cite the changelog's "Managed OpenTelemetry" claim (Claim 4 of the note) as the vendor's announced capability, and flag that the reference page's own prose for `telemetry` still names only Copilot CLI and VS Code. Expect a `**Debated:**` or resolved block once the live page is re-checked.
+- Cite the 2026-07-31 table snapshot in `docs-github-copilot-cli-remote-control-managed-devices.md` only as historical context for when a JetBrains column appeared.
