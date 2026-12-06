@@ -702,6 +702,37 @@ propose revised error-message copy, and onboarding success rose the
 following week.
 [source: blog-anthropic-human-agent-teams, Claim 7] [emerging]
 
+### Separate who uses an agent from who trains it
+
+Asana gives each agent a profile page listing "the people who can use it,
+the administrators, instructions, skills, integrations, and permissions."
+[source: blog-anthropic-asana-coachable-agents, Claim 3] [anecdotal]
+The two lists differ because only one of them can change what the agent
+remembers:
+
+```
+Anyone:            feedback applies to the current task only
+Admins / editors:  can commit feedback to permanent memory, undo it, or delete it
+```
+*Asana's memory write policy, paraphrased in
+[source: blog-anthropic-asana-coachable-agents, Concrete Artifacts]* [anecdotal]
+
+The editors are the owners of the standard the agent applies. Asana's comms
+team edits its writing agent; the CPO can draft with it but cannot change how
+it behaves.
+[source: blog-anthropic-asana-coachable-agents, Claim 5] [anecdotal]
+Everyone else is spared the internals: "Not everybody on the team needs to
+understand these concepts, like skills and behavior and memory."
+[source: blog-anthropic-asana-coachable-agents, Claim 6] [anecdotal]
+This is one vendor describing its own product; the post reports no
+measurement of whether the split prevents memory drift. [editorial]
+
+**Rule**: For an agent with shared memory, add a "can train" column to the
+roster, give it to the people who own the standard the agent applies, and
+keep everyone else's feedback scoped to the task (one vendor's reported
+practice; untested elsewhere).
+[source: blog-anthropic-asana-coachable-agents, Claims 5, 6] [anecdotal]
+
 ### Name a human accountable for the outcome
 
 A roster says who does each piece of work. It does not say who answers if
@@ -965,6 +996,7 @@ blog-addyosmani-earning-taste-judgment,
 blog-addyosmani-new-software-lifecycle,
 blog-addyosmani-own-the-outer-loop,
 blog-anthropic-ai-native-engineering-org,
+blog-anthropic-asana-coachable-agents,
 blog-anthropic-carta-healthcare-context-engineering,
 blog-anthropic-claude-tag-context-awareness,
 blog-anthropic-human-agent-teams,
