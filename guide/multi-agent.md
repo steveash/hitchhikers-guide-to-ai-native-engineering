@@ -246,6 +246,37 @@ sourcing and it has been removed; the published guidance cited above covers
 the useful part.
 [editorial]
 
+### The coordinator can be a program
+
+The coordinator does not have to be an agent. In GitHub's Copilot dynamic
+workflows (October 2026), "The steps, when to involve agents, and how to use
+their results are all defined in code, while agents handle the parts that
+need analysis or judgment." GitHub sets this against its `/fleet` command,
+where Copilot itself delegates to subagents and coordinates them: "a dynamic
+workflow carries out a process defined in code".
+[source: docs-github-copilot-dynamic-workflows-cli-app, Claims 1, 3] [emerging]
+
+One of GitHub's example uses puts a decision that spans two agents into
+code:
+
+> "Using code to find unresolved review comments on merged pull requests,
+> then asking two models whether the comments still matter. The workflow’s
+> code only reports findings when both agree."
+
+[source: docs-github-copilot-dynamic-workflows-cli-app, Concrete Artifacts] [emerging]
+GitHub claims "reliability and observability" for this shape but publishes
+no comparison with a model-led coordinator.
+[source: docs-github-copilot-dynamic-workflows-cli-app, Claim 2] [anecdotal]
+In Anthropic's dynamic workflows (see "Three Levels" above) the model writes
+the orchestration program per task; in GitHub's, the program is a reusable
+artifact that a person or Copilot writes once and runs again.
+[source: docs-github-copilot-dynamic-workflows-cli-app, Claim 6] [emerging]
+
+**Rule**: Write the steps in code for a process you run repeatedly that
+needs stages, checks or limits; "For a quick answer or a simple change, a
+normal prompt in the standard chat mode is usually sufficient."
+[source: docs-github-copilot-dynamic-workflows-cli-app, Claim 7] [emerging]
+
 ### Multi-Agent Coordination Patterns
 
 Anthropic's April 2026 taxonomy is still a useful vocabulary; it has not
@@ -938,6 +969,7 @@ blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
 blog-thoughtworks-ryan-ai-shadow-it-paved-roads,
 blog-vercel-herdr-agent-sandboxes,
 discussion-hn-ttal-multiagent-factory,
+docs-github-copilot-dynamic-workflows-cli-app,
 failure-sukit-parallel-session-ceiling*
 
 *Last updated: 2026-12-06*
