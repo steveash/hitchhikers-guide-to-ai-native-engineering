@@ -134,6 +134,7 @@ stay in this file with their original ID.
 | C-050 | TDD-in-agent-loop value: forces comprehension before generation (NetPace) vs. no measurable quality benefit at 3-8.5x token cost (Böckeler experiment) | 2026-08-12 | resolved | debated |
 | C-051 | Voice AI transport protocol: WebRTC is wrong for LLM voice (Curley) vs. OpenAI ships WebRTC+WARP in GPT-Live | 2026-08-12 | resolved | unresolved |
 | C-052 | Same-agent screenshot QA: coarse visual bug caught (Claude Fable 5) vs. missed (Codex/GPT-5.6 Sol Ultra) | 2026-08-17 | resolved | debated |
+| C-053 | Restored Fable 5 capability: unchanged model, only classifiers updated (Vercel) vs. "much dumber" for cyber defense (Stamos) | 2026-08-19 | resolved | unresolved |
 
 ---
 
@@ -2087,3 +2088,39 @@ Ch03 §Verification and Ch04 §Context Engineering should present same-agent scr
 - Anchor the recommendation on `failure-htdt-godogen-game-generation.md` Lesson 4 as the stronger, more general position: for launch-quality or unattended visual QA, use a separate, code-blind evaluator rather than relying on the code-writing agent's own screenshot review.
 - Do NOT cite `blog-simonwillison-raccoon-heist`'s Guide Impact recommendation ("use same-agent screenshot checks for cheap gates") as a standalone, unqualified best practice; flag it as counter-evidenced by Side B.
 - Do NOT treat "same-agent screenshot QA reliability" as vendor/model-settled; the two data points differ in vendor (Claude Fable 5 vs. Codex/GPT-5.6 Sol Ultra) and harness (single-agent vs. sub-agent mode), which is the most plausible mediating variable and remains untested by the current corpus.
+
+## C-053: Restored Fable 5 capability: unchanged model, only classifiers updated (Vercel) vs. "much dumber" for cyber defense (Stamos)
+
+- **Filed**: 2026-08-19 by steveash
+- **Issue**: #2792
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: none yet (candidate: Ch02 model selection / guardrails; Ch06 Security & Threat Model, model-availability and resilience material)
+
+### Side A
+- **Source**: [blog-vercel-ai-gateway-fable-5-restored](source-notes/blog-vercel-ai-gateway-fable-5-restored.md)
+- **Claim**: Fable 5 as restored on AI Gateway (July 1, 2026) is the same model that was available June 9-12, 2026; only the safety classifiers changed, described as "now updated and more robust."
+- **Evidence**: First-party Vercel product changelog entry (AI Gateway team) stating the restoration terms directly. Quote: "Fable 5 is the same model that was available between June 9 and June 12. What has changed is the safety classifiers, which are now updated and more robust." The note's overall file confidence is `emerging` (single vendor-adjacent changelog, no benchmark or capability measurement).
+- **Confidence**: settled (per-claim grade for the first-party statement of what changed and what stayed the same)
+
+### Side B
+- **Source**: blog-fowler-fragments-2026-08-18 (NOT IN CORPUS: the cited source note does not exist; the underlying mining issue #2778, "Fragments: August 18", was open and unmined at assessment time)
+- **Claim**: (Per the filer's paraphrase, unverified.) Alex Stamos, quoted by Martin Fowler, said that when Fable was turned back on it was "much dumber and less useful to cyber defenders."
+- **Evidence**: The filer's paraphrase only. It has not passed through the source-note pipeline (extraction, quote verification, grading). The filer was also unsure of the provenance chain (Stamos's own writing, a Substack piece, or Fowler's relay).
+- **Confidence**: cannot be assessed (no extracted, graded source note exists; the filer's `anecdotal` grade is plausible but unbacked).
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. Side B's cited source note does not exist in the corpus: it is not merged and not in git history, and the underlying source (issue #2778) had not been extracted. The contradiction was filed before its own evidence entered the corpus, so it cannot be resolved on the merits yet.
+
+Side A remains verified: Claim 2 of the Vercel note matches the quote verbatim and may be cited on its own merits.
+
+Once Side B is mined and merged, re-check the extracted quote and its provenance, then evaluate the mediating variable the filer identified. "Much dumber" may describe (a) a higher refusal or deflection rate on defensive-security tasks, which is consistent with Vercel's own warning that coding and debugging may trigger safety classifiers and is not a claim that the model regressed, or (b) degraded output on requests that were actually answered, which would genuinely oppose Vercel's "same model" claim. Both sides could be true at once: unchanged weights with a much more aggressive classifier layer on cyber-defense-adjacent prompts. Task domain is a second variable, since cyber defense plausibly overlaps heavily with the trigger surface Vercel names. The most plausible eventual verdict is `debated`. Related but distinct: #1974 covers classifier-fallback notification, not capability.
+
+What would change this: mine issue #2778 into a source note, merge it, and re-run the assessment against it.
+
+### Citation in the guide
+
+- Cite `blog-vercel-ai-gateway-fable-5-restored` Claim 2 on its own at `[settled]` for "the restored Fable 5 is the same model with updated classifiers." Do not present it as the winning side of a resolved contradiction.
+- Do not cite any "much dumber for cyber defense" claim in the guide yet, since no source note backs it.
+- Do not write model-availability or resilience guidance that assumes either "full recovery after restoration" or "a lasting capability gap" until Side B is mined and this is re-resolved. Expect a `**Debated:**` block then.
