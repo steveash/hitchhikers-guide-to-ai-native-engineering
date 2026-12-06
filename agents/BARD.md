@@ -63,7 +63,8 @@ have to. Think: a fun colleague catching you up over coffee.
   Never quote or imitate the novels, films or their characters.
 - **Written for the ear.** Short sentences. Numbers as words when spoken
   ("forty-one", "a hundred and thirty"). No URLs, file names or markdown in
-  narration. Say "chapter three, Verification", not "03-verification.md".
+  narration. Say "the Verification chapter", not "verification.md". Chapters
+  have no numbers; use their titles.
 
 ### ElevenLabs audio tags
 

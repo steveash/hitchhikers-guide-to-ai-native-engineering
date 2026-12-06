@@ -1,6 +1,6 @@
 # Guide Dashboard
 
-_Generated 2026-12-05 (UTC) by `scripts/generate_dashboard.py`._
+_Generated 2026-12-06 (UTC) by `scripts/generate_dashboard.py`._
 
 Content metrics for the living guide, plus pipeline health (see
 [Pipeline health](#pipeline-health) below). Refreshed daily by
@@ -8,13 +8,22 @@ Content metrics for the living guide, plus pipeline health (see
 
 | Chapter | Sources / cap | Ledger reviews pending | Oldest source | Stale % | Lines (Δ7d) |
 |---|---|---|---|---|---|
-| `guide/00-principles.md` | 9/40 | — | 2026-02-12 (`paper-gloaguen-agentsmd-effectiveness`) | 100% | 300 (+0) |
-| `guide/01-daily-workflows.md` | 14/40 | — | 2026-03-09 (`discussion-hn-agentic-coding-jobs`) | 100% | 747 (+0) |
-| `guide/02-harness-engineering.md` | 28/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 100% | 1857 (+0) |
-| `guide/03-verification.md` | 29/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 100% | 1291 (+0) |
-| `guide/04-context-engineering.md` | 18/40 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 100% | 1420 (+0) |
-| `guide/05-team-adoption.md` | 26/40 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 100% | 1749 (+0) |
-| `guide/06-security-threat-model.md` | 16/40 | — | 2026-03-16 (`blog-cursor-security-agents`) | 100% | 614 (+0) |
+| `guide/principles.md` | 11/40 | — | 2025-12-02 (`research-anthropic-ai-transforming-work`) | 88% | 346 (n/a) |
+| `guide/harness.md` | 24/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 81% | 1438 (n/a) |
+| `guide/context.md` | 18/40 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 94% | 1301 (n/a) |
+| `guide/guardrails.md` | 18/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 94% | 709 (n/a) |
+| `guide/interactive-sessions.md` | 6/40 | — | 2026-03-26 (`blog-addyosmani-code-agent-orchestra`) | 100% | 283 (n/a) |
+| `guide/delegation.md` | 6/40 | — | 2026-03-09 (`discussion-hn-agentic-coding-jobs`) | 100% | 278 (n/a) |
+| `guide/multi-agent.md` | 8/40 | — | 2026-03-19 (`discussion-hn-ttal-multiagent-factory`) | 100% | 502 (n/a) |
+| `guide/software-factories.md` | 0/40 | — | — | 0% | 32 (n/a) |
+| `guide/verification.md` | 34/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 87% | 1177 (n/a) |
+| `guide/evals.md` | 10/40 | — | 2026-04-08 (`blog-anthropic-carta-healthcare-context-engineering`) | 60% | 371 (n/a) |
+| `guide/security.md` | 15/40 | — | 2026-03-16 (`blog-cursor-security-agents`) | 86% | 517 (n/a) |
+| `guide/economics.md` | 17/40 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 88% | 562 (n/a) |
+| `guide/teams.md` | 21/40 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 95% | 1199 (n/a) |
+| `guide/ref-claude-code.md` | 5/40 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 100% | 128 (n/a) |
+| `guide/ref-other-harnesses.md` | 2/40 | — | 2026-03-04 (`research-wasnotwas-context-compaction`) | 100% | 128 (n/a) |
+| `guide/ref-github-agentic-workflows.md` | 3/40 | — | — | 100% | 168 (n/a) |
 
 **Source cap**: each chapter's movable cap is recorded in its ledger 
 (`chapter-ledgers/`). Chapters at the cap are marked ⚠; there the 
@@ -36,18 +45,17 @@ Workflow and queue status, regenerated with the table above.
 
 ### Alerts
 
-- ⚠ **Smith synthesis** has failed 28 run(s) in a row.
-- ⚠ No release in 55 days.
-- ⚠ 51 intake issue(s) waiting for the pipeline, oldest 83 days.
+- ⚠ Smith backlog is 464 notes (> 100).
+- ⚠ No release in 56 days.
 
 ### Flow
 
 | Signal | Value |
 |---|---|
-| Last guide content change | 2026-10-04 (62d ago) |
-| Last release | guide-2026-10-11 · 2026-10-11 (55d ago) |
-| Smith backlog (source notes not yet synthesized) | 0 (baseline 2026-12-05 (0d ago); 25 per run) |
-| Open PRs (Smith in flight / needs-human / total) | 0 / 0 / 0 |
+| Last guide content change | 2026-12-06 (0d ago) |
+| Last release | guide-2026-10-11 · 2026-10-11 (56d ago) |
+| Smith backlog (source notes not yet synthesized) | 464 (baseline 2026-09-19 (78d ago); 25 per run) |
+| Open PRs (Smith in flight / needs-human / total) | 0 / 0 / 3 |
 | Smith PRs abandoned after a retry | 0 |
 | Ledger decisions awaiting Gardener review | 0 |
 
@@ -55,26 +63,27 @@ Workflow and queue status, regenerated with the table above.
 
 | Workflow | Last meaningful run | Last success | Failure streak |
 |---|---|---|---|
-| Daily Scanner | success · 2026-12-05 (0d ago) | 2026-12-05 (0d ago) | 0 |
-| Source Processing Pipeline | success · 2026-12-05 (0d ago) | 2026-12-05 (0d ago) | 0 |
-| Batch Miner | success · 2026-12-05 (0d ago) | 2026-12-05 (0d ago) | 0 |
-| Smith synthesis | failure · 2026-12-05 (0d ago) | 2026-08-29 (98d ago) | 28 🔴 |
-| Assayer (PR gate) | success · 2026-12-05 (0d ago) | 2026-12-05 (0d ago) | 0 |
-| Contradiction Resolver | — | none in last 60 runs | 0 |
-| Weekly Gardener | success · 2026-11-29 (6d ago) | 2026-11-29 (6d ago) | 0 |
-| Herald weekly changelog | success · 2026-11-29 (6d ago) | 2026-11-29 (6d ago) | 0 |
+| Daily Scanner | failure · 2026-12-06 (0d ago) | 2026-12-05 (1d ago) | 1 |
+| Source Processing Pipeline | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
+| Batch Miner | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
+| Smith synthesis | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
+| Assayer (PR gate) | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
+| Contradiction Resolver | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
+| Weekly Gardener | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
+| Herald weekly changelog | success · 2026-11-29 (7d ago) | 2026-11-29 (7d ago) | 0 |
+| Quartermaster (backlog) | success · 2026-12-05 (1d ago) | 2026-12-05 (1d ago) | 0 |
 
 ### Issue queues
 
-Open issues: **121**
+Open issues: **91**
 
 | Queue | Open | Oldest |
 |---|---|---|
-| Intake: awaiting pre-screen | 51 | 2026-09-13 (83d ago) |
-| Intake: passed pre-screen, awaiting triage | 3 | 2026-08-14 (113d ago) |
-| Intake: queued for mining | 0 | — |
+| Intake: awaiting pre-screen | 0 | — |
+| Intake: passed pre-screen, awaiting triage | 0 | — |
+| Intake: queued for mining | 1 | 2026-12-06 (0d ago) |
 | Intake: stuck (sweep gave up) | 0 | — |
-| Contradiction: awaiting assessment | 5 | 2026-07-17 (141d ago) |
-| Contradiction: awaiting approval | 38 | 2026-07-06 (152d ago) |
-| Contradiction: approved, awaiting resolution PR | 0 | — |
-| Other | 24 | 2026-08-06 (121d ago) |
+| Contradiction: awaiting assessment | 0 | — |
+| Contradiction: awaiting approval | 3 | 2026-07-12 (147d ago) |
+| Contradiction: approved, awaiting resolution PR | 85 | 2026-05-11 (209d ago) |
+| Other | 2 | 2026-08-06 (122d ago) |

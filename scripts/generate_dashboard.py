@@ -408,10 +408,7 @@ def render_pipeline(today: date, rows: list[dict]) -> list[str]:
 
 
 def main() -> int:
-    chapters = sorted(
-        p for p in GUIDE_DIR.glob("*.md")
-        if p.name not in ("SOURCES.md", "DASHBOARD.md")
-    )
+    chapters = capcheck.all_chapters()  # reading order, from the config
     today = datetime.now(timezone.utc).date()
     DASHBOARD_PATH.write_text(render(chapters, today))
     rel = DASHBOARD_PATH.relative_to(REPO_ROOT)

@@ -239,8 +239,12 @@ jobs:
           a recurring editorial standard, not a one-time fix.
 
           If you identify generalizable lessons:
-          a) Read the relevant sticky-notes/chNN-*.md file
-          b) Find the next SN-NN-NNN ID (look at the index table)
+          a) Read the relevant sticky-notes/<slug>.md file (same file name
+             as the chapter; sticky-notes/all-chapters.md for a lesson that
+             applies to every chapter)
+          b) Find the next ID: one global sequence SN-NNNN across all files
+             in sticky-notes/ (highest existing four-digit ID + 1; the
+             first is SN-1001). Older notes keep their SN-NN-NNN IDs.
           c) Append the new note using the exact format from the file
              header (Type: prescriptive or conditional, Status: active)
           d) Add it to the index table

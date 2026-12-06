@@ -4,7 +4,7 @@
 The cap is *back-pressure*, not a magic number: it forces the guide to keep
 only the most important sources per chapter. It is **movable per chapter**,
 and every movement is recorded with a justification in that chapter's
-ledger (``chapter-ledgers/chNN-<slug>.md``). The ledger is the single source
+ledger (``chapter-ledgers/<slug>.md``). The ledger is the single source
 of truth for a chapter's cap — the effective cap is the ``to`` value of the
 newest ``CAP`` entry, falling back to ``guide.max_sources_per_chapter`` in
 ``hitchhiker.config.json`` for a chapter whose ledger has no CAP entry yet.
@@ -180,16 +180,13 @@ class LedgerEntry:
 
 
 def ledger_path_for(chapter_rel: str) -> Path:
-    """``guide/02-harness-engineering.md`` → ``chapter-ledgers/ch02-harness-engineering.md``."""
-    base = Path(chapter_rel).stem
-    num, _, slug = base.partition("-")
-    return LEDGER_DIR / f"ch{num}-{slug}.md"
+    """``guide/harness.md`` → ``chapter-ledgers/harness.md`` (same file name)."""
+    return LEDGER_DIR / Path(chapter_rel).name
 
 
 def chapter_for_ledger(ledger_rel: str) -> str:
     """Inverse of :func:`ledger_path_for` (returns a repo-relative chapter path)."""
-    base = Path(ledger_rel).stem  # ch02-harness-engineering
-    return f"guide/{base[2:]}.md"
+    return f"guide/{Path(ledger_rel).name}"
 
 
 def _field(body: str, name: str) -> str | None:
@@ -242,8 +239,22 @@ def pending_reviews(chapter_rel: str) -> list[LedgerEntry]:
 # ---------------------------------------------------------------------------
 
 
+def chapter_order(cfg: dict | None = None) -> list[str]:
+    """Chapter slugs in reading order, from ``guide.chapters`` in the config."""
+    cfg = cfg if cfg is not None else load_config()
+    return [c["slug"] for c in cfg.get("guide", {}).get("chapters", [])]
+
+
 def all_chapters() -> list[Path]:
-    return sorted(p for p in GUIDE_DIR.glob("*.md") if p.name != "SOURCES.md")
+    """Every guide page except SOURCES.md, in reading order.
+
+    Order comes from ``guide.chapters`` in the config; a page missing from
+    the config sorts after the listed ones, alphabetically, so a new file is
+    still checked.
+    """
+    order = {slug: i for i, slug in enumerate(chapter_order())}
+    pages = [p for p in GUIDE_DIR.glob("*.md") if p.name != "SOURCES.md"]
+    return sorted(pages, key=lambda p: (order.get(p.stem, len(order)), p.name))
 
 
 def resolve_chapters(args_paths: list[str]) -> list[Path]:
