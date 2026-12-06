@@ -123,6 +123,7 @@ stay in this file with their original ID.
 | C-039 | Parallel-writer multi-agent swarms: "no meaningful adoption" (Cognition) vs. actively-invested production harness (Cursor) | 2026-07-22 | resolved | debated |
 | C-040 | Reported AI productivity gains: systemically dishonest (Suresh) vs. rigorously measured and real (Cognition) | 2026-07-25 | resolved | unresolved |
 | C-041 | OpenAI open-weight release rationale: competitive-blocking strategy (2022 internal email) vs. "power broadly distributed" mission framing (2026 public statement) | 2026-07-25 | resolved | debated |
+| C-042 | Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error | 2026-07-10 | resolved | debated |
 
 ---
 
@@ -1666,3 +1667,44 @@ Note: the original assessment was provisional because Side A's source note was n
 - Cite Side B (Claim 3, Claim 7) only as `[anecdotal]` mission language, per the source note's own guidance; never as evidence of what OpenAI is actually doing.
 - Do not treat Side B's "broadly distributed power" language as OpenAI's settled operative motive for openness-adjacent decisions, and do not treat Side A's single 2022 email as proof of OpenAI's current strategy.
 - Cross-link to the related but mechanistically distinct tension in #1597 (nationality-gated access) once it is resolved, and note `blog-ronacher-gaslighting-openness.md` as general cross-vendor corroboration of the mechanism only.
+
+## C-042: Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error
+
+- **Filed**: 2026-07-10 by Miner agent (during extraction of issue #1713)
+- **Issue**: #1730
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: `teams.md` (governance and accountability), `security.md` (compliance framing). No guide page cites either source at resolution.
+
+### Side A
+- **Source**: [blog-thoughtworks-kamelman-ai-governance-category-error](source-notes/blog-thoughtworks-kamelman-ai-governance-category-error.md), Claims 1–2
+- **Claim**: Governance debates about AI are calibrated on an older kind of problem, one where "the thing being governed was external to the governing" and did not improve itself ("Locomotives didn't design better locomotives"). Institutional responses to industrialization, nuclear weapons and mass media arrived late but could arrive for that reason; the pattern may not hold for AI that is used to improve AI.
+- **Evidence**: A single author's argument from historical analogy, with no citations. The source note calls Claim 2 "rhetorical framing rather than a verified historical claim" and Claim 1 a reframing argument that cannot be verified or falsified in the usual sense.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-thoughtworks-gordon-kamelman-agentic-scope-authority](source-notes/blog-thoughtworks-gordon-kamelman-agentic-scope-authority.md), Claim 2 (the premise), with Claims 3–5 for the framework built on it
+- **Claim**: "There is a common misconception that society must wait for regulatory bodies to invent entirely new legal systems to govern AI. In reality, the legal frameworks we need have existed for centuries. The challenge is not writing new laws; it's creatively and defensively applying the established principles of agency law to our digital reality." The article applies actual and apparent authority to enterprise agents through three tiers of oversight (manual, semi-automated, automated).
+- **Evidence**: The stated premise of a practitioner article by two authors, one of whom (Matt Kamelman) wrote Side A two weeks earlier. No case law, statute or legal scholarship is cited for the claim that agency doctrine transfers to autonomous software agents. The note as a whole is `emerging`; this claim is graded `anecdotal`.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Debated. Both sides are now extracted and quote-checked, and both are single-practitioner assertions graded `anecdotal`. Neither has evidence that would let it override the other.
+
+Most of the conflict is a difference of scope, and that part reconciles. Side A is about whether institutions can catch up with a technology that modifies itself, argued at the scale of frontier labs and whole societies. Side B's working content is about one enterprise bounding one deployed agent: who the accountable principal is, what the agent may commit the company to, and when a transaction is routed to a person. An enterprise can apply agency law to its purchasing agent whether or not Side A is right about frontier governance. The scope hypothesis recorded when this was first assessed therefore holds for the framework itself (Claims 3–5).
+
+It does not hold for the premise. Side B's Claim 2 is not limited to enterprise deployments: it calls the view that society needs new legal systems for AI "a common misconception" and says the frameworks needed "have existed for centuries". That general statement is what Side A disputes, and Side B's own source note says the premise "directly contradicts" Side A. On that question (whether existing legal doctrine is sufficient for governing AI in general) the two remain opposed, and nothing in the corpus settles it.
+
+Mediating variables: scope (society and frontier development vs. a single enterprise deployment); what is being governed (a self-improving capability vs. the legal authority of one agent acting for a principal); and time horizon (whether governance can keep pace over years vs. what a company can do now).
+
+What would change this: a court decision or regulator's ruling applying, or declining to apply, actual and apparent authority to an autonomous agent's acts would bear on Side B's premise. Legal scholarship or a regulator's own assessment on whether existing doctrine covers self-improving systems would bear on Side A's.
+
+An earlier draft of this entry (PR #5271, assessed when Side B's note was not yet merged) proposed `unresolved` because Side B could not be verified. That blocker is cleared: the note was merged in #1731.
+
+### Citation in the guide
+
+- The operational parts of Side B (a named accountable principal for each production agent, a dollar threshold above which the agent pauses for a person, treating an agent's title as part of its apparent authority) may be cited on their own terms from Claims 3–5 at the grades the note gives them. They do not depend on the disputed premise.
+- Do not cite Side B's Claim 2 as showing that existing law is sufficient to govern AI. If the premise is mentioned, present it in a `**Debated:**` block with Side A, both at `[anecdotal]`, and name scope as the variable.
+- Side A may be cited at `[anecdotal]` as one author's framing, per its own note. Do not cite it as evidence that existing legal frameworks fail for enterprise agent deployments; it does not address them.
+- Do not present either side as refuting the other, and do not present the shared co-author as having changed position; the two pieces address different scopes and neither says so.
