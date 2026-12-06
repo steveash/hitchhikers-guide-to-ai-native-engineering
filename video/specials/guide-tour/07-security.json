@@ -1,0 +1,144 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "title": "Security and Threat Model | Hitchhiker's Guide to AI-Native Engineering in Ten Minutes",
+  "description": "Chapter 6 of the guide tour: AI makes attacks cheaper and adds new attack surface inside your own toolchain. Scan your own code first, make sure you can patch what the scan finds, give agents the narrowest capability that works, and treat the sandbox, not the prompt, as the security boundary.",
+  "tags": [
+    "AI-native engineering",
+    "AI security",
+    "AI coding agents",
+    "least agency",
+    "sandboxing",
+    "threat model",
+    "Claude Code"
+  ],
+  "thumbnail": {
+    "kicker": "Chapter 6",
+    "headline": "The Sandbox Is the Control",
+    "emoji": "🔒"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Chapter six: Security. AI cuts both ways here. It makes attacks cheaper, and it adds new attack surface inside your own toolchain.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Chapter 6",
+        "title": "Security and Threat Model",
+        "subtitle": "Who is trying to make your code wrong?"
+      }
+    },
+    {
+      "id": "firefox",
+      "narration": "Case in point: Firefox. An early Claude Mythos Preview run surfaced two hundred and seventy-one vulnerabilities, versus twenty-two from the previous model. [short pause] Attackers have these tools too, so scan your own code first, on every PR.",
+      "visual": {
+        "type": "big_number",
+        "value": 271,
+        "label": "Firefox vulnerabilities fixed in one release",
+        "sublabel": "found by an early Claude Mythos Preview run, vs 22 before"
+      }
+    },
+    {
+      "id": "patch-bottleneck",
+      "narration": "But finding bugs is now the easy part. Anthropic's researchers disclosed one thousand five hundred and ninety-six vulnerabilities, and only ninety-seven were patched. The bottleneck moved to verify, triage and patch.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "Discovery is cheap; patching is the bottleneck",
+        "nodes": [
+          {
+            "id": "find",
+            "label": "AI discovery",
+            "icon": "🔍",
+            "cue": "finding"
+          },
+          {
+            "id": "verify",
+            "label": "Verify",
+            "icon": "🧪",
+            "cue": "verify"
+          },
+          {
+            "id": "triage",
+            "label": "Triage",
+            "icon": "🗂️",
+            "cue": "triage"
+          },
+          {
+            "id": "patch",
+            "label": "Patch (only 97 of 1,596)",
+            "icon": "🩹",
+            "cue": "patch"
+          }
+        ],
+        "edges": [
+          {
+            "from": "find",
+            "to": "verify",
+            "label": "parallel"
+          },
+          {
+            "from": "verify",
+            "to": "triage"
+          },
+          {
+            "from": "triage",
+            "to": "patch",
+            "label": "bottleneck"
+          }
+        ]
+      }
+    },
+    {
+      "id": "least-agency",
+      "narration": "Now your own agents. The rule is least agency: the narrowest capability that still does the job. Scared of a dropped production database? [sarcastic] Asking nicely is not a control. Remove the delete verb.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Chapter 6 · Least agency",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Prompt the agent: please never delete the production database.",
+        "after": "Remove the delete verb from the agent's tool list entirely. Scope by removing capabilities, not adding friction."
+      }
+    },
+    {
+      "id": "boundary",
+      "narration": "One team told a model it had no network access. It did, and the model fetched from GitHub anyway. Auto-approval modes are a convenience, too. The real boundary is the sandbox.",
+      "visual": {
+        "type": "quote",
+        "text": "Model instructions are not a security boundary.",
+        "attribution": "Chapter 6, Security and Threat Model"
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "So, Monday: put an AI security scan on every PR, size your patching for the flood, strip unneeded tools, and probe your sandbox from inside.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {
+            "text": "AI security scan on every PR, before attackers do it",
+            "icon": "🔍",
+            "cue": "scan"
+          },
+          {
+            "text": "Make sure patching can keep up with findings",
+            "icon": "🩹",
+            "cue": "patching"
+          },
+          {
+            "text": "Remove tools an agent doesn't need",
+            "icon": "✂️",
+            "cue": "strip"
+          },
+          {
+            "text": "Probe egress from inside the sandbox",
+            "icon": "🧱",
+            "cue": "probe"
+          }
+        ]
+      }
+    }
+  ],
+  "label": "Chapter 6 · Security"
+}

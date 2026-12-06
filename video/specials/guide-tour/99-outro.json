@@ -1,0 +1,25 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Wrap-up",
+  "title": "Guide tour: wrap-up",
+  "description": "Outro part of the guide tour.",
+  "thumbnail": {"kicker": "The Guide Tour", "headline": "Wrap-up"},
+  "scenes": [
+    {
+      "id": "one-thing",
+      "narration": "That's the whole guide in about ten minutes. If you remember one thing, make it this: generation is cheap, and verification is the job. Specs, hooks, context budgets, review ladders, sandboxes... it's all about making verification scale.",
+      "visual": {"type": "quote", "text": "Generation is cheap. Verification is the job.", "attribution": "The whole guide, in one line"}
+    },
+    {
+      "id": "outro",
+      "narration": "The guide changes every week, and every update gets a short catch-up video like this one. So stay calm, keep your towel handy, and go read a chapter. [cheerfully] Or don't. I'll be here.",
+      "visual": {
+        "type": "outro",
+        "headline": "Happy hitchhiking!",
+        "items": ["Specs like test cases", "Rules into hooks", "Half the window", "Verify in layers"],
+        "signoff": "New catch-up video every week 👋"
+      }
+    }
+  ]
+}

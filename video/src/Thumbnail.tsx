@@ -33,7 +33,7 @@ export const Thumbnail: React.FC<RenderProps> = ({storyboard}) => {
           {thumbnail.emoji ? <span style={{marginRight: 20}}>{thumbnail.emoji}</span> : null}
           {thumbnail.headline}
         </div>
-        <div style={{marginTop: 30, fontSize: 38, color: colors.yellow, fontWeight: 600}}>{episodeLabel(episode, kind)}</div>
+        <div style={{marginTop: 30, fontSize: 38, color: colors.yellow, fontWeight: 600}}>{episodeLabel(episode, kind, storyboard.label)}</div>
       </AbsoluteFill>
       <div style={{position: 'absolute', right: 30, bottom: 60, transform: 'scale(1.5)', transformOrigin: 'bottom right'}}>
         <div style={{position: 'relative', width: 312, height: 330}}>
