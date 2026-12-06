@@ -122,6 +122,19 @@ ELEVENLABS_API_KEY=... node scripts/tts.mjs out/2026-W41/storyboard.json   # or 
 node scripts/render.mjs 2026-W41     # → out/2026-W41/episode.mp4 + thumbnail.png
 ```
 
+### Specials: the guide tour
+
+`specials/guide-tour/` holds a one-off, roughly ten-minute tour of the whole
+guide: an intro, one part per chapter and an outro. `BRIEF.md` is the brief the
+chapter parts were written to. To remake it after the guide changes, rewrite the
+parts and then:
+
+```bash
+node scripts/combine.mjs --episode guide-tour --out out/guide-tour/storyboard.json $(ls specials/guide-tour/*.json | sort)
+ELEVENLABS_API_KEY=... node scripts/tts.mjs out/guide-tour/storyboard.json
+node scripts/render.mjs guide-tour
+```
+
 ### Adding a scene type
 
 1. Add the visual's type to `src/types.ts`.
