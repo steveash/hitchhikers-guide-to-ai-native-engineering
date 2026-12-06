@@ -103,6 +103,7 @@ stay in this file with their original ID.
 | C-019 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | unresolved |
 | C-020 | CI/CD rigor under AI-generated code: rising verification investment (predicted) vs. falling human review (observed) | 2026-07-04 | resolved | unresolved |
 | C-021 | GitHub changelog "Retired" tag: retroactive-notice signal vs. uniform deprecation category | 2026-07-06 | resolved | accepted-B |
+| C-022 | Universal AI-for-everyone mission rhetoric vs. nationality-gated frontier AI access in practice | 2026-07-06 | resolved | unresolved |
 
 ---
 
@@ -940,3 +941,37 @@ A real (if weaker) distinguishing signal does exist in the data: the page H1/tit
 ### Citation in the guide
 
 Do not cite the changelog category tag ("Retired") as a signal for detecting retroactive vs. advance-notice Copilot model deprecations — cite `docs-github-copilot-claude-sonnet4-deprecation` Claim 2's tag-comparison as superseded/incorrect on this specific point. Retain and cite as `[settled]` the claim that Claude Sonnet 4's deprecation was genuinely retroactive (published one day after its effective date) — that rests on the dated deprecation table, unaffected by this correction. Retain and cite as `[settled]` the broader claim that Copilot deprecation notice length is not a uniform platform-wide policy — that rests on cross-referencing dated timelines (25/31 days advance vs. -1 day retroactive), not on tag inspection. If the guide documents how practitioners should monitor Copilot changelog posts for retroactive/zero-notice deprecations, instruct them to check the dated deprecation table (deprecation date vs. publish date) — not the category tag, which is uniform across all deprecation/retirement post types. The H1 title-wording pattern ("deprecated" vs. "upcoming deprecation of") may be mentioned as a weak, anecdotal-confidence secondary signal, explicitly caveated as unverified at scale and not a structured/reliable field. Cite `docs-github-copilot-gemini25pro-gemini3flash-deprecation` at `[settled]` for the tag-uniformity finding, noting that it corrects a specific inference in the Sonnet 4 note rather than discarding that note's other claims.
+
+## C-022: Universal AI-for-everyone mission rhetoric vs. nationality-gated frontier AI access in practice
+
+- **Filed**: 2026-07-06 by Miner agent (during extraction of issue #1580)
+- **Issue**: #1597
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch00 (Principles), Ch05 (Team Adoption — structural context), Ch06 (Security/Governance); none cited either source directly at filing
+
+### Side A
+- **Source**: [blog-openai-built-to-benefit-everyone](source-notes/blog-openai-built-to-benefit-everyone.md), Claim 3 (and Claim 7)
+- **Claim**: OpenAI states a mission-level goal to "give everyone on Earth a personal AGI," and says it believes the safer future is one where power is broadly distributed.
+- **Evidence**: First-party strategy post by Sam Altman (CEO) and Jakub Pachocki (Chief Research Officer), published 2026-06-08. The source note's own assessment calls the goal "slogan-level" with no operationalization, metric, or treatment of export restrictions.
+- **Confidence**: anecdotal (self-declared corporate aspiration; not an operational or verifiable claim)
+
+### Side B
+- **Source**: [blog-ronacher-ai-nationalism-americans-only](source-notes/blog-ronacher-ai-nationalism-americans-only.md), Claims 1–2
+- **Claim**: The US government directed Anthropic to block Fable/Mythos model access by nationality (including Anthropic's own foreign-national employees). The author argues universalist AI-safety rhetoric, Anthropic's included, coexists with nationality-based restriction across US AI safety discourse generally.
+- **Evidence**: Primary for the policy event (Anthropic's own published announcement, quoted directly; quotes verified against the source note). Secondary/interpretive for the industry-wide generalization, which rests on one author's argument.
+- **Confidence**: emerging (policy event, Claim 1) / anecdotal (generalization, Claim 2); both defensible as graded in the source note
+
+### Resolution
+
+Unresolved. The Assayer assessed this when Side A's source note had not yet been written (issue #1580 was still open), so it could not verify Side A's quotes or confidence grade, and it recorded `unresolved` on that basis. The note has since been committed with Claim 3 graded `anecdotal`. The verdict stays `unresolved` as approved. The Assayer has not re-assessed against the committed note, including its quote verification and its cross-reference pass against other OpenAI notes.
+
+Preliminary view, for whoever re-assesses: this looks less like a direct contradiction than a thematic juxtaposition. Side A is a forward-looking aspiration from OpenAI. Side B is a government-compelled policy event at a different company, plus its author's generalization. Neither source rebuts the other's factual content. A lab can sincerely hold a "broaden access" mission while being legally compelled to restrict access, and Side B's argument presupposes mission statements like Side A's. `debated` is the likely eventual verdict, but it should be reached against the committed note.
+
+### Citation in the guide
+
+- Do not present either side as resolved, or as refuting the other, until re-assessed.
+- Cite OpenAI's "personal AGI" / broad-distribution language only as a statement of stated corporate intent at `[anecdotal]`, attributed to OpenAI. Do not cite it as evidence of a plan or of actual access trends.
+- `blog-ronacher-ai-nationalism-americans-only` Claim 1 (the Anthropic export-control policy event) may be cited standalone at `[emerging]` as an access-resilience consideration for model selection (Ch02/Ch05). It does not depend on Side A.
+- Claim 2 (the discourse-wide generalization) may be cited only at `[anecdotal]`, attributed to Ronacher's own analysis, not as an established pattern.
+- Do not synthesize a "labs say X but do Y" contrast into the guide based on this entry. Flag for re-assessment against the committed Side A note.
