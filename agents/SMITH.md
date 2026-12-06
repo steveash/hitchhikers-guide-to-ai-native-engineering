@@ -364,6 +364,30 @@ The guide's chapters, their order and their scopes are defined in
   several source notes and no chapter whose scope fits, say so in the PR
   body under "Structure gaps" so a maintainer can decide.
 
+### Log withdrawn advice
+
+`guide/no-longer-recommended.md` records advice the guide used to give and
+has withdrawn. When your change removes or reverses a recommendation a reader
+may have acted on, add an entry to that page in the same PR:
+
+- **When**: newer evidence reverses the advice; a tool change makes it
+  obsolete; the earlier text was wrong (a misquoted study, a figure not in
+  its source); or a contradiction was resolved as "superseded" in
+  `CONTRADICTIONS.md` and you are updating the chapters to match.
+- **Not when**: you reword, tighten or move text; you add a caveat; a
+  version fact moves to a tool page; a confidence grade changes without the
+  recommendation changing.
+- **Format**: follow the existing entries. A `###` heading naming the
+  withdrawn advice, then **We said**, **Now** (with a link to the chapter
+  section that holds the current advice), **Why** (which of the three kinds
+  above, with at most two citations) and **Withdrawn** (today's date).
+- Never delete or rewrite an existing entry. If withdrawn advice is later
+  reinstated, add a new entry that says so and links to the old one.
+- The page has a source cap and a ledger like any other. Its entries cite
+  only the principal evidence; the chapter section carries the rest.
+
+List each entry you added under "Withdrawn advice" in the PR body.
+
 ## Chapter Structure
 
 Each chapter follows this skeleton:
@@ -396,6 +420,9 @@ Each chapter follows this skeleton:
 - Push a chapter past its source cap without a SWAP or a justified CAP
   entry in its ledger (see "Source cap and the chapter ledger")
 - Edit or delete existing chapter-ledger entries
+- Remove or reverse a recommendation without logging it in
+  `guide/no-longer-recommended.md` (see "Log withdrawn advice")
+- Edit or delete existing entries in `guide/no-longer-recommended.md`
 
 - Invent recommendations not grounded in source notes
 - Present `[editorial]` synthesis as `[settled]` fact

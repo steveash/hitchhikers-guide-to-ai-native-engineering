@@ -1,502 +1,943 @@
 # Multi-Agent Work: Subagents, Teams and Swarms
 
-> Running several agents at once changes the job from pair-programming to
-> managing. The patterns that hold up are small and deliberate: one
-> orchestrator, isolated workspaces, a durable record of the work, and an
-> independent check on each result.
+> Add a second agent only when you can say what it buys: a main context kept
+> clean, a reviewer that did not see the author's reasoning, or independent
+> work that can run at the same time. The setups that hold up are small and
+> designed by a person: one coordinator that owns the decisions, workers in
+> separate workspaces, a record of the work kept outside every agent's
+> context, and a checker that did not write the code. Swarms that organize
+> themselves have strong results only on tasks that came with a specification
+> and a complete automated test suite.
 
 ---
 
-> **Status: new chapter, first synthesis pending.** The 2026-12 restructure
-> created this chapter. Sections below were moved here from the earlier
-> chapters; the material listed under "Scope" has source notes in the corpus
-> but has not been synthesized yet.
+## Three Levels, Three Strengths of Evidence
 
----
-
-## Scope
-
-- subagents used to isolate context (see also
-  [Context Engineering](context.md#sub-agents-as-parallel-context-firewalls))
-- small, deliberately designed teams of agents: roles, coordination, merging
-- isolated workspaces for parallel work (worktrees, below)
-- self-organizing swarms, and why the evidence for them is limited to tasks
-  with strong automated tests (not yet synthesized)
-- planner/worker/judge hierarchies and durable work ledgers (not yet
-  synthesized)
-
----
-
-## Multi-Agent Orchestration
-
-When you move from one agent to multiple agents running in parallel,
-the skill set changes. You stop pair-programming and start managing.
-Osmani frames this as the shift from "conductor" (you play with one
-instrument) to "orchestrator" (you coordinate a section).
-[source: blog-addyosmani-code-agent-orchestra, Claim 1] [stale]
-
-### The Factory Model
-
-The six-step production line for multi-agent work:
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 2 (Factory Model)] [stale]
+"Multi-agent" covers three practices with very different evidence behind
+them. Work out which one a source is describing before you copy its setup.
 
 ```
-1. Plan     — Specs with acceptance criteria
-2. Spawn    — Create agents and assign tasks
-3. Monitor  — Check progress every 5-10 minutes
-4. Verify   — Run tests and review code
-5. Integrate — Merge branches
-6. Retro    — Update AGENTS.md with patterns learned
+Level          What it is                         Maturity (Dec 2026)
+-------------  ---------------------------------  ------------------------------
+1. Subagents   One session hands a bounded job    Established. Built into the
+               to a helper with its own context   major harnesses; independent
+               and gets a short result back.      practitioner reports.
+2. Small team  A few agents in roles you chose:   Emerging. Vendor production
+               a coordinator, workers in their    reports and a few practitioner
+               own workspaces, a checker.         accounts; no controlled
+                                                  comparison from outside a
+                                                  vendor.
+3. Swarm       The system decides how many        Shown mostly by vendors, on
+               agents to start and what each      tasks with an existing spec
+               one does: tens, hundreds, in one   and a complete automated
+               case a thousand.                   check. Public failures too.
 ```
-
-This is a heavier process than the single-agent loop. The overhead
-pays off only when you have 3+ agents running concurrently.
-
-### WIP Limits
-
-Do not run more agents than you can meaningfully review. Start with 3.
-Scale based on your review capacity, not your machine's capacity.
-[source: blog-addyosmani-code-agent-orchestra, Claim 8] [anecdotal]
-
-The number 3 is not sacred -- but the **mode** matters. Osmani reports
-running 4-5 background agents plus 3-5 human-in-the-loop sessions; Boris
-Cherny reportedly runs 15+. These figures apply to **background-autonomous**
-sessions in isolated git worktrees, where each agent runs a scoped task
-with no human actively tracking it. For **interactively attended** parallel sessions, where you are watching what each agent is doing and ready to redirect it, two independent practitioners independently hit a wall at 2-3:
-
-> "Two parallel sessions already feel like my limit. Once I go beyond that,
-> my brain starts falling apart within minutes. Context switching is painful,
-> I will lose myself in ten minutes." — sukit
-
-> "I can only keep 3 threads like this going at once. Sometimes it's only
-> 1 or 2, depending on complexity." — dontwannahearit
-
-The ceiling of 2-3 is a human-attention constraint, not a tool constraint.
-With git worktrees and atomic task scoping, the same practitioners report
-reaching 5-10 concurrent sessions (see §Git Worktrees for
-Parallel Work below, for the concrete infrastructure and a reference workflow).
-[source: blog-addyosmani-code-agent-orchestra, Claim 8 assessment;
-failure-sukit-parallel-session-ceiling, Lessons 2, 3] [anecdotal]
-
-**Rule**: If you are rubber-stamping diffs because you have too many
-agents running, you have too many agents running. Reduce until every
-diff gets a real review.
 [editorial]
 
-### Quality Enforcement in Coordinator Prompts
+**Level 1.** Sub-agents are one of the five loop building blocks that Osmani
+found shipping inside both Codex and Claude Code by mid-2026: "Both products
+have all five now." Thoughtworks practitioners give the shape that works:
+one job, an isolated window, a condensed result.
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 5;
+blog-addyosmani-loop-engineering, Claim 9] [emerging]
 
-When managing multiple agents, the coordinator role requires active
-quality synthesis — not just task routing. Anthropic's own production
-coordinator (`coordinatorMode.ts`, from the Claude Code source map leak)
-implements quality control through system prompt directives:
+**Level 2.** Cognition, about ten months after publishing "Don't Build
+Multi-Agents", reported that a narrower form does work in production:
+"multi-agent systems work best today when writes stay single-threaded and the
+additional agents contribute intelligence rather than actions."
+[source: blog-cognition-multi-agents-working, Claim 1] [emerging]
 
-```
-"Do not rubber-stamp weak work"
-"You must understand findings before directing follow-up work.
- Never hand off understanding to another worker."
-```
+**Level 3.** In Anthropic's dynamic workflows, Claude chooses the arrangement
+of agents itself and writes the program that launches them, at "tens to
+hundreds of parallel subagents in a single session". The feature launched as
+a research preview in May 2026.
+[source: blog-latentspace-anthropic-dynamic-workflows-aie-nyc, Claims 1, 2;
+blog-anthropic-dynamic-workflows-claude-code, Claim 1] [emerging]
+The Thoughtworks Technology Radar names coding agent swarms as one way teams
+"lose track of design intent and hidden coupling", and listed "Coding agent
+swarms" at Caution in April 2026.
+[source: blog-thoughtworks-ryan-ai-shadow-it-paved-roads, Claim 8] [emerging]
 
-[source: failure-alex000kim-claudecode-source-leak, Lesson 3] [stale]
+### What to have in place first
 
-This is what Anthropic's team found necessary to encode in production:
-coordinators naturally drift toward approval and delegation without
-explicit counter-instructions, because each sub-agent handoff is an
-invitation to forward a summary rather than understand it.
-
-**Rule**: When writing coordinator prompts, include explicit
-anti-rubber-stamping language. Name the specific failure mode: "You must
-understand findings before directing follow-up work."
-[source: failure-alex000kim-claudecode-source-leak, Lesson 3] [stale]
-
-### The 15-minute cadence
-
-If an agent has not made significant progress in 15 minutes, it should
-stop and report blockers. This is a management cadence, not a timer --
-you check in on your agents the way a tech lead checks in on a team.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 5 (Coding Agents Manager)] [stale]
-
-```
-Check-in questions (every 15 minutes):
-- Has the agent committed anything since my last check?
-- Is the agent looping on the same error?
-- Is the token count climbing without code changes?
-```
-
-If the answer to the last two is yes, kill the agent and reassess the
-task spec. A stuck agent does not unstick itself with more tokens.
-[source: blog-addyosmani-code-agent-orchestra, Claim 12] [anecdotal]
-
-### Multi-Model Cooperation
-
-Running many parallel Claude sessions is not the only path to multi-agent
-throughput. Routing different task phases to different models can deliver
-quality and parallelism without requiring you to track many simultaneous
-in-flight tasks:
-
-```
-1. Claude  →  Generate plan
-2. Codex   →  Co-validate and amend plan
-3. Claude  →  Implement
-4. Codex   →  PR review
-```
-
-> "Lately I've had a lot more success having Claude generate a plan, send
-> the plan to Codex for co-validation/amendments, have Claude implement
-> the plan, then have Codex PR review the commit. I haven't yet found a
-> scenario where many Claudes and many Codexes running simultaneously on
-> 35 concurrent features makes any sense, but I'd definitely encourage
-> people to try multi-model cooperation since they all seem to have
-> different sensibilities." — kevinsync
-[source: failure-sukit-parallel-session-ceiling, Lesson 5] [anecdotal]
-
-This sidesteps the 2-3 interactive-session ceiling: instead of tracking
-three in-flight agents simultaneously, you hand off between two models in
-sequence. The review burden is distributed across models, not across your
-attention budget.
+All three sit on rung 3 of the
+[autonomy ladder](principles.md#the-autonomy-ladder). Every worker in a team
+or a swarm is an unattended agent, so everything in
+[Delegation](delegation.md) applies to each one. Before you run several at
+once you also need a check a machine can run for each piece of work
+([Verification](verification.md)), one workspace per writing agent and a
+sandbox once nobody is watching ([Guardrails](guardrails.md)), a hard spend
+limit set in the harness ([Economics](economics.md)), and review capacity
+for what the checks cannot judge.
 [editorial]
 
-Routing is also a cost lever, not only a throughput one. In Cursor's
-first-party telemetry, cost per accepted line of code varied roughly 7x
-across model families (cost per agent request nearly 9x), and 84% of power
-users already run multiple models each week — routing planning, frontend,
-debugging, and cheap execution to different models.
-[source: blog-cursor-cfo-council, Claims 8, 9] [settled]
+This chapter covers coordination inside one task. The system around the
+agents (work queue, review gate, production feedback) is in
+[Software Factories](software-factories.md).
 
 ---
 
-## Multi-Agent Coordination Patterns
+## Subagents: Isolation First, Speed Second
 
-Two-plane orchestration is one specific topology. As you add more agents and
-more cross-agent dependencies, the topology choice itself starts to matter.
-Anthropic's Claude team published a five-pattern taxonomy that names the
-trade-offs explicitly — including the failure mode that justifies evolving from
-one pattern to the next.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 1] [emerging]
+Use a subagent to keep something out of the main context, and count any time
+saved as a bonus. Rahul Garg reached that position after a four-subagent
+refactoring session went wrong: "Every token in the orchestrator's context is
+competing for its attention, and the real value of a subagent is what it
+keeps out of that context, not how fast it runs."
+[source: blog-fowler-garg-orchestrator-tax, Claim 1] [emerging]
 
-### The five patterns and their failure modes
+What a subagent costs in tokens, and when that pays off, is in
+[Context Engineering](context.md#sub-agents-as-parallel-context-firewalls).
+This section is about how to split the work and what to do with the result.
+
+### When a subagent earns its place
+
+Anthropic's Applied AI team, in a post that argues for fewer subagents
+overall, keeps them for three cases:
+
+> "A single agent loop hits measurable performance degradation from context
+> bloat, or"
+> "Multiple tasks need to be tackled in parallel with fresh context windows
+> that can be discarded once the task is done, or"
+> "A single agent struggles to select appropriate tools or there are
+> conflicting instructions in the system prompt."
+
+[source: blog-anthropic-fold-subagents-into-main-agent-loop, Claim 2] [emerging]
+
+Read-only helpers are the safe end of this. Cognition observes that "most
+multi-agent setups in the world are limited to 'readonly' subagents, like web
+search subagents and code search subagents". Writers are harder because
+"Actions carry implicit decisions": choices of style, pattern and edge-case
+handling that conflict with the choices of other parallel agents.
+[source: blog-cognition-multi-agents-working, Claim 2] [emerging]
+
+### Split by what each agent needs to know
+
+In Garg's session, two of the four subagents were "independently
+reconstructing the same mental model of the codebase, because the work had
+been partitioned by task rather than by the knowledge each task required."
+He calls the principle cognitive locality: "Tasks that need the same mental
+model should usually stay together."
+[source: blog-fowler-garg-orchestrator-tax, Claim 4] [anecdotal]
+
+Anthropic states the same principle for any multi-agent design: "Divide work
+by what context each agent needs rather than by what type of work it does."
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 13] [stale]
+"Frontend agent, backend agent" is a split by type of work. If both need the
+same API contract in their heads, that split makes each of them rebuild it.
+[editorial]
+
+### What comes back is a summary; treat it as one
+
+A handoff loses information in both directions.
+
+- **Down.** Cognition lists "Agents assume they share state with their
+  children when they don't" among the recurring problems in its
+  manager-and-child setup.
+  [source: blog-cognition-multi-agents-working, Claim 12] [emerging]
+  Pass a child what it needs explicitly; do not assume it inherits the
+  parent's instructions or loaded skills.
+  [editorial]
+- **Up.** When agents are split by problem type, "they engage in a 'telephone
+  game,' passing information back and forth with each handoff degrading
+  fidelity."
+  [source: blog-anthropic-fold-subagents-into-main-agent-loop, Claim 5] [emerging]
+
+Anthropic's guidance for Opus 5.5 gives the working habit: ask for evidence
+with the result, and "When a subagent reports back, check its evidence before
+you accept it."
+[source: blog-claude-dev-osmani-getting-the-most-out-of-opus-55, Claim 7] [emerging]
+
+### Example: four standing rules from one bad session
+
+Garg turned the incident into four lines in his CLAUDE.md:
 
 ```
-1. GENERATOR-VERIFIER
-   Mechanics: Generator → verifier criteria check → loop until accept or max iters
-   Failure: Vague criteria → verifier rubber-stamps (the "early victory problem")
-   Guard:   Make criteria explicit and behavioral before generation starts
-
-2. ORCHESTRATOR-SUBAGENT
-   Mechanics: Lead plans + dispatches → subagents complete bounded work
-              → orchestrator synthesizes
-   Failure: Information bottleneck — cross-cutting insights lost in handoffs
-   Guard:   Design explicitly for cross-cutting propagation;
-            consider a shared-state hybrid
-
-3. AGENT TEAMS
-   Mechanics: Coordinator spawns persistent workers from a shared queue;
-              workers retain context across assignments
-   Failure: Strict independence required; shared-resource conflicts;
-            completion detection is hard
-   Guard:   Partition tasks to minimize inter-worker dependencies
-
-4. MESSAGE BUS
-   Mechanics: Agents publish/subscribe via a router; new agents join
-              without rewiring
-   Failure: Silent failures if the router misclassifies an event
-   Guard:   Explicit event logging at the router; do not use for
-            predictable workflows
-
-5. SHARED STATE
-   Mechanics: Agents read/write a persistent store autonomously;
-              no central coordinator
-   Failure: Token-burning reactive loops without a convergence criterion
-   Guard:   Require explicit termination — time budget, convergence threshold,
-            or a designated judge agent
+- Prefer two to four agents in one wave. If the orchestrator wants five or
+  more, it should first ask whether tasks sharing files or conventions ought
+  to be merged.
+- Do not poll background agents for status when the answer can be given from
+  what is already known. Do not fetch a full transcript to answer a
+  lightweight question.
+- Do not allow repository-wide git operations inside concurrent agent
+  prompts.
+- Treat overlapping file ownership as a consolidation signal, not a cue to
+  spawn more agents.
 ```
 
-[source: blog-anthropic-multi-agent-coordination-patterns, Claims 2, 3, 5, 6;
-Concrete Artifacts] [settled]
+[source: blog-fowler-garg-orchestrator-tax, Claim 9] [anecdotal]
 
-### Start with orchestrator-subagent
+The speed-up was real where the pieces were independent: "Three tasks ran
+concurrently, so wall-clock time was around twelve minutes instead of
+something closer to twenty-five if the work had been serialized." This is one
+session, and Garg presents his conclusions as exploratory.
+[source: blog-fowler-garg-orchestrator-tax, Claim 2] [anecdotal]
 
-Anthropic's explicit recommendation: "For most use cases, we recommend
-starting with orchestrator-subagent. It handles the widest range of problems
-with the least coordination overhead."
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 7] [emerging]
+**Rule**: Spawn a subagent for work whose intermediate output you want
+thrown away, or for independent pieces that each need a fresh context. Keep
+tasks that need the same understanding of the code in one agent.
+[source: blog-anthropic-fold-subagents-into-main-agent-loop, Claim 2;
+blog-fowler-garg-orchestrator-tax, Claim 4] [anecdotal]
 
-The other four patterns are evolution paths, not parallel design choices. Each
-adds coordination complexity to fix a specific failure mode of the simpler
-pattern. The team frames the meta-principle as: "Start with the simplest
-pattern that could work, watching where it struggles, and evolving from there."
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 12] [emerging]
+---
 
-The pairwise evolution criteria from the post:
+## Coordinator and Workers
+
+When you do build a team, make it a hierarchy. One coordinator plans, decides
+and integrates. Workers each take one bounded piece and are discarded when it
+is done. Do not let agents negotiate with each other as peers.
+
+Cognition's verdict, stated as an opinion with no comparison: "We think the
+unstructured-swarm approach, arbitrary networks of agents negotiating with
+each other, is mostly a distraction. The practical shape is
+map-reduce-and-manage: a manager splits work, children execute, the manager
+synthesizes and reports back."
+[source: blog-cognition-multi-agents-working, Claim 13] [anecdotal]
+
+The same shape appears at every scale in the corpus:
+
+- A solo developer's CLI: a manager plane of "long-running agents that
+  persist across sessions" and a worker plane of "short-lived agents spawned
+  per task, each receiving an isolated git worktree + tmux session".
+  [source: discussion-hn-ttal-multiagent-factory, Claim 2] [stale]
+- Cursor's Projects product: "The coordinator doesn't write code itself but
+  directs other agents that do."
+  [source: blog-cursor-projects-coordinator-agents, Claim 4] [anecdotal]
+- Block's migrations: "A human engineer steers", a frontier model does the
+  design work, and it "directs up to dozens of smaller, more cost-effective
+  models" that edit files and run tests.
+  [source: blog-anthropic-block-fable-orchestration-migrations, Claim 1] [anecdotal]
+
+Cursor's swarm harness uses the same planner-and-worker split.
+[source: blog-cursor-agent-swarm-model-economics, Claim 1] [anecdotal]
+Most of these are vendors or vendor-hosted customer stories, and none
+published a comparison against a different shape on the same task.
+[editorial]
+
+### What the coordinator must do itself
+
+**Decide the questions that cut across workers.** Cursor's first swarm
+harness produced what it calls split-brain design: "Two planners, unaware of
+each other, implement the same concept in different ways in different parts
+of the codebase." The fix was a prompt change: "Planners make design
+decisions themselves rather than delegating them, and we require them to
+ensure that no two delegated subtrees decide the same question."
+[source: blog-cursor-agent-swarm-model-economics, Claim 5] [anecdotal]
+
+**Leave local detail to the worker.** Cognition found the opposite error in
+its managers: they "default to being overly prescriptive, which backfires
+when the manager lacks deep codebase context."
+[source: blog-cognition-multi-agents-working, Claim 12] [emerging]
+The two findings fit together: the coordinator settles what more than one
+worker will touch (interfaces, data models, conventions) and leaves the
+edits inside one worker's files to that worker.
+[editorial]
+
+**Carry findings between workers.** A worker that discovers something its
+siblings need will not tell them: cross-agent communication "doesn't happen
+by default, because models haven't been trained in environments where it
+needed to."
+[source: blog-cognition-multi-agents-working, Claim 12] [emerging]
+
+**Check results before building on them**, as described under "What comes
+back is a summary". An earlier version of this guide took a rule for
+coordinator prompts from a leaked Claude Code source file. That was weak
+sourcing and it has been removed; the published guidance cited above covers
+the useful part.
+[editorial]
+
+### Multi-Agent Coordination Patterns
+
+Anthropic's April 2026 taxonomy is still a useful vocabulary; it has not
+been re-checked since. It names five patterns and how each fails:
+generator-verifier (with vague criteria the verifier accepts),
+orchestrator-subagent (a worker's finding that matters to another worker is
+lost at the handoff), agent teams of persistent workers, a message bus
+(a misrouted event fails silently), and shared state with no coordinator
+(without a stopping condition, agents react to each other and burn tokens).
+Its advice on choosing: "Start with the simplest pattern that could work,
+watching where it struggles, and evolving from there." Whether that starting
+point is orchestrator-subagent or a single agent is disputed; see "When Not
+to Use Multiple Agents".
+[source: blog-anthropic-multi-agent-coordination-patterns, Claims 1, 2, 3, 4,
+5, 6, 12] [stale]
+
+**Rule**: Give one agent the plan and every decision that affects more than
+one worker. If two workers could each decide the same question, the
+coordinator has not finished planning.
+[source: blog-cursor-agent-swarm-model-economics, Claim 5;
+blog-cognition-multi-agents-working, Claim 13] [anecdotal]
+
+---
+
+## An Independent Checker
+
+The agent that wrote the change should not be the one that decides it is
+finished. Give that decision to an agent with a fresh context, tell it what
+to look for, and show it the diff without the author's reasoning.
+
+Osmani calls this the most useful structural element of any unattended loop:
+"The most useful structural thing in a loop, by far, is splitting the one
+who writes from the one who checks."
+[source: blog-addyosmani-loop-engineering, Claim 8] [emerging]
+
+### Example: one implementer, two adversarial reviewers
+
+Jarred Sumner's port of Bun from Zig to Rust used this arrangement for every
+unit of work:
+
+> "1 implementer, 2 or more adversarial reviewers per implementer. The
+> reviewer's only job: find bugs & reasons why the code does not work. The
+> implementer doesn't review. The reviewer doesn't implement."
+
+His reason: "The Claude that wrote the code wants the code to get accepted.
+The Claude that reviews wants to find issues in the code."
+[source: blog-pragmaticengineer-bun-rust-rewrite, Claim 7] [settled]
+
+Cognition measured the effect on its own product. A clean-context review
+agent, run on pull requests that Devin itself wrote, "catches an average of
+2 bugs per PR, of which roughly 58% are severe (logic errors, missing edge
+cases, security vulnerabilities)." The post gives no sample size or
+measurement window.
+[source: blog-cognition-multi-agents-working, Claim 5] [emerging]
+
+### Start the checker cold, and give it criteria
+
+Cognition "found this technique to work best when the coding and review
+agents do not share any context beforehand." The reviewer "gets to skip this
+extraneous context, only look at the diff, and re-discover any context it
+needs as it reads the code from scratch."
+[source: blog-cognition-multi-agents-working, Claim 6] [emerging]
+
+Anthropic's taxonomy: "The verifier is only as good as its criteria." Asked
+only whether the work is good, a verifier finds reasons to accept it.
+Anthropic's long-running harness work in early 2026 saw an untuned evaluator
+"identify legitimate issues, then talk itself into deciding they weren't a
+big deal".
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 2;
+blog-anthropic-harness-long-running, Claim 6] [stale]
+
+A reviewer with no context will also flag things the user asked for.
+Cognition treats the return path as a second engineering problem: the coding
+agent has to use "its broader context of user instructions, decisions, etc.
+to filter the bugs that come back", which "is key to preventing looping,
+disobeying the user, doing work that is out of scope".
+[source: blog-cognition-multi-agents-working, Claim 7] [anecdotal]
+
+### Counter-evidence
+
+- **A checker is not a test suite.** The Bun port passed 100% of its
+  existing tests on every platform before merge, with adversarial review on
+  every unit, and still "introduced 19 known regressions", mostly from "code
+  that's syntactically identical in both languages but semantically
+  different."
+  [source: blog-pragmaticengineer-bun-rust-rewrite, Claims 8, 11] [settled]
+- **Adversarial review can push the author to over-build.** Anthropic's
+  source control team reports a review that was too defensive about trusting
+  another internal service, which led Claude to add excessive validation:
+  "Very often, we found that the role of the engineers was to tell Claude
+  'no.'"
+  [source: blog-anthropic-redesigning-source-control-scion, Claim 10] [anecdotal]
+
+Agent review of ordinary pull requests, and human review scaled to risk, are
+in [Verification](verification.md). Using a different model as the auditor
+is in
+[Review from a separate context](verification.md#review-from-a-separate-context).
+
+**Rule**: In any multi-agent run where a person will not read every result,
+add a checker that starts with a clean context and a written list of what
+counts as wrong. The implementer does not review; the reviewer does not
+implement.
+[source: blog-pragmaticengineer-bun-rust-rewrite, Claim 7;
+blog-cognition-multi-agents-working, Claim 6] [emerging]
+
+---
+
+## A Durable Record of the Work
+
+Keep the plan, the status of each task and the decisions taken in a store
+outside every agent's context: a file in the repository, a ticket tracker, a
+database table. A worker that dies, a context that gets summarized, or a
+restart the next morning should lose nothing.
+
+The simplest form is a file. Anthropic's Opus 5.5 guidance, on why the task
+list should not live in the conversation: "A list in a file survives that,
+and it shows you at a glance what's done and what's left."
+[source: blog-claude-dev-osmani-getting-the-most-out-of-opus-55, Claim 8] [emerging]
+
+### How much machinery the record needs
 
 ```
-Orchestrator-Subagent → Agent Teams
-  Trigger: Subtasks require sustained, multi-step engagement
-  Test:    Do workers develop familiarity that improves performance over time?
-
-Orchestrator-Subagent → Message Bus
-  Trigger: Workflow structure is unpredictable; steps emerge from events
-  Test:    Can you write the workflow DAG before it runs?
-           Yes → stay. No → message bus.
-
-Agent Teams → Shared State
-  Trigger: Agents need each other's intermediate findings in real-time
-  Test:    Do results combine at the end, or must findings flow mid-work?
-
-Message Bus → Shared State
-  Trigger: Agents need to build on accumulated findings over time
-  Test:    Discrete pipeline stages, or a shared knowledge base?
+Run                             Agents        The record
+------------------------------  ------------  ------------------------------
+Cursor + NVIDIA, 235 GPU        planner plus  One markdown file with "the
+kernel problems (Apr 2026)      workers       output format, rules, and
+                                              tests"
+Cursor Projects (Sep 2026)      coordinator,  Files synced to every machine;
+                                subagents     agents add what they learn
+Cursor swarm, SQLite from its   hundreds      Shared design docs; dependent
+manual (Jul 2026)                             code carries a compile-checked
+                                              reference to its doc
+Anthropic, Fermat's Last        1 lead, 999   Git plus five SQL tables the
+Theorem in Lean (Nov 2026)      helpers       lead created in the first ten
+                                              minutes
 ```
 
-[source: blog-anthropic-multi-agent-coordination-patterns, Concrete Artifacts] [emerging]
+[source: blog-cursor-multi-agent-kernels, Claims 2, 3] [stale]
+[source: blog-cursor-projects-coordinator-agents, Claim 6] [emerging]
+[source: blog-cursor-agent-swarm-model-economics, Claims 4, 6] [anecdotal]
+[source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claim 1] [emerging]
 
-**Rule**: Pick the simplest topology in the taxonomy and document the
-specific failure mode you would need to observe to justify the next one. Do
-not pre-build for failure modes you have not seen.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 12] [emerging]
+Read down the table: the record grows with the number of agents and with how
+unlike their tasks are. A few agents on uniform tasks need one file. The
+compile-checked reference is worth copying at any size: a decision tied to
+the code by the compiler cannot go stale unnoticed.
+[editorial]
 
-**Debated: orchestrator-subagent as the default**
+### Failure: the record lived in git, and commit cadence changed
 
-Anthropic's commerce-agent blueprint reports the opposite for its domain: "a
-single agent with skills consistently has outperformed both the
-one-prompt-for-everything design and the subagent design on quality." Its stated
-mechanism: "Every handoff to a subagent is a state-lossy operation, which often
-impacts the quality." The post publishes no eval numbers, sample size or task
-breakdown.
-[source: blog-anthropic-commerce-agents-blueprint, Claims 6, 7] [emerging]
+A ten-engineer Thoughtworks exercise ended up coordinating its agents
+through plan files in the repository without having designed it that way.
+"One agent would mark a line of the plan as in progress, the other agent
+would see that and not work on that line."
+[source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 4] [anecdotal]
 
-**Our take** [editorial]: Both positions are first-party Anthropic guidance and
-neither publishes comparison data. The likely reconciling variable, which neither
-source states, is how tightly context is coupled across turns — one continuous
-multi-intent conversation (a shopping session, a support thread) loses state at
-every handoff, while separable subtasks with clear outputs do not. For
-conversational agents, start with one agent plus skills; for decomposable work,
-orchestrator-subagent remains a reasonable start. Either way, move only on an
-observed failure.
-
-### Generator-verifier for unattended pipelines
-
-For long-running pipelines where a human cannot review every output — think
-nightly data extraction, autonomous patching, scheduled audit jobs — the
-generator-verifier split is the structural answer to "who catches the bugs?"
-The post warns explicitly that the verifier is "only as good as its criteria,"
-and that vague criteria produce a verifier that rationalizes acceptance rather
-than catching defects.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 2] [emerging]
-
-This is the same failure mode the long-running harness post named "Claude is
-a poor QA agent out of the box" and the source-leaked coordinator prompt
-addresses with "Do not rubber-stamp weak work" (see §Quality Enforcement in
-Coordinator Prompts above). The fix is not better prompting — it is making
-the criteria explicit and behavioral *before* generation starts.
-
-**Rule**: For any unattended generator-verifier pipeline, write down the
-acceptance criteria as an enumerable, checkable list before the generator
-runs. If the verifier prompt contains the word "good" without a definition,
-the early-victory failure mode is loaded and pointed at production.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 2] [emerging]
-
-### Decompose by context, not by work type
-
-The post's design principle for splitting work across agents:
-
-> "Divide work by what context each agent needs rather than by what type of
-> work it does."
-> [source: blog-anthropic-multi-agent-coordination-patterns, Claim 13] [emerging]
-
-The common decomposition ("agent A handles frontend, agent B handles backend")
-is work-type decomposition. If frontend and backend agents need overlapping
-context to make coordinated decisions, that boundary generates information
-bottlenecks. Context-needs decomposition asks: what does each agent need to
-know to do its work? Decompose so each agent holds the minimum context it
-actually needs.
-
-### Shared state carried by git breaks when commit cadence changes
-
-A ten-engineer Thoughtworks exercise arrived at pattern 5 (Shared State) by
-accident. The workflow, as reported:
-
-1. Agents wrote plans scoped to numbered spec sections and committed them to the
-   repo; every agent worked from the same numbered spec.
-   [source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 3] [anecdotal]
-2. To catch build failures locally, agents were required to continually commit
-   and rebase from main.
-   [source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 2] [anecdotal]
-3. Plan lines became locks: "One agent would mark a line of the plan as in
-   progress, the other agent would see that and not work on that line," and on
-   completion the waiting agent also received notes on how the line was built.
-   [source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 4] [anecdotal]
-
-The channel failed when CI did: "The frequent commits were overloading our CI
-pipeline. We switched to only push when a more coherent chunk of change was
-complete. This deprived the agents of the continuous flow of updates on
-progress." The author doubts he could reliably prompt agents into the pattern
-again.
+The channel failed when CI did: "The frequent commits were overloading our
+CI pipeline. We switched to only push when a more coherent chunk of change
+was complete. This deprived the agents of the continuous flow of updates on
+progress." The author doubts he could reliably prompt agents into the
+pattern again.
 [source: blog-fowler-edwards-alexander-accidental-blackboard, Claims 9, 10] [anecdotal]
 
-**Rule**: If agents coordinate through shared state, put that state in a channel
-independent of source control, so throttling commits to relieve CI does not
-silently cut coordination.
-[source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 10] [anecdotal]
+### Failure: the record's own tooling became the work
+
+Beads is an issue tracker built for agents by the author of Gas Town (see
+"What broke" below). His own assessment of it in August 2026: "Beads is
+unfortunately still a bit janky, because its unique work footprint strains
+databases pretty hard... So Beads comes with some operational overhead:
+agents burn tokens invisibly, keeping your beads synced, repaired, backed
+up, etc."
+[source: blog-simonwillison-yegge-gastown-opus47, Claim 6] [anecdotal]
+
+**Rule**: Put the record in the plainest store that fits the number of
+agents, and keep it where a change to commit or CI policy cannot cut it off.
+If agents spend tokens keeping the record itself healthy, it is too
+elaborate.
+[source: blog-fowler-edwards-alexander-accidental-blackboard, Claim 10;
+blog-simonwillison-yegge-gastown-opus47, Claim 6] [anecdotal]
 
 ---
 
-## Two-Plane Orchestration for Multi-Agent Work
+## Isolated Workspaces and Merging
 
-As you scale beyond 3-5 worktrees, the management overhead — switching
-terminals, copy-pasting feedback, redirecting stuck workers — becomes the
-bottleneck, not task execution itself. The architectural answer is to
-separate the management concern from the execution concern explicitly.
+### Git Worktrees for Parallel Work
 
-The **two-plane pattern**: one persistent **Manager plane** that maintains
-strategic state, routes work, and unblocks stuck workers — and ephemeral
-**Worker planes** that execute bounded tasks in isolated worktrees and are
-destroyed on completion.
+Give every agent that writes code its own checkout. "A git worktree fixes
+it, its a separate working directory on its own branch sharing the same repo
+history, so one agent's edits literally can not touch the other one's
+checkout."
+[source: blog-addyosmani-loop-engineering, Claim 5] [emerging]
 
-```
-Manager Plane (persistent):
-  - Long-running; survives session resets across tasks
-  - Maintains task queue, priorities, and unresolved blockers
-  - Routes tasks to appropriate worker types
-  - Unblocks stuck workers rather than timing out silently
-
-Worker Plane (ephemeral, one per task):
-  Lifecycle: task → research → design → implement → review → merge → cleanup
-  - One git worktree + one terminal session per task
-  - Auto-cleanup on completion: destroys worktree and session
-  - State written back to task queue and PR, not held in agent memory
-```
-
-TTal implements this as a Go CLI with named persistent agents (Yuki for
-routing, Athena for research, Inke for planning) and short-lived workers for
-implementation. Addy Osmani's experimental Claude Code Agent Teams
-(persistent Team Lead + ephemeral Teammates in tmux) converges on the same
-pattern from the vendor side. Two independent implementations arriving at the
-same architecture — one from a CLI author, one from Anthropic — is meaningful
-signal that this structure is doing real work.
-[source: discussion-hn-ttal-multiagent-factory, Claims 2, 9] [anecdotal]
-[source: blog-addyosmani-code-agent-orchestra, Claim 4] [stale]
-
-### Cleanup as a first-class lifecycle stage
-
-The lifecycle above names "cleanup" explicitly. This matters: sukit
-identified worktree accumulation as a "nightmare managing" risk — too many
-hanging worktrees from tasks whose workers were never torn down. The Worker
-plane pattern addresses this by making cleanup mandatory at task completion,
-handled by the same worker that created the worktree.
-[source: discussion-hn-ttal-multiagent-factory, Claim 9;
-failure-sukit-parallel-session-ceiling, Lesson 3] [anecdotal]
-
-**Rule**: In any autonomous multi-agent harness, the agent that creates the
-worktree is responsible for destroying it. Do not leave cleanup to a manual
-garbage-collection step.
-[editorial]
-
-### The stuck-vs-slow open problem
-
-Autonomous orchestration surfaces a detection challenge that attended sessions
-avoid: how do you distinguish a task that is genuinely taking a long time from
-a task stuck in a loop? In attended sessions you notice within 15 minutes (see
-§Multi-Agent Orchestration above — "The 15-minute cadence"). In
-autonomous orchestration, the manager plane may not check for much longer.
-
-Current state of practice (early 2026) has no consensus solution:
-
-- **Timeout-based**: Kill workers after a fixed interval. One practitioner
-  building a parallel multi-agent system uses 30 minutes as a threshold.
-  Simple, but crude — some tasks legitimately take longer.
-- **Self-reporting**: Workers alert the manager when blocked rather than
-  waiting for a timeout. Effective when the worker knows it is stuck; fails
-  if the worker is in an infinite loop and does not self-diagnose.
-- **Progress-signal**: Check whether the worker has committed code or produced
-  meaningful output since the last check. Absence of output is a proxy for
-  stuck — but not a reliable one.
-
-None of these handles infinite loops that produce output without making
-progress. Set explicit timeouts in any autonomous harness and treat them as a
-safety net, not a solution.
-[source: discussion-hn-ttal-multiagent-factory, Claim 8] [anecdotal]
-
----
-
-## Git Worktrees for Parallel Work
-
-Git worktrees give each agent session an isolated working directory with
-its own branch, index, and file state. Without them, multiple Claude
-instances running against the same checkout will write to the same files
-and your git state becomes a collision waiting to happen. With them, you
-can run 5-10 concurrent agents without any instance stomping on another.
-[source: failure-sukit-parallel-session-ceiling, Lesson 3] [anecdotal]
-
-### Setup
+A minimal setup (constructed example):
 
 ```bash
-# Create an isolated worktree for feature A on its own branch
-git worktree add ../project-feature-a feature-a
+# One worktree, on its own branch, per concurrent task
+git worktree add ../project-feature-a -b feature-a
 
-# Start a Claude session inside that worktree
+# Start the agent inside that worktree
 cd ../project-feature-a && claude
+
+# When the branch is merged, remove the worktree
+git worktree remove ../project-feature-a
 ```
 
-Each `git worktree add` creates a new linked checkout at a separate path.
-The main repo and all worktrees share the same `.git` directory, so you
-can push from any of them. Use one worktree per concurrent agent task.
+Worktrees do not protect the repository they share. In Garg's session "one
+agent ran git stash and git stash pop while sibling agents were writing
+elsewhere in the same tree. Nothing broke, but the risk was structural".
+[source: blog-fowler-garg-orchestrator-tax, Claim 5] [anecdotal]
 
-### The atomic tasks constraint
+Remove the worktree as part of the task. The TTal worker lifecycle ends with
+it: "task → research → design → implement → review → merge → cleanup". A
+practitioner running five to ten worktrees warned that "to many hanging
+worktrees can quickly also become a nightmare managing".
+[source: discussion-hn-ttal-multiagent-factory, Claim 9;
+failure-sukit-parallel-session-ceiling, Lesson 3] [stale]
 
-Worktrees give you isolation; **atomic task scoping** gives you manageable
-merges. A worktree with an open-ended multi-week task becomes a merge
-nightmare. A worktree scoped to one ticket at a time stays clean.
+### Past one machine
 
-> "Yes if you operate with worktrees, its actually possible to operate up
-> to 5-10 at least I've succeeded with that multiple times. I think whats
-> important is, that you keep atomical small tasks and increments, and
-> whenever possible merge things. to many hanging worktrees can quickly
-> also become a nightmare managing" — sukit
-[source: failure-sukit-parallel-session-ceiling, Lesson 3] [anecdotal]
+Worktrees isolate files. They do not isolate memory, ports, credentials or
+the network. In Anthropic's thousand-agent run, "A single shared machine hit
+its limits at about 100 agents: more than half of our 100-agent runs had to
+be stopped or restarted because memory, disk, or CPU ran out." It moved to a
+lightweight VM per agent; each agent could push only to its own branch, and
+a separate job merged to main.
+[source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claims 2, 7] [emerging]
+For a handful of terminal agents, one published integration runs each in its
+own remote sandbox and brings the work back as a patch that is checked
+first: "if it conflicts with local work, nothing is applied."
+[source: blog-vercel-herdr-agent-sandboxes, Claims 1, 5] [settled]
+What a sandbox has to enforce is in [Guardrails](guardrails.md).
 
-### Reference: an 11-step concurrent workflow
+### Merging parallel work
 
-The most concrete practitioner workflow for parallel agent sessions in our
-corpus (dontwannahearit, self-reported cap of 3 simultaneous worktrees;
-steps adapted from the original GitLab-specific workflow for generality):
+Decide how the work comes back together before you start the agents. The
+corpus shows three approaches, in order of how much machinery they need.
+
+**Partition so nothing collides.** Navan planned a Spring Boot migration
+once and "delegated each component to Cloud Agents", so "8 applications and
+15 libraries moved at the same time instead of one after another". Engineers
+"own the final merge."
+[source: blog-cursor-navan-parallel-migration, Claims 1, 11] [anecdotal]
+
+**Serialize the merges.** Faire's migration tool hands out tasks from a
+list and waits: "As one agent completes its work and merges its PR, Swarm
+fires off the next one."
+[source: blog-cursor-faire-cloud-agents, Claim 5] [emerging]
+
+**Give conflicts to a neutral resolver.** Cursor let workers resolve their
+own collisions and found that "Worker agents are bad at this and, in
+practice, either overwrite the other change or abandon their own." The fix
+was "a system where a neutral third-party agent intervenes on merge
+conflicts and resolves them on behalf of all parties."
+[source: blog-cursor-agent-swarm-model-economics, Claim 7] [anecdotal]
+
+Watch for files that every agent wants to edit. Cursor calls them megafiles
+("the site of constant collisions") and lets workers flag one, so that
+commits to it are blocked while a separate agent splits it up.
+[source: blog-cursor-agent-swarm-model-economics, Claim 8] [anecdotal]
+For a small team the equivalent is cheaper: if two tasks need the same file,
+they are one task.
+[editorial]
+
+At much higher volume the merge queue itself gives out. Yegge abandoned
+bisection once his queue passed 100 merge requests, and Anthropic's source
+control team writes that "A proper merge queue, for example, doesn't make
+much sense at agent scale." That is a pipeline problem; see
+[Software Factories](software-factories.md).
+[source: blog-simonwillison-yegge-gastown-opus47, Claim 7;
+blog-anthropic-redesigning-source-control-scion, Claim 15] [anecdotal]
+
+**Rule**: Before starting parallel writers, assign each file or component to
+exactly one of them, forbid repository-wide git commands in their prompts,
+and name who resolves a conflict. The colliding workers are the wrong
+answer.
+[source: blog-cursor-agent-swarm-model-economics, Claim 7;
+blog-fowler-garg-orchestrator-tax, Claim 9] [anecdotal]
+
+---
+
+## Work-in-Progress Limits
+
+Run as many agents as your checks and your reviewers can keep up with. The
+tool will let you start far more than that.
+
+Osmani on worktrees: "the worktrees take away the mechanical collision but
+YOU are still the ceiling, your review bandwith decides how many you can
+actually run, not the tool." His name for the cost is the orchestration tax:
+"its easy to spin up lots of agents now, but your cognitive bandwidth
+doesn't parallelize in the same way."
+[source: blog-addyosmani-own-the-outer-loop, Claim 8;
+blog-addyosmani-loop-engineering, Claim 5] [emerging]
+
+The numbers in circulation are observations about attention. Practitioners
+who watch their sessions report a limit of two or three ("Two parallel
+sessions already feel like my limit"), and "3-5 is the sweet spot" was the
+figure this guide repeated in early 2026.
+[source: blog-addyosmani-code-agent-orchestra, Claim 8;
+failure-sukit-parallel-session-ceiling, Lesson 2] [stale]
+The number that fits your team falls out of how fast results get verified.
+It is not a setting to copy.
+[editorial]
+
+### When results queue up
+
+Osmani lists three responses when agents produce more change than can be
+verified: scale the verification system, "reduce the rate at which agents
+generate new changes so that verification can catch up to the volume of
+work", or lower the quality bar.
+[source: blog-addyosmani-agentic-code-quality, Claim 10] [emerging]
+
+In a multi-agent setup the second is the quickest to apply and the first is
+the one that lasts. An earlier version of this section told you to reduce
+the number of agents until every diff got a real human review. The guide now
+recommends human review in proportion to risk (see
+[Verification](verification.md)), so the limit is what your automated checks
+plus that risk-scaled review can absorb.
+[editorial]
+
+**Rule**: If finished work is waiting on you, or you are approving risky
+changes without reading them, start fewer agents. Then move checks into
+automation so that fewer results need a person at all.
+[source: blog-addyosmani-loop-engineering, Claim 5;
+blog-addyosmani-agentic-code-quality, Claim 10] [emerging]
+
+### Stop conditions instead of check-ins
+
+An earlier version of this guide prescribed a 15-minute check-in on every
+running agent. That advice came from one early-2026 roundup and described a
+person polling by hand. It is withdrawn: put the stop condition in the
+harness before the agents start ([Delegation](delegation.md) covers how).
+[editorial]
+
+Current sources give the decision to an outer harness. One research firm
+wraps each coding agent in a supervisor: "The outer harness examines the
+trajectory when a task is left unfinished and determines whether to retry,
+terminate the job, or escalate to human review."
+[source: blog-openai-third-moment-research-case-study, Claim 3] [anecdotal]
+The person's job becomes reading output and fixing the process. Sumner
+watched his workflows for most of eleven days, "manually reading the outputs
+to check for issues and bugs, and prompting Claude to edit the loop to fix
+things." His practice was "fixing the process that generates the code
+instead of hand-fixing the code."
+[source: blog-pragmaticengineer-bun-rust-rewrite, Claim 9;
+blog-simonwillison-rewriting-bun-rust, Claim 3] [settled]
+
+Telling a stuck worker from a slow one has no agreed answer. A fixed timeout
+(one builder used 30 minutes) kills legitimate long tasks, and
+self-reporting fails when the worker does not know it is looping.
+[source: discussion-hn-ttal-multiagent-factory, Claim 8] [stale]
+
+Workers also fail in the other direction and give up early. In Anthropic's
+thousand-agent run, helpers judged 47 of 60 statements infeasible, and most
+of those were later proved after the lead reassigned effort.
+[source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claim 9] [anecdotal]
+A worker's "this cannot be done" is a claim for the coordinator to test.
+[editorial]
+
+---
+
+## Swarms: What the Headline Results Show
+
+The large public results are real. Each one comes from a task that arrived
+with a specification and an automated way to tell whether the output was
+right.
 
 ```
-1.  Add a ticket in your tracker with as much detail as possible,
-    including acceptance criteria (expected tests, browser tests, etc.).
-2.  In a worktree, create a branch based on the ticket ID.
-3.  Start Claude; tell it to pull the ticket, research, and make a plan.
-4.  Review the plan, ask questions, refine.
-5.  Approve the plan and let Claude implement.
-6.  Have Claude run linters / tests / code-quality checks until they pass.
-7.  Start a new Claude instance; ask it to review the changes. Feed
-    that feedback to the first Claude instance.
-8.  Commit and push; create a draft PR.
-9.  Review the diff yourself in your code host. Comment on anything wrong.
-10. Get Claude to pull those comments and resolve them; feed in CI failures.
-11. Close resolved comments and push. Repeat until ready for co-worker
-    review.
+Result                          Specification          Automated check
+------------------------------  ---------------------  ----------------------
+Cursor: SQLite rebuilt in Rust  SQLite's 835-page      sqllogictest: millions
+by a planner/worker swarm       manual                 of queries with known
+(Jul 2026)                                             answers, used to grade
+                                                       the run
+Bun: ~750,000 lines ported      The existing Zig       Bun's existing test
+from Zig to Rust in 11 days,    implementation         suite; merge required
+up to 64 agents (mid-2026)                             100% on all platforms
+Anthropic: Fermat's Last        The theorem; an        The Lean proof checker
+Theorem formalized in Lean,     earlier formalization
+1 lead + 999 helpers            already existed
+(Nov 2026)
+Cursor + NVIDIA: 235 GPU        A fixed problem set    A benchmark that
+kernels, 38% geomean speedup    drawn from production  measures speedup
+(Apr 2026)                      models
 ```
 
-Key constraint from the same practitioner: "I can only keep 3 threads like
-this going at once. Sometimes it's only 1 or 2, depending on complexity.
-Smaller is better. Try to stay atomic and avoid feature creep in each MR."
-[source: failure-sukit-parallel-session-ceiling, Lesson 3] [anecdotal]
+[source: blog-cursor-agent-swarm-model-economics, Claim 12] [emerging]
+[source: blog-pragmaticengineer-bun-rust-rewrite, Claims 6, 8;
+blog-anthropic-dynamic-workflows-claude-code, Claim 6] [emerging]
+[source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claims 1, 10] [anecdotal]
+[source: blog-cursor-multi-agent-kernels, Claims 1, 11] [stale]
 
-Step 7 — spinning up a second Claude instance as a reviewer inside the
-same worktree — is the harness move that makes the workflow self-correcting
-before the human ever opens the diff.
+The split into "specification" and "automated check" is ours.
+[editorial]
+For Bun, the engineer who did the port reports 100% of the suite passing
+before merge; Anthropic's launch post says 99.8%.
+[source: blog-pragmaticengineer-bun-rust-rewrite, Claim 8;
+blog-anthropic-dynamic-workflows-claude-code, Claim 6] [emerging]
+
+Cognition makes the same observation about an overlapping set of demos (a
+browser, a C compiler, a training-script optimization): "These are exciting
+but they all share a property most real software doesn't: a simple,
+verifiable success criterion. Real software requires a system that scales
+human taste and decision-making".
+[source: blog-cognition-multi-agents-working, Claim 4] [anecdotal]
+
+Commentators on the Bun port say what made it possible. Orosz: "a
+thoroughly-tested project is required to pull it off." Willison: "A crucial
+enabling factor for the rewrite was that the Bun test suite was written in
+TypeScript, which meant it could act as a conformance suite."
+[source: blog-simonwillison-rewriting-bun-rust, Claim 2;
+blog-pragmaticengineer-bun-rust-rewrite, Claim 1] [emerging]
+
+Even with an oracle, these runs were not hands-off. The Bun port took one
+engineer monitoring for most of eleven days, and 19 regressions got past the
+full test suite.
+[source: blog-pragmaticengineer-bun-rust-rewrite, Claims 9, 11] [settled]
+Anthropic's result is a single run by the model's vendor, behind layered
+sandboxing and a classifier on every tool call.
+[source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claims 3, 7] [emerging]
+
+### What broke
+
+**Cursor's first harness, on the same task with the same models.** With
+Grok 4.5 it "produced 68,000 commits in its first two hours" and
+"accumulated more than 70,000 conflicts before we paused it, accelerating
+rather than stabilizing". One file "collected 7,771 conflicts, touched by
+1,173 different agents." The rebuilt harness logged "fewer than a thousand"
+conflicts in four hours and finished the job. The duplicated design work
+showed in the output: "The old run sprawled to 54 crates, including three
+separate SQL packages. The new run settled on nine crates early and never
+added another."
+[source: blog-cursor-agent-swarm-model-economics, Claims 13, 14] [emerging]
+
+Cursor names five failure modes. Split-brain design, merge conflicts and
+megafiles are described above. The other two are planners that fight over
+the same files ("two pictures of reality", fixed with the shared design
+docs) and ossification: agents "have learned, from working in existing
+codebases with humans in the loop, not to touch core code even when it needs
+to change." The fixes are described in the post, not measured one by one.
+[source: blog-cursor-agent-swarm-model-economics, Claims 6, 9] [anecdotal]
+
+**Gas Town.** Steve Yegge's swarm orchestrator is the best-documented
+practitioner-built example in the corpus. His account: "Gas Town fell apart
+at the seams with Opus 4.7. Up through 4.6 it was working brilliantly. With
+4.7 we saw the introduction of the 'just two more things' tic, which
+prevented Opus from ever converging on being ready to do real work". He
+adds: "I have given up on building reusable harnesses."
+[source: blog-simonwillison-yegge-gastown-opus47, Claims 1, 2] [anecdotal]
+A secondhand report six weeks later says he shut it down, and quotes Dan Luu:
+"I mentioned not finding these ultra vibed orchestrators useful b/c
+reliability (w.r.t. completing tasks)." The same roundup has practitioners
+concluding that "coordination costs make deep multi-agent trees mostly
+unjustified today". We have not sourced the original posts.
+[source: blog-latentspace-ainews-reality-checks-gas-town-astra-cost, Claims 1, 2, 6] [anecdotal]
+
+**Peers coordinating through shared state.** The Thoughtworks team's
+plan-file coordination broke when commit cadence changed (see "A Durable
+Record of the Work"). Anthropic's taxonomy warns that agents sharing a store
+with no coordinator and no stopping condition react to each other
+indefinitely.
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 5] [stale]
+Cognition reports that parallel-writer swarms still see no meaningful
+adoption.
+[source: blog-cognition-multi-agents-working, Claim 1] [emerging]
+
+**A model change.** Gas Town broke on a model upgrade. Cursor dropped one
+new frontier model from its experiment after "runaway spirals unlike
+anything the other models produced", for lack of time to tune prompts for
+it.
+[source: blog-cursor-agent-swarm-model-economics, Claim 17] [anecdotal]
+
+### Counter-evidence: shared state at a thousand agents
+
+Anthropic's Lean run did coordinate a thousand agents through a shared
+database and Git, with no purpose-built platform. It still had a hierarchy:
+one lead, a captain for each crew of 16 or 17 helpers, and a task tree. The
+shared store was the record; the lead made the decisions.
+[source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claim 1] [emerging]
+
+### Why this does not carry over to ordinary product work
+
+Product work usually lacks both columns of the table. The specification is
+partly in someone's head and changes as the work shows what is wanted.
+"Done" is a judgment about behavior, design and fit with the rest of the
+system, and no test suite written in advance returns that judgment. A swarm
+on such a task still produces a large volume of change. With no oracle to
+accept or reject it, the volume lands on human reviewers, and the
+work-in-progress limit above applies.
+[editorial]
+
+A swarm-shaped run is defensible today for work that resembles the table:
+ports and migrations with an existing test suite, audits where each finding
+can be checked, optimization against a benchmark. Anthropic's own list of
+uses for dynamic workflows is close to this.
+[source: blog-anthropic-dynamic-workflows-claude-code, Claim 4] [emerging]
+The migration case studies in the corpus are vendor-hosted, and the ones
+that describe their controls keep a human on the merge or the deploy.
+[source: blog-cursor-navan-parallel-migration, Claim 11;
+blog-anthropic-block-fable-orchestration-migrations, Claim 9] [anecdotal]
+
+**Rule**: Before you hand a task to a swarm, write down its specification
+and name the automated check that would reject a wrong result. If you cannot
+name the check, use a small team and review the output.
+[source: blog-cognition-multi-agents-working, Claim 4;
+blog-pragmaticengineer-bun-rust-rewrite, Claim 1] [anecdotal]
+
+---
+
+## Cost
+
+Several agents cost more than one, often by a large multiple, and the agents
+will not limit themselves.
+
+- Anthropic's launch post: "Dynamic workflows can consume substantially more
+  tokens than a typical Claude Code session."
+  [source: blog-anthropic-dynamic-workflows-claude-code, Claim 8] [settled]
+- A like-for-like comparison from March 2026: the same prompt cost $9 with
+  a solo agent and $200 with a planner, generator and evaluator, for a much
+  better result.
+  [source: blog-anthropic-harness-long-running, Claim 11] [stale]
+- The Bun port: "5.9 billion uncached input tokens, 690 million output
+  tokens, and 72 billion cached input token reads — around $165,000 at API
+  pricing."
+  [source: blog-pragmaticengineer-bun-rust-rewrite, Claim 5] [settled]
+- Cursor's SQLite runs cost between $1,339 and $10,565 depending on which
+  models planned and which executed, and "every model mix produced similar
+  quality".
+  [source: blog-cursor-agent-swarm-model-economics, Claim 15] [emerging]
+
+Coordination overhead does not show as a line on the bill. Under Cursor's
+first harness one model mix needed 64,305 lines of code to pass the suite;
+under the rebuilt harness, 9,908.
+[source: blog-cursor-agent-swarm-model-economics, Claim 14] [emerging]
+If a multi-agent run produces far more code or commits than you expected,
+suspect thrash before you credit throughput.
+[editorial]
+
+In Anthropic's dynamic workflows the model is not told its budget; the
+developer sets one for the session. How widely the system fans out is
+governed by "evals and lower defaults", not by the prompt.
+[source: blog-latentspace-anthropic-dynamic-workflows-aie-nyc, Claims 4, 5] [anecdotal]
+
+Which model to put in which role is in
+[Choosing Models per Task Tier](economics.md#choosing-models-per-task-tier).
+Spend ceilings are in [Economics](economics.md) as well.
+
+**Rule**: Set a hard token or dollar limit for the whole run in the harness
+before it starts, and decide in advance what the run does when it hits the
+limit.
+[source: blog-anthropic-dynamic-workflows-claude-code, Claim 8;
+blog-latentspace-anthropic-dynamic-workflows-aie-nyc, Claim 5] [anecdotal]
+
+---
+
+## When Not to Use Multiple Agents
+
+Start with one agent. Add another when you have seen the single agent fail
+in a way a second one would fix.
+
+**When the work is one tightly coupled thread.** Anthropic's Applied AI team
+reports that across several enterprise deployments "a single agent with
+skills frequently outperformed both the one-prompt-for-everything design and
+the subagent design on quality, and often at a lower cost and latency per
+task." No evaluation data is published.
+[source: blog-anthropic-fold-subagents-into-main-agent-loop, Claim 1] [anecdotal]
+Anthropic's commerce-agent blueprint gives the mechanism: "Every handoff to a
+subagent is a state-lossy operation, which often impacts the quality".
+[source: blog-anthropic-commerce-agents-blueprint, Claim 7] [emerging]
+
+**When the split copies your org chart.** "Too often we see enterprises give
+each team or problem type its own subagent, with the agent architecture
+becoming a copy of their org chart (Conway's law at work)."
+[source: blog-anthropic-fold-subagents-into-main-agent-loop, Claim 3] [emerging]
+
+**When several agents would write to coupled code at once.** Writers make
+implicit decisions that conflict. Keep one writer and let the others read,
+research or review.
+[source: blog-cognition-multi-agents-working, Claims 1, 2] [emerging]
+
+**When nothing can check the result automatically**, or **when you are
+already the bottleneck.** See "Swarms" and "Work-in-Progress Limits" above.
+
+**When you expect to change models soon.** "A simpler loop is also easier to
+move to the next model; in migrations we have helped customers with, rigid
+multi-agent structures were often what stopped the new model from doing more
+of the work."
+[source: blog-anthropic-fold-subagents-into-main-agent-loop, Claim 7] [emerging]
+Gas Town (above) is the practitioner example.
+[editorial]
+
+To test whether an agent in an existing system is earning its place,
+Anthropic's procedure is: "Build a small end-to-end eval, fold in one
+subagent, and keep it as a subagent only if the folded version scores worse,
+then rinse and repeat." Ten golden examples are enough to begin. See
+[Evals](evals.md).
+[source: blog-anthropic-fold-subagents-into-main-agent-loop, Claims 9, 15] [emerging]
+
+### Debated: is orchestrator-subagent the default?
+
+In April 2026 Anthropic's Claude team wrote: "For most use cases, we
+recommend starting with orchestrator-subagent."
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 7] [stale]
+In October 2026 its Applied AI team argued that many such designs should be
+folded into one loop, with the burden of proof reversed: a subagent stays
+only if removing it scores worse. The commerce blueprint sides with the
+single agent for conversational work.
+[source: blog-anthropic-fold-subagents-into-main-agent-loop, Claim 15;
+blog-anthropic-commerce-agents-blueprint, Claim 6] [emerging]
+The disagreement is tracked as contradiction #3203. Neither side publishes
+comparison data.
+
+**Our take** [editorial]: The posts are partly about different work. The
+October post and the commerce blueprint concern product agents holding one
+conversation, where every handoff drops state. Coding work that splits into
+pieces with clear outputs loses less. For coding, the order the evidence in
+this chapter supports is: one agent first; then a clean-context reviewer,
+which has the strongest evidence of any second agent; then read-only
+subagents for search and research; then parallel writers in separate
+workspaces. Add each one because you saw the simpler setup fail.
+
+### An alternative to parallelism: two models in sequence
+
+If you want a second opinion more than you want throughput, you do not need
+concurrent agents. One practitioner's report from early 2026: "Lately I've
+had a lot more success having Claude generate a plan, send the plan to Codex
+for co-validation/amendments, have Claude implement the plan, then have
+Codex PR review the commit. I haven't yet found a scenario where many
+Claudes and many Codexes running simultaneously on 35 concurrent features
+makes any sense".
+[source: failure-sukit-parallel-session-ceiling, Lesson 5] [stale]
+Only one piece of work is in flight, and each stage is checked by a model
+that did not produce it.
+[editorial]
+
+---
+
+## Summary
+
+```
+If you want to...               Do this                         Evidence
+------------------------------  ------------------------------  -----------
+Keep exploration out of the     One subagent, one job, short    Established
+main context                    result; check its evidence
+Get a second opinion            Clean-context reviewer with     Emerging
+                                written criteria
+Run independent pieces at once  Coordinator plus workers, one   Emerging
+                                workspace and one owner per
+                                file
+Survive restarts                Task list and decisions in a    Emerging
+                                file or table
+Port, migrate or optimize       Swarm-shaped run with a hard    Vendor and
+against an existing test suite  budget; expect to monitor it    single-team
+Build ordinary product          One agent, or a small team      Swarms
+features                        with review scaled to risk      unproven
+```
+
 [editorial]
 
 ---
 
 *Sources for this chapter:
+blog-addyosmani-agentic-code-quality,
 blog-addyosmani-code-agent-orchestra,
+blog-addyosmani-loop-engineering,
+blog-addyosmani-own-the-outer-loop,
+blog-anthropic-block-fable-orchestration-migrations,
 blog-anthropic-commerce-agents-blueprint,
+blog-anthropic-dynamic-workflows-claude-code,
+blog-anthropic-fold-subagents-into-main-agent-loop,
+blog-anthropic-harness-long-running,
 blog-anthropic-multi-agent-coordination-patterns,
-blog-cursor-cfo-council,
+blog-anthropic-redesigning-source-control-scion,
+blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2,
+blog-claude-dev-osmani-getting-the-most-out-of-opus-55,
+blog-cognition-multi-agents-working,
+blog-cursor-agent-swarm-model-economics,
+blog-cursor-faire-cloud-agents,
+blog-cursor-multi-agent-kernels,
+blog-cursor-navan-parallel-migration,
+blog-cursor-projects-coordinator-agents,
 blog-fowler-edwards-alexander-accidental-blackboard,
+blog-fowler-garg-orchestrator-tax,
+blog-latentspace-ainews-reality-checks-gas-town-astra-cost,
+blog-latentspace-anthropic-dynamic-workflows-aie-nyc,
+blog-openai-third-moment-research-case-study,
+blog-pragmaticengineer-bun-rust-rewrite,
+blog-simonwillison-rewriting-bun-rust,
+blog-simonwillison-yegge-gastown-opus47,
+blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
+blog-thoughtworks-ryan-ai-shadow-it-paved-roads,
+blog-vercel-herdr-agent-sandboxes,
 discussion-hn-ttal-multiagent-factory,
-failure-alex000kim-claudecode-source-leak,
 failure-sukit-parallel-session-ceiling*
 
-*Last updated: 2026-12-06 (restructured from the earlier seven-chapter guide; moved sections keep their original text and dates of evidence)*
+*Last updated: 2026-12-06*

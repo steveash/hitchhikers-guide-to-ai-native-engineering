@@ -225,9 +225,9 @@ issue: "#1424"
   that AI turns implementation from writing into reviewing."
 - **Our assessment**: The METR figure directly corroborates
   `research-anthropic-ai-transforming-work.md` (Claim 2's assessment
-  discussion), which already documents "the METR study (pre-cutoff) found
-  that experienced developers self-reported a 24% productivity gain while
-  objective measurement showed a 19% slowdown on the same tasks" — same
+  discussion), which already documents the METR study's measured 19% slowdown (that note's
+  assessment was corrected on 2026-12-06: the 24% figure it quoted was the
+  developers' forecast before the tasks, not a self-report afterwards) — same
   study, same 19% figure, independently cited by two different sources. This
   is a strong corroboration point. The 25-39% survey figure is new to our
   corpus and less trustworthy on its own (no survey named, no methodology),
@@ -441,9 +441,9 @@ guardrails.
     evidence beyond what those sources already establish.
   - `research-anthropic-ai-transforming-work.md` (Claim 2's assessment
     discussion): the METR "19% slowdown" figure in Claim 9 here is the same
-    study and the same number already documented there ("experienced
-    developers self-reported a 24% productivity gain while objective
-    measurement showed a 19% slowdown on the same tasks") — independent
+    study and the same number already documented there (its 24% figure
+    was the developers' forecast before the tasks, not a self-report
+    afterwards; corrected 2026-12-06) — independent
     citation of the same underlying study by two different source authors.
   - `blog-addyosmani-code-agent-orchestra.md` Claim 5 and Claim 10, and
     `blog-addyosmani-intent-debt.md` Claim 9: all converge with Claim 7 here

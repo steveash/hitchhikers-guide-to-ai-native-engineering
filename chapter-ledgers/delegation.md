@@ -29,4 +29,17 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-simonwillison-gpt55-codex-plugin`
+- **Added**: `blog-openai-notion-codex-case-study`
+- **Why**: Both backed the same point, that unfamiliar code can be handed over when the task has a check. The Notion note (2026-06) states the three inputs explicitly (codebase, description, a way to verify); the Willison note (2026-04) is a single-session anecdote about exploring one repository.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending
+
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `practitioner-dadlerj-tin`
+- **Why**: Its only use was a sentence saying none of six practitioner profiles used the Ralph Loop, with tin's auto-commit hook as a partial case. The Ralph Loop section was rewritten around native goal loops, and the note is graded stale and has no claim on delegation.
+- **Prior decisions consulted**: the SWAP entry above, written in the same revision; no conflict
+- **Review**: pending

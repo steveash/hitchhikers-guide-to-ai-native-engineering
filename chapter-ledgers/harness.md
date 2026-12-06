@@ -29,4 +29,13 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-fowler-boeckeler-tdd-in-the-agent-loop`
+- **Why**: Its only citation supported the "do not enforce process in prose"
+  passage, which was rewritten around the hook-versus-instruction evidence
+  (`blog-anthropic-steering-claude-code-mechanisms`,
+  `blog-thoughtworks-nandyala-pani-engineering-the-harness`). The TDD-loop
+  material it carries belongs to `guide/verification.md`.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending

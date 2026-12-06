@@ -29,4 +29,9 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-french-owen-coding-agents-feb-2026`
+- **Why**: It was cited only to compare Claude Code's early-2026 compaction trigger with the "smart half" heuristic. That table row was removed as superseded, and the heuristic is discussed in `guide/context.md`.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending

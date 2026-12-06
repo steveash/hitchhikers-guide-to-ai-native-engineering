@@ -55,7 +55,7 @@ issue: "hi-e93.4 — Ch 05 Team Adoption discovery"
 - **Evidence**: Survey self-report, recall window 12 months.
 - **Confidence**: anecdotal (self-report only, no instrumented validation, recall bias)
 - **Quote**: N/A
-- **Our assessment**: Take this with a grain of salt comparable in size to the claim itself. The METR study (pre-cutoff) found that experienced developers self-reported a 24% productivity gain while objective measurement showed a 19% *slowdown* on the same tasks. Self-reported productivity is the least reliable evidence we have. Cite this number only paired with the methodology limitation, never as a standalone metric. The directional finding ("self-reported productivity is up") is more reliable than the magnitude.
+- **Our assessment**: Take this with a grain of salt comparable in size to the claim itself. The METR study (pre-cutoff) found that experienced developers forecast a 24% speed-up before the tasks and still believed afterwards that AI had sped them up (by about 20%), while objective measurement showed a 19% *slowdown* on the same tasks. (Corrected 2026-12-06: this assessment previously called the 24% figure a self-report; it was the developers' forecast before the tasks. The METR study has no source note of its own in this corpus, so check the figures against the study before citing them.) Self-reported productivity is the least reliable evidence we have. Cite this number only paired with the methodology limitation, never as a standalone metric. The directional finding ("self-reported productivity is up") is more reliable than the magnitude.
 
 ### Claim 3: 27% of Claude-assisted work consists of tasks that wouldn't have been done otherwise
 - **Evidence**: Survey self-report.

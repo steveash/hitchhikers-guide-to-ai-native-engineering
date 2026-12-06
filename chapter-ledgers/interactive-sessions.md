@@ -29,4 +29,10 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-addyosmani-code-agent-orchestra`, `practitioner-frankray78-netpace`
+- **Added**: `blog-anthropic-getting-started-with-loops`, `blog-addyosmani-practical-loop-engineering`, `blog-thoughtworks-sonawane-context-rot-in-ai-agents`, `blog-pragmaticengineer-orosz-horthy-context-engineering`
+- **Why**: The stale March 2026 Osmani roundup backed the loop definition, the "same error three times" restart signal and the carry-over list; the loop is now cited to Anthropic's June 2026 loops article and the restart signal to Osmani's August 2026 post. The NetPace citation backed the "agent ignores a rule it followed earlier" signal on a note graded stale; the Thoughtworks context-rot symptom list (November 2026) and Horthy's session-poisoning tell now cover restart signals. Other sources added in the same revision support new sections (closing a session, where attended sessions stop) and replace nothing.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending

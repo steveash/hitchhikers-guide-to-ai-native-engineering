@@ -29,4 +29,22 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `failure-alex000kim-claudecode-source-leak`
+- **Added**: `blog-claude-dev-osmani-getting-the-most-out-of-opus-55`
+- **Why**: The coordinator rule against rubber-stamping worker output rested
+  on a prompt read out of a leaked source file. Published guidance (Claim 7,
+  check the evidence a subagent returns) now carries the same point.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending
+
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-cursor-cfo-council`
+- **Why**: Its only use here was a paragraph on model-routing cost. That
+  topic now belongs to `guide/economics.md`, and this page links there
+  instead of repeating it.
+- **Prior decisions consulted**: the SWAP entry above, written in the same
+  revision; no earlier entries
+- **Review**: pending

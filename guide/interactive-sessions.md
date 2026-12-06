@@ -1,31 +1,51 @@
 # Interactive Sessions
 
-> What a productive attended session looks like, from the first prompt to
-> the final commit: how to open it, how to run the loop, and when to throw
-> the session away and start a clean one.
+> An attended session is one agent, one task, and you directing each turn.
+> This chapter covers how to open one, how to run the loop, when to throw
+> the context away, what to carry into the next session, how to close, and
+> when to stop attending and hand the work off.
 
-This is the first rung of the [autonomy ladder](principles.md#the-autonomy-ladder):
-you are present and steering. Work you hand off and walk away from is covered
+This is the first rung of the
+[autonomy ladder](principles.md#the-autonomy-ladder) and the baseline the
+other rungs are built from: "Every prompt you send starts a manual loop with
+you directing each turn. Claude gathers context, takes action, checks its
+work, repeats if needed, and responds."
+[source: blog-anthropic-getting-started-with-loops, Claim 2] [settled]
+
+Most examples here come from Claude Code because most of the sources do.
+The moves are described in plain terms; the command names for them are in
+[Claude Code notes](ref-claude-code.md). Work you walk away from is covered
 in [Delegation](delegation.md).
 
 ---
 
-## Session Structure
+## Opening a Session
 
-Every session has three phases: orient, execute, close. Practitioners
-who skip the orient phase waste the first 15 minutes re-explaining
-context the agent should have loaded. Practitioners who skip the close
-phase lose work to context evaporation.
+### One task, one session
 
-### Orient (first 2 minutes)
+Anthropic's Claude Code team: "Our general rule of thumb is when you start
+a new task, you should also start a new session." The exception is a
+related task that still needs the context, such as writing the
+documentation for a feature you just implemented.
+[source: blog-anthropic-session-management-1m-context, Claim 3] [settled]
 
-Load context before issuing task prompts. The agent starts with your
-CLAUDE.md and whatever files it reads, but it does not know what YOU
-plan to do this session.
+### State the task before the first tool call
 
-pytest-test-categories mandates an issue-first workflow -- the agent
-creates a GitHub issue before any implementation begins:
-[source: practitioner-mikelane-pytest-test-categories] [anecdotal]
+The agent starts with your instruction files and whatever it reads. It does
+not know what you intend this session. Give it, in the first prompt:
+
+1. What done looks like, and how you will check it
+2. What must not change
+3. Which files to read first
+
+[editorial]
+
+These are the parts of a task spec from
+[Principles](principles.md#specification-quality-is-the-new-leverage-point),
+sized for one session.
+
+pytest-test-categories makes the opening step a written artifact. Its
+instruction file requires an issue before any implementation:
 
 ```markdown
 **CRITICAL: All agents working on this repository MUST follow these requirements:**
@@ -36,31 +56,31 @@ creates a GitHub issue before any implementation begins:
    - Add appropriate labels (bug, enhancement, documentation, etc.)
    - Reference related issues if applicable
 ```
+[source: practitioner-mikelane-pytest-test-categories] [anecdotal]
 
-This is prescriptive: create the issue, state the goal, reference
-related work. The issue becomes the session's anchor -- when the agent
-drifts, point it back.
+The issue becomes the session's anchor. When the agent drifts, point it
+back to the issue.
+[editorial]
 
-**Do this at session start**:
+### For large work, have the agent interview you first
 
-1. State the task in one sentence with acceptance criteria
-2. Name the files the agent should read first
-3. State what the agent must NOT touch
-
-If your project uses an issue-first workflow, create the issue before
-the first implementation prompt.
-[source: practitioner-mikelane-pytest-test-categories] [emerging]
+Matt Pocock's `grill-me` skill is "really just telling the agent to
+interview you relentlessly about the topic."
+[source: blog-pragmaticengineer-orosz-pocock-ai-skills, Claim 2] [anecdotal]
+What it surfaces is scope: "do this. This is in scope. This is not in
+scope. Here's what I think is important."
+[source: blog-pragmaticengineer-orosz-pocock-ai-skills, Claim 3] [anecdotal]
+He does not use it for everything: "Is it a small enough thing that I can
+align afterwards? Then don't use grill me. Does it fit into a single
+session? Then use grill me." For work that spans several sessions he uses
+a separate planning skill.
+[source: blog-pragmaticengineer-orosz-pocock-ai-skills, Claim 5] [anecdotal]
 
 ### Carrying prior research into the session
 
-When the problem was first explored in a different chat session — Claude.ai
-on mobile, ChatGPT, a browser scratchpad — Claude Code starts with no
-memory of any of it. The fix is a two-file handoff: paste the prior
-session's last reply into `notes.md`, then tell Claude Code to read
-`notes.md` and write `plan.md` before touching code.
-[source: blog-simonwillison-liteparse-browser, Claim 5] [anecdotal]
-
-Willison used this exact pattern when porting LiteParse to the browser:
+When you first explored the problem in another tool (a chat app on your
+phone, a browser scratchpad), the coding agent starts with none of it.
+Willison's handoff when porting LiteParse to the browser used two files:
 
 > "I forked the original repo on GitHub, cloned a local copy, started
 > a new `web` branch and pasted that last reply from Claude into a new
@@ -69,215 +89,345 @@ Willison used this exact pattern when porting LiteParse to the browser:
 > users open a PDF in their browser and select OCR or non-OCR mode and
 > have this run. Read notes.md for initial research on this problem,
 > then write out plan.md with your detailed implementation plan`"
-> [source: blog-simonwillison-liteparse-browser, Claim 5]
+> [source: blog-simonwillison-liteparse-browser, Claim 5] [anecdotal]
 
-The plan file then becomes the artifact that survives compaction (see
-[Context Engineering](context.md), "Specs and Plans as Compressed Context").
+The plan file then outlives the session's context
+([Context Engineering](context.md) covers specs and plans as compressed
+context).
 
-**Rule**: When Claude Code is the second AI tool to see your problem,
-externalize the prior session's output into `notes.md` and have Claude
-Code read it before writing `plan.md`.
+**Rule**: When the coding agent is the second tool to see your problem, put
+the first tool's output in a file, and have the agent read it and write a
+plan before it touches code.
 [source: blog-simonwillison-liteparse-browser, Claim 5] [anecdotal]
-
-### Execute (the bulk of the session)
-
-Use one of the execution loops described in the sections below. The
-single-agent loop for focused tasks, the Ralph Loop (see [Delegation](delegation.md)) for long tasks
-that exceed context limits.
-
-### Close (last 2 minutes)
-
-Commit your work. Update any progress tracking files. If you are using
-hooks, the close may happen automatically.
-
-tin auto-commits on session end via a `SessionEnd` lifecycle hook:
-[source: practitioner-dadlerj-tin] [anecdotal]
-
-```json
-{
-  "hooks": {
-    "SessionEnd": [
-      {"hooks": [{"type": "command",
-                   "command": "tin hook session-end",
-                   "timeout": 30}]}
-    ]
-  }
-}
-```
-
-The hook creates a git commit using the first human prompt as the
-commit message. The agent never invokes it -- it fires silently. This
-guarantees no session ends without a checkpoint, regardless of whether
-you remembered to commit.
-[source: practitioner-dadlerj-tin] [anecdotal]
-
-**If you do not have auto-commit hooks**: Commit manually before ending
-the session. Context evaporates when the session dies. Git history is
-the cheapest, most durable persistence channel you have.
-[editorial]
 
 ---
 
-## The Single-Agent Loop
+## The Loop
 
-The core execution loop for one human + one agent working on a focused
-task. This is what Osmani calls the "conductor" model -- you are
-pair-programming, not managing a fleet.
-[source: blog-addyosmani-code-agent-orchestra, Claim 1] [stale]
-
-The loop has four steps:
+One human and one agent on one task, in four steps:
 
 ```
-1. Explore  — Agent reads code, explains what it finds
-2. Plan     — Agent proposes an approach, you approve or redirect
-3. Execute  — Agent writes code
-4. Verify   — Tests pass, you review the diff
+1. Explore  — the agent reads code and explains what it finds
+2. Plan     — the agent proposes an approach; you approve or redirect
+3. Execute  — the agent writes code
+4. Verify   — the checks run; you review the diff
 ```
+[editorial]
 
-Each step is a natural checkpoint. The plan step is where you prevent
-bad work, not the verify step. A bad plan produces a large diff you
-must reject; a good plan produces a diff you can review in minutes.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4 (Good Spec)] [stale]
-
-### Example: the loop in practice
+A constructed example, not a transcript:
 
 ```
 You:    "Read src/auth/rate_limiter.py and explain how the sliding
          window works."
-Agent:  [explores, explains the current implementation]
-
-You:    "Good. I need to add per-IP rate limits alongside the existing
-         per-user limits. Propose a plan -- do not write code yet."
-Agent:  [produces a plan with file list and approach]
-
-You:    "Plan looks right, but don't modify the database schema yet.
-         Use the existing redis store. Go."
-Agent:  [executes, writes code]
-
+You:    "I need per-IP limits alongside the per-user limits. Propose a
+         plan. Do not write code yet."
+You:    "Plan is right, but leave the database schema alone and use the
+         existing redis store. Go."
 You:    "Run the tests."
-Agent:  [runs tests, reports results]
 ```
 
-The explore step costs a few thousand tokens and saves you from a
-10-minute do-over when the agent misunderstands the codebase.
-[editorial]
+### Spend your attention at the plan step
 
-### When to use the single-agent loop
+A wrong plan produces a large diff you have to reject. Dex Horthy's advice
+is to "Find out where an hour spent in planning could save four hours'
+worth of implementation."
+[source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 12] [anecdotal]
+In his own workflow the human reviews the design document and the
+architecture, "because Dex finds models to be weak on this."
+[source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 6] [anecdotal]
 
-Use this for tasks that fit within a single context window and require
-your judgment at multiple points: feature implementation, debugging,
-refactoring. This is the default mode for most engineering work.
-[editorial]
+### Give the agent checks it can run
 
----
+The verify step is faster when the agent can do most of it. The Claude Code
+team's advice is to turn the checks you repeat by hand into something the
+agent can call, and to make them measurable: "The more quantitative the
+checks are, the easier it is for Claude to self-verify."
+[source: blog-anthropic-getting-started-with-loops, Claims 2, 10] [emerging]
+[Verification](verification.md) covers what to check.
 
-## When to Restart a Session
+### Each turn is a branch
 
-Context degrades over long sessions. The agent starts repeating itself,
-misses instructions it followed earlier, or proposes changes that
-contradict its own previous work. These are signals, not vibes.
+After any turn you have five moves, and continuing is only one of them.
 
-### The session management toolkit
-
-Anthropic's Claude Code team labels the degradation phenomenon **context rot**:
-"model performance degrades as context grows because attention gets spread
-across more tokens, and older, irrelevant content starts to distract from the
-current task."
-[source: blog-anthropic-session-management-1m-context, Claim 1] [settled]
-
-Most practitioners think every turn is a binary choice: continue or start
-over. The Claude Code team frames it as a five-way branch — the right tool
-depends on what just happened and what comes next:
-
-| Situation | Tool | What it does |
+| Situation | Move | What it does |
 |-----------|------|--------------|
-| Same task, context still relevant | Continue | Keep the context that's still doing work; don't rebuild |
-| Claude went down a wrong path | `/rewind` (⎋⎋) | Keep the file reads, drop the failed attempt, re-prompt with what you learned |
-| Mid-task, session bloated with stale exploration | `/compact <hint>` | Claude summarizes; steer it with a hint about what to preserve |
-| Starting a genuinely new task | `/clear` | You write down what carries forward; zero rot |
-| Next step generates output you'll only need the conclusion from | Subagent | Intermediate noise stays in the child; only the result returns |
+| Same task, context still relevant | Continue | Keeps the context that is still doing work |
+| The agent went down a wrong path | Rewind to an earlier message | Keeps the file reads, drops the failed attempt |
+| Mid-task, context full of stale exploration | Compact, with a hint | The agent summarizes the history; the hint says what to keep |
+| A new task | Clear | You write down what carries forward and start clean |
+| The next step produces output you only need the conclusion of | Subagent | The intermediate output stays in the child's context |
 
-[source: blog-anthropic-session-management-1m-context, Claim 2] [settled]
+[source: blog-anthropic-session-management-1m-context, Claims 2, 7] [settled]
 
-The `/rewind` move is the most under-used. Concrete example from the same
-post: Claude reads five files, tries an approach, and it doesn't work. The
-naive correction is "that didn't work, try X instead" in the same session —
-which keeps the failed attempt in context as noise. The better move is
-`/rewind` to just after the file reads, then re-prompt: "Don't use approach A,
-the foo module doesn't expose that — go straight to B."
+Rewinding is the one people skip. The example from the same post: "Claude
+reads five files, tries an approach, and it doesn't work. Your instinct may
+be to type 'that didn't work, try X instead.' But the better move may be to
+rewind to just after the file reads, and re-prompt with what you learned.
+'Don't use approach A, the foo module doesn't expose that—go straight to
+B.'"
 [source: blog-anthropic-session-management-1m-context, Claim 4] [settled]
+Correcting in place leaves the failed attempt in context, and Horthy argues
+the argument itself becomes the pattern: "Model makes a mistake → user
+'yells' → model keeps making mistakes".
+[source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 8] [anecdotal]
 
-The subagent decision is also a heuristic, not a parallelism choice. The
-question Anthropic's engineers ask: *will I need this tool output again, or
-just the conclusion?* If only the conclusion, spawn a subagent — the
-intermediate exploration trace stays in the child's context, not yours.
-Concrete invocations from the post:
+The subagent move is about context, not parallelism. "The mental test used
+at Anthropic: will I need this tool output again, or just the conclusion?"
+One of the post's prompts:
 
 ```
-"Spin up a subagent to verify the result of this work based on the
- following spec file"
-
 "Spin off a subagent to read through this other codebase and summarize
  how it implemented the auth flow, then implement it yourself in the
  same way"
+```
+[source: blog-anthropic-session-management-1m-context, Claim 10] [settled]
+[Multi-Agent](multi-agent.md) covers subagents used for more than this.
 
-"Spin off a subagent to write the docs on this feature based on my git
- changes"
+**Rule**: After a turn that went wrong, pick one of the four moves other
+than Continue before you type a correction.
+[source: blog-anthropic-session-management-1m-context, Claims 2, 4] [settled]
+
+---
+
+## When to Restart
+
+Long sessions degrade. The Claude Code team's name for it is context rot:
+"model performance degrades as context grows because attention gets spread
+across more tokens, and older, irrelevant content starts to distract from
+the current task."
+[source: blog-anthropic-session-management-1m-context, Claim 1] [settled]
+A larger window postpones this and does not remove it: "A long context
+window allows a model to process more information, but it doesn't guarantee
+that all of it will be used equally well."
+[source: blog-thoughtworks-sonawane-context-rot-in-ai-agents, Claim 2] [emerging]
+
+### Signals
+
+Thoughtworks' symptom list: the agent forgets earlier constraints, repeats
+failed approaches, loses track of the current state, gets distracted by
+irrelevant details, or makes inconsistent decisions. Look for a pattern:
+"One mistake doesn't necessarily indicate context rot."
+[source: blog-thoughtworks-sonawane-context-rot-in-ai-agents, Claim 4] [anecdotal]
+
+Two specific tells from practitioners:
+
+1. **The same command, a third time, with the same result.** "Give the same
+   command a third time with no change from the second and it's probably
+   time to stop."
+   [source: blog-addyosmani-practical-loop-engineering, Claim 12] [anecdotal]
+   A fresh context does not fix an unclear task. Re-read your task
+   statement before you restart.
+   [editorial]
+2. **The agent agrees with you and then repeats the mistake.** "'You're
+   completely right!' or 'you're right to push back on that' are phrases
+   that mean it's time to start a new session."
+   [source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 8] [anecdotal]
+
+### Turn counts are weak evidence
+
+Earlier versions of this chapter said to restart past 30 turns. That number
+was the guide's own estimate, and no source note supports a turn threshold.
+We have withdrawn it.
+[editorial]
+It also dates from a smaller context window than current harnesses offer.
+[source: blog-pragmaticengineer-orosz-loop-engineering, Claim 4; blog-anthropic-session-management-1m-context, Claim 12] [emerging]
+The rules of thumb practitioners publish are stated in tokens used and
+scale with the window: "the less of the context window that is used, the
+better the outcomes are."
+[source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 4] [anecdotal]
+[Context Engineering](context.md) has the numbers and the compaction
+mechanics.
+
+**Rule**: Restart on a pattern of symptoms. A long session that is still
+following its constraints does not need restarting because of its length.
+[source: blog-thoughtworks-sonawane-context-rot-in-ai-agents, Claim 4; blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 8] [anecdotal]
+
+---
+
+## What to Carry Over
+
+Anything that exists only in the conversation is gone when the context is.
+Before you clear, compact, or close:
+[editorial]
+
+**Commit.** Git history is the cheapest durable record you have.
+[editorial]
+
+**Write the handoff, or have the agent write it.** Thoughtworks' field list
+for a coding task:
+
+```
+- The goal and important constraints.
+- What has been investigated and established.
+- Which approaches failed and why.
+- Changes already made.
+- Open questions and next steps.
 ```
 
-[source: blog-anthropic-session-management-1m-context, Claim 10] [settled]
+"A summary such as "tried a few fixes, but the issue remains" isn't enough
+if it causes the agent to repeat work."
+[source: blog-thoughtworks-sonawane-context-rot-in-ai-agents, Claim 9] [anecdotal]
+When rewinding, you can have the agent write this itself, as "a message to
+the previous iteration of Claude from its future self that tried something
+and it didn't work."
+[source: blog-anthropic-session-management-1m-context, Claim 5] [settled]
 
-**Rule**: Before continuing past a stuck turn, pick one of the four
-non-Continue options. Continuing is the default that produces context rot;
-the other four are the levers that prevent it.
-[source: blog-anthropic-session-management-1m-context, Claim 2] [settled]
+**Choose between clearing and compacting on purpose.** Compaction is
+"lossy, but you didn't have to write anything yourself". Clearing and
+writing your own brief is "more work, but the resulting context is what you
+decided was relevant."
+[source: blog-anthropic-session-management-1m-context, Claim 6] [settled]
+If you compact, do it before the window fills and say what comes next.
+Automatic compaction goes wrong "when the model can't predict the direction
+your work is going", and it fires when "the model is at its least
+intelligent point".
+[source: blog-anthropic-session-management-1m-context, Claims 8, 9] [settled]
 
-### Concrete restart signals
+**For work that spans sessions, keep the state in a file.** Horthy's
+version: "take a long and noisy context, compress it into a Markdown
+document, then start a new session fresh, pointing the model to this
+'compressed context'".
+[source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 6] [anecdotal]
+[Context Engineering](context.md) covers plan files, handoff notes and
+which files a harness re-reads after compaction.
 
-1. **The agent proposes reverting a change it just made.** This means
-   it has lost track of its own work.
+---
 
-2. **The same error appears 3+ times.** The agent is looping. A fresh
-   context will not magically fix the underlying problem, but it will
-   stop the token burn. Reassess the task spec before restarting.
-   [source: blog-addyosmani-code-agent-orchestra, Claim 12] [anecdotal]
+## Closing a Session
 
-3. **The agent ignores a CLAUDE.md rule it was following earlier.**
-   Context window pressure pushes earlier instructions out of working
-   memory. Restarting reloads the full config.
-   [source: practitioner-frankray78-netpace] [stale]
+Two things happen at the end: the work is committed, and you decide whether
+the session taught the harness anything.
 
-4. **Token count is climbing without corresponding code changes.** The
-   agent is generating reasoning that does not produce work. Kill and
-   restart with a more focused prompt.
+### Commit
 
-5. **You are past 30+ turns on a single task.** This is not a hard rule
-   -- some practitioners report productive 50+ turn sessions. But if you
-   are past 30 turns AND seeing any of the symptoms above, restart. See
-   [Context Engineering](context.md) for more rigorous context-budget
-   guidance grounded in measured compaction triggers and the "smart half"
-   rule.
-   [editorial]
-
-### What to preserve across restarts
-
-Commit before restarting. The Ralph Loop's four memory channels (git
-history, progress log, task state, agent config) are your persistence
-layer. Anything not in one of these channels is lost.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 3] [stale]
-
-If you use tin's lifecycle hooks, the `SessionEnd` hook auto-commits
-for you. If you do not, commit manually.
+tin registers a session-end hook that stages the changed files and commits
+them with the first human prompt as the message, so no session ends without
+a checkpoint whether or not anyone remembered.
 [source: practitioner-dadlerj-tin] [anecdotal]
+The hook configuration is in [Guardrails](guardrails.md). Without such a
+hook, commit by hand before you close.
+[editorial]
+
+### Decide whether to change the harness
+
+The Claude Code team's advice for any result that missed the standard:
+"don't stop at fixing the individual issue, try to encode it to improve the
+system for all future iterations."
+[source: blog-anthropic-getting-started-with-loops, Claim 6] [emerging]
+Osmani names where a correction can go: "a linting rule, some type
+constraint, a documentation convention or a test".
+[source: blog-addyosmani-agentic-skill-decay, Claim 10] [anecdotal]
+Reasons belong on the list too: "every 'we tried X and it didn't work
+because Y' is intent that would otherwise have lived only in your memory of
+a bad afternoon."
+[source: blog-addyosmani-intent-debt, Claim 8] [emerging]
+
+The opposite habit is a named failure. Osmani found "Add a rule every time
+the agent errors" among the causes of bloat in his own instruction files.
+[source: blog-addyosmani-audit-agent-files, Claim 3] [anecdotal]
+His threshold for adding: "I wouldn't promote a preference into permanent
+agent memory because I mentioned it once."
+[source: blog-addyosmani-audit-agent-files, Claim 5] [emerging]
+Deleting is part of the same decision. Instructions written for an older
+model stay behind, so "ask each instruction to earn its place again."
+[source: blog-addyosmani-audit-agent-files, Claim 1] [emerging]
+
+Put together:
+
+| What the session showed | Do |
+|---|---|
+| The agent broke a rule a tool could check | Add the check: lint rule, type, test or hook. Do not add a sentence. |
+| You made a correction you have made before | Add one line to the instruction file |
+| You repeated a multi-step procedure by hand | Make it a skill |
+| You made a correction for the first time | Nothing yet |
+| You learned why something is the way it is | Write the reason where the next session will read it |
+| An instruction was not needed, or was ignored without harm | Delete it |
+
+[editorial]
+
+The skill row follows Anthropic's split: "Procedures belong in skills."
+[source: blog-anthropic-steering-claude-code-mechanisms, Claim 12] [settled]
+If you ask the agent to draft the change, review it like any other diff:
+"automate the proposal and keep the approval."
+[source: blog-thoughtworks-geraldo-harness-is-a-product, Claim 10] [emerging]
+[Harness](harness.md) covers how to write instruction files and skills.
+
+**Rule**: End each session with one explicit decision about the harness:
+add a check, add a line, delete a line, or leave it alone.
+[source: blog-anthropic-getting-started-with-loops, Claim 6; blog-addyosmani-audit-agent-files, Claims 1, 5] [emerging]
+
+---
+
+## Where Attended Sessions Stop
+
+Stay attended while you are exploring or deciding. That is the case
+Anthropic's loop guidance assigns to the manual loop; the goal-driven loop
+is for when "You know what done looks like".
+[source: blog-anthropic-getting-started-with-loops, Claim 8] [emerging]
+Two kinds of task stay here for longer:
+
+- Tasks where done is a matter of taste. "Tasks that require human taste,
+  subjective design, or open-ended creative exploration aren't a good fit"
+  for unattended loops.
+  [source: blog-addyosmani-practical-loop-engineering, Claim 11] [settled]
+- Sensitive changes. Osmani runs five to ten agents a day and still says
+  that for anything touching "authentication, or something related to
+  security or finance, I'll definitely be watching that closely."
+  [source: blog-addyosmani-practical-loop-engineering, Claim 8] [anecdotal]
+
+Signs that attending has stopped adding anything:
+[editorial]
+
+- You can write the finish line as a check a machine can run.
+- You are approving steps without reading them. Before Claude Code had a
+  sandbox, "users approved roughly 93% of permission prompts."
+  [source: blog-anthropic-how-contain-claude, Claim 6] [settled]
+- The task recurs, or it will run longer than you will sit there. Pocock
+  plans in a "day shift" and lets agents implement in a "night shift".
+  [source: blog-pragmaticengineer-orosz-pocock-ai-skills, Claim 6] [anecdotal]
+
+Handing off is not always an improvement. In Orosz's reader survey,
+"Several devs reject looping after trying it. Agents drifting, and the
+'human in the loop' having better results are some reasons."
+[source: blog-pragmaticengineer-orosz-loop-engineering, Claim 8] [anecdotal]
+
+**Rule**: Hand a task off when you can state done as a machine check and
+the agent can run inside a sandbox with a spend limit. Until then, attend.
+[Delegation](delegation.md) picks up from there.
+[source: blog-anthropic-getting-started-with-loops, Claim 8; blog-addyosmani-practical-loop-engineering, Claim 11] [emerging]
+
+---
+
+## Summary
+
+| Phase | Do | Detail |
+|---|---|---|
+| Open | One task per session. State done, what must not change, and what to read first. Interview first for large work. | [Principles](principles.md#specification-quality-is-the-new-leverage-point) |
+| Loop | Explore, plan, execute, verify. Review hardest at the plan. Give the agent checks it can run. | [Verification](verification.md) |
+| After a bad turn | Rewind, compact with a hint, clear, or use a subagent before you type a correction. | [Claude Code notes](ref-claude-code.md#session-commands) |
+| Restart | On a pattern of symptoms: forgotten constraints, repeated failures, agreeing and repeating. Not on a turn count. | [Context Engineering](context.md) |
+| Carry over | Commit. Write goal, findings, failed approaches, changes, next steps. | [Context Engineering](context.md) |
+| Close | Commit. Decide: add a check, add a line, delete a line, or nothing. | [Harness](harness.md) |
+| Stop attending | When done is a machine check and the agent is sandboxed with a spend limit. | [Delegation](delegation.md) |
 
 ---
 
 *Sources for this chapter:
-blog-addyosmani-code-agent-orchestra,
+blog-addyosmani-agentic-skill-decay,
+blog-addyosmani-audit-agent-files,
+blog-addyosmani-intent-debt,
+blog-addyosmani-practical-loop-engineering,
+blog-anthropic-getting-started-with-loops,
+blog-anthropic-how-contain-claude,
 blog-anthropic-session-management-1m-context,
+blog-anthropic-steering-claude-code-mechanisms,
+blog-pragmaticengineer-orosz-horthy-context-engineering,
+blog-pragmaticengineer-orosz-loop-engineering,
+blog-pragmaticengineer-orosz-pocock-ai-skills,
 blog-simonwillison-liteparse-browser,
+blog-thoughtworks-geraldo-harness-is-a-product,
+blog-thoughtworks-sonawane-context-rot-in-ai-agents,
 practitioner-dadlerj-tin,
-practitioner-frankray78-netpace,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-06 (restructured from the earlier seven-chapter guide; moved sections keep their original text and dates of evidence)*
+*Last updated: 2026-12-06*

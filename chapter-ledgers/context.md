@@ -29,4 +29,9 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `failure-alex000kim-claudecode-source-leak`, `failure-claudemd-ignored-compaction`, `practitioner-getsentry-sentry`, `practitioner-supabase-supabase-js`
+- **Why**: The chapter was rebuilt around tool-independent principles. The source-leak note described Claude Code's internal cache handling, a tool-version detail now cited in `guide/ref-claude-code.md`. The other three were cited only as cross-references to instruction-file and permission material that `harness.md` and `guardrails.md` own.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending
