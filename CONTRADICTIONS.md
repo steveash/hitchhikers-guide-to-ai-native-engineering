@@ -108,6 +108,7 @@ stay in this file with their original ID.
 | C-024 | Orchestrator/subagent model tiering: cheap orchestrator + capable subagent vs. capable orchestrator + cheap subagent | 2026-07-07 | resolved | debated |
 | C-025 | Internal-codebase eval sourcing: structurally contamination-proof vs. accidentally contaminated via partner training | 2026-07-10 | resolved | debated |
 | C-026 | managed-settings.json schema shape: permissions nesting for disableBypassPermissionsMode and model | 2026-07-10 | resolved | unresolved |
+| C-027 | Bun Zig→Rust rewrite: test pass rate at merge — 99.8% vs. 100% | 2026-07-10 | resolved | unresolved |
 
 ---
 
@@ -1120,3 +1121,37 @@ On the reviewable evidence, Side A's schema-shape claims are weak. Both notes re
 - Do not cite either schema shape (`disableBypassPermissionsMode` flat vs. nested; `model` nested vs. top-level) as settled in Ch02 or Ch04/05 until this is resolved.
 - Do not present a single canonical `managed-settings.json` example for the `disableBypassPermissionsMode`/`model` pair. If an example is needed, cite it as `[emerging]` from `docs-github-copilot-enterprise-auto-model-default` Claim 8 with an explicit inline caveat that the nesting is disputed and pending resolution (issue #1737), or omit a concrete schema example. A reader who copies an incorrect example will produce a file that silently fails to apply the intended control.
 - Re-visit this guidance once the Side B source note is merged and this contradiction is re-assessed.
+
+## C-027: Bun Zig→Rust rewrite: test pass rate at merge — 99.8% vs. 100%
+
+- **Filed**: 2026-07-10 by steveash
+- **Issue**: #1759
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch05 §Large-Scale Refactoring and Migrations, Ch01 §Daily Workflows
+
+### Side A
+- **Source**: [blog-anthropic-dynamic-workflows-claude-code](source-notes/blog-anthropic-dynamic-workflows-claude-code.md)
+- **Claim**: The Bun Zig-to-Rust rewrite reached "99.8% of the existing test suite passing" at the point Anthropic's dynamic-workflows announcement describes (Claim 6: roughly 750,000 lines of Rust in eleven days from first commit to merge).
+- **Evidence**: First-party Anthropic product announcement (May 28, 2026) relaying the Bun case study. The figure is a vendor-relayed customer metric with no stated methodology and no timestamp within the 11-day project. The source note itself flags it as self-reported by Sumner or relayed by Anthropic.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-pragmaticengineer-bun-rust-rewrite](source-notes/blog-pragmaticengineer-bun-rust-rewrite.md) (extracting Jarred Sumner's account at https://bun.com/blog/bun-in-rust). This note did not exist in the corpus when the Assayer assessed the issue.
+- **Claim**: Sumner (Bun's creator, who did the rewrite) states the merge criterion was 100% of the test suite passing on all platforms, with a manual check that no tests were skipped or deleted.
+- **Evidence**: As quoted in the issue: "Once 100% of Bun's test suite passed in CI on all platforms (and I manually verified the tests were in fact running and not being skipped), I ran a bunch of commands locally to test things - and then I pressed the merge button." It also gives "0 tests skipped or deleted" across 11 days / 6,778 commits. The Assayer could not independently verify this against the live page (no web-fetch access in the assessment session).
+- **Confidence**: settled as filed (self-reported by the practitioner, with a specific verification step, but not independently audited). The Assayer could not assess this grade at assessment time.
+
+### Resolution
+
+Unresolved. The Assayer did not choose a winner. Side A's claim is verified and merged, but it is a vendor-relayed, un-timestamped figure of uncertain methodology. At assessment time, Side B's claim had no corpus source note, no PR was in flight, and the quote could not be checked against the live source.
+
+If Side B's quotes are accurate, they are materially stronger evidence than Side A. Sumner did the work, and his account includes an explicit anti-gaming check and per-platform counts. That would normally point to `accepted-B`. But timing is an open mediating variable. Anthropic's "99.8%" may describe an earlier checkpoint in the 11-day project, while Sumner's "100%" describes the state immediately before merge. If so, both figures are accurate and this is not a true contradiction. Neither source rules this reconciliation in or out.
+
+**Next step**: re-run the assessment with both source notes in the corpus. The Assayer should spot-check the Side B quotes against https://bun.com/blog/bun-in-rust. It should also check Sumner's post for any interim test-pass figure near 99.8% that would reconcile the two numbers as a timing difference. If none exists, and 100% with zero skipped held at every stage after an early point, `accepted-B` becomes defensible.
+
+### Citation in the guide
+
+- Do not cite either the "99.8%" or the "100% / 0 skipped" figure as `[settled]` guide content until this is resolved.
+- Ch05 and Ch01 may continue to cite the Bun rewrite's qualitative outcome (about 750k lines of Rust, about 11 days, dynamic-workflows-orchestrated) from `blog-anthropic-dynamic-workflows-claude-code` Claim 6 at its existing `[emerging]` grade. They should drop or hedge the specific "99.8%" figure. For example: "test-suite fidelity at merge was reported in the high 90s to 100% depending on source; the exact figure is under review [source: blog-anthropic-dynamic-workflows-claude-code; contradiction pending, see CONTRADICTIONS.md]."
+- Do not cite the exact test-pass percentage from the Sumner / Pragmatic Engineer account until the Assayer has re-assessed with that source note reviewed.
