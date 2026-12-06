@@ -420,7 +420,7 @@ Rung 4 is reported mostly by AI labs and vendors about themselves. OpenAI
 lets areas of its codebase opt in to an agent that auto-approves low-risk
 pull requests.
 [source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
-Review policies also vary by team and over time. [Teams](teams.md) tracks the September account and later opt-in policies together. [editorial]
+Review policies also vary by team and over time. [Teams](teams.md#decide-who-may-merge-per-area-by-risk) tracks the September account and later opt-in policies together. [editorial]
 Not every team needs it: "you can get surprisingly far with your stock
 coding harness", and a factory helps "when this system needs to be
 repeatable and event-driven".

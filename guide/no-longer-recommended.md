@@ -9,6 +9,8 @@ Much of the withdrawn advice dates from early 2026 and rested on a few
 practitioner reports about one harness with a smaller context window. The
 December 2026 revision checked it against newer sources. [editorial]
 
+Two December 6 entries have since been corrected. See the updated guidance on [team productivity budgets](#a-default-team-productivity-gain) and [reviewer voting](#several-reviewers-and-a-vote-by-default).
+
 Each entry has four parts:
 
 - **We said**: the earlier advice, quoted or closely paraphrased.
