@@ -178,6 +178,30 @@ normalisation) while the real fix goes through review — do not count on an
 embargo to buy that review time.
 [source: blog-simonwillison-rumour-of-a-bug, Claims 10, 11] [anecdotal]
 
+Datasette's maintainers show what this looks like for a two-person project.
+External AI-assisted reports "inspired us to run a full audit using a
+combination of Claude Fable 5.1, GPT-5.6 Sol, and GPT-6 Astra"
+[source: blog-simonwillison-datasette-1-0a39, Claim 2] [settled]. The reported
+bugs were starting points for more searching: "Several rounds of auditing
+(looking for similar issues to those that were already found) revealed a
+significant number of problems."
+[source: blog-simonwillison-datasette-1-0a39, Claim 4] [settled] They split the
+patching work so that two humans checked every issue: "one of us would create
+the automated tests highlighting the issue, then the other would implement the
+fix"
+[source: blog-simonwillison-datasette-1-0a39, Claim 5] [settled]. They also kept
+the tests from disclosing the bugs: "We are holding back some of the automated
+tests from the public repo to give people more time to upgrade before we spell
+out the details of the vulnerabilities described by those tests."
+[source: blog-simonwillison-datasette-1-0a39, Claim 11] [settled]
+
+**Rule**: Treat each incoming AI-found vulnerability as a seed. Run further
+audit rounds that search for variants of it. Have one person write the
+reproducing test and a different person write the fix. Keep tests that
+describe the exploit out of the public repo until users have had time to
+upgrade.
+[source: blog-simonwillison-datasette-1-0a39, Claims 4, 5, 11] [settled]
+
 Prompt the discovery agent *simply*. The counter-intuitive finding:
 "Counterintuitively, more prescriptive prompts make discovery worse—long
 checklists tend to reduce the model's creativity and generate fewer novel bugs"
@@ -760,6 +784,7 @@ blog-openai-patch-the-planet (Claims 2, 11),
 blog-simonwillison-aisi-gpt55-cyber (Claims 1, 2, 3),
 blog-simonwillison-bobby-holley (Claims 1, 7),
 blog-simonwillison-breaking-auto-mode (Claims 2, 3, 4, 5, 7, 8, 9, 10, 11; Concrete Artifacts),
+blog-simonwillison-datasette-1-0a39 (Claims 2, 4, 5, 11),
 blog-simonwillison-jeremy-morrell-extensible-software (Claims 9, 10),
 blog-simonwillison-smolmachines-untrusted-sandbox (Claims 2, 3, 5, 6, 8),
 blog-simonwillison-meta-muse-spark-cyberattack (Claims 2, 3, 4, 5, 6),
