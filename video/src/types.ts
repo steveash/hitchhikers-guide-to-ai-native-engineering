@@ -11,7 +11,8 @@ export type TitleCardVisual = {type: 'title_card'; kicker: string; title: string
 export type ChapterMapVisual = {
   type: 'chapter_map';
   caption?: string;
-  chapters: {title: string; changes: number; highlight?: boolean; note?: string}[];
+  /** `badge` replaces the number shown on the planet (planet size still follows `changes`). */
+  chapters: {title: string; changes: number; highlight?: boolean; note?: string; badge?: string}[];
 };
 export type ClaimShiftVisual = {
   type: 'claim_shift';
@@ -24,6 +25,9 @@ export type BeforeAfterVisual = {
   label?: string;
   before: string;
   after: string;
+  /** Panel tags; default BEFORE / AFTER. E.g. "Instead of" / "Do this". */
+  beforeTag?: string;
+  afterTag?: string;
 };
 export type BulletsVisual = {
   type: 'bullets';
@@ -64,11 +68,15 @@ export type Scene = {
   /** Spoken text. May contain ElevenLabs v3 audio tags like [laughs]. */
   narration: string;
   visual: Visual;
+  /** Top-bar label while this scene plays (set by combine.mjs for multi-part episodes). */
+  section?: string;
 };
 
 export type Storyboard = {
   episode: string; // 2026-W41 or 2026-10
-  kind: 'weekly' | 'monthly';
+  kind: 'weekly' | 'monthly' | 'overview';
+  /** Top-bar label for overview episodes (weekly/monthly derive theirs). */
+  label?: string;
   title: string; // YouTube title
   description: string; // YouTube description
   tags?: string[];

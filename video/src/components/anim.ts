@@ -19,5 +19,8 @@ export const typed = (text: string, frame: number, at: number, cps = 38): string
 export const countUp = (value: number, frame: number, at: number, dur = 36): number => {
   const p = interpolate(frame, [at, at + dur], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const eased = 1 - Math.pow(1 - p, 3);
-  return Math.round(value * eased);
+  // Keep the value's own precision: 23.8 counts up as 0.0 … 23.8, not 24.
+  const decimals = (String(value).split('.')[1] ?? '').length;
+  const f = 10 ** decimals;
+  return Math.round(value * eased * f) / f;
 };

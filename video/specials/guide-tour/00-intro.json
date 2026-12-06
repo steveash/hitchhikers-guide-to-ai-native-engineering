@@ -1,0 +1,52 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Welcome aboard",
+  "title": "The Hitchhiker's Guide to AI-Native Engineering in 10 Minutes",
+  "description": "Don't want to read 56,000 words? Here's the whole Hitchhiker's Guide to AI-Native Engineering in about ten minutes: the principles that hold up, what a good day with AI coding agents looks like, harness engineering, verification, context engineering, rolling it out to a team, and the security threat model.\n\nThe guide is a living, citation-backed handbook. Every claim carries a confidence badge (settled, emerging, anecdotal, stale) and it is updated weekly.",
+  "tags": ["AI-native engineering", "AI coding agents", "Claude Code", "agentic coding", "software engineering", "context engineering", "harness engineering", "developer productivity"],
+  "thumbnail": {"kicker": "The Guide Tour", "headline": "The Whole Guide in 10 Minutes", "emoji": "🚀"},
+  "scenes": [
+    {
+      "id": "cold-open",
+      "narration": "[excited] Fifty-six thousand words. Seven chapters. Hundreds of cited sources. [short pause] Or... [whispers] ten minutes with me.",
+      "visual": {"type": "cold_open", "headline": "The whole guide in ten minutes", "subline": "no reading required", "emoji": "📖"}
+    },
+    {
+      "id": "title",
+      "narration": "This is the Hitchhiker's Guide to AI-Native Engineering: a living, opinionated handbook for building software with AI coding agents, rewritten every week as the field moves.",
+      "visual": {"type": "title_card", "kicker": "The Guide Tour", "title": "AI-Native Engineering", "subtitle": "A living handbook for building software with AI agents"}
+    },
+    {
+      "id": "badges",
+      "narration": "Here's what makes it trustworthy: every claim wears a badge. Settled means several independent sources agree. Emerging means a few consistent ones. Anecdotal is one practitioner's story. And stale means the source is over ninety days old, so take it with a pinch of salt.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Every claim wears a badge",
+        "items": [
+          {"text": "Settled: several independent sources agree", "icon": "🟢", "cue": "settled"},
+          {"text": "Emerging: a few consistent sources", "icon": "🔵", "cue": "emerging"},
+          {"text": "Anecdotal: one practitioner's report", "icon": "🟣", "cue": "anecdotal"},
+          {"text": "Stale: source older than 90 days", "icon": "⚪", "cue": "stale"}
+        ]
+      }
+    },
+    {
+      "id": "route",
+      "narration": "And here's our route. We start with the principles that hold up, then a day in the life, the harness you build around the model, how to verify what it writes, how to manage its context, rolling it out to a team, and finally, keeping the whole thing secure. [cheerfully] Let's go.",
+      "visual": {
+        "type": "chapter_map",
+        "caption": "Your route through the guide",
+        "chapters": [
+          {"title": "Principles", "changes": 2, "badge": "0", "highlight": true},
+          {"title": "Daily Workflows", "changes": 5, "badge": "1", "highlight": true},
+          {"title": "Harness Engineering", "changes": 12, "badge": "2", "highlight": true},
+          {"title": "Verification", "changes": 9, "badge": "3", "highlight": true},
+          {"title": "Context Engineering", "changes": 9, "badge": "4", "highlight": true},
+          {"title": "Team Adoption", "changes": 13, "badge": "5", "highlight": true},
+          {"title": "Security", "changes": 6, "badge": "6", "highlight": true}
+        ]
+      }
+    }
+  ]
+}

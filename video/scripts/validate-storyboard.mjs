@@ -31,7 +31,8 @@ try {
 }
 
 const STATUSES = ['settled', 'emerging', 'anecdotal', 'stale', 'editorial', 'new', 'removed'];
-const WORD_BUDGET = {weekly: [60, 650], monthly: [120, 760]};
+// overview = one chapter segment of a multi-part tour (see combine.mjs).
+const WORD_BUDGET = {weekly: [60, 650], monthly: [120, 760], overview: [40, 450]};
 
 const str = (where, v, max, {optional = false} = {}) => {
   if (v === undefined && optional) return;
@@ -68,7 +69,8 @@ const cue = (where, scene, c) => {
 
 // ------------------------------------------------------------------ top level
 
-if (!['weekly', 'monthly'].includes(sb.kind)) err('kind', 'must be "weekly" or "monthly"');
+if (!['weekly', 'monthly', 'overview'].includes(sb.kind)) err('kind', 'must be "weekly", "monthly" or "overview"');
+str('label', sb.label, 40, {optional: true});
 if (args.kind && sb.kind !== args.kind) err('kind', `expected "${args.kind}"`);
 if (args.episode && sb.episode !== args.episode) err('episode', `expected "${args.episode}"`);
 str('title', sb.title, 100);
@@ -88,7 +90,8 @@ else {
 
 // --------------------------------------------------------------------- scenes
 
-if (arr('scenes', sb.scenes, 4, 22)) {
+// Overview parts can be short (an outro part is just two scenes).
+if (arr('scenes', sb.scenes, sb.kind === 'overview' ? 1 : 4, 22)) {
   const ids = new Set();
   let words = 0;
   sb.scenes.forEach((s, i) => {
@@ -126,6 +129,7 @@ if (arr('scenes', sb.scenes, 4, 22)) {
             str(`${at}.chapters[${j}].title`, c?.title, 28);
             int(`${at}.chapters[${j}].changes`, c?.changes);
             str(`${at}.chapters[${j}].note`, c?.note, 26, {optional: true});
+            str(`${at}.chapters[${j}].badge`, c?.badge, 4, {optional: true});
           });
         break;
       case 'claim_shift':
@@ -146,6 +150,8 @@ if (arr('scenes', sb.scenes, 4, 22)) {
         str(`${at}.label`, v.label, 50, {optional: true});
         str(`${at}.before`, v.before, 320);
         str(`${at}.after`, v.after, 320);
+        str(`${at}.beforeTag`, v.beforeTag, 14, {optional: true});
+        str(`${at}.afterTag`, v.afterTag, 14, {optional: true});
         break;
       case 'bullets':
         str(`${at}.heading`, v.heading, 50);
@@ -200,8 +206,8 @@ if (arr('scenes', sb.scenes, 4, 22)) {
 
   const first = sb.scenes[0]?.visual?.type;
   const last = sb.scenes[sb.scenes.length - 1]?.visual?.type;
-  if (!['cold_open', 'title_card'].includes(first)) err('scenes[0]', 'must be a cold_open or title_card');
-  if (last !== 'outro') err(`scenes[${sb.scenes.length - 1}]`, 'must be an outro');
+  if (!['cold_open', 'title_card'].includes(first) && sb.kind !== 'overview') err('scenes[0]', 'must be a cold_open or title_card');
+  if (last !== 'outro' && sb.kind !== 'overview') err(`scenes[${sb.scenes.length - 1}]`, 'must be an outro');
   const budget = WORD_BUDGET[sb.kind];
   if (budget && (words < budget[0] || words > budget[1]))
     err('scenes', `total spoken words ${words} outside the ${sb.kind} budget ${budget[0]}–${budget[1]}`);

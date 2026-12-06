@@ -77,7 +77,7 @@ export const ChapterMap: React.FC<{v: ChapterMapVisual}> = ({v}) => {
                 color: colors.bg,
               }}
             >
-              {hi ? c.changes : ''}
+              {hi ? (c.badge ?? c.changes) : ''}
             </div>
             <div style={{marginTop: 16, fontSize: 30, fontWeight: 700, textAlign: 'center', lineHeight: 1.15}}>{c.title}</div>
             {c.note && hi ? (
@@ -296,7 +296,7 @@ export const BeforeAfter: React.FC<{v: BeforeAfterVisual}> = ({v}) => {
       ) : null}
       <div style={{display: 'flex', gap: 60, alignItems: 'stretch', marginTop: 20}}>
         <div style={{...panel(colors.coral), opacity: 1 - strike * 0.45, transform: `scale(${pop(frame, 6)})`}}>
-          {tag('BEFORE', colors.coral)}
+          {tag((v.beforeTag ?? 'Before').toUpperCase(), colors.coral)}
           <div style={{fontSize: fit(v.before), lineHeight: 1.3, position: 'relative', color: colors.inkDim}}>
             {v.before}
             <svg style={{position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible'}}>
@@ -308,7 +308,7 @@ export const BeforeAfter: React.FC<{v: BeforeAfterVisual}> = ({v}) => {
           <Emoji size={80}>➡️</Emoji>
         </div>
         <div style={{...panel(colors.mint), transform: `translateX(${(1 - afterIn) * 200}px)`, opacity: Math.min(1, afterIn * 1.5)}}>
-          {tag('AFTER', colors.mint)}
+          {tag((v.afterTag ?? 'After').toUpperCase(), colors.mint)}
           <div style={{fontSize: fit(v.after), lineHeight: 1.3, fontWeight: 500}}>
             {shown}
             <span style={{opacity: shown.length < v.after.length ? 1 : 0, color: colors.mint}}>▌</span>
@@ -323,6 +323,7 @@ export const BeforeAfter: React.FC<{v: BeforeAfterVisual}> = ({v}) => {
 
 const NODE_W = 300;
 const NODE_H = 120;
+const MAX_PER_ROW = 4;
 
 /** Boxes-and-arrows diagram, laid out left-to-right by dependency depth. */
 export const FlowDiagram: React.FC<{v: FlowDiagramVisual}> = ({v}) => {
@@ -348,15 +349,29 @@ export const FlowDiagram: React.FC<{v: FlowDiagramVisual}> = ({v}) => {
     const byLayer: string[][] = Array.from({length: layers}, () => []);
     v.nodes.forEach((n) => byLayer[layer[n.id]].push(n.id));
     const top = v.title ? 300 : 200;
-    const bottom = 840;
+    const bottom = 770; // clear of the mascot (bottom-right) and captions
     const pos: Record<string, {x: number; y: number}> = {};
-    byLayer.forEach((ids, li) => {
-      const x = layers === 1 ? 960 : 120 + NODE_W / 2 + (li * (1680 - NODE_W)) / (layers - 1);
-      ids.forEach((id, k) => {
-        const y = ids.length === 1 ? (top + bottom) / 2 : top + NODE_H / 2 + (k * (bottom - top - NODE_H)) / (ids.length - 1);
-        pos[id] = {x, y};
+    const chain = byLayer.every((ids) => ids.length === 1);
+    if (chain && layers > MAX_PER_ROW) {
+      // A long linear chain wraps onto rows of at most MAX_PER_ROW, each read
+      // left to right, so boxes and edge labels keep room to breathe.
+      const rows = Math.ceil(layers / MAX_PER_ROW);
+      const perRow = Math.ceil(layers / rows);
+      const colX = (c: number) => 120 + NODE_W / 2 + (c * (1680 - NODE_W)) / (perRow - 1);
+      byLayer.forEach((ids, li) => {
+        const r = Math.floor(li / perRow);
+        const y = rows === 1 ? (top + bottom) / 2 : top + 40 + NODE_H / 2 + (r * (bottom - top - 80 - NODE_H)) / (rows - 1);
+        pos[ids[0]] = {x: colX(li % perRow), y};
       });
-    });
+    } else {
+      byLayer.forEach((ids, li) => {
+        const x = layers === 1 ? 960 : 120 + NODE_W / 2 + (li * (1680 - NODE_W)) / (layers - 1);
+        ids.forEach((id, k) => {
+          const y = ids.length === 1 ? (top + bottom) / 2 : top + NODE_H / 2 + (k * (bottom - top - NODE_H)) / (ids.length - 1);
+          pos[id] = {x, y};
+        });
+      });
+    }
     const order = [...v.nodes].sort((a, b) => layer[a.id] - layer[b.id]);
     return {pos, order};
   }, [v.nodes, v.edges, v.title]);
@@ -377,15 +392,18 @@ export const FlowDiagram: React.FC<{v: FlowDiagramVisual}> = ({v}) => {
           const a = layout.pos[e.from];
           const b = layout.pos[e.to];
           if (!a || !b) return null;
-          const forward = b.x > a.x + 1;
+          const forward = b.x > a.x + NODE_W / 2; // next column (any row): side to side
+          const down = !forward && b.y > a.y + NODE_H / 2;
           const x1 = forward ? a.x + NODE_W / 2 : a.x;
-          const y1 = forward ? a.y : a.y + NODE_H / 2;
+          const y1 = forward ? a.y : down ? a.y + NODE_H / 2 : a.y + NODE_H / 2;
           const x2 = forward ? b.x - NODE_W / 2 - 6 : b.x;
           const y2 = forward ? b.y : b.y - NODE_H / 2 - 6;
           const mx = (x1 + x2) / 2;
           const d = forward
             ? `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`
-            : `M${x1},${y1} C${x1 + 160},${(y1 + y2) / 2} ${x2 + 160},${(y1 + y2) / 2} ${x2},${y2}`;
+            : down
+              ? `M${x1},${y1} C${x1},${y1 + 140} ${x2},${y2 - 140} ${x2},${y2}`
+              : `M${x1},${y1} C${x1 + 160},${(y1 + y2) / 2} ${x2 + 160},${(y1 + y2) / 2} ${x2},${y2}`;
           const at = Math.max(revealOf[e.from] ?? 0, (revealOf[e.to] ?? 0) - 10);
           const p = ease(frame, at, 16);
           return (

@@ -1,0 +1,88 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Chapter 5 · Team Adoption",
+  "title": "Team Adoption in Two Minutes | Hitchhiker's Guide to AI-Native Engineering Tour",
+  "description": "Chapter five of the guide: how to go from one engineer using AI agents to a whole team doing it consistently. Standardize the harness instead of the tool, earn autonomy one rung at a time, and plan for code review becoming the bottleneck.",
+  "tags": ["AI-native engineering", "AI coding agents", "team adoption", "Claude Code", "code review", "AGENTS.md"],
+  "thumbnail": {"kicker": "Chapter 5", "headline": "Scaling Agents to a Team", "emoji": "👥"},
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Chapter five: Team Adoption. Going from one engineer with an agent to a whole team using them well. Spoiler: almost none of it is automatic.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Chapter 5",
+        "title": "Team Adoption",
+        "subtitle": "Less than vendors claim, more than skeptics fear"
+      }
+    },
+    {
+      "id": "harness-not-client",
+      "narration": "First: stop fighting about which AI tool. Your engineers will run several anyway, and a one-tool mandate gets [chuckles] quietly ignored. Standardize the harness underneath instead: shared, tool-agnostic files like AGENTS.md that every tool reads.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Chapter 5, Team Adoption",
+        "label": "Standardize the harness, not the client",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Mandate one AI tool for the whole team",
+        "after": "Let tools vary; share one tool-agnostic harness (AGENTS.md, commands, hooks) that every client reads"
+      }
+    },
+    {
+      "id": "verification-ramp",
+      "narration": "Second: autonomy is a ladder. Start with turn-by-turn review, then batches of actions, then whole tasks, then sampled review. Each rung is earned with evidence, not because a vendor said so. Fully autonomous merges? Only in opt-in, low-risk areas.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "The verification ramp",
+        "nodes": [
+          {"id": "turn", "label": "Turn-by-turn review", "icon": "🔍", "cue": "turn-by-turn"},
+          {"id": "batch", "label": "Action-batch review", "icon": "📦", "cue": "batches"},
+          {"id": "task", "label": "Task-level review", "icon": "✅", "cue": "whole tasks"},
+          {"id": "sampled", "label": "Sampled review", "icon": "🎲", "cue": "sampled"},
+          {"id": "auto", "label": "Autonomous (low-risk only)", "icon": "🤖", "cue": "autonomous"}
+        ],
+        "edges": [
+          {"from": "turn", "to": "batch", "label": "earned"},
+          {"from": "batch", "to": "task", "label": "earned"},
+          {"from": "task", "to": "sampled", "label": "earned"},
+          {"from": "sampled", "to": "auto", "label": "opt-in"}
+        ]
+      }
+    },
+    {
+      "id": "review-bottleneck",
+      "narration": "Third: code review becomes the bottleneck. Even the team that builds Claude Code says writing code rarely slows them down anymore.",
+      "visual": {
+        "type": "quote",
+        "text": "Writing code, writing tests, and refactoring rarely slows us down anymore. Verification, code review, and security took their place.",
+        "attribution": "Chapter 5, citing the Claude Code engineering team"
+      }
+    },
+    {
+      "id": "measure-window",
+      "narration": "And be patient when you measure. Behavior shifts after a rollout take four to six weeks to show up, so check at weeks four, eight and twelve. Not week two.",
+      "visual": {
+        "type": "big_number",
+        "value": 4,
+        "suffix": "+",
+        "label": "weeks before the real shift shows up",
+        "sublabel": "Evaluate at weeks 4, 8 and 12, not week 2"
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "On Monday: make sure your agent can run lint, typecheck and tests as documented commands. Move shared guidance into AGENTS.md. And pilot with your strongest reviewers, starting at rung one.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {"text": "Lint, typecheck and tests as documented commands", "icon": "🧪", "cue": "lint"},
+          {"text": "Move shared guidance into AGENTS.md", "icon": "📄", "cue": "AGENTS.md"},
+          {"text": "Pilot with your strongest reviewers, at rung one", "icon": "🪜", "cue": "reviewers"}
+        ]
+      }
+    }
+  ]
+}

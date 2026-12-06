@@ -52,7 +52,9 @@ const transitionFor = (i: number) => {
   return presentations[i % presentations.length];
 };
 
-export const episodeLabel = (episode: string, kind: 'weekly' | 'monthly'): string => {
+export const episodeLabel = (episode: string, kind: 'weekly' | 'monthly' | 'overview', label?: string): string => {
+  if (label) return label;
+  if (kind === 'overview') return 'The guide in ten minutes';
   if (kind === 'weekly') {
     const m = episode.match(/^(\d{4})-W(\d{2})$/);
     return m ? `Week ${Number(m[2])} · ${m[1]}` : episode;
@@ -65,7 +67,16 @@ export const episodeLabel = (episode: string, kind: 'weekly' | 'monthly'): strin
 
 export const Episode: React.FC<RenderProps> = ({storyboard, timings, music}) => {
   const {durationInFrames} = useVideoConfig();
-  const label = episodeLabel(storyboard.episode, storyboard.kind);
+  const label = episodeLabel(storyboard.episode, storyboard.kind, storyboard.label);
+  // Where each scene starts in the episode, for per-scene top-bar labels and
+  // the chapter tick marks on the progress bar.
+  const sections: {start: number; label: string}[] = [];
+  let at = 0;
+  storyboard.scenes.forEach((s, i) => {
+    const lbl = s.section ?? label;
+    if (!sections.length || sections[sections.length - 1].label !== lbl) sections.push({start: at, label: lbl});
+    at += sceneFrames(timings[i]) - TRANSITION_FRAMES;
+  });
   return (
     <AbsoluteFill>
       <Background />
@@ -111,7 +122,7 @@ export const Episode: React.FC<RenderProps> = ({storyboard, timings, music}) => 
           }}
         />
       ) : null}
-      <Chrome label={label} />
+      <Chrome sections={sections} />
     </AbsoluteFill>
   );
 };
