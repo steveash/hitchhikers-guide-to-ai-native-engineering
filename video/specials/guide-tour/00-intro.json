@@ -15,7 +15,7 @@
     {
       "id": "title",
       "narration": "This is the Hitchhiker's Guide to AI-Native Engineering: a living, opinionated handbook for building software with AI coding agents, rewritten every week as the field moves.",
-      "visual": {"type": "title_card", "kicker": "The Guide Tour", "title": "AI-Native Engineering", "subtitle": "A living handbook for building software with AI agents"}
+      "visual": {"type": "title_card", "logo": true, "kicker": "The Guide Tour", "title": "AI-Native Engineering", "subtitle": "A living handbook for building software with AI agents"}
     },
     {
       "id": "badges",

@@ -423,7 +423,7 @@ export const FlowDiagram: React.FC<{v: FlowDiagramVisual}> = ({v}) => {
                   x={mx}
                   y={(y1 + y2) / 2 - 16}
                   textAnchor="middle"
-                  fill={colors.yellow}
+                  fill={colors.orange}
                   fontSize={26}
                   fontFamily={fonts.body}
                   fontWeight={700}

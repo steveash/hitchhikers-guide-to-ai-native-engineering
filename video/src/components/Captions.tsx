@@ -64,7 +64,7 @@ export const Captions: React.FC = () => {
           const active = t >= w.start && t < w.end + 0.05;
           const spoken = t >= w.start;
           return (
-            <span key={i} style={{color: active ? colors.yellow : spoken ? colors.ink : colors.inkDim}}>
+            <span key={i} style={{color: active ? colors.orange : spoken ? colors.ink : colors.inkDim}}>
               {w.word}
               {i < line.length - 1 ? ' ' : ''}
             </span>

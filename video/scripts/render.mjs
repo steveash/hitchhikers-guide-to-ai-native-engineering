@@ -25,6 +25,9 @@ if (!fs.existsSync(props)) {
   process.exit(2);
 }
 
+// The logo lives once in the repo, for the README; the scenes load it from public/.
+fs.copyFileSync(path.join(videoDir, '..', 'docs', 'hitchhikers-guide-to-ai-native_small.png'), path.join(videoDir, 'public', 'logo.png'));
+
 const remotion = (...a) =>
   execFileSync(path.join(videoDir, 'node_modules', '.bin', 'remotion'), a, {cwd: videoDir, stdio: 'inherit'});
 const scale = args.scale ? [`--scale=${args.scale}`] : [];

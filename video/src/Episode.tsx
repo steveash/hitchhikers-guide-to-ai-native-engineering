@@ -78,7 +78,7 @@ export const Episode: React.FC<RenderProps> = ({storyboard, timings, music}) => 
     at += sceneFrames(timings[i]) - TRANSITION_FRAMES;
   });
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{fontSynthesis: 'none'}}>
       <Background />
       <TransitionSeries>
         {storyboard.scenes.map((scene, i) => {

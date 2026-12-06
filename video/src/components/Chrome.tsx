@@ -32,11 +32,11 @@ export const Chrome: React.FC<{sections: Section[]}> = ({sections}) => {
         }}
       >
         <span>
-          <span style={{color: colors.yellow}}>●</span> Hitchhiker&apos;s Guide to AI-Native Engineering
+          <span style={{color: colors.orange}}>●</span> Hitchhiker&apos;s Guide to AI-Native Engineering
         </span>
         <span>{current?.label ?? ''}</span>
       </div>
-      <div style={{position: 'absolute', top: 0, left: 0, height: 8, width: `${p * 100}%`, background: colors.yellow}} />
+      <div style={{position: 'absolute', top: 0, left: 0, height: 8, width: `${p * 100}%`, background: colors.orange}} />
       {sections.length > 1
         ? sections.slice(1).map((s, i) => (
             <div
