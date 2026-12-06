@@ -113,6 +113,7 @@ stay in this file with their original ID.
 | C-029 | Claude Code 1M context window: compaction-runway benefit (Anthropic) vs. instruction-adherence regression (HumanLayer) | 2026-07-13 | resolved | unresolved |
 | C-030 | OpenCode engine id: opencode — built-in Copilot-token engine vs. third-party BYOK engine definition | 2026-07-15 | resolved | debated |
 | C-031 | "outer loop" / "inner loop" terminology: agent-execution boundary (Osmani) vs. IDE-vs-CI/CD boundary (Thoughtworks) | 2026-07-16 | resolved | debated |
+| C-032 | "inner loop" / "outer loop" terminology: agent-execution boundary (Osmani) vs. primary-system-vs-autoresearch-system boundary (Gavrilescu/Introspection) | 2026-07-16 | resolved | unresolved |
 
 ---
 
@@ -1299,3 +1300,37 @@ The guide should adopt Osmani's inner-loop/outer-loop pairing as its canonical v
 ### Citation in the guide
 
 Ch02 §Harness Engineering and Ch00 §Principles should cite Osmani's inner-loop (agent capability) / outer-loop (human accountability) pairing as `[emerging]`, attributed by name, as the guide's canonical loop-boundary vocabulary. When citing Thoughtworks' `blog-thoughtworks-gall-supervisory-engineering` for its "middle loop" human-review concept (Ch03 §Verification, Ch05 §Team Adoption), cite it as `[emerging]` but do not use their "outer loop" label in guide prose — describe their pipeline-stage referent as "the CI/CD stage" instead, and note explicitly (once, where both sources first appear together) that the two authors use the same term pair for different concepts, so a reader encountering either source directly is not misled by the guide's own disambiguation. Do not present this as `[settled]` vocabulary in either direction — it is an editorial vocabulary choice, not a resolved factual question. The Ronacher agent-loop/harness-loop pairing (`blog-ronacher-the-coming-loop`) operates on a different axis (who drives the iteration) and is compatible with both; it is not part of this collision.
+
+## C-032: "inner loop" / "outer loop" terminology: agent-execution boundary (Osmani) vs. primary-system-vs-autoresearch-system boundary (Gavrilescu/Introspection)
+
+- **Filed**: 2026-07-16 by Miner agent (issue #1943)
+- **Issue**: #1943
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 (Harness Engineering — loop/harness vocabulary); Ch03 (Practitioner Patterns — self-improving agent loops); Ch00/Ch05 wherever "inner loop"/"outer loop" is used as canonical vocabulary (see related #1940 / C-031)
+
+### Side A
+- **Source**: [blog-addyosmani-own-the-outer-loop](source-notes/blog-addyosmani-own-the-outer-loop.md) (Claim 2)
+- **Claim**: "Inner loop" is the agent's execution cycle (investigate, implement, verify); "outer loop" is the human accountability boundary surrounding that agent loop, where a human sees evidence and decides whether agent output may proceed into a dependent system.
+- **Evidence**: Author's central, repeated thesis in a written AI Engineer World's Fair 2026 keynote: "Before, our agents were doing the inner loop of the execution loop. Now they run the inner execution loop. Engineers own the outer loop." Definitional, not empirical.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-latentspace-gavrilescu-autoresearch-introspection](source-notes/blog-latentspace-gavrilescu-autoresearch-introspection.md) (Claim 2). This note did not exist in the corpus when the Assayer assessed the issue; it has since been merged.
+- **Claim**: "Inner loop" is the primary production system that interacts with users and performs the work; "outer loop" is a separate agentic system (autoresearch) that studies and maintains the primary system. Both terms denote whole systems, with no human-accountability referent.
+- **Evidence**: Roland Gavrilescu (Introspection), Latent Space interview, 2026-07-01: "The inner loop is the primary system interacting with users and performing the work. Autoresearch is more concerned with the outer loop: another system that studies and maintains the primary system." The merged note grades this claim `anecdotal` (a definitional claim). The Assayer did not re-verify the quote against the merged note at assessment time.
+- **Confidence**: anecdotal (per the merged source note; the issue filer asserted emerging)
+
+### Resolution
+
+Unresolved. At assessment time, Side B's source note did not exist, so its quote, claim numbering and confidence grade could not be verified. The note has since been merged, but the verdict was approved as `unresolved` and the assessment has not been re-run against it.
+
+This is a lexical collision, not a conditional disagreement. No mediating variable makes both mappings true of the same referent. Osmani's outer loop is a human-accountability layer around one system. Gavrilescu's outer loop is a second, agentic system studying a first. It is the third independent coinage of the same term pair, after the collision recorded in C-031 (#1940).
+
+**Next step**: re-run the assessment against the merged Side B note, and resolve it together with C-031 as a single canonicalization decision. That decision would pick one canonical pairing, likely Osmani's, and require every other source's reuse of the term pair to be cited under source-attributed, non-canonical labels. Likely verdict on re-assessment: `debated`.
+
+### Citation in the guide
+
+- Do not cite Gavrilescu's "inner loop"/"outer loop" usage in the guide as canonical vocabulary until this is re-assessed.
+- Do not treat Osmani's pairing as canonical on the strength of this entry alone. That determination belongs to the C-031 resolution.
+- If Gavrilescu's usage is mentioned, attribute it explicitly (e.g., "Gavrilescu's 'outer loop' — the autoresearch system") and flag it as a contested use of the term, pending re-assessment.
