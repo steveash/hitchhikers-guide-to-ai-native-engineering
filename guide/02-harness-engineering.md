@@ -1798,6 +1798,14 @@ GPT-5.6 Sol, ARC-AGI-3               13.3%    38.3%    + retained reasoning, com
 GPT-6 Astra, ARC-AGI-3               62.7%    99.9%    same two mechanisms ($26K -> $19K)
 ```
 
+A paper titled "There Is No Neutral Harness" found that the harness can also
+reorder models: "swapping harnesses could move scores far more than swapping
+models, with model-pair rankings flipping across scaffolds; the proposed fix is
+a structured Harness Card disclosure standard"
+[source: blog-latentspace-ainews-jalapeno-hotchips, Claim 7] [emerging]. A
+leaderboard that does not name its harness therefore cannot tell you which model
+is better in yours. [editorial]
+
 **Our take** [editorial]: The two ARC-AGI-3 jumps share a cause: both turned on
 retained reasoning state and compaction. Composio compared three mature
 products that may all already carry such features, so a small success spread
@@ -1810,10 +1818,12 @@ success, dollars, and wall-clock. Before blaming the model for weak
 long-horizon results, check whether your harness retains reasoning state
 between requests and compacts long conversations. Before believing any
 harness-self-improvement number, ask whether the eval it improved on was the
-same signal it optimized against.
+same signal it optimized against. When you choose a model, compare candidates
+inside your own harness, not on a leaderboard run in someone else's.
 [source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claims 12, 13;
 blog-latentspace-mcateer-attention-interface, Claim 9;
-blog-simonwillison-gpt6-astra-launch, Claim 7] [emerging]
+blog-simonwillison-gpt6-astra-launch, Claim 7;
+blog-latentspace-ainews-jalapeno-hotchips, Claim 7] [emerging]
 
 ---
 
@@ -1985,6 +1995,7 @@ blog-fowler-edwards-alexander-accidental-blackboard (Claims 2, 3, 4, 9, 10),
 blog-humanlayer-show-me-skill (Claims 1, 2, 4, 5, 6, 8; Concrete Artifacts),
 blog-langchain-harness-memory (Claims 2, 3, 4),
 blog-latentspace-ainews-finance-vertical-aie-nyc (Claims 6, 12, 13),
+blog-latentspace-ainews-jalapeno-hotchips (Claim 7),
 blog-latentspace-mcateer-attention-interface (Claims 8, 9, 11),
 blog-simonwillison-blender-coding-agents-macos (Claims 7, 8, 9; Concrete Artifacts),
 blog-simonwillison-gpt6-astra-launch (Claim 7),

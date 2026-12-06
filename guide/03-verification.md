@@ -140,6 +140,13 @@ rules from incidental context -- it compresses everything equally.
 [source: failure-claudemd-ignored-compaction, Lesson 2;
 failure-hooks-enforcement-2k, Lesson 2] [emerging]
 
+Research has now measured the loss, and it compounds across compactions:
+"after five rounds of compaction, one setup preserved only 10% of safety rules,
+while type-aware retention policies preserved 2–4× more"
+[source: blog-latentspace-ainews-jalapeno-hotchips, Claim 10] [emerging]. A long
+session that compacts repeatedly can lose almost all of its rules unless you
+re-inject them. [editorial]
+
 SessionStart hooks are the architectural answer: they fire on startup,
 resume, clear, AND compact. Use them to re-inject critical rules as
 clean system-reminder messages that bypass the "may or may not be
@@ -685,6 +692,44 @@ step automatable instead of relying on human discipline.
 and keep server-side CI running in shadow until the escape rate — failures CI
 catches that the local loop missed — justifies trimming duplicated execution.
 [source: blog-fowler-fragments-2026-09-01, Claims 9, 10] [emerging]
+
+### Pattern: Plan CI capacity for agent volume, and select tests
+
+Two frontier labs independently report CI load growing by an order of
+magnitude or more in six months. [editorial] Anthropic: "the amount of tests across our codebase grew 10x and we
+added a nominal amount of engineers. This all led to a 25x increase in CI jobs
+over a six month period."
+[source: blog-anthropic-ci-test-impact-analysis-scaling, Claim 1] [anecdotal]
+OpenAI: "We're talking about roughly a 10x increase in load on some systems.
+At most companies, that kind of growth might happen over two or three years. At
+OpenAI, we see it in about six months."
+[source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 10] [emerging]
+Smaller PRs add to the load. "Claude prefers smaller, more granular PRs", which
+"translated into more CI jobs in a given day"
+[source: blog-anthropic-ci-test-impact-analysis-scaling, Claim 10] [anecdotal].
+
+Patching does not keep up with this growth. Anthropic's single-writer, in-memory
+test-selection service got three quick fixes, and each lasted less time than the
+one before:
+
+```
+Patch 1: doubled cores on the machine     -> ~70 days
+Patch 2: package-level sharding           -> 29 days
+Patch 3: daily restarts                   -> <1 day
+Redesign: stateless workers + DB journal  -> stable since cutover
+```
+[source: blog-anthropic-ci-test-impact-analysis-scaling, Claim 2; Concrete Artifacts] [settled]
+
+The service exists because agents need a curated gate more than humans do:
+"humans are great at determining which test failures don't apply to them while
+agents will require more context and direction. When they get a specific set of
+valid tests, they can self-verify and iterate more effectively."
+[source: blog-anthropic-ci-test-impact-analysis-scaling, Claim 9] [emerging]
+
+**Rule**: Size CI for the 25x figure: "assume your architecture will be at a
+25x load within two quarters." Keep state out of CI services from the start,
+and give agents a selected set of relevant tests rather than the whole suite.
+[source: blog-anthropic-ci-test-impact-analysis-scaling, Claims 9, 11] [emerging]
 
 ### The coverage gap
 
@@ -1390,6 +1435,7 @@ pricing-tier level.
 
 *Sources for this chapter:
 blog-addyosmani-code-agent-orchestra (Claims 5, 7, 11, 12; Linked Sources 1, 2, 3, 4, 5, 6),
+blog-anthropic-ci-test-impact-analysis-scaling (Claims 1, 2, 9, 10, 11; Concrete Artifacts),
 blog-anthropic-claudecode-quality-postmortem (Claims 7, 9, 10, 13),
 blog-anthropic-jetbrains-fable5-evaluation-deployment (Claims 1, 2, 3, 4),
 blog-anthropic-kepler-verifiable-ai-financial (Claims 3, 9),
@@ -1402,7 +1448,9 @@ blog-fowler-fragments-2026-09-01 (Claims 8, 9, 10, 11),
 blog-fowler-malykhin-archaeologist-copilot (Claims 3, 8),
 blog-google-anatomy-harness-engineering (Claims 3, 8, 10, 11, 12; Source Context; Concrete Artifacts),
 blog-jetbrains-caveman-token-savings-test (Claims 1, 2, 3, 6, 7),
+blog-latentspace-ainews-jalapeno-hotchips (Claim 10),
 blog-pragmaticengineer-orosz-code-review-approaches (Claims 4, 6, 7, 8, 9; Concrete Artifacts),
+blog-pragmaticengineer-orosz-openai-software-factory (Claim 10),
 blog-simonwillison-condense-json-1-1 (Claim 10; Concrete Artifacts),
 blog-simonwillison-gruhn-meat-proxy (Claims 2, 4, 5),
 blog-thebatch-gpt55-hallucination-kimi-k26 (Claim 3),

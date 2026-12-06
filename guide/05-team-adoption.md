@@ -239,6 +239,22 @@ Cite this as the empirical answer when an executive or vendor asks "when can
 we let agents commit?" The answer from the most aggressive practical adopter
 in our corpus is: "not yet, and we're being deliberate about why."
 
+**Counter-evidence: OpenAI auto-approves low-risk PRs.** By September 2026
+OpenAI lets parts of its codebase skip human acceptance, according to Orosz's
+on-site report: "Code changes are classified by risk. High-risk changes can be
+sent through stricter processes; for example, they might invoke more AI code
+reviews, or mandate that a human reviews it after the AI agents finish. Low-risk
+changes follow an easier path; areas of the codebase can opt in to an agent that
+will auto-approve low risk PRs, removing human acceptance as a bottleneck and
+improving velocity."
+[source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
+
+**Our take** [editorial]: The two adopters do not disagree on principle. OpenAI's
+autonomy covers only code areas that opt in, and only low-risk changes; high-risk
+changes get more review, not less. "Can agents merge?" is a per-area decision you
+make after classifying risk, not one org-wide switch. Ch03 §Tier human review by
+blast radius covers how to draw the line.
+
 ### Quality assurance is the major bottleneck
 
 The peer-reviewed evidence converges with the executive interview. Miller et
@@ -287,8 +303,12 @@ Rung 2: Action-batch review        (review 5-10 actions at a time)
 Rung 3: Task-level review          (review the diff at task completion)
 Rung 4: Multi-task review          (review groups of related task diffs)
 Rung 5: Sampled review             (review a fraction; trust the harness for the rest)
-Rung 6: Autonomous (theoretical)   (no human in the loop -- not yet observed in production)
+Rung 6: Autonomous                 (no human in the loop -- opt-in, low-risk areas only)
 ```
+
+Rung 6 is no longer theoretical, but only for scoped areas. OpenAI runs
+agent auto-approval in low-risk areas of its codebase that opt in.
+[source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
 
 Anthropic's data implies the median internal usage is somewhere between Rung 2
 and Rung 3. Shopify's no-autonomous-merge policy puts them at Rung 3 or 4 with
@@ -1744,6 +1764,7 @@ blog-cursor-coinbase-agent-first-adoption (Claims 3, 10),
 blog-cursor-nab-legacy-migration (Claims 6, 7),
 blog-faros-claude-code-roi (Claims 1-7),
 blog-pauldix-end-of-programming (Claims 1, 4, 10),
+blog-pragmaticengineer-orosz-openai-software-factory (Claim 12),
 blog-simonwillison-directly-responsible-individuals (Claims 1, 2, 4, 5),
 blog-thebatch-gpt55-hallucination-kimi-k26 (Claim 4),
 blog-thoughtworks-kamelman-sovereign-ai-dependency (Claims 1, 4),
@@ -1761,4 +1782,4 @@ practitioner-mikelane-pytest-test-categories,
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k*
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-06*
