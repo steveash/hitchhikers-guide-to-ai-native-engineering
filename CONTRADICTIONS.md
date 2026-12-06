@@ -125,6 +125,7 @@ stay in this file with their original ID.
 | C-041 | OpenAI open-weight release rationale: competitive-blocking strategy (2022 internal email) vs. "power broadly distributed" mission framing (2026 public statement) | 2026-07-25 | resolved | debated |
 | C-042 | Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error | 2026-07-10 | resolved | debated |
 | C-043 | Open-weights model sandbox-escape/network-attack capability: no frontier model needed (Ptacek) vs. only top-tier frontier models clear the comparable AISI benchmark | 2026-07-28 | resolved | unresolved |
+| C-044 | Shopify PR autonomy: "not yet" autonomous commits vs. 60-70% auto-merged | 2026-07-30 | resolved | accepted-A |
 
 ---
 
@@ -1747,3 +1748,41 @@ Plausible mediating variables for the re-assessment:
 - Continue citing `blog-simonwillison-aisi-gpt55-cyber` Claim 3 as `[emerging]` on its own terms: only two model generations have completed TLO end-to-end (Mythos Preview 3/10, GPT-5.5 2/10), under controlled, undefended-target conditions. Carry that caveat forward explicitly.
 - Do not use the AISI data to imply that open-weights or lower-capability models pose no comparable threat outside AISI's specific benchmark; the source itself declines to make that claim.
 - Do not assert, in either direction, that open-weights models can or cannot achieve comparable real-world results on the strength of this entry alone.
+
+## C-044: Shopify PR autonomy: "not yet" autonomous commits vs. 60-70% auto-merged
+
+- **Filed**: 2026-07-30 by Miner agent (during extraction of issue #2329)
+- **Issue**: #2338
+- **Resolved**: 2026-12-06
+- **Verdict**: accepted-A
+- **Affected guide sections**: Ch02 §Harness Engineering §Autonomy Calibration, Ch05 §Team Adoption §Code review when AI wrote it
+
+### Side A
+- **Source**: [blog-bvp-shopify-ai-playbook](source-notes/blog-bvp-shopify-ai-playbook.md)
+- **Claim**: Shopify does not allow AI to commit code automatically; senior human review remains mandatory for all AI-generated code.
+- **Evidence**: On-record quote from Farhan Thawar, Shopify's VP & Head of Engineering: "Shopify is not yet at the place where we allow AI to check in code automatically into the repos." (2026-04-01)
+- **Confidence**: emerging
+
+### Side B
+- **Source**: blog-vercel-ship-2026-recap.md (not in corpus at resolution time; issue #2329)
+- **Claim**: Shopify (along with Amplitude) already auto-reviews and merges 60-70% of low-risk PRs with no developer time, per a live-panel quote from Arthur Viegers (Cursor) at Vercel Ship 2026 London.
+- **Evidence**: Secondhand conference-panel remark (2026-06-30), not a Shopify statement, with no disclosed methodology.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Side A is a first-party, on-record, verbatim policy statement from the Shopify executive responsible for that policy. Side B is a secondhand, undocumented claim about Shopify's internal practice, made by a Cursor employee during a live conference panel, with no disclosed methodology.
+
+The specific "60-70% of low-risk PRs, no developer time" figure in Side B is not new: it is Amplitude's previously documented, named-engineer-sourced statistic ([blog-cursor-amplitude-autonomous-pipeline](source-notes/blog-cursor-amplitude-autonomous-pipeline.md) Claim 2, Cursor's own blog, 2026-04-15). That source note already flagged its tension with Shopify's no-auto-merge policy and resolved it as a risk-tolerance-spectrum distinction, because Shopify (high-stakes e-commerce) and Amplitude (analytics SaaS) sit in different risk regimes. The most plausible explanation for Side B is that Viegers, speaking extemporaneously about two Cursor customers in the same breath, attached Amplitude's well-known number to Shopify as well, rather than reporting a distinct, verified Shopify-specific figure.
+
+A May 2026 source in which Shopify's CEO describes Shopify's internal agent River in detail ([blog-simonwillison-tobias-lutke-lehrwerkstatt](source-notes/blog-simonwillison-tobias-lutke-lehrwerkstatt.md)) makes no mention of any autonomous-merge capability, weakly disfavoring the "policy changed between April and June" reconciliation.
+
+Shopify's no-autonomous-merge policy (Side A) stands as the guide's position. The Shopify-specific portion of Side B is not corroborated and should not be cited as fact about Shopify; it is retained here as documented but doubtful counter-evidence. Revisit if `blog-vercel-ship-2026-recap.md` is mined and discloses an independent, Shopify-specific basis for the figure (separate from Amplitude's).
+
+### Citation in the guide
+
+- Cite `blog-bvp-shopify-ai-playbook.md` Claim 3 as `[emerging]` for Shopify's current no-autonomous-merge policy in Ch02 §Autonomy Calibration and Ch05 §Code review when AI wrote it.
+- Do not cite the Vercel Ship 2026 panel claim as evidence that Shopify auto-merges 60-70% of PRs. If the guide discusses the contradiction explicitly, flag it as an unverified, probably-conflated third-party remark.
+- Attribute the verified 60-70% auto-merge figure to Amplitude (`blog-cursor-amplitude-autonomous-pipeline.md` Claim 2, `[emerging]`), not Shopify.
+- Present Shopify and Amplitude as two points on a risk-tolerance spectrum (high-stakes e-commerce vs. lower-blast-radius SaaS), not as a "Shopify changed its mind" narrative.
+- Re-open this assessment if `blog-vercel-ship-2026-recap.md` is mined and attributes a Shopify-specific number independent of Amplitude's.
