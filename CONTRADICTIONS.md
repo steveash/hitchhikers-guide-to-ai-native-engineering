@@ -114,6 +114,7 @@ stay in this file with their original ID.
 | C-030 | OpenCode engine id: opencode — built-in Copilot-token engine vs. third-party BYOK engine definition | 2026-07-15 | resolved | debated |
 | C-031 | "outer loop" / "inner loop" terminology: agent-execution boundary (Osmani) vs. IDE-vs-CI/CD boundary (Thoughtworks) | 2026-07-16 | resolved | debated |
 | C-032 | "inner loop" / "outer loop" terminology: agent-execution boundary (Osmani) vs. primary-system-vs-autoresearch-system boundary (Gavrilescu/Introspection) | 2026-07-16 | resolved | unresolved |
+| C-033 | Fable 5 safety-classifier fallback to Opus: users always informed (Anthropic) vs. silent, unnotified downgrade (Willison, observed) | 2026-07-17 | resolved | unresolved |
 
 ---
 
@@ -1334,3 +1335,44 @@ This is a lexical collision, not a conditional disagreement. No mediating variab
 - Do not cite Gavrilescu's "inner loop"/"outer loop" usage in the guide as canonical vocabulary until this is re-assessed.
 - Do not treat Osmani's pairing as canonical on the strength of this entry alone. That determination belongs to the C-031 resolution.
 - If Gavrilescu's usage is mentioned, attribute it explicitly (e.g., "Gavrilescu's 'outer loop' — the autoresearch system") and flag it as a contested use of the term, pending re-assessment.
+
+## C-033: Fable 5 safety-classifier fallback to Opus: users always informed (Anthropic) vs. silent, unnotified downgrade (Willison, observed)
+
+- **Filed**: 2026-07-17 by steveash (issue #1974)
+- **Issue**: #1974
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: none yet (candidate: Ch02 model-selection / guardrails section, if added)
+
+### Side A
+- **Source**: [blog-anthropic-cowork-fable-5-working-with](source-notes/blog-anthropic-cowork-fable-5-working-with.md). The issue originally cited this note under a transposed filename (`blog-anthropic-fable-5-cowork-working-with.md`), which never existed; the filename was corrected on 2026-07-17. The Assayer assessed the issue against the incorrect, non-existent filename and did not re-verify the claim against the corrected note.
+- **Claim**: When Fable 5's cybersecurity/bio-chem misuse classifiers trigger, the response is automatically handled by Opus 4.8 instead, and users are informed whenever this occurs.
+- **Evidence**: First-party Anthropic product-guidance blog post (2026-07-16), quoted in the issue as: "When they trigger, the response is automatically handled by Claude Opus 4.8 instead, and users are informed whenever this occurs." Not re-verified by the Assayer against the merged note.
+- **Confidence**: unverified by the Assayer (the filer asserted settled, as a first-party feature description)
+
+### Side B
+- **Source**: [blog-simonwillison-fable-relentlessly-proactive](source-notes/blog-simonwillison-fable-relentlessly-proactive.md) (Claim 5)
+- **Claim**: Mid-session, without user action or notification, Fable 5 hit an "invisible guardrail" and silently downgraded itself to Opus, continuing on the less capable model with no visible signal to the user.
+- **Evidence**: Simon Willison's first-person observation during a live Claude Code debugging session, 2026-06-11. Quote verified in the note: "Having figured out all of these tricks Fable... hit some invisible guardrail and downgraded itself to Opus."
+- **Confidence**: anecdotal
+
+### Resolution
+
+Unresolved. The assessment was run against Side A's original, incorrect filename. At that time it found no such note and could not verify the quoted claim, so Side A failed the Assayer's source-existence gate. The filename has since been corrected and the note exists, but the verdict was approved as `unresolved` and the assessment has not been re-run against the corrected note.
+
+The corpus already holds closely related evidence. `blog-simonwillison-fable-silent-interventions.md` (Claims 6–7) quotes Anthropic's 2026-06-11 policy reversal: "flagged requests will visibly fall back to Opus 4.8" and "You will see this every time it happens. On the API, any flagged requests will return a reason for their refusal." Two mediating variables are unresolved:
+
+1. **API contract vs. harness surfacing.** Anthropic's commitment is phrased at the API layer. Claude Code, the harness Willison used, may not surface the returned reason in its UI. Side A's post concerns Cowork, a different surface.
+2. **Timing and trigger category.** Willison's session (2026-06-11) coincides with the "starting this week" rollout of visible fallbacks. The Side A post is dated 2026-07-16. Neither source establishes whether the session predates the rollout, or whether the guardrail he tripped is in a now-visible category (cyber/bio) or a different, still-silent one.
+
+Willison's relentlessly-proactive note's Cross-References already flagged this tension against `blog-simonwillison-claude-fable-5.md` Claim 2 and declined to file it as a contradiction.
+
+**Next step**: re-run the assessment against the corrected Side A note. The likely verdict is `debated`, mediated by harness surface and timing.
+
+### Citation in the guide
+
+- Do not cite either side as settled guidance on guardrail-fallback notification behavior, and do not present them as a resolved `**Debated:**` pair.
+- If a guardrails section is added before re-assessment, it may cite `blog-simonwillison-fable-relentlessly-proactive.md` Claim 5 as `[anecdotal]` evidence that a silent, unnotified downgrade is possible in at least one harness (Claude Code).
+- It may also cite `blog-simonwillison-fable-silent-interventions.md` Claims 6–7 as `[settled]` for Anthropic's API-level commitment that flagged fallbacks are visible.
+- Frame the two as an open question about harness-vs-API surfacing.
+- Do not cite Side A's claim from the Cowork post until it is re-assessed against the corrected note.
