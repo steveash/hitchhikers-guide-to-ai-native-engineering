@@ -109,6 +109,7 @@ stay in this file with their original ID.
 | C-025 | Internal-codebase eval sourcing: structurally contamination-proof vs. accidentally contaminated via partner training | 2026-07-10 | resolved | debated |
 | C-026 | managed-settings.json schema shape: permissions nesting for disableBypassPermissionsMode and model | 2026-07-10 | resolved | unresolved |
 | C-027 | Bun Zig→Rust rewrite: test pass rate at merge — 99.8% vs. 100% | 2026-07-10 | resolved | unresolved |
+| C-028 | Future of AI-native engineering roles: convergence into generalists vs. specialization into sub-roles | 2026-07-11 | resolved | unresolved |
 
 ---
 
@@ -1155,3 +1156,42 @@ If Side B's quotes are accurate, they are materially stronger evidence than Side
 - Do not cite either the "99.8%" or the "100% / 0 skipped" figure as `[settled]` guide content until this is resolved.
 - Ch05 and Ch01 may continue to cite the Bun rewrite's qualitative outcome (about 750k lines of Rust, about 11 days, dynamic-workflows-orchestrated) from `blog-anthropic-dynamic-workflows-claude-code` Claim 6 at its existing `[emerging]` grade. They should drop or hedge the specific "99.8%" figure. For example: "test-suite fidelity at merge was reported in the high 90s to 100% depending on source; the exact figure is under review [source: blog-anthropic-dynamic-workflows-claude-code; contradiction pending, see CONTRADICTIONS.md]."
 - Do not cite the exact test-pass percentage from the Sumner / Pragmatic Engineer account until the Assayer has re-assessed with that source note reviewed.
+
+## C-028: Future of AI-native engineering roles: convergence into generalists vs. specialization into sub-roles
+
+- **Filed**: 2026-07-11 by Miner agent (during extraction of issue #1746)
+- **Issue**: #1764
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch01 (Daily Workflows), Ch05 (Team Adoption) — career-track / role-evolution guidance
+
+### Side A
+- **Source**: [blog-thebatch-fde-agents-aiact-issue355](source-notes/blog-thebatch-fde-agents-aiact-issue355.md)
+- **Claim**: The AI Engineer role will eventually specialize into sub-roles such as LLMOps Engineers, Evals Engineers, and AI Data Engineers, following the historical pattern of frontend/backend/mobile specialization.
+- **Evidence**: Andrew Ng's editorial prediction (The Batch, Issue 355, 2026-05-29), by analogy to software engineering's specialization history. No direct quote for this specific claim; recorded as a paraphrase in the source note.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-latentspace-meurer-agent-engineer-fde](source-notes/blog-latentspace-meurer-agent-engineer-fde.md) (Claims 7-8). This note did not exist in the corpus when the Assayer assessed the issue; it has since been merged.
+- **Claim**: Product engineering and forward-deployed engineering are converging — "at least among the best people in each role" — and generalists will become more valuable as code gets cheaper to produce, with engineering moving toward a more holistic role definition that absorbs what is currently split across FDE, go-to-market engineering, agent engineering, and AI engineering titles.
+- **Evidence**: Natalie Meurer (Head of Agent Engineering, Sierra), first-person practitioner interview, Latent Space, 2026-07-01. The Assayer did not re-verify the quotes against the merged note beyond confirming that Claims 7-8 exist.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Unresolved. The Assayer did not choose a winner. At assessment time, Side B's source note did not exist in the corpus (issue #1746 was still open and unmined), so the claim could not be verified against a primary extraction. The note has since been merged, but the verdict was approved as `unresolved` and the assessment has not been re-run against it.
+
+The evidentiary shape is two single-practitioner, anecdotal, forward-looking predictions about five weeks apart. Two mediating variables are worth checking in a re-assessment:
+
+1. **Elite-tier vs. broad-market scope.** Meurer's convergence claim is qualified with "at least among the best people in each role". Ng's specialization prediction carries no such qualifier. Convergence could hold at the top of the skill distribution while specialization dominates the broader market. `blog-pragmaticengineer-ai-hiring-market-2026` (Claim 9) documents a hot, distinctly labeled AI/ML/FDE hiring segment, which pulls toward Side A. It is not dispositive, because a hiring label is not Ng's specific sub-role prediction.
+2. **Vertical vs. horizontal axis.** Ng describes specialization within the AI Engineer job family. Meurer describes convergence across adjacent job families (FDE, product, agent, and AI engineering). Both could hold at once: outer role boundaries dissolve while practitioners within the broader role still specialize by function.
+
+`blog-thoughtworks-jamieson-flow-game` (Claim 3) and `blog-thebatch-ng-aiteam-structure` (Claims 6-7) independently support a generalist-leaning view at the 2-10 person team-composition level. That is a different claim from industry-wide role-title evolution.
+
+**Next step**: re-run the assessment now that the Side B note is merged. Check the quotes, the confidence grade, and the scope qualifier against the note. A `debated` verdict is plausible.
+
+### Citation in the guide
+
+- Do not cite either side's role-trajectory prediction (specialization per Ng Claim 5, or convergence per Meurer Claims 7-8) as guide content until this is re-assessed. If either must be mentioned, flag it as "contested, pending re-assessment."
+- `blog-thebatch-fde-agents-aiact-issue355` Claims 1-4 (FDE role definition, communication/business-skills differentiation, AI-Engineer-outnumbers-FDE prediction, vendor optionality) are unaffected and remain citable at `[anecdotal]`.
+- Ch01 §Daily Workflows and Ch05 §Team Adoption should not give career-track or hiring-structure advice from these predictions. They may cite the team-composition generalist findings (Ng aiteam-structure Claims 6-7; Thoughtworks Claim 3) within their own scope.
