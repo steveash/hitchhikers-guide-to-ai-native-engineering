@@ -129,6 +129,7 @@ stay in this file with their original ID.
 | C-045 | Loss of developer flow state under AI agent orchestration: unaddressed burnout cost vs. embraced role evolution | 2026-08-01 | resolved | debated |
 | C-046 | Enterprise semantic layer/ontology: build and maintain as core infrastructure vs. inherently illusory, replace with federated layered-context pull model | 2026-08-03 | resolved | debated |
 | C-047 | Chinese open-weight labs' capability gains: distillation as recurring structural advantage vs. marginal ~1-month speedup | 2026-08-06 | resolved | debated |
+| C-048 | Diagnosing coding-agent failures: harness/config first (HumanLayer) vs. a clean model-attributable regression (Yegge/Gas Town) | 2026-08-11 | resolved | unresolved |
 
 ---
 
@@ -1907,3 +1908,35 @@ Do not cite either side as `[settled]` for the magnitude of distillation's contr
 - Surface the "marginal-per-cycle vs. recurring-and-compounding" mediating frame rather than presenting the two figures as flatly opposed.
 - Do NOT present either magnitude as settled guidance.
 - Revisit this entry if a source with data on distillation's contribution, or one clarifying the ~1-month horizon, enters the corpus.
+
+## C-048: Diagnosing coding-agent failures: harness/config first (HumanLayer) vs. a clean model-attributable regression (Yegge/Gas Town)
+
+- **Filed**: 2026-08-11 by steveash
+- **Issue**: #2625
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch04 (Failure Modes / Model Selection); none yet cite either source directly
+
+### Side A
+- **Source**: [blog-humanlayer-skill-issue-harness-engineering](source-notes/blog-humanlayer-skill-issue-harness-engineering.md), Claim 1
+- **Claim**: A coding agent is "AI model(s) + harness," and most failures attributed to the model are actually harness/configuration problems. The diagnostic prior when an agent misbehaves should be to suspect your own harness/config, not the model's capability.
+- **Evidence**: Framing claim from a HumanLayer practitioner post, backed by a first-party list of observed failure modes over a year of production use.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-simonwillison-yegge-gastown-opus47](source-notes/blog-simonwillison-yegge-gastown-opus47.md), Claim 1 / Failure Report Detail
+- **Claim**: Steve Yegge's Gas Town orchestration toolkit worked reliably through Opus 4.6 and then "fell apart at the seams" when the model was upgraded to Opus 4.7, which introduced a "just two more things" tic that prevented convergence on finished work. The harness was not changed between the two periods; only the model version changed.
+- **Evidence**: First-person practitioner account (relayed via a Willison link-blog note): a before/after natural experiment across a single model-version boundary with the harness held constant. It does not describe what harness-level mitigations, if any, were tried first.
+- **Confidence**: anecdotal
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. At assessment time the cited Side B source note was not yet in the corpus (it was merged afterwards), so the assessment could not verify Side B's claim against any source text. Side A is verified and defensibly graded `emerging`.
+
+Both sides answer the same diagnostic question: when a previously-working coding-agent system starts failing, should you look first at your harness or at the model? They point to opposite first moves. Because the assessment never weighed the now-available Side B text, no verdict on the substance is recorded here. If Side B holds as described (harness held constant, only the model version changed, reliability tracked the change), it could sit alongside HumanLayer's prior as a co-equal hypothesis ("check whether the model version changed") rather than defeat it. Background plausibility comes from `blog-anthropic-opus47-best-practices` (Claims 5, 13, 14) and `blog-anthropic-claudecode-quality-postmortem` (Claims 11, 13), which document first-party-acknowledged Opus 4.6→4.7 behavior changes and an undetected regression. Neither describes a Gas-Town-style tic.
+
+What would change this: a fresh assessment of the entry against the merged Side B source note, plus any evidence on whether harness-level mitigations could have compensated for the tic.
+
+### Citation in the guide
+
+Do not present either side as having won. Side A (`blog-humanlayer-skill-issue-harness-engineering` Claim 1) may be cited at `[emerging]`, but not as uncontested. Ch04 should note that "check your harness first" does not mean "the model is never the cause", citing `blog-anthropic-opus47-best-practices` Claims 5/13/14 and `blog-anthropic-claudecode-quality-postmortem` Claims 11/13 as background for model-version regressions being a real category. Side B (`blog-simonwillison-yegge-gastown-opus47`) may be cited at `[anecdotal]` at most, as a single practitioner incident with harness mitigations undocumented. Do not assert a general "model-first" or "harness-first" diagnostic rule from this pair. Revisit once the contradiction is re-assessed against the Side B source note.
