@@ -126,6 +126,7 @@ stay in this file with their original ID.
 | C-042 | Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error | 2026-07-10 | resolved | debated |
 | C-043 | Open-weights model sandbox-escape/network-attack capability: no frontier model needed (Ptacek) vs. only top-tier frontier models clear the comparable AISI benchmark | 2026-07-28 | resolved | unresolved |
 | C-044 | Shopify PR autonomy: "not yet" autonomous commits vs. 60-70% auto-merged | 2026-07-30 | resolved | accepted-A |
+| C-045 | Loss of developer flow state under AI agent orchestration: unaddressed burnout cost vs. embraced role evolution | 2026-08-01 | resolved | debated |
 
 ---
 
@@ -1786,3 +1787,41 @@ Shopify's no-autonomous-merge policy (Side A) stands as the guide's position. Th
 - Attribute the verified 60-70% auto-merge figure to Amplitude (`blog-cursor-amplitude-autonomous-pipeline.md` Claim 2, `[emerging]`), not Shopify.
 - Present Shopify and Amplitude as two points on a risk-tolerance spectrum (high-stakes e-commerce vs. lower-blast-radius SaaS), not as a "Shopify changed its mind" narrative.
 - Re-open this assessment if `blog-vercel-ship-2026-recap.md` is mined and attributes a Shopify-specific number independent of Amplitude's.
+
+## C-045: Loss of developer flow state under AI agent orchestration: unaddressed burnout cost vs. embraced role evolution
+
+- **Filed**: 2026-08-01 by Miner agent (during extraction of issue #2385)
+- **Issue**: #2401
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch04/Ch05 (Team Dynamics, Career Redesign, Org Culture) — human-role-under-orchestration framing
+
+### Side A
+- **Source**: [blog-thoughtworks-mugrage-is-developer-experience-dead](source-notes/blog-thoughtworks-mugrage-is-developer-experience-dead.md), Claim 6
+- **Claim**: Agentic coding's transactional prompt/wait/inspect/correct cadence constantly interrupts flow state in a way synchronous coding did not — a distinct, unaddressed cognitive cost ("context-switching noise") contributing to developer burnout, alongside "verification fatigue" and "vibe coding hangover."
+- **Evidence**: Single-author Thoughtworks Insights essay (Ken Mugrage), no data, no named example — a descriptive observation.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: `blog-fowler-laycock-conductor-developer` (Rachel Laycock, Thoughtworks), Claims 2, 8, 9, 10. **Not linked: this source note is not in the corpus.** It was proposed in PR #2402, which was closed without merging, so no `source-notes/` file exists at resolution.
+- **Claim**: The best developers are no longer spending their day in solo flow — they orchestrate multiple AI agents instead, a shift likened to conducting an orchestra and requiring a learnable skill (energy management, borrowed from executive coaching) rather than a cost to be mitigated.
+- **Evidence**: Single-author "Rachel's Ramblings" reflective essay, first-person observation of developers she knows plus a parallel to her own transition into executive work. No data, no named developers. Quote: "The best developers I know aren't spending all day in flow anymore. They're orchestrating agents."
+- **Confidence**: anecdotal
+
+### Resolution
+
+Both sources are anecdotal, single-author, Thoughtworks-affiliated reflective pieces written about five weeks apart with no data, no named companies, and no study behind either claim — neither has an evidentiary edge over the other. Read closely, the two may describe the same underlying organizational gap from different angles rather than truly opposing claims: Laycock's own Claim 10 ("we haven't started redesigning the job" for developers, contrasted with decades of executive-coaching infrastructure) is a near-restatement of Mugrage's "unaddressed cost" framing — she just pairs the same diagnosis with an optimistic, explicitly-unvalidated prescription (transferring executive energy-management coaching to developers) rather than treating the current gap as acceptable. Neither source scopes its claim by team, seniority, or task type, so this is not a clean conditioning-variable split; it is closer to a difference in rhetorical emphasis (current pain vs. an achievable future) layered on top of a shared underlying observation.
+
+Cost-to-mitigate and skill-to-develop are not mutually exclusive, and picking a winner between two thin, same-firm, anecdotal opinion pieces would overstate what the corpus currently supports. The guide should present both framings side by side rather than asserting either as the dominant lens on developers losing solo flow state to agent orchestration.
+
+What would change this: a source with actual measurement (burnout/attrition data, or a controlled before/after DevEx-satisfaction comparison for orchestration-heavy workflows).
+
+Caveat: Side B's source note is absent from the corpus (PR #2402 closed unmerged). Side B's claims here are taken from the Assayer's assessment on issue #2401 and cannot currently be checked against a note in the repo. If the note is later merged, link it above and re-verify the quoted claims.
+
+### Citation in the guide
+
+- Cite `blog-thoughtworks-mugrage-is-developer-experience-dead` Claim 6 as `[anecdotal]` for the "context-switching noise" cost framing, alongside its sibling claims (verification fatigue, vibe-coding hangover).
+- Do not cite Side B in the guide until its source note exists in `source-notes/`. Once it does, cite Claims 2, 8, 9 and 10 as `[anecdotal]` for the role-evolution framing, caveated as borrowed from executive coaching and unvalidated for developers, in the same `**Debated:**` block as Side A.
+- Frame the two as complementary where the guide has room: both describe the displacement of solo flow by fragmented, decision-heavy orchestration work, and both agree organizations have not yet built support for it; they differ in whether the gap is a cost needing DevEx tooling or a skill needing coaching investment.
+- Do NOT cite either side as `[settled]` or as the guide's singular position on whether losing solo flow is net-positive or net-negative.
+- Revisit this entry if a source with actual measurement enters the corpus.
