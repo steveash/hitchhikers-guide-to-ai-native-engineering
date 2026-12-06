@@ -104,6 +104,7 @@ stay in this file with their original ID.
 | C-020 | CI/CD rigor under AI-generated code: rising verification investment (predicted) vs. falling human review (observed) | 2026-07-04 | resolved | unresolved |
 | C-021 | GitHub changelog "Retired" tag: retroactive-notice signal vs. uniform deprecation category | 2026-07-06 | resolved | accepted-B |
 | C-022 | Universal AI-for-everyone mission rhetoric vs. nationality-gated frontier AI access in practice | 2026-07-06 | resolved | unresolved |
+| C-023 | MCP for production/enterprise integration: recommended standard vs. anti-pattern | 2026-07-07 | resolved | debated |
 
 ---
 
@@ -975,3 +976,40 @@ Preliminary view, for whoever re-assesses: this looks less like a direct contrad
 - `blog-ronacher-ai-nationalism-americans-only` Claim 1 (the Anthropic export-control policy event) may be cited standalone at `[emerging]` as an access-resilience consideration for model selection (Ch02/Ch05). It does not depend on Side A.
 - Claim 2 (the discourse-wide generalization) may be cited only at `[anecdotal]`, attributed to Ronacher's own analysis, not as an established pattern.
 - Do not synthesize a "labs say X but do Y" contrast into the guide based on this entry. Flag for re-assessment against the committed Side A note.
+
+## C-023: MCP for production/enterprise integration: recommended standard vs. anti-pattern
+
+- **Filed**: 2026-07-07 by Miner agent (during extraction of issue #1612)
+- **Issue**: #1625
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (MCP integration architecture)
+
+### Side A
+- **Source**: [blog-anthropic-mcp-production-agents](source-notes/blog-anthropic-mcp-production-agents.md)
+- **Claim**: MCP is the recommended integration layer for production cloud agents; production servers should be built as remote (not local stdio) MCP servers with tools grouped around intent, providing standardized auth/discovery/semantics.
+- **Evidence**: First-party Anthropic guidance (claude.com/blog, April 22, 2026), citing MCP SDK download growth (100M → 300M/month in 2026) as an adoption signal, plus five stated MCP server design principles for production use.
+- **Confidence**: settled (as first-party statement of design intent; not independently benchmarked against alternatives)
+
+### Side B
+- **Source**: [blog-thoughtworks-nonnenmacher-mcp-acl](source-notes/blog-thoughtworks-nonnenmacher-mcp-acl.md)
+- **Claim**: Using MCP as a universal integration adapter is an anti-pattern in enterprise/production contexts. Wiring an agent directly to an off-the-shelf upstream MCP server makes the agent a DDD "conformist" to the upstream domain model, risking context bloat, silent breakage on upstream schema changes, and cross-system semantic confusion. Production systems should instead build domain-specific tools (an anti-corruption layer) in the agent's own vocabulary — reserving MCP for local/individual-developer use, or wrapping it behind a custom-built internal MCP server that itself functions as the ACL.
+- **Evidence**: Domain-Driven Design architectural argument (bounded context, conformist pattern, anti-corruption layer) applied to agent/MCP integration, published on Thoughtworks Insights (June 12, 2026), illustrated with a Jira MCP server example and a multi-system travel-booking "reservation" semantic-collision example. No comparative benchmark against MCP-only integration is provided.
+- **Confidence**: emerging (single-author architectural argument; underlying DDD theory is settled, its application to MCP is new and unmeasured)
+
+### Resolution
+
+Neither source provides comparative empirical evidence (agent output quality, reliability, or incident data) for MCP-direct integration vs. an anti-corruption-layer approach, so this cannot be resolved as a clean win for either side. Side A carries stronger provenance (first-party protocol documentation, verifiable ecosystem adoption metric) but an unaddressed vendor conflict of interest (the protocol's originator recommending its own adoption) and does not engage with the specific failure modes Side B raises — upstream schema drift silently breaking agent behavior, and cross-system vocabulary collisions when an agent consumes multiple MCP servers. Side A's own "group tools around intent" principle (Claim 6) targets a related but narrower symptom (per-server tool-count bloat), not these two risks. Side B has weaker provenance (single author, no disclosed production case study, no benchmark, unverified specific author credentials) but applies a decades-settled architectural framework (DDD bounded contexts / anti-corruption layer) coherently, and its own Claim 9 candidly narrows its practical disagreement with Side A: a custom-built, self-controlled MCP server can itself serve as the ACL.
+
+Two plausible mediating variables emerged on review but are inferred, not stated by either source, so they should be presented as hypotheses rather than a resolving condition: (1) who controls the MCP server's schema — Side A's design principles assume the reader builds/controls the server, which is structurally close to an ACL, while Side B's sharpest critique targets off-the-shelf third-party servers wired in without translation; (2) integration breadth — Side A's examples are single-service integrations, while Side B's clearest failure scenario (the "reservation" example) is a multi-system vocabulary collision that per-server "group around intent" design does not obviously solve. The corpus does not yet contain a source that directly tests either hypothesis.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering should present this as a `**Debated:**` block:
+- Cite `blog-anthropic-mcp-production-agents` Claims 4-5 as `[settled]` for the assertion that MCP is Anthropic's recommended production integration protocol, with the download-adoption figure as a popularity (not outcome-quality) signal. Note the vendor-conflict-of-interest caveat: the protocol's originator is recommending its own protocol.
+- Cite `blog-anthropic-mcp-production-agents` Claim 6 ("group tools around intent") as `[settled]` server-design guidance, but note it addresses tool-count bloat specifically, not schema-drift fragility or cross-system semantic collision.
+- Cite `blog-thoughtworks-nonnenmacher-mcp-acl` Claims 1, 3, 5, 7, 8 as `[emerging]` for the anti-corruption-layer critique and its two named risks (silent upstream schema drift; cross-system term collisions, e.g. "reservation" across flight/hotel/expense systems).
+- Cite `blog-thoughtworks-nonnenmacher-mcp-acl` Claim 9 as the practical reconciliation point: a self-built/controlled MCP server can function as an ACL, narrowing the disagreement primarily to *off-the-shelf, externally-controlled* MCP server integration.
+- Surface both candidate mediating variables (server ownership; single- vs. multi-system vocabulary overlap) explicitly as open questions, not settled conditioning rules — the corpus does not yet have evidence testing either.
+- Do NOT prescribe a blanket "always use MCP" or "never use raw MCP in production" rule.
+- The Side B source note (PR #1626) was not yet merged when this was assessed. Do not cite Side B until that note is on `main`; if its content changes materially in review, revisit this entry.
