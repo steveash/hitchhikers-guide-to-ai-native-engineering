@@ -128,6 +128,7 @@ stay in this file with their original ID.
 | C-044 | Shopify PR autonomy: "not yet" autonomous commits vs. 60-70% auto-merged | 2026-07-30 | resolved | accepted-A |
 | C-045 | Loss of developer flow state under AI agent orchestration: unaddressed burnout cost vs. embraced role evolution | 2026-08-01 | resolved | debated |
 | C-046 | Enterprise semantic layer/ontology: build and maintain as core infrastructure vs. inherently illusory, replace with federated layered-context pull model | 2026-08-03 | resolved | debated |
+| C-047 | Chinese open-weight labs' capability gains: distillation as recurring structural advantage vs. marginal ~1-month speedup | 2026-08-06 | resolved | debated |
 
 ---
 
@@ -1867,3 +1868,42 @@ Ch02 §Data & Infrastructure and Ch04 §Context Engineering should present this 
 - Anchor the presentation on the mediating variable: both sides converge on "don't build a monolithic, enterprise-wide graph"; they diverge on whether even a properly scoped semantic asset should be intentionally curated (agent-drafted + human-confirmed, versioned) or left un-curated and discovered dynamically via passive signal harvesting.
 - Do NOT present either mechanism as settled guidance for how to populate a scoped semantic layer.
 - Revisit this entry if a source with production outcomes or a head-to-head comparison enters the corpus.
+
+## C-047: Chinese open-weight labs' capability gains: distillation as recurring structural advantage vs. marginal ~1-month speedup
+
+- **Filed**: 2026-08-06 by Miner agent (during extraction of issue #2518)
+- **Issue**: #2536
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: none yet. Relevant to any future Ch01/Ch04 discussion of model selection or export-control policy that leans on "why are Chinese open-weight models catching up"
+
+### Side A
+- **Source**: [blog-simonwillison-afraid-of-chinese-models](source-notes/blog-simonwillison-afraid-of-chinese-models.md), Claim 10
+- **Claim**: Distillation gives Chinese labs a "recurring structural advantage" over Western open-weight makers. It "compresses the costly final gap between a strong base and a near-frontier system", because Chinese labs can freely use frontier US models as RL "teachers" while Western open-weight makers must comply with anti-distillation terms of service.
+- **Evidence**: Ben Thompson's Stratechery essay, quoting a named technical analysis (Meyer/Buhler) that explicitly says distillation "does not explain China's entire open-model lead" but is a material, recurring mechanism. The source note flags that neither source is independently verified.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-simonwillison-oxide-open-weight-revolution](source-notes/blog-simonwillison-oxide-open-weight-revolution.md), Claim 4 (https://simonwillison.net/2026/Jul/31/oxide-and-friends/)
+- **Claim**: Willison relays that "the CTO of a company that does lots of training stuff" thinks distillation "might speed you up by about a month, but it's not" the real explanation. The real driver is smart training methodology (large Firecracker microVM fleets running long-horizon RL over coding/tool-call tasks).
+- **Evidence**: Secondhand anecdote from an unnamed CTO, paraphrased by Willison (~28:25), with no data or benchmark. The "about a month" quote was re-verified verbatim against the transcript.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Both sources address "how much does distillation from Western frontier models explain Chinese open-weight labs' capability gains?" and land on different magnitudes, but the disagreement is narrower than the headline framing suggests. Side A's own cited source (Meyer/Buhler, via Thompson) explicitly disclaims that distillation explains China's "entire" open-model lead. It frames distillation as one recurring, compounding factor among several (compute, talent, pre-training, post-training method). Side B's unnamed-CTO claim does not deny that distillation happens. It argues the effect is small (~1 month) and that training methodology (long-horizon RL over coding/tool-call tasks on large microVM fleets) is the dominant driver.
+
+A plausible reconciling variable is time horizon. A modest, roughly month-scale speedup that recurs on every training cycle and compounds across model generations is consistent with both "marginal in any one instance" (Side B) and "a recurring structural advantage" (Side A). The two need not be opposing magnitude estimates once recurrence is made explicit. However, the source does not say whether the CTO's estimate refers to a single training run or a cumulative/generational gap. Willison relays the figure without qualifying the horizon, so this mediating variable cannot be settled from the corpus.
+
+There is also an evidentiary asymmetry. Side A is a published essay from a named analyst, though layered on unverified secondary commentary. Side B is a single unnamed, secondhand podcast anecdote, though its proposed mechanism (RL over long tool-call loops on microVM fleets) is corroborated by other claims in the same source note about Kimi K3's training approach. The corpus contains no benchmark, ablation, or reproduction that would let a resolver adjudicate the actual magnitude. Neither `accepted-A` nor `accepted-B` is warranted, and `unresolved` would withhold two defensible positions.
+
+What would change this: a source that names the CTO or provides data on distillation's contribution, or one that clarifies whether the ~1-month figure is per-run or cumulative.
+
+### Citation in the guide
+
+Do not cite either side as `[settled]` for the magnitude of distillation's contribution to Chinese open-weight labs' capability gains. If Ch01/Ch04 discusses model-selection or export-control policy in the context of "why are Chinese open-weight models catching up," present this as a `**Debated:**` block:
+- Cite `blog-simonwillison-afraid-of-chinese-models` Claim 10 as `[emerging]` for the claim that the anti-distillation ToS asymmetry gives Chinese labs a recurring, partial (not sole) structural advantage. Note explicitly that its own source disclaims it as the full explanation for China's lead.
+- Cite `blog-simonwillison-oxide-open-weight-revolution` Claim 4 as `[anecdotal]` at most, flagged as a single secondhand, unnamed-source claim.
+- Surface the "marginal-per-cycle vs. recurring-and-compounding" mediating frame rather than presenting the two figures as flatly opposed.
+- Do NOT present either magnitude as settled guidance.
+- Revisit this entry if a source with data on distillation's contribution, or one clarifying the ~1-month horizon, enters the corpus.
