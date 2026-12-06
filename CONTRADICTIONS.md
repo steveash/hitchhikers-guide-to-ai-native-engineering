@@ -100,6 +100,7 @@ stay in this file with their original ID.
 | C-016 | Gemini in Copilot CLI/agent surfaces: absent (May 20) vs. available (June 2) | 2026-06-03 | resolved | superseded |
 | C-017 | Primary gh-aw cost metric: ET (normalized, billing-independent) vs AIC (direct USD, billing-aligned) | 2026-06-08 | resolved | unresolved |
 | C-018 | Cross-vendor flagship pricing trend: labs raising prices (May 2026) vs. OpenAI GPT-5.6 holding flat/cutting (June 2026) | 2026-07-02 | resolved | debated |
+| C-019 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | unresolved |
 
 ---
 
@@ -822,3 +823,43 @@ What would change this verdict: if further generations from OpenAI, Anthropic, o
 - Cite `blog-simonwillison-gpt56-sol-launch` Claims 2 and 4 as `[settled]` for GPT-5.6 pricing (Sol flat at $5/$30, Luna undercutting GPT-5.4's prior cheap tier). Cite Claim 3 (Terra "matches" GPT-5.5 at half price) as `[emerging]` and flag it as OpenAI's own unverified marketing language.
 - State the conditioning point explicitly: "Flagship model pricing direction is not a stable industry-wide trend; it varies by vendor and by generation. As of mid-2026, the most recent flagship launches from Google, Anthropic, and OpenAI priced up versus their immediate predecessors, but OpenAI's very next release (GPT-5.6) held its flagship price flat and introduced a cheaper mid-tier claimed to match the prior flagship's performance. Budget planning should track each vendor's pricing trajectory independently rather than assuming a single cross-industry direction."
 - Do NOT cite either "prices keep rising" or "prices are now flattening/falling" as `[settled]`. Revisit if a subsequent generation from any of the three vendors provides another data point in either direction.
+
+## C-019: Copilot CLI auto routing: availability-only (April) vs. task-aware (July)
+
+- **Filed**: 2026-07-03 by filer (issue #1476)
+- **Issue**: #1476
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (CLI default model configuration), Ch04 §Model Selection and Cost Management
+
+### Side A
+- **Source**: [docs-github-copilot-cli-auto-model-selection](source-notes/docs-github-copilot-cli-auto-model-selection.md), Claim 2
+- **Claim**: Copilot CLI auto selects the most efficient model based on plan, applicable policies, and rate-limit pressure. Task type is not a routing input.
+- **Evidence**: Official GitHub changelog, 2026-04-17: "Auto will select the most efficient model based on your plan and policies." The source mentions no task type, complexity, or task dimensions.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [docs-github-copilot-cli-auto-model-selection-task-based-routing](source-notes/docs-github-copilot-cli-auto-model-selection-task-based-routing.md)
+- **Claim**: Copilot CLI auto now evaluates the task across several dimensions (reasoning, code generation complexity, bug diagnosis difficulty, tool orchestration needs), alongside availability and health signals, to select the model. Routing is task-aware.
+- **Evidence**: Official GitHub changelog, 2026-07-01, "Copilot CLI auto model selection routes based on task". It also claims token-efficiency gains with no quality regression, with no methodology or numbers given.
+- **Confidence**: settled
+
+### Resolution
+
+Unresolved. The Assayer's assessment was written on 2026-07-03, when the Side B source note did not exist because issue #1468 was still in the mining queue. The note now exists, but the assessment did not review it. The Assayer therefore did not render a final verdict.
+
+The two claims describe the same feature, Copilot CLI auto model selection, in two dated official changelogs. Time is the likely mediating variable. Side A was accurate as of 2026-04-17. Side B dates from 2026-07-01 and fits GitHub's surface-by-surface rollout of task-aware auto routing: VS Code (2026-05-20, issue #844), then Copilot Chat (2026-06-17, issue #1218), then CLI. The corpus treated the earlier two transitions as product evolution rather than factual contradiction. If a re-assessment confirms this, the expected verdict is `superseded`. Task-aware routing becomes the current CLI behavior, and Side A remains accurate as an April 2026 snapshot.
+
+Open points the corpus does not settle:
+- Whether task-awareness was added between April and July, or already existed and was undocumented in April. This would make `accepted-B` the better verdict.
+- How the routing algorithm weighs task dimensions against availability and health signals.
+- The "no quality regression" claim has no stated methodology.
+
+To resolve, re-run the Assayer assessment against the merged Side B note. If the note confirms the behavior change, resolve as `superseded`.
+
+### Citation in the guide
+
+- Do NOT cite either side as the settled current behavior until resolved. In particular, do not describe CLI auto as durably availability-only, and do not describe it as the sole task-aware surface.
+- Ch02 §Harness Engineering and Ch04 §Model Selection and Cost Management should present both data points. The April 2026 changelog describes CLI auto as plan/policy/availability-driven. The 2026-07-01 changelog describes it as task-aware. Flag it with: _[CLI auto routing may have changed from availability-only to task-aware on 2026-07-01; see contradiction #1476]_.
+- Side A may still be cited for the April 2026 behavior and the model pool it named. Side B may be cited for the existence of task-dimension routing on CLI, as a first-party claim.
+- Flag for re-assessment, as described in Resolution.
