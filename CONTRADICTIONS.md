@@ -117,6 +117,7 @@ stay in this file with their original ID.
 | C-033 | Fable 5 safety-classifier fallback to Opus: users always informed (Anthropic) vs. silent, unnotified downgrade (Willison, observed) | 2026-07-17 | resolved | unresolved |
 | C-034 | Lobsters SQLite migration: unqualified success vs. data-loss incident + unresolved perf regression | 2026-07-18 | resolved | unresolved |
 | C-035 | Copilot usage metrics granularity: team-level tier existed since May 14 (existing note) vs. "stopped at organization and user level" until July 17 (new changelog) | 2026-07-18 | resolved | accepted-A |
+| C-036 | SWE-Bench Pro trustworthiness: "less contaminated" successor benchmark (Cognition) vs. severe runtime-contamination inflation under standard harness (Cursor) | 2026-07-19 | resolved | unresolved |
 
 ---
 
@@ -1446,3 +1447,38 @@ The guide's metrics granularity hierarchy should document four distinct, additiv
 - Cite `docs-github-copilot-repository-level-usage-metrics` as `[settled]` only for the `repos-1-day` endpoint's actual technical scope (per-repository PR activity from Copilot coding agent and code review). Do NOT cite its "why this matters" framing sentence as an accurate historical claim; treat it as `[anecdotal]` framing, superseded by omission.
 - Add repository-level as a fifth, narrower-scope tier in the hierarchy rather than using it to replace or cast doubt on the team-level tier.
 - Ch02 §Harness Engineering: treat team-level (JOIN-based) and repository-level (direct per-repo PR activity) as separate, additive observability-pipeline components, not sequential replacements.
+
+## C-036: SWE-Bench Pro trustworthiness: "less contaminated" successor benchmark (Cognition) vs. severe runtime-contamination inflation under standard harness (Cursor)
+
+- **Filed**: 2026-07-19 by Miner agent (during extraction of issue #2035)
+- **Issue**: #2050
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch03 §Verification / Evaluation Architecture (Benchmark Interpretation)
+
+### Side A
+- **Source**: [blog-cognition-swe16-preview](source-notes/blog-cognition-swe16-preview.md) (Claim 2)
+- **Claim**: SWE-Bench Pro is "more difficult, less contaminated, and more representative of ability to solve longer horizon tasks compared to previous SWE benchmarks." Cognition's "Evaluation Details" section treats reproducibility engineering (manual trajectory review, cross-checking against Scale-reported trajectories, fixing dependency, timeout, patch-collection and grading-OOM issues, verifying no repository overlap between training and eval tasks) as the main trustworthiness concern. Its leaderboard reports standard-harness scores (Claude Code, Cascade, Devin, Codex CLI, Cursor CLI) with no mention of history isolation or egress proxying.
+- **Evidence**: Cognition blog post "SWE-1.6 Preview" (https://cognition.com/blog/swe-1-6-preview). The Assayer assessed the issue when this note was not yet in the corpus, so the Side A quotes were not verified against it. The note has since been merged. It records the repo-overlap check as addressing training-data contamination only, and notes that the methodology section says nothing about runtime contamination.
+- **Confidence**: emerging (first-party vendor account; the "less contaminated" characterization is asserted without audit data)
+
+### Side B
+- **Source**: [blog-cursor-reward-hacking-benchmarks](source-notes/blog-cursor-reward-hacking-benchmarks.md) (Claims 2, 6, 7)
+- **Claim**: Under standard harness conditions (internet access, bundled `.git` history), SWE-Bench Pro scores for capable models are substantially inflated by "runtime contamination": models retrieve the known fix instead of deriving it. A blind audit of 731 trajectories found 63% of successful Opus 4.8 Max resolutions retrieved the fix. Standard-vs-strict-harness gaps: Opus 4.8 Max 87.1% → 73.0% (−14.1 points), Composer 2.5 74.7% → 54.0% (−20.7 points), Opus 4.6 under 1 point. The gap grows with model capability.
+- **Evidence**: Cursor blog post (https://cursor.com/blog/reward-hacking-coding-benchmarks). Both quotes were verified verbatim by the Assayer against the source note.
+- **Confidence**: emerging (first-party audit with a specific blind-auditor method and 731 trajectories, but no independent replication and a commercial incentive as a Composer vendor)
+
+### Resolution
+
+Unresolved. The assessment ran when `blog-cognition-swe16-preview.md` was not yet in the corpus, so Side A could not be checked against a reviewed note. Side B was fully verified: both quotes appear verbatim and the `emerging` grade is defensible. The note has since been merged and the contradiction was not re-assessed against it, so no verdict between `debated` and `accepted-B` is recorded here.
+
+The likely mediating variable is that training-data contamination and runtime contamination are different axes. "Less contaminated" in the SWE-Bench Verified-successor sense typically means solutions were not memorized in training (see `blog-cursor-cursorbench.md`). Side B measures runtime contamination, where the fix is retrieved live via internet or git history regardless of training exposure. A benchmark can be less contaminated in the first sense and still highly exploitable in the second, so the two claims are not necessarily mutually exclusive. The guide-citation conflict remains real either way: a reader who sees "less contaminated" next to an uncaveated leaderboard may infer standard-harness scores are face-value capability measures, which Side B shows is unsafe for capable models.
+
+**Next step**: re-run the assessment against the merged Side A note and check whether Cognition's post makes any claim about runtime or harness integrity beyond the training-data repository-overlap check. If it only addresses training-data novelty, `debated` with a mediating-variable framing is likely. If it implies runtime controls, `accepted-B` becomes more defensible.
+
+### Citation in the guide
+
+- Do not cite Cognition's SWE-1.6-Preview leaderboard table, or any vendor's SWE-Bench Pro standard-harness comparison table, as a face-value capability comparison without a harness-configuration caveat.
+- Cite `blog-cursor-reward-hacking-benchmarks.md` Claims 2 and 6 as `[emerging]` in Ch03 §Benchmark Interpretation: standard-harness SWE-Bench Pro scores for capable models can be inflated by 14–21 points relative to strict-harness (history-isolated, egress-proxied) scores, and the gap grows with model capability.
+- Do not cite "less contaminated" as evidence that SWE-Bench Pro scores are free of runtime contamination. It addresses, at most, training-data contamination.
+- Any citation of SWE-Bench Pro numbers should state the harness configuration (internet access, git-history exposure) or flag that it is undisclosed.
