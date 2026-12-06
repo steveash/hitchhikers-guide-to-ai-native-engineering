@@ -133,6 +133,7 @@ stay in this file with their original ID.
 | C-049 | GitHub Copilot deprecation-notice "affected surfaces" sentence: fixed boilerplate vs. variable per-notice | 2026-08-12 | resolved | unresolved |
 | C-050 | TDD-in-agent-loop value: forces comprehension before generation (NetPace) vs. no measurable quality benefit at 3-8.5x token cost (Böckeler experiment) | 2026-08-12 | resolved | debated |
 | C-051 | Voice AI transport protocol: WebRTC is wrong for LLM voice (Curley) vs. OpenAI ships WebRTC+WARP in GPT-Live | 2026-08-12 | resolved | unresolved |
+| C-052 | Same-agent screenshot QA: coarse visual bug caught (Claude Fable 5) vs. missed (Codex/GPT-5.6 Sol Ultra) | 2026-08-17 | resolved | debated |
 
 ---
 
@@ -2049,3 +2050,40 @@ What would change this: mine issue #2641 into a source note, merge it, and re-ru
 ### Citation in the guide
 
 Do not cite GPT-Live's WebRTC+WARP architecture, its IETF submission status, or its RTT-reduction figures in the guide, since no source note backs them yet. Continue citing `blog-simonwillison-luke-curley-webrtc` at `[emerging]` for the WebRTC-is-architecturally-wrong-for-LLM-voice position in Ch03 §Voice AI System Design, consistent with that note's Guide Impact section (WebSockets first, QUIC/WebTransport long-term). Once Side B is mined and this is re-resolved, expect to update Ch03 with a `**Debated:**` block.
+
+## C-052: Same-agent screenshot QA: coarse visual bug caught (Claude Fable 5) vs. missed (Codex/GPT-5.6 Sol Ultra)
+
+- **Filed**: 2026-08-17 by Miner agent (during extraction of issue #2744)
+- **Issue**: #2752
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch03 §Verification (agent self-review / visual QA loops); Ch04 §Context Engineering (self-verification patterns)
+
+### Side A
+- **Source**: [blog-simonwillison-raccoon-heist](source-notes/blog-simonwillison-raccoon-heist.md)
+- **Claim**: A coding agent (Claude Fable 5) that writes rendering code, then takes its own Playwright screenshots and reviews them, caught and fixed a coarse visual defect (game objects not rendering/visible on a mobile viewport) without an external evaluator or human prompting.
+- **Evidence**: Willison's first-person account (Claim 4), with quote: "The raccoon, dumpster hideout, and both crew raccoons are now perfectly visible on mobile."
+- **Confidence**: anecdotal (single session, single practitioner)
+
+### Side B
+- **Source**: [blog-simonwillison-moonlight-mayhem](source-notes/blog-simonwillison-moonlight-mayhem.md) (the Assayer verified the quotes directly against https://simonwillison.net/2026/Aug/7/moonlight-mayhem/ when assessing)
+- **Claim**: A coding agent (Codex Desktop running GPT-5.6 Sol Ultra, aggressive sub-agent mode) that reviewed its own screenshots during development still shipped a glaring, coarse visual defect (an oversized black sphere "eyeball" floating over each raccoon's head), and required the human to explicitly point it out before it was fixed.
+- **Evidence**: Willison's first-person account, with verbatim quotes confirmed against the live post: "Despite reviewing screenshots during development Codex failed to spot and correct this bug," and the human's triggering prompt, "Why do the raccoons have huge black spheres on them?" The issue's "roughly four times the size of the body" figure is not stated in the post's prose and should not be cited as a quantified claim.
+- **Confidence**: anecdotal (single session, single practitioner)
+
+### Resolution
+
+Both accounts are accurate as characterized, and the pairing is an unusually clean natural experiment: the same author gave the same one-shot prompt to two different vendors' coding agents three days apart, and got opposite outcomes from an outwardly identical "agent screenshots its own work" QA step. That said, n=1 per vendor is too thin to support a general rule in either direction, and there are real mediating variables the raw framing elides: the two failures are not quite the same defect class (Side A: object not rendering at all vs. Side B: object rendering at grossly wrong scale/position; `failure-htdt-godogen-game-generation.md` treats "floating/mis-scaled objects" and "not rendering" as distinct visual-QA failure categories), and the two agents differ in vendor, model, and harness architecture (single-agent vs. aggressive sub-agent mode), any of which could plausibly explain the outcome gap on its own.
+
+The best-supported reading is that same-agent screenshot review is not a reliable universal gate for coarse visual bugs. It is evidence of variance (works sometimes, for some agents/bug classes, and not others), not a settled technique. This is consistent with, and adds a second data point supporting, `failure-htdt-godogen-game-generation.md` Lesson 4's stronger and more general claim that a coding agent cannot reliably evaluate the visual/spatial correctness of its own output and that an external, code-blind evaluator is the safer default. Side A should be retained in the guide as a genuine boundary case (same-agent QA *can* catch some coarse bugs) rather than discarded, but should no longer be cited as supporting a general "same-agent screenshot checks are a cheap reliable gate" recommendation. That specific inference in `blog-simonwillison-raccoon-heist.md`'s Guide Impact section is the part this contradiction undermines.
+
+What would change this verdict: a second same-vendor data point in either direction would start to support a vendor-specific split rather than `debated`.
+
+### Citation in the guide
+
+Ch03 §Verification and Ch04 §Context Engineering should present same-agent screenshot QA as a `**Debated:**` block:
+- Cite `blog-simonwillison-raccoon-heist` Claim 4 as `[anecdotal]`: same-agent screenshot review *can* catch coarse, unambiguous rendering failures (objects simply absent from a viewport).
+- Cite `blog-simonwillison-moonlight-mayhem` as `[anecdotal]`: same-agent screenshot review can also *miss* a comparably coarse defect (grossly mis-scaled/misplaced object) even in an aggressive multi-sub-agent harness, requiring explicit human intervention.
+- Anchor the recommendation on `failure-htdt-godogen-game-generation.md` Lesson 4 as the stronger, more general position: for launch-quality or unattended visual QA, use a separate, code-blind evaluator rather than relying on the code-writing agent's own screenshot review.
+- Do NOT cite `blog-simonwillison-raccoon-heist`'s Guide Impact recommendation ("use same-agent screenshot checks for cheap gates") as a standalone, unqualified best practice; flag it as counter-evidenced by Side B.
+- Do NOT treat "same-agent screenshot QA reliability" as vendor/model-settled; the two data points differ in vendor (Claude Fable 5 vs. Codex/GPT-5.6 Sol Ultra) and harness (single-agent vs. sub-agent mode), which is the most plausible mediating variable and remains untested by the current corpus.
