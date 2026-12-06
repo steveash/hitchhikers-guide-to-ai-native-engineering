@@ -95,6 +95,7 @@ stay in this file with their original ID.
 | C-011 | Security-by-default in agentic coding: proactive without prompting (Kartik) vs. requires explicit specification (Harmel-Law) | 2026-09-04 | resolved | debated |
 | C-012 | gh-aw strict mode: default vs. opt-in, and whether custom domains are allowed in strict mode | 2026-05-11 | resolved | unresolved |
 | C-013 | Inline sub-agent model default: inherits parent model vs. defaults to `small` alias | 2026-05-12 | resolved | unresolved |
+| C-014 | Compliance API conversation content: excluded (March 2026) vs. accessible to security partners (May 2026) | 2026-05-22 | resolved | superseded |
 
 ---
 
@@ -620,3 +621,43 @@ To resolve, re-run the Assayer assessment against the merged Side B note. Confir
 - Recommend that practitioners always set `model:` explicitly in inline sub-agent frontmatter. This is correct regardless of which default applies, and it avoids version-dependent behavior.
 - Keep the cost-optimization guidance from Side A (expensive parent model, cheaper sub-agent model via an explicit `model:` field).
 - Flag for re-assessment, as described in Resolution.
+
+## C-014: Compliance API conversation content: excluded (March 2026) vs. accessible to security partners (May 2026)
+
+- **Filed**: 2026-05-22 by steveash (issue #858)
+- **Issue**: #858
+- **Resolved**: 2026-12-06
+- **Verdict**: superseded
+- **Affected guide sections**: Ch04 §Enterprise deployment / governance (the "What the platform provides vs. what you must build" compliance architecture section)
+
+### Side A
+- **Source**: [blog-anthropic-compliance-api](source-notes/blog-anthropic-compliance-api.md), Claim 4
+- **Claim**: The Claude Platform Compliance API does not log inference activities. Actual model conversations and interactions are explicitly excluded.
+- **Evidence**: Direct first-party statement (March 30, 2026): "The API does not log inference activities, such as user interactions with the model or model activities."
+- **Confidence**: settled (explicit first-party exclusion statement)
+
+### Side B
+- **Source**: [blog-anthropic-compliance-api-security-partners](source-notes/blog-anthropic-compliance-api-security-partners.md), Claims 2 and 3
+- **Claim**: The Claude Compliance API provides conversation content from Claude Enterprise (chats, uploaded files, and projects) to 28 security and compliance integration partners for DLP and security policy enforcement. Activity events are available for both Claude Enterprise and Claude Platform.
+- **Evidence**: Direct first-party statement (May 21, 2026): "Conversation content from Claude Enterprise — including chats, uploaded files, and projects" is one of two data types accessible to security integration partners via the Claude Compliance API.
+- **Confidence**: settled (explicit first-party feature description)
+
+### Resolution
+
+Superseded, with a product-line qualification. Side A's "no inference logging" claim was accurate for the Claude Platform Compliance API as of March 2026. It is likely still accurate for Claude Platform, the developer-facing API, because the May 2026 post does not claim conversation content access for Claude Platform. The May 2026 announcement supersedes the claim as it applies to **Claude Enterprise**. Conversation content (chats, uploaded files, projects) is now accessible to 28 named security and compliance partners (Cloudflare, Microsoft Purview, Palo Alto Networks, Okta, Datadog, CrowdStrike, and others) via the Compliance API. That enables DLP/SIEM coverage without a custom pipeline.
+
+The original source note made an unqualified statement ("The API does not log inference activities") that did not distinguish Claude Platform from Claude Enterprise. The May 2026 post separates the two data types. Conversation content applies to Claude Enterprise only, and activity events apply to both products. The guide advice derived from the original note ("teams in regulated industries must supplement with their own conversation logging") is now incomplete for Claude Enterprise users. It remains valid for Claude Platform API builders.
+
+The mediating variable is product line, plus time (the capability announcement postdates the March post by about 7 weeks). The guide must bifurcate its compliance architecture advice. Claude Enterprise users can route conversation content to existing DLP/SIEM tools via Compliance API integrations. Claude Platform API builders still face the inference-logging gap and must implement application-layer conversation logging themselves. It is not established whether conversation content access was newly added between March and May or already existed for Enterprise but went undocumented. Either way the guide advice changes in the same way.
+
+What would change this verdict: Anthropic documentation showing that "conversation content" means metadata only, which would narrow the contradiction. Documentation showing the access always existed would make Side A's unqualified statement inaccurate from the start, which would shift the verdict toward `accepted-B`.
+
+### Citation in the guide
+
+- Ch04 §Enterprise deployment / governance: replace the unqualified Gap Matrix from `blog-anthropic-compliance-api` with a product-scoped version.
+  - Claude Enterprise: conversation content (chats, files, projects) IS accessible via Compliance API integration partners [settled, blog-anthropic-compliance-api-security-partners]. The "must build yourself" column applies only to Claude Platform.
+  - Claude Platform (API builders): the inference-logging gap persists, and application-layer conversation logging is still required [settled, blog-anthropic-compliance-api].
+- Add a sub-section on Compliance API integration partners (28 named partners as of May 2026), citing `blog-anthropic-compliance-api-security-partners` with `[settled]` confidence. State that conversation content access requires Claude Enterprise, not Claude Platform.
+- Keep the original note's advice on no-retroactive-logging and account-team-gated enablement. This contradiction does not affect those claims.
+- Treat `blog-anthropic-compliance-api` Claim 4 as partially superseded: accurate for Claude Platform, superseded for Claude Enterprise as of 2026-05-21.
+- Cite as: _[superseded for Claude Enterprise as of 2026-05-21; see C-014]_ in any guide section that references the original inference-logging gap claim.
