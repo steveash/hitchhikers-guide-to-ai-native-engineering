@@ -6,7 +6,7 @@ author: Anthropic (security team; Project Glasswing / Claude Mythos Preview)
 date_published: 2026-04-10
 date_extracted: 2026-04-20
 last_checked: 2026-04-20
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#243"
 ---
