@@ -107,6 +107,7 @@ stay in this file with their original ID.
 | C-023 | MCP for production/enterprise integration: recommended standard vs. anti-pattern | 2026-07-07 | resolved | debated |
 | C-024 | Orchestrator/subagent model tiering: cheap orchestrator + capable subagent vs. capable orchestrator + cheap subagent | 2026-07-07 | resolved | debated |
 | C-025 | Internal-codebase eval sourcing: structurally contamination-proof vs. accidentally contaminated via partner training | 2026-07-10 | resolved | debated |
+| C-026 | managed-settings.json schema shape: permissions nesting for disableBypassPermissionsMode and model | 2026-07-10 | resolved | unresolved |
 
 ---
 
@@ -1085,3 +1086,37 @@ The verdict is `debated`, not `accepted-A` (the Grok 4.5 case would make an unqu
 ### Citation in the guide
 
 Ch03 §Benchmark Selection should cite `blog-cursor-cursorbench.md` Claim 3 as `[emerging]` for the Cursor Blame technique, but narrow the framing to "internal-codebase sourcing defeats public-GitHub-scraping contamination" rather than an unqualified "contamination-proof." Add a `**Debated:**` / caveat block citing `blog-cursor-grok-4-5.md` as `[settled]` evidence that internal-codebase sourcing does not protect against contamination introduced via a training partnership between the eval designer and a model vendor. Recommend that any org adopting internal-codebase eval sourcing pair it with an explicit data-governance control: exclude eval-source repos from any data shared with, or accessible to, training partners. Do not cite "internal codebase = contamination-proof" as a settled, unconditional recommendation.
+
+## C-026: managed-settings.json schema shape: permissions nesting for disableBypassPermissionsMode and model
+
+- **Filed**: 2026-07-10 by steveash
+- **Issue**: #1737
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (Enterprise Configuration), Ch04/05 §Governance & Team Adoption (Enterprise Controls)
+
+### Side A
+- **Source**: [docs-github-copilot-enterprise-bypass-permissions](source-notes/docs-github-copilot-enterprise-bypass-permissions.md) + [docs-github-copilot-enterprise-auto-model-default](source-notes/docs-github-copilot-enterprise-auto-model-default.md)
+- **Claim**: `disableBypassPermissionsMode` is a flat top-level key in `managed-settings.json`, and `model` is nested inside the same `permissions` object as `disableBypassPermissionsMode`.
+- **Evidence**: Two GitHub changelogs (June 17 and July 1, 2026) plus one linked docs page, all extracted via AI-summarizing WebFetch rather than raw HTML. Both notes self-flag the schema-shape portions as unverified/illustrative.
+- **Confidence**: emerging (as self-graded by the July 1 note); the June 17 note's flat-key illustration is explicitly marked unverified rather than a confident claim.
+
+### Side B
+- **Source**: source-notes/docs-github-mdm-managed-copilot-settings.md — **did not exist in the corpus at assessment time** (issue #1720 unmined; no PR opened for it)
+- **Claim**: `model` is a top-level key, a sibling of `permissions`; `disableBypassPermissionsMode` is nested under `permissions` (`permissions.disableBypassPermissionsMode`).
+- **Evidence**: Per the contradiction issue's own text, three independently-fetched, raw-HTML/JSON-extracted official GitHub/VS Code sources. This evidence has not passed through Miner extraction or Assayer review as a corpus artifact, and could not be independently re-verified in the assessment.
+- **Confidence**: unverified (claimed `settled` in the issue text, but not corpus-reviewable)
+
+### Resolution
+
+Unresolved. Side B has no corresponding entry under `source-notes/`: issue #1720, its stated origin, had not been mined into a note. The Assayer's standard process (verify both claims against their source notes) could not be completed for Side B, so no verdict can be defensibly assigned, however strong the issue-body prose reads.
+
+On the reviewable evidence, Side A's schema-shape claims are weak. Both notes rely on AI-summarized WebFetch rather than raw HTML, one explicitly labels its JSON as "illustrative, not verified," and the two Side A notes disagree with each other about where `disableBypassPermissionsMode` lives. An eventual `accepted-B` outcome is plausible once Side B's note is merged and reviewed. It is also weakly supported by `strictKnownMarketplaces` appearing as a top-level key elsewhere in the corpus. That is a prediction, not a resolution.
+
+**Next step**: mine issue #1720 into `source-notes/docs-github-mdm-managed-copilot-settings.md`, have it pass normal Assayer review (spot-check the three quoted sources for the claimed raw-HTML/JSON schema), then re-trigger contradiction assessment on this issue.
+
+### Citation in the guide
+
+- Do not cite either schema shape (`disableBypassPermissionsMode` flat vs. nested; `model` nested vs. top-level) as settled in Ch02 or Ch04/05 until this is resolved.
+- Do not present a single canonical `managed-settings.json` example for the `disableBypassPermissionsMode`/`model` pair. If an example is needed, cite it as `[emerging]` from `docs-github-copilot-enterprise-auto-model-default` Claim 8 with an explicit inline caveat that the nesting is disputed and pending resolution (issue #1737), or omit a concrete schema example. A reader who copies an incorrect example will produce a file that silently fails to apply the intended control.
+- Re-visit this guidance once the Side B source note is merged and this contradiction is re-assessed.
