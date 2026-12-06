@@ -99,6 +99,9 @@ stay in this file with their original ID.
 | C-015 | Anthropic/Colossus compute scope: Colossus 1 only vs. both COLOSSUS and COLOSSUS II | 2026-05-30 | resolved | superseded |
 | C-016 | Gemini in Copilot CLI/agent surfaces: absent (May 20) vs. available (June 2) | 2026-06-03 | resolved | superseded |
 | C-017 | Primary gh-aw cost metric: ET (normalized, billing-independent) vs AIC (direct USD, billing-aligned) | 2026-06-08 | resolved | unresolved |
+| C-018 | Cross-vendor flagship pricing trend: labs raising prices (May 2026) vs. OpenAI GPT-5.6 holding flat/cutting (June 2026) | 2026-07-02 | resolved | debated |
+| C-019 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | unresolved |
+| C-020 | CI/CD rigor under AI-generated code: rising verification investment (predicted) vs. falling human review (observed) | 2026-07-04 | resolved | unresolved |
 
 ---
 
@@ -782,4 +785,125 @@ To resolve, re-run the Assayer assessment against the merged Side B note, and co
 - Ch02 §Cost Measurement, Ch04 §Multi-Agent Cost Attribution, and Ch05 §Cost Tracking should present both data points. The ET specification (April 2026) defines ET as billing-independent. The 2026-06-08 gh-aw announcement makes AIC the default spend metric and demotes ET to a legacy field. Flag it with: _[primary cost metric may have changed from ET to AIC on 2026-06-08; see contradiction #1118]_.
 - ET mechanics (the formula, token classes, multipliers) may still be cited from `docs-ghaw-effective-tokens-specification` for describing how ET is computed.
 - In Ch05 §Cost Tracking, flag the interplay between the ET-based 24-hour guardrails and AIC as an open question pending platform documentation.
+- Flag for re-assessment, as described in Resolution.
+
+## C-018: Cross-vendor flagship pricing trend: labs raising prices (May 2026) vs. OpenAI GPT-5.6 holding flat/cutting (June 2026)
+
+- **Filed**: 2026-07-02 by Miner agent (during extraction of issue #1427)
+- **Issue**: #1448
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch03 §Model Selection (Cost Economics / Market Dynamics)
+
+### Side A
+- **Source**: [blog-simonwillison-gemini35-flash-pricing](source-notes/blog-simonwillison-gemini35-flash-pricing.md), Claims 5-6
+- **Claim**: All three major AI labs raised prices on their newest flagship models: OpenAI's GPT-5.5 launched at 2x GPT-5.4, Anthropic's Opus 4.7 at ~1.46x Opus 4.6 (tokenizer-adjusted), and Google's Gemini 3.5 Flash at 3-6x its predecessors. Willison reads this as the labs "probing the price tolerance" of API customers.
+- **Evidence**: Simon Willison's cross-vendor pricing synthesis from published vendor pricing, May 19, 2026: "It feels like all three of the major AI labs are starting to probe the price tolerance of their API customers." The note grades the multipliers (Claim 5) as published pricing data and the "probing price tolerance" interpretation (Claim 6) as `anecdotal` editorial opinion.
+- **Confidence**: emerging (pricing figures are settled; the trend interpretation is Willison's own editorial synthesis, not documented coordination)
+
+### Side B
+- **Source**: [blog-simonwillison-gpt56-sol-launch](source-notes/blog-simonwillison-gpt56-sol-launch.md), Claims 1-3
+- **Claim**: OpenAI's next generation (GPT-5.6, announced June 26, 2026) did not continue the escalation: flagship Sol is priced identically to GPT-5.5 ($5/$30 per million tokens), and the new Terra tier is positioned as GPT-5.5-competitive performance at half the price ($2.50/$15).
+- **Evidence**: OpenAI's GPT-5.6 announcement as quoted by Simon Willison, June 26, 2026: "Terra has competitive performance to GPT-5.5 while being 2x cheaper and Luna brings strong capability at our lowest cost." The primary OpenAI page returned HTTP 403 during extraction, so verification rests on Willison's quotation.
+- **Confidence**: emerging (pricing figures are settled and published; Terra's performance parity is OpenAI's own unverified marketing language, not an independent benchmark)
+
+### Resolution
+
+This contradiction concerns an interpretive trend claim, not a factual dispute. All cited pricing figures (GPT-5.5 vs. 5.4, Opus 4.7 vs. 4.6, Gemini 3.5 Flash vs. predecessors, and GPT-5.6 Sol/Terra/Luna vs. GPT-5.5/5.4) are settled, published, and uncontested. The dispute is whether they support an ongoing cross-vendor "flagship prices keep rising" narrative (Side A) or whether OpenAI's next generation already broke that pattern (Side B).
+
+Side A's own source note hedges its Claim 6 framing as anecdotal editorial interpretation and recommends presenting the multipliers "as a data set rather than extrapolating a single industry rate." Side B's counter-evidence is real (Sol flat, Terra positioned as a half-price GPT-5.5 equivalent), but it is one vendor's single subsequent data point. Its core substantive claim, that Terra matches GPT-5.5 performance, is unverified OpenAI marketing language.
+
+Neither side has a decisive evidentiary advantage. Side B is more recent but narrower (one vendor vs. three) and less independently verified. Both the "trend" and "reversal" framings rest on thin data: a handful of vendor-generation transitions across six weeks. The guide should present flagship pricing direction as volatile and vendor/generation-specific, rather than asserting either a monotonic upward trend or a reversal.
+
+What would change this verdict: if further generations from OpenAI, Anthropic, or Google also broke the escalation pattern, that would favor Side B (the trend framing was wrong). If OpenAI's next generation after Sol resumed raising flagship prices, that would suggest Side B was a one-off dip and strengthen Side A. Revisit once additional generations of pricing data accumulate.
+
+### Citation in the guide
+
+- Ch03 §Model Selection, Market Dynamics: present this as a `**Debated:**` block.
+- Cite `blog-simonwillison-gemini35-flash-pricing` Claim 5 as `[emerging]` for the cross-vendor multipliers (GPT-5.5 2x, Opus 4.7 ~1.46x, Gemini 3.5 Flash 3-6x) as of May 2026. Cite Claim 6 separately as `[anecdotal]` for the "probing price tolerance" framing. Do not present it as a settled industry trend.
+- Cite `blog-simonwillison-gpt56-sol-launch` Claims 2 and 4 as `[settled]` for GPT-5.6 pricing (Sol flat at $5/$30, Luna undercutting GPT-5.4's prior cheap tier). Cite Claim 3 (Terra "matches" GPT-5.5 at half price) as `[emerging]` and flag it as OpenAI's own unverified marketing language.
+- State the conditioning point explicitly: "Flagship model pricing direction is not a stable industry-wide trend; it varies by vendor and by generation. As of mid-2026, the most recent flagship launches from Google, Anthropic, and OpenAI priced up versus their immediate predecessors, but OpenAI's very next release (GPT-5.6) held its flagship price flat and introduced a cheaper mid-tier claimed to match the prior flagship's performance. Budget planning should track each vendor's pricing trajectory independently rather than assuming a single cross-industry direction."
+- Do NOT cite either "prices keep rising" or "prices are now flattening/falling" as `[settled]`. Revisit if a subsequent generation from any of the three vendors provides another data point in either direction.
+
+## C-019: Copilot CLI auto routing: availability-only (April) vs. task-aware (July)
+
+- **Filed**: 2026-07-03 by filer (issue #1476)
+- **Issue**: #1476
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (CLI default model configuration), Ch04 §Model Selection and Cost Management
+
+### Side A
+- **Source**: [docs-github-copilot-cli-auto-model-selection](source-notes/docs-github-copilot-cli-auto-model-selection.md), Claim 2
+- **Claim**: Copilot CLI auto selects the most efficient model based on plan, applicable policies, and rate-limit pressure. Task type is not a routing input.
+- **Evidence**: Official GitHub changelog, 2026-04-17: "Auto will select the most efficient model based on your plan and policies." The source mentions no task type, complexity, or task dimensions.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [docs-github-copilot-cli-auto-model-selection-task-based-routing](source-notes/docs-github-copilot-cli-auto-model-selection-task-based-routing.md)
+- **Claim**: Copilot CLI auto now evaluates the task across several dimensions (reasoning, code generation complexity, bug diagnosis difficulty, tool orchestration needs), alongside availability and health signals, to select the model. Routing is task-aware.
+- **Evidence**: Official GitHub changelog, 2026-07-01, "Copilot CLI auto model selection routes based on task". It also claims token-efficiency gains with no quality regression, with no methodology or numbers given.
+- **Confidence**: settled
+
+### Resolution
+
+Unresolved. The Assayer's assessment was written on 2026-07-03, when the Side B source note did not exist because issue #1468 was still in the mining queue. The note now exists, but the assessment did not review it. The Assayer therefore did not render a final verdict.
+
+The two claims describe the same feature, Copilot CLI auto model selection, in two dated official changelogs. Time is the likely mediating variable. Side A was accurate as of 2026-04-17. Side B dates from 2026-07-01 and fits GitHub's surface-by-surface rollout of task-aware auto routing: VS Code (2026-05-20, issue #844), then Copilot Chat (2026-06-17, issue #1218), then CLI. The corpus treated the earlier two transitions as product evolution rather than factual contradiction. If a re-assessment confirms this, the expected verdict is `superseded`. Task-aware routing becomes the current CLI behavior, and Side A remains accurate as an April 2026 snapshot.
+
+Open points the corpus does not settle:
+- Whether task-awareness was added between April and July, or already existed and was undocumented in April. This would make `accepted-B` the better verdict.
+- How the routing algorithm weighs task dimensions against availability and health signals.
+- The "no quality regression" claim has no stated methodology.
+
+To resolve, re-run the Assayer assessment against the merged Side B note. If the note confirms the behavior change, resolve as `superseded`.
+
+### Citation in the guide
+
+- Do NOT cite either side as the settled current behavior until resolved. In particular, do not describe CLI auto as durably availability-only, and do not describe it as the sole task-aware surface.
+- Ch02 §Harness Engineering and Ch04 §Model Selection and Cost Management should present both data points. The April 2026 changelog describes CLI auto as plan/policy/availability-driven. The 2026-07-01 changelog describes it as task-aware. Flag it with: _[CLI auto routing may have changed from availability-only to task-aware on 2026-07-01; see contradiction #1476]_.
+- Side A may still be cited for the April 2026 behavior and the model pool it named. Side B may be cited for the existence of task-dimension routing on CLI, as a first-party claim.
+- Flag for re-assessment, as described in Resolution.
+
+## C-020: CI/CD rigor under AI-generated code: rising verification investment (predicted) vs. falling human review (observed)
+
+- **Filed**: 2026-07-04 by filer (issue #1510)
+- **Issue**: #1510
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering / Verification, Ch03 §Verification, Ch05 §Systems & Operations
+
+### Side A
+- **Source**: [blog-pragmaticengineer-erez-cicd](source-notes/blog-pragmaticengineer-erez-cicd.md), Claim 10
+- **Claim**: As AI agents write most code, CI/CD's central optimization target will shift from build/pipeline speed to reducing the risk of an agent-introduced bug reaching production, favoring more and slower tests rather than faster ones.
+- **Evidence**: Robert Erez (principal engineer, Octopus Deploy), on The Pragmatic Engineer podcast (published 2026-06-17): "...the new priority will be to reduce the risk of an AI agent shipping a bug to production, so it will make much more sense to run extra, more thorough tests – and also even slower ones." This is a forward-looking prediction. No team or data is cited as already operating this way.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-pragmaticengineer-orosz-slow-down-speed-up](source-notes/blog-pragmaticengineer-orosz-slow-down-speed-up.md), Claims 1 and 5-7
+- **Claim**: As AI agents write more code, the observed industry trend is toward less human review: larger pull requests, higher code volume, and a documented jump in changes accepted with no human review, correlated with the newest generation of agents.
+- **Evidence**: Gergely Orosz, "Slow down to speed up" (The Pragmatic Engineer, published 2026-06-23), citing Cursor data: "a big jump in changes being accepted without human review from around February this year, when Opus 4.7 and GPT 5.5 launched." He also cites Linear and Cursor data on PR volume and size, and the Meta/Instagram account-takeover outage as a consequence of AI-generated, AI-reviewed changes.
+- **Confidence**: emerging (vendor-sourced, self-reported data; the Meta organizational cause rests on unnamed sources)
+
+### Resolution
+
+Unresolved. The Assayer's assessment was written on 2026-07-04, when the Side B source note did not exist because issue #1493 was still unmined. The Assayer also had no web access to check the live article. It therefore could not verify Side B and did not render a final verdict. The note now exists, but the assessment did not review it.
+
+The filer's framing is plausible. Erez's claim is normative and predictive: what verification should do as agents write code. Orosz's claim is descriptive: what is happening now, in a transitional phase. This mirrors C-003 and C-006, where a mediating variable reconciled the two sides. If Side B verifies, the expected verdict is `debated`, with the Meta incident as evidence of the risk of not following Erez's prescription.
+
+The assessment also flagged a possible mismatch in the Meta incident. The corpus note `failure-meta-ai-instagram-account-takeover.md` covers a support-bot social-engineering exploit and says nothing about code review. The Side B note's Claim 1 appears to address this. It presents the organizational cause (AI-generated, AI-reviewed code, and a gutted security org) as new information about the same incident, not a conflation. This was not Assayer-reviewed.
+
+Open points:
+- Whether Side B's Cursor and Linear data and Meta claims hold up under Assayer review.
+- Whether the Meta organizational-cause claim, which rests on unnamed sources, is strong enough to cite.
+- Whether the "should-be vs. currently-is" framing holds, which would give `debated`.
+
+To resolve, re-run the Assayer assessment against the merged Side B note and the Meta note.
+
+### Citation in the guide
+
+- Do NOT cite Side B's Cursor/Linear "no human review" data or the Meta organizational-cause claim as settled until re-assessed.
+- Continue citing Erez's Claim 10 as `[emerging]`, framed as a prediction, not an observed trend. Do not present it as the current industry trend.
+- Ch03 §Verification and Ch05 §Systems & Operations should not assert either that verification rigor is rising or that human review is falling as settled. Flag it with: _[Predicted rise in verification rigor vs. reported fall in human review is unresolved; see contradiction #1510]_.
+- When citing `failure-meta-ai-instagram-account-takeover.md`, describe the support-bot mechanism only. Do not attribute code-review-governance claims to it.
 - Flag for re-assessment, as described in Resolution.

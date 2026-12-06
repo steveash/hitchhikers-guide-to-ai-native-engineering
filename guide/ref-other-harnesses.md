@@ -60,7 +60,7 @@ harness:
 | Opus 4.5 | 68% |
 | Opus 4.6 | 84% |
 
-[source: blog-anthropic-harnessing-claude-intelligence, Claim 7] [settled]
+[source: blog-anthropic-harnessing-claude-intelligence, Claim 7] [emerging]
 
 Sonnet 4.5 cannot use more compaction budget — throwing more tokens at
 the summarizer does nothing. Opus 4.6 nearly doubles the score on the same
@@ -71,7 +71,7 @@ model, the binding constraint is the model, not the harness.
 uses for compaction. If it is a smaller model and you need high
 post-compaction accuracy, upgrade the model before attributing the
 degradation to a fundamental limitation.
-[source: blog-anthropic-harnessing-claude-intelligence, Claim 7] [settled]
+[source: blog-anthropic-harnessing-claude-intelligence, Claim 7] [emerging]
 
 ### Gemini CLI: tail preservation + self-critique
 

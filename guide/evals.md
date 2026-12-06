@@ -335,7 +335,7 @@ each failure to one of three root causes — and the fix differs by axis.
 > "When something underperforms, you can trace it back to a specific prompt,
 > a context issue, or a retrieval gap rather than staring at an aggregate
 > score wondering what went wrong." — Matthew Mazzanti, Carta Healthcare
-> [source: blog-anthropic-carta-healthcare-context-engineering, Claim 5] [emerging]
+> [source: blog-anthropic-carta-healthcare-context-engineering, Claim 5] [stale]
 
 ```
 Three-axis evaluation attribution
@@ -352,7 +352,7 @@ component that broke.
 **Rule**: Build evaluation that attributes each failure to one of prompt,
 context, or retrieval before iterating. Skip this and you will spend more
 time debugging than building.
-[source: blog-anthropic-carta-healthcare-context-engineering, Claims 5, 6] [emerging]
+[source: blog-anthropic-carta-healthcare-context-engineering, Claims 5, 6] [stale]
 
 ---
 

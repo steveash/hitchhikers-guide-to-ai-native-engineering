@@ -9,7 +9,7 @@ Content metrics for the living guide, plus pipeline health (see
 | Chapter | Sources / cap | Ledger reviews pending | Oldest source | Stale % | Lines (Δ7d) |
 |---|---|---|---|---|---|
 | `guide/principles.md` | 11/40 | — | 2025-12-02 (`research-anthropic-ai-transforming-work`) | 88% | 346 (n/a) |
-| `guide/harness.md` | 23/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 85% | 1366 (n/a) |
+| `guide/harness.md` | 24/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 81% | 1438 (n/a) |
 | `guide/context.md` | 18/40 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 94% | 1301 (n/a) |
 | `guide/guardrails.md` | 18/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 94% | 709 (n/a) |
 | `guide/interactive-sessions.md` | 6/40 | — | 2026-03-26 (`blog-addyosmani-code-agent-orchestra`) | 100% | 283 (n/a) |
@@ -18,7 +18,7 @@ Content metrics for the living guide, plus pipeline health (see
 | `guide/software-factories.md` | 0/40 | — | — | 0% | 32 (n/a) |
 | `guide/verification.md` | 34/40 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 87% | 1177 (n/a) |
 | `guide/evals.md` | 10/40 | — | 2026-04-08 (`blog-anthropic-carta-healthcare-context-engineering`) | 60% | 371 (n/a) |
-| `guide/security.md` | 14/40 | — | 2026-03-16 (`blog-cursor-security-agents`) | 92% | 487 (n/a) |
+| `guide/security.md` | 15/40 | — | 2026-03-16 (`blog-cursor-security-agents`) | 86% | 517 (n/a) |
 | `guide/economics.md` | 17/40 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 88% | 562 (n/a) |
 | `guide/teams.md` | 21/40 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 95% | 1199 (n/a) |
 | `guide/ref-claude-code.md` | 5/40 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 100% | 128 (n/a) |
@@ -55,7 +55,7 @@ Workflow and queue status, regenerated with the table above.
 | Last guide content change | 2026-12-06 (0d ago) |
 | Last release | guide-2026-10-11 · 2026-10-11 (56d ago) |
 | Smith backlog (source notes not yet synthesized) | 464 (baseline 2026-09-19 (78d ago); 25 per run) |
-| Open PRs (Smith in flight / needs-human / total) | 0 / 0 / 2 |
+| Open PRs (Smith in flight / needs-human / total) | 0 / 0 / 3 |
 | Smith PRs abandoned after a retry | 0 |
 | Ledger decisions awaiting Gardener review | 0 |
 
@@ -69,19 +69,19 @@ Workflow and queue status, regenerated with the table above.
 | Smith synthesis | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
 | Assayer (PR gate) | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
 | Contradiction Resolver | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
-| Weekly Gardener | success · 2026-12-05 (1d ago) | 2026-12-05 (1d ago) | 0 |
+| Weekly Gardener | success · 2026-12-06 (0d ago) | 2026-12-06 (0d ago) | 0 |
 | Herald weekly changelog | success · 2026-11-29 (7d ago) | 2026-11-29 (7d ago) | 0 |
 | Quartermaster (backlog) | success · 2026-12-05 (1d ago) | 2026-12-05 (1d ago) | 0 |
 
 ### Issue queues
 
-Open issues: **93**
+Open issues: **91**
 
 | Queue | Open | Oldest |
 |---|---|---|
 | Intake: awaiting pre-screen | 0 | — |
 | Intake: passed pre-screen, awaiting triage | 0 | — |
-| Intake: queued for mining | 3 | 2026-09-13 (84d ago) |
+| Intake: queued for mining | 1 | 2026-12-06 (0d ago) |
 | Intake: stuck (sweep gave up) | 0 | — |
 | Contradiction: awaiting assessment | 0 | — |
 | Contradiction: awaiting approval | 3 | 2026-07-12 (147d ago) |

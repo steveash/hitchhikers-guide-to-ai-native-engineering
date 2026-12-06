@@ -171,7 +171,7 @@ more cross-agent dependencies, the topology choice itself starts to matter.
 Anthropic's Claude team published a five-pattern taxonomy that names the
 trade-offs explicitly — including the failure mode that justifies evolving from
 one pattern to the next.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 1] [settled]
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 1] [emerging]
 
 ### The five patterns and their failure modes
 
@@ -218,13 +218,13 @@ Concrete Artifacts] [settled]
 Anthropic's explicit recommendation: "For most use cases, we recommend
 starting with orchestrator-subagent. It handles the widest range of problems
 with the least coordination overhead."
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 7] [settled]
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 7] [emerging]
 
 The other four patterns are evolution paths, not parallel design choices. Each
 adds coordination complexity to fix a specific failure mode of the simpler
 pattern. The team frames the meta-principle as: "Start with the simplest
 pattern that could work, watching where it struggles, and evolving from there."
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 12] [settled]
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 12] [emerging]
 
 The pairwise evolution criteria from the post:
 
@@ -247,12 +247,12 @@ Message Bus → Shared State
   Test:    Discrete pipeline stages, or a shared knowledge base?
 ```
 
-[source: blog-anthropic-multi-agent-coordination-patterns, Concrete Artifacts] [settled]
+[source: blog-anthropic-multi-agent-coordination-patterns, Concrete Artifacts] [emerging]
 
 **Rule**: Pick the simplest topology in the taxonomy and document the
 specific failure mode you would need to observe to justify the next one. Do
 not pre-build for failure modes you have not seen.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 12] [settled]
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 12] [emerging]
 
 **Debated: orchestrator-subagent as the default**
 
@@ -281,7 +281,7 @@ generator-verifier split is the structural answer to "who catches the bugs?"
 The post warns explicitly that the verifier is "only as good as its criteria,"
 and that vague criteria produce a verifier that rationalizes acceptance rather
 than catching defects.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 2] [settled]
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 2] [emerging]
 
 This is the same failure mode the long-running harness post named "Claude is
 a poor QA agent out of the box" and the source-leaked coordinator prompt
@@ -293,7 +293,7 @@ the criteria explicit and behavioral *before* generation starts.
 acceptance criteria as an enumerable, checkable list before the generator
 runs. If the verifier prompt contains the word "good" without a definition,
 the early-victory failure mode is loaded and pointed at production.
-[source: blog-anthropic-multi-agent-coordination-patterns, Claim 2] [settled]
+[source: blog-anthropic-multi-agent-coordination-patterns, Claim 2] [emerging]
 
 ### Decompose by context, not by work type
 
@@ -301,7 +301,7 @@ The post's design principle for splitting work across agents:
 
 > "Divide work by what context each agent needs rather than by what type of
 > work it does."
-> [source: blog-anthropic-multi-agent-coordination-patterns, Claim 13] [settled]
+> [source: blog-anthropic-multi-agent-coordination-patterns, Claim 13] [emerging]
 
 The common decomposition ("agent A handles frontend, agent B handles backend")
 is work-type decomposition. If frontend and backend agents need overlapping

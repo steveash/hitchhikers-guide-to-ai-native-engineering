@@ -381,6 +381,45 @@ Always run `nx affected:test` before commits, not `npm test`.
 Three lines instead of six. Every surviving line carries information
 the agent cannot discover on its own.
 
+### Most real context files fail the filter test
+
+A June 2026 study of 100 popular open-source repositories with AGENTS.md or
+CLAUDE.md files (dos Santos et al., arXiv:2606.15828) found lint leakage in
+62% of files, context bloat in 42%, and skill leakage in 35%
+[source: blog-addyosmani-audit-agent-files, Claim 2] [emerging]. A second
+study points the same way on prose: summaries of code "answered 4 of 45
+behavioral questions about code while the source itself answered 27 of 45"
+(Sam-Bodden, arXiv:2607.09691)
+[source: blog-addyosmani-audit-agent-files, Claim 8] [emerging].
+
+**Debated: does a good developer-written file improve correctness?**
+
+Gloaguen et al. measured a ~4% success gain from developer-written files on
+AGENTbench [source: paper-gloaguen-agentsmd-effectiveness, Claims 1-2] [stale].
+A later two-agent ablation (Khatri, arXiv:2607.27250, Claude Code and Codex)
+found no measurable correctness effect: "Across 288 runs on 17 real tasks, they
+didn't make a clear difference to correctness." The files changed *how* the
+agent worked instead: "In one repository, the guide warned that the full test
+suite was very slow. Claude responded by running more targeted tests and wasting
+less time."
+[source: blog-addyosmani-audit-agent-files, Claim 6] [emerging]
+The two studies vary different things (how the file was generated vs. which
+context strategy was used) on different task sets, and both find
+auto-generated content is the worst case
+[source: blog-addyosmani-audit-agent-files, Claim 6] [emerging].
+
+**Our take** [editorial]: Write the file for workflow efficiency and
+guardrails, not to raise task success. Osmani's scoping line: "A context file
+can tell an agent about expensive commands, generated files, architectural
+boundaries, or project-specific safety rules. It can't necessarily teach the
+agent how to make a subtle design decision"
+[source: blog-addyosmani-audit-agent-files, Claim 7] [emerging].
+
+**Rule**: Limit CLAUDE.md/AGENTS.md to operational facts the code does not
+encode (slow commands, generated paths, boundaries, safety rules). Point the
+agent at the real source file instead of a prose summary of it.
+[source: blog-addyosmani-audit-agent-files, Claims 7, 8] [emerging]
+
 ---
 
 ## Repetition for Context Resilience
@@ -678,7 +717,7 @@ quick fire-and-forget operations and as guided workflows.
 The Claude Code team frames their internal tool-design heuristic as "see
 like an agent": shape commands and tools to the model's actual cognitive
 patterns, not to human intuitions about what a tool should look like.
-[source: blog-anthropic-seeing-like-an-agent, Claim 12] [settled]
+[source: blog-anthropic-seeing-like-an-agent, Claim 12] [emerging]
 
 The mechanism matters for slash-command authors: agents perceive commands
 through their names, frontmatter, and argument hints — not by reading the
@@ -695,35 +734,35 @@ history that generalize to command authoring:
   disambiguate "give me a plan" from "ask me questions about the plan" in
   the same call. The fix was a dedicated `AskUserQuestion` tool with a
   single unambiguous purpose.
-  [source: blog-anthropic-seeing-like-an-agent, Claim 1] [settled]
+  [source: blog-anthropic-seeing-like-an-agent, Claim 1] [emerging]
 
 - **Format instructions for structured output.** Asking the model to produce
   bullet-pointed questions with bracketed alternatives via prose
   instructions failed reliably — the model appended extra sentences,
   dropped options, or abandoned the structure. Typed tool calls succeed
   where format instructions fail.
-  [source: blog-anthropic-seeing-like-an-agent, Claims 2, 4] [settled]
+  [source: blog-anthropic-seeing-like-an-agent, Claims 2, 4] [emerging]
 
 - **Over-scaffolding capable models.** A 5-turn `TodoWrite` system reminder
   designed for goal-anchoring became a constraint on Opus 4.5, which treated
   the todo list as rigid and refused to modify the plan when circumstances
   changed. Scaffolding that compensates for a model limitation becomes
   dead weight — and then a constraint — once the limitation is gone.
-  [source: blog-anthropic-seeing-like-an-agent, Claims 5, 7] [settled]
+  [source: blog-anthropic-seeing-like-an-agent, Claims 5, 7] [emerging]
 
 The author's evaluation signal is also worth naming: "Claude seemed to like
 calling this tool" — voluntary call rate above baseline indicates the tool's
 interface matches the model's action model. Watch the rate at which the agent
 reaches for a new command without prompting; that is the leading indicator of
 tool-model fit.
-[source: blog-anthropic-seeing-like-an-agent, Claim 3] [settled]
+[source: blog-anthropic-seeing-like-an-agent, Claim 3] [emerging]
 
 **Rule**: Name commands so the domain is obvious from the name alone. Use a
 typed tool call (or a frontmatter-typed slash command) whenever the agent
 needs to produce structured output on demand — never a prose format
 instruction. At each model upgrade, audit the harness for components built to
 compensate for limitations the new model no longer has.
-[source: blog-anthropic-seeing-like-an-agent, Claims 4, 7, 12] [settled]
+[source: blog-anthropic-seeing-like-an-agent, Claims 4, 7, 12] [emerging]
 
 ### Separate "make a plan" from "attack the plan"
 
@@ -1137,7 +1176,7 @@ deterministic and how much gets handed to the agent."
 
 That audit has two outputs, not one. The first — delete scaffolding built
 for a limitation the model no longer has — is the seeing-like-an-agent case
-[source: blog-anthropic-seeing-like-an-agent, Claim 7] [settled]. The
+[source: blog-anthropic-seeing-like-an-agent, Claim 7] [emerging]. The
 second is to *expose* logic the harness used to hardcode, as a tool the
 agent now drives. Cursor's multi-repo handling is the concrete before/after:
 
@@ -1173,6 +1212,38 @@ retaining the same capability level."
 suite shows no regression with the scaffolding gone; a smaller prompt that
 loses tasks is a regression, not a simplification.
 [source: blog-latentspace-mcateer-attention-interface, Claim 11] [anecdotal]
+
+### Audit on a calendar, not only at upgrades
+
+Your own config decays even between model releases: "Your coding agent's
+configuration has a half-life. Models improve, harnesses add capabilities,
+codebases change, and the instructions we wrote for an older version stay
+behind." [source: blog-addyosmani-audit-agent-files, Claim 1] [emerging]
+Osmani's own files had passed 200 lines through "Add a rule every time the
+agent errors" [source: blog-addyosmani-audit-agent-files, Claim 3] [anecdotal].
+
+His audit loop has two steps:
+
+1. Every two to four weeks, run `/doctor` *inside* a Claude Code session. He
+   reports it checks unused skills, MCP servers and plugins against their
+   context cost, over-specified CLAUDE.md files, and slow hooks
+   [source: blog-addyosmani-audit-agent-files, Claim 10] [emerging]. Running
+   `claude doctor` from a shell prints only installation diagnostics, so
+   people who run that one conclude the audit is just a status check
+   [source: blog-addyosmani-audit-agent-files, Claim 11] [emerging]
+2. Periodically run a task with local skills disabled ("Only try to complete
+   this task using the raw model and harness") and check whether the result is
+   actually worse [source: blog-addyosmani-audit-agent-files, Concrete Artifacts] [anecdotal].
+
+When the audit flags a rule, "archive first, and if a rule must always hold,
+encode it in a test, hook, or permission rather than leaving it as prose the
+model might lose." [source: blog-addyosmani-audit-agent-files, Concrete Artifacts] [anecdotal]
+
+**Rule**: Schedule a config audit every few weeks and re-test each skill with
+skills disabled. Move any rule that must always hold into a hook or permission
+(the `/doctor` audit is Claude Code-specific; no source here documents an
+equivalent for other harnesses).
+[source: blog-addyosmani-audit-agent-files, Claims 1, 10, Concrete Artifacts] [anecdotal]
 
 ### Delete the process scaffolding, keep the verification
 
@@ -1339,6 +1410,7 @@ Move architecture docs to ARCHITECTURE.md. Keep CLAUDE.md behavioral.
 ---
 
 *Sources for this chapter:
+blog-addyosmani-audit-agent-files,
 blog-addyosmani-code-agent-orchestra,
 blog-anthropic-seeing-like-an-agent,
 blog-anthropic-warp-self-improving-skills,

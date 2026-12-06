@@ -6,7 +6,7 @@ author: Anthropic Engineering
 date_published: 2026-03-25
 date_extracted: 2026-04-20
 last_checked: 2026-04-20
-status: current
+status: stale
 confidence_overall: settled
 issue: "#174"
 ---

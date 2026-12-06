@@ -26,7 +26,7 @@ and Claude Mythos Preview, makes an explicit timeline claim:
 > "Within the next 24 months, vast numbers of bugs that sat unnoticed in code,
 > possibly for years, will be found by AI models and chained into working
 > exploits."
-> [source: blog-anthropic-ai-accelerated-offense, Claim 1] [emerging]
+> [source: blog-anthropic-ai-accelerated-offense, Claim 1] [stale]
 
 The operative word is *chained*. The companion claim — that "publicly
 available models can find serious vulnerabilities that traditional reviews
@@ -90,7 +90,7 @@ production deployment in our corpus:
 2. **AI model at the front of the alert queue, for 100% alert coverage.**
    Human-only SOCs sample alerts under fatigue. An AI triage agent that
    processes every alert at low depth ensures none goes uninvestigated.
-   [source: blog-anthropic-ai-accelerated-offense, Claim 7] [emerging]
+   [source: blog-anthropic-ai-accelerated-offense, Claim 7] [stale]
    Anthropic's own production deployment of this pattern — CLUE (Claude
    Looks Up Evidence), built by their Detection Platform Engineering team —
    reduced the false positive rate on triaged alerts from approximately 33%
@@ -204,6 +204,35 @@ reproducing test and a different person write the fix. Keep tests that
 describe the exploit out of the public repo until users have had time to
 upgrade.
 [source: blog-simonwillison-datasette-1-0a39, Claims 4, 5, 11] [settled]
+
+**Counter-evidence: the audited release still shipped a permission bypass.**
+Five days after that audit's September 10–11 releases, an external reporter
+disclosed a bug affecting versions up to and including 1.0a39, the audit's own
+output: "Affected versions: <= 0.65.4, >= 1.0a0, <= 1.0a39"
+[source: blog-simonwillison-datasette-0-65-5, Claim 9] [settled]. A trailing
+newline in a requested table name "could bypass table permissions and expose
+private rows" [source: blog-simonwillison-datasette-0-65-5, Claim 1] [settled].
+The flaw sat in the shared identifier-escaping helper, not in any caller.
+Its regex used `.match()` against a `$`-anchored pattern, and Python's `$` also
+matches just before one final line feed:
+
+```python
+_boring_keyword_re = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
+bool(_boring_keyword_re.match("secret\n"))  # True
+bool(_boring_keyword_re.fullmatch("secret\n"))  # False
+repr(escape_sqlite("secret\n"))  # 'secret\n' (unquoted)
+```
+[source: blog-simonwillison-datasette-0-65-5, Claim 2] [settled]
+
+The audit's variant rounds had fixed callers that passed untrusted column names
+into escaping. They did not test the escaping function itself
+[source: blog-simonwillison-datasette-0-65-5, Claim 9] [editorial].
+
+**Rule**: Treat "we ran a multi-model audit" as a lower bound, not a clean bill.
+Add the shared validation and escaping primitives to the audit's target list
+alongside their call sites, and check every `$`-anchored security regex for
+`.fullmatch()` or `\Z`.
+[source: blog-simonwillison-datasette-0-65-5, Claims 2, 7, 9] [emerging]
 
 Prompt the discovery agent *simply*. The counter-intuitive finding:
 "Counterintuitively, more prescriptive prompts make discovery worse—long
@@ -476,6 +505,7 @@ blog-cursor-security-agents,
 blog-openai-patch-the-planet,
 blog-simonwillison-aisi-gpt55-cyber,
 blog-simonwillison-bobby-holley,
+blog-simonwillison-datasette-0-65-5,
 blog-simonwillison-datasette-1-0a39,
 blog-simonwillison-rumour-of-a-bug,
 discussion-hn-autofix-hybrid-review,
