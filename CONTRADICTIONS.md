@@ -112,6 +112,7 @@ stay in this file with their original ID.
 | C-028 | Future of AI-native engineering roles: convergence into generalists vs. specialization into sub-roles | 2026-07-11 | resolved | unresolved |
 | C-029 | Claude Code 1M context window: compaction-runway benefit (Anthropic) vs. instruction-adherence regression (HumanLayer) | 2026-07-13 | resolved | unresolved |
 | C-030 | OpenCode engine id: opencode — built-in Copilot-token engine vs. third-party BYOK engine definition | 2026-07-15 | resolved | debated |
+| C-031 | "outer loop" / "inner loop" terminology: agent-execution boundary (Osmani) vs. IDE-vs-CI/CD boundary (Thoughtworks) | 2026-07-16 | resolved | debated |
 
 ---
 
@@ -1268,3 +1269,33 @@ Ch02 §Harness Engineering should present this as a `**Debated:**` block in the 
 - Recommend the safer default: if the intent is the third-party, provider-agnostic OpenCode CLI (75+ models, BYOK), always add the publisher `imports:` line and provision the matching provider key rather than relying on the bare `engine: opencode` id, since the bare-id built-in path's capabilities (tools allowlist is explicitly unsupported per docs-ghaw-engines-reference Claim 3) are more limited and less documented.
 - Cite `docs-ghaw-engines-reference` Claim 1 as `[settled]` for the built-in-stub / `COPILOT_GITHUB_TOKEN` path, and `docs-ghaw-guides-third-party-agent` Claims 2, 5, and 7 as `[settled]` for the `imports:` / BYOK path. Do not let the Smith collapse this into a single "OpenCode requires X secret" line.
 - Flag this entry (C-030) for revisit if a future source note directly documents the `imports:`-vs-built-in resolution/override behavior for a colliding engine id — that would let the verdict move to `accepted-A`, `accepted-B`, or `superseded`.
+
+## C-031: "outer loop" / "inner loop" terminology: agent-execution boundary (Osmani) vs. IDE-vs-CI/CD boundary (Thoughtworks)
+
+- **Filed**: 2026-07-16 by Miner agent (during extraction of issue #1926)
+- **Issue**: #1940
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch00 §Principles (accountability framing); Ch02 §Harness Engineering (loop/harness vocabulary); Ch03 §Verification/Safety (human-review-layer naming); Ch05 §Team Adoption
+
+### Side A
+- **Source**: [blog-addyosmani-own-the-outer-loop](source-notes/blog-addyosmani-own-the-outer-loop.md)
+- **Claim**: "Inner loop" is what the AI agent runs (investigate, implement, verify). "Outer loop" is the human accountability boundary surrounding that agent loop, conceptually prior to and encompassing downstream pipeline stages like CI/CD — not itself a pipeline stage.
+- **Evidence**: Written version of the author's AI Engineer World's Fair 2026 closing keynote; central thesis restated multiple times.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-thoughtworks-gall-supervisory-engineering](source-notes/blog-thoughtworks-gall-supervisory-engineering.md)
+- **Claim**: The traditional two-loop model is inner loop = IDE-level coding, outer loop = post-push CI/CD and deployment; AI coding agents have inserted a new "middle loop" between them for human supervisory review.
+- **Evidence**: Thoughtworks Insights blog post, conceptual/editorial framing piece, no external data cited for the taxonomy itself.
+- **Confidence**: emerging
+
+### Resolution
+
+Both sources are credible, both claims verify verbatim against their source notes, and both confidence grades are defensible. This is a lexical collision, not a factual dispute: two authors independently coined the identical two-word label ("inner loop"/"outer loop") for different, non-overlapping structural ideas in the same general domain (where human oversight sits relative to agent execution and the delivery pipeline). No conditioning variable (repo size, team structure, etc.) makes one usage correct and the other wrong — they are simply different vocabularies. Osmani's mapping carries somewhat more weight for this guide: it is the title claim of a keynote at a named industry conference, restated as the post's central thesis, and continuous with four other corpus-represented Osmani posts, whereas Thoughtworks' "middle loop" is a single, less-reinforced framing device with no independent corpus corroboration of the specific inner/outer split.
+
+The guide should adopt Osmani's inner-loop/outer-loop pairing as its canonical vocabulary for the agent-execution/human-accountability boundary, since it is the more prominent and better-integrated framing in this corpus. Thoughtworks' concept should be preserved (their observation that a new human-review layer has appeared between IDE coding and CI/CD is a real and useful one) but referred to in guide prose without reusing "outer loop" for it — e.g., call their concept "the CI/CD stage" and keep "middle loop" as their distinct, attributed term for the human-review layer, rather than silently overwriting or conflating either author's definition.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering and Ch00 §Principles should cite Osmani's inner-loop (agent capability) / outer-loop (human accountability) pairing as `[emerging]`, attributed by name, as the guide's canonical loop-boundary vocabulary. When citing Thoughtworks' `blog-thoughtworks-gall-supervisory-engineering` for its "middle loop" human-review concept (Ch03 §Verification, Ch05 §Team Adoption), cite it as `[emerging]` but do not use their "outer loop" label in guide prose — describe their pipeline-stage referent as "the CI/CD stage" instead, and note explicitly (once, where both sources first appear together) that the two authors use the same term pair for different concepts, so a reader encountering either source directly is not misled by the guide's own disambiguation. Do not present this as `[settled]` vocabulary in either direction — it is an editorial vocabulary choice, not a resolved factual question. The Ronacher agent-loop/harness-loop pairing (`blog-ronacher-the-coming-loop`) operates on a different axis (who drives the iteration) and is compatible with both; it is not part of this collision.
