@@ -102,3 +102,113 @@ if echo "$content" | grep -qE 'api[_-]?key|password|secret|AKIA[0-9A-Z]{16}'; th
   "reason": "Security Policy: Potential secret detected in content.",
   "systemMessage": "Security scanner blocked operation"
 }
+EOF
+  exit 0
+fi
+# Allow the operation
+echo '{"decision": "allow"}'
+exit 0
+```
+
+Hook registration, attributed to the source (`.gemini/settings.json`):
+
+```json
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "name": "secret-scanner",
+            "type": "command",
+            "command": "$GEMINI_PROJECT_DIR/.gemini/hooks/block-secrets.sh",
+            "description": "Prevent committing secrets"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Install command for the release that turns hooks on, attributed to the source:
+
+```
+npm install -g @google/gemini-cli@latest
+```
+
+Ralph-extension details as given in the post: the extension is linked at `github.com/gemini-cli-extensions/ralph`; the post says it implements the Ralph loop technique (which it calls "viral") through an `AfterAgent` hook. A second extension, by a Gemini CLI team member, is described as following "a more rigid, iterative software development lifecycle process (with a bit of character and humor)". The post gives no configuration, code or results for either extension.
+
+### Supplementary: event list and threat model from the linked Gemini CLI docs
+
+These come from the docs pages the post links to (`geminicli.com/docs/hooks/`, `/docs/hooks/reference`, `/docs/hooks/best-practices`; the hooks overview page shows "Last updated: Apr 13, 2026"). They are fetched on 2026-12-06 and are **not** claims of the blog post itself. They are used only to support the assessments above.
+
+Hook events, condensed from the "Hook events" table on `geminicli.com/docs/hooks/` (Event / When it fires / Impact):
+
+```
+SessionStart        When a session begins (startup, resume, clear)   Inject Context
+SessionEnd          When a session ends (exit, clear)                Advisory
+BeforeAgent         After user submits prompt, before planning       Block Turn / Context
+AfterAgent          When agent loop ends                             Retry / Halt
+BeforeModel         Before sending request to LLM                    Block Turn / Mock
+AfterModel          After receiving LLM response                     Block Turn / Redact
+BeforeToolSelection Before LLM selects tools                         Filter Tools
+BeforeTool          Before a tool executes                           Block Tool / Rewrite
+AfterTool           After a tool executes                            Block Result / Context
+PreCompress         Before context compression                       Advisory
+Notification        When a system notification occurs                Advisory
+```
+
+Exit-code and failure semantics (same page):
+
+- Exit 0: "The stdout is parsed as JSON. Preferred code for all logic, including intentional blocks". The source formats some of these words in bold.
+- Exit 2: "Critical Block" (the target action is aborted, and stderr is used as the rejection reason).
+- Other exit codes: "Non-fatal failure. A warning is shown, but the interaction proceeds using original parameters."
+- Non-JSON stdout: "If stdout contains non-JSON text, parsing will fail. The CLI will default to “Allow” and treat the entire output as a systemMessage". The source formats some of these words as code.
+- Default `timeout` is 60000 ms. Tool-event matchers are regular expressions, and lifecycle-event matchers are exact strings.
+- Env vars passed to hooks include `GEMINI_PROJECT_DIR` and `CLAUDE_PROJECT_DIR`. The docs describe `CLAUDE_PROJECT_DIR` as "(Alias) Provided for compatibility."
+
+`AfterAgent` contract (from `/docs/hooks/reference`): the input includes `stop_hook_active`. The output `decision: "deny"` rejects the response and forces a retry, and `reason` is sent to the agent as a new prompt. `continue: false` stops the session, and `hookSpecificOutput.clearContext` "clears conversation history (LLM memory) while preserving UI display". This is the mechanism behind the post's Ralph-loop claim (Claim 9).
+
+Threat model (from the "Hook security" section of `/docs/hooks/best-practices`):
+
+- Hook sources are ranked System ("Assumed to be the safest"), then User, then Extensions, then Project ("Untrusted by default.").
+- Project hooks are fingerprinted by name and command. A new or changed identity produces a warning. The listed steps are Warning, then "Execution: The hook is executed (unless specific security settings block it)", then Trust. The flow is warn-then-run, not block-until-approved.
+- The risks listed are Arbitrary Code Execution, Data Exfiltration (including `GEMINI_API_KEY`) and Prompt Injection.
+- Environment redaction is "currently OFF by default". The docs recommend turning it on for third-party hooks.
+
+## Cross-References
+
+- **Corroborates**:
+  - `docs-claude-code-hooks-reference`:
+    - Claim 4 (only exit code 2 blocks): Gemini CLI also treats exit 2 as a "Critical Block", per the supplementary docs above. So the Claim 4 assessment in this note ("different protocol") is too strong. Both tools accept a JSON decision on exit 0 *and* an exit-2 hard block. The difference is emphasis: Google's example and docs prefer exit 0 plus `{"decision":"deny"}`, while the Claude reference stresses exit 2.
+    - Claim 5 (timeouts and crashes fail open on PreToolUse): the Gemini docs show the same fail-open posture. Other exit codes proceed with a warning, and non-JSON stdout defaults to "Allow". The blog post's "ensuring your custom logic is always respected" (Claim 1) is therefore stronger than the product's own docs support.
+    - Claim 10 (matchers best-effort): this note's Claim 5 shows that Google recommends matchers for performance without the enforcement caveat.
+  - `blog-anthropic-steering-claude-code-mechanisms` Claim 13 (enforcement belongs in hooks, not CLAUDE.md) and `failure-hooks-enforcement-2k` (Lesson 3, hook enforcement operates outside the context window). This post is a second vendor shipping the same deterministic-enforcement primitive. The `secret_scanner.py` hook listed in the failure report's Recovery Path is the Claude-side counterpart of this note's Claim 3.
+  - `blog-anthropic-how-contain-claude` Claim 10 (pre-trust hook execution vulnerability in Claude Code). It corroborates this note's Claim 7: project-level hooks are a code-execution vector from a cloned repo. Gemini's fingerprint-and-warn design (supplementary docs) addresses the same threat. As documented, it warns and then executes rather than gating on consent.
+- **Contradicts**: None filed. The closest tension is internal to the source. The post says custom logic is "always respected" (Claim 1), while Google's own docs describe fail-open on bad output and non-2 errors. That gap concerns how far to trust a vendor's marketing claim. It is not a conflict between two corpus notes that would change guide advice, because the guide already says hooks fail open (`guide/guardrails.md`, "What a hook does not guarantee"). There is also a docs-internal inconsistency: the hooks overview says "Hooks are executed with a sanitized environment", while best-practices says redaction is "OFF by default". That is a vendor-docs inconsistency, not a corpus contradiction, and is recorded here only.
+- **Extends**:
+  - `blog-addyosmani-code-agent-orchestra` Claim 6 (Ralph loop solves context overflow through deliberate context resets) and `blog-ghuntley-eighteen-month-recap` Claim 12 (purest Ralph loop is a single Bash while-loop). This note's Claim 9 shows the Ralph loop moving from an external bash loop into a vendor-supported `AfterAgent` hook. The `clearContext` output field provides the context reset in-process.
+  - `blog-google-agents-cli-extension-system` (Claim 5, SHA-pinned extensions with trust re-prompt): this is a different Google CLI with a similar extension-as-policy-distribution idea. Gemini CLI extensions bundling hooks (Claim 8) is the same pattern, without the lockfile/SHA pinning that note describes.
+- **Novel**:
+  - Gemini CLI's hook surface and event names (`BeforeToolSelection`, `BeforeModel`/`AfterModel` for request mocking and response redaction) are new to the corpus. Before this note, the only Gemini CLI note was the tangential `docs-github-copilot-gemini-cli-cloud-agent-app`.
+  - The `CLAUDE_PROJECT_DIR` compatibility alias is concrete evidence that Gemini CLI deliberately mirrors Claude Code's hook contract.
+
+## Guide Impact
+
+- **guide/guardrails.md, "## Hooks"**: the opening paragraph defines hooks with Claude Code only. Add one sentence that the pattern is cross-vendor. Gemini CLI ships the same lifecycle-hook model (on by default from v0.26.0, with `BeforeTool` allow/deny), citing this note's Claims 1, 4 and 10. This strengthens the section's claim that a blocking hook is a harness-level primitive rather than a Claude-specific feature.
+- **guide/guardrails.md, "### What a hook does not guarantee"**:
+  - The "That it ran." bullet cites only Anthropic. A Gemini CLI data point could be added: non-JSON stdout defaults to allow, and non-2 exit codes proceed with a warning. Cite the supplementary docs via this note, graded emerging because they are docs pages linked from the post and not the post itself.
+  - The "That it is safe to load." bullet could add Claim 7 plus Gemini's fingerprint-and-warn design as a second vendor's mitigation. As documented, it warns and then runs.
+- **guide/guardrails.md, "### What to block, and where"**: Claim 3's secret-scanning `BeforeTool` example is a cross-vendor version of the "keep credentials out of the diff" bullet. If it is added, it should be flagged as illustrative (naive regex, write-tool-only matcher) per this note's assessment, not offered as a recommended scanner.
+- **guide/ref-other-harnesses.md**: there is no Gemini CLI hooks section yet. Add a short "Gemini CLI: hooks" entry with the event list, the `.gemini/settings.json` shape, the v0.26.0 default-on date, the exit-0-JSON versus exit-2 semantics and the 60 s default timeout. Date it to the post (2026-01-28) and the docs page (last updated Apr 13, 2026).
+- **guide/delegation.md, "### Where the loop's memory lives (the Ralph Loop)"**: the section describes the Ralph Loop as hand-rolled. Claim 9 shows it now also ships as a hook-driven extension (`AfterAgent` plus forced retry). Grade it anecdotal, since the post offers no outcome data.
+
+## Extraction Notes
+
+- The blog post was re-fetched on 2026-12-06. All ten claim quotes were re-checked against it and match verbatim, including the typographic apostrophe in Claim 6 ("agent’s"). The hook script and `settings.json` in Concrete Artifacts are copied from the post. The earlier commit of this note was truncated mid-heredoc. This revision restores the full script, the config block and the trailing sections.
+- Linked sub-pages followed: `geminicli.com/docs/hooks/` (event list, exit codes, matchers, config layering, env vars, security summary), `/docs/hooks/reference` (`AfterAgent` contract) and `/docs/hooks/best-practices` (Hook security → Threat Model, Risks, Mitigation Strategies).
+- Not followed: "Writing Your First hook" (a tutorial that repeats the post's example), the extensions-hooks page, and the two extension repos. The post makes no claims that depend on them.
+- The docs are living pages: the hooks overview showed "Last updated: Apr 13, 2026", while the post is dated Jan 28, 2026. Behaviour described in the supplementary section may postdate the post. This is why it is kept separate from the numbered claims and not quoted as the post's own position.
+- Claim 7's assessment originally said "The post gives no sandboxing or trust-prompt details". That remains true of the post. The fingerprint-and-warn mechanism comes from the docs, not the post.
