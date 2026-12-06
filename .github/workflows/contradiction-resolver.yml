@@ -23,7 +23,7 @@ name: Contradiction Resolver
 # Resolution drain: resolves are processed ONE AT A TIME. Each one appends
 # to CONTRADICTIONS.md and takes the next C-NNN ID from main, so two open
 # resolution PRs would collide on the ID and conflict on the file. The
-# hourly schedule picks the oldest approved issue whenever no resolution
+# 20-minute schedule picks the oldest approved issue whenever no resolution
 # PR is in flight. PRs labeled `needs-human` (failed review) don't count
 # as in flight. A label event on a single issue goes through the same
 # guard; if it defers, the drain picks the issue up later.
@@ -32,7 +32,7 @@ on:
   issues:
     types: [labeled]
   schedule:
-    - cron: '23 * * * *'   # resolution drain
+    - cron: '3,23,43 * * * *'   # resolution drain, every 20 min
   workflow_dispatch:
     inputs:
       issue_number:
@@ -163,7 +163,7 @@ jobs:
             --add-label "assessment-complete"
 
           # Auto-approve low-risk verdicts (see header). The resolution drain
-          # picks the issue up on its next hourly run.
+          # picks the issue up on its next drain run (every 20 min).
           VERDICT=$(grep -m1 -oiE '\*\*Proposed verdict\*\*:[[:space:]]*[a-zA-Z-]+' /tmp/contradiction-assessment.md \
                     | sed -E 's/.*:[[:space:]]*//' | tr 'A-Z' 'a-z')
           AUTO=",$(echo "${AUTO_APPROVE}" | tr -d ' ' | tr 'A-Z' 'a-z'),"
