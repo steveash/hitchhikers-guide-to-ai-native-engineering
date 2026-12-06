@@ -135,6 +135,7 @@ stay in this file with their original ID.
 | C-051 | Voice AI transport protocol: WebRTC is wrong for LLM voice (Curley) vs. OpenAI ships WebRTC+WARP in GPT-Live | 2026-08-12 | resolved | unresolved |
 | C-052 | Same-agent screenshot QA: coarse visual bug caught (Claude Fable 5) vs. missed (Codex/GPT-5.6 Sol Ultra) | 2026-08-17 | resolved | debated |
 | C-053 | Restored Fable 5 capability: unchanged model, only classifiers updated (Vercel) vs. "much dumber" for cyber defense (Stamos) | 2026-08-19 | resolved | unresolved |
+| C-054 | workflow_run:completed chaining: "standard" event-chaining primitive vs. 3-12% empirical success rate | 2026-08-19 | resolved | debated |
 
 ---
 
@@ -2124,3 +2125,39 @@ What would change this: mine issue #2778 into a source note, merge it, and re-ru
 - Cite `blog-vercel-ai-gateway-fable-5-restored` Claim 2 on its own at `[settled]` for "the restored Fable 5 is the same model with updated classifiers." Do not present it as the winning side of a resolved contradiction.
 - Do not cite any "much dumber for cyber defense" claim in the guide yet, since no source note backs it.
 - Do not write model-availability or resilience guidance that assumes either "full recovery after restoration" or "a lasting capability gap" until Side B is mined and this is re-resolved. Expect a `**Debated:**` block then.
+
+## C-054: workflow_run:completed chaining: "standard" event-chaining primitive vs. 3-12% empirical success rate
+
+- **Filed**: 2026-08-19 by steveash
+- **Issue**: #2799
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 (Harness Engineering / orchestration patterns)
+
+### Side A
+- **Source**: [docs-ghaw-audit-with-agents](source-notes/docs-ghaw-audit-with-agents.md)
+- **Claim**: The `workflow_run:completed` trigger is "the standard event-chaining primitive for post-run analysis workflows," used to chain a downstream workflow (e.g. an audit consumer) off an upstream agent workflow.
+- **Evidence**: Two of four first-party gh-aw workflow specs (PR comment poster, auto-issue filer) use `on: workflow_run: workflows: [...] types: [completed]`, referencing the upstream run via `${{ github.event.workflow_run.id }}`. Note that "standard" is the Miner's own assessment wording. The page only shows two example specs using the trigger and does not itself assert it is the standard or recommended pattern. The evidence is illustrative design documentation, not outcome data.
+- **Confidence**: emerging (n=2 example specs from a single documentation page)
+
+### Side B
+- **Source**: [docs-ghaw-wizard](source-notes/docs-ghaw-wizard.md) (the issue cited `docs-ghaw-github-gh-aw-wizard.md`, which does not exist)
+- **Claim**: `workflow_run` chaining is empirically high-risk: "workflow_run chaining has 3-12% success rate (e.g. issues+workflow_run: 12% across 130 runs, 15 workflows, 15 repos). Use pre-steps or schedule instead."
+- **Evidence**: The wizard's bundled `patterns/manifest.json` (518 source repos, 819 workflows, dataset generated 2026-08-18) lists `issues+workflow_run` at 12% (n=130) and `issues+pull_request+workflow_run` at 3% (n=30). Caveats: the 130 runs come from only 15 workflows, so effective independent n is about 15. The combos are compound and do not isolate `workflow_run`. "Success" is undefined. Partly corroborated by `docs-ghaw-editors-reference` Claim 6 (sole-trigger `workflow_run` 13%, n=76, community Agentic Prompt Generator dataset, `[anecdotal]`), though both datasets share the same unknowns.
+- **Confidence**: emerging (opaque method, undefined "success", small effective sample)
+
+### Resolution
+
+This contradiction sits between design documentation and empirical outcome data. The first-party audit-with-agents page uses `on: workflow_run: types: [completed]` in two of four example workflows to chain an audit consumer off an upstream agent run, and the triggers reference documents the trigger (non-empty `workflows:` required for security, `conclusion:` filtering). Two empirical datasets report low success for workflows that use it: the gh-aw wizard manifest (`issues+workflow_run` 12%, n=130 runs but only 15 workflows in 15 repos; `issues+pull_request+workflow_run` 3%) and the community Agentic Prompt Generator (sole-trigger `workflow_run` 13%, n=76). Both datasets leave "success" undefined, and the wizard figures are for compound trigger combinations, so they do not isolate the trigger.
+
+As in C-004, the most plausible mediators are configuration complexity, compound triggers, and template-copied workflows. Further mediators are the undefined "success" (a consumer that no-ops by design, e.g. filtering on `conclusion:`, may count as a failure) and the fact that Side A describes intended architecture while Side B reports outcomes in the wild. Both datasets recommend pre-steps or `schedule`/`workflow_dispatch` as less fragile alternatives. The "standard primitive" framing is the Miner's inference, as the first-party page only shows the trigger in use. The guide should present `workflow_run:completed` as a documented option for post-run analysis with a reliability caveat, and should not call it the standard.
+
+What would change this verdict: a disclosed "success" definition, or a breakdown isolating `workflow_run` consumers that follow the first-party audit pattern (stronger Side B), or outcome data for first-party-style audit consumers (stronger Side A).
+
+### Citation in the guide
+
+Ch02 (Harness Engineering / orchestration patterns) should present this as a `**Debated:**` block:
+- Cite `docs-ghaw-triggers-reference` Claim 4 as `[settled]` for the existence and schema of `workflow_run:` (required `workflows:` list, `conclusion:` filter).
+- Cite `docs-ghaw-audit-with-agents` Claim 2 as `[emerging]` for its use in two first-party audit-consumer specs. Do not use the phrase "the standard event-chaining primitive".
+- Cite `docs-ghaw-wizard` Claim 5 as `[emerging]` and `docs-ghaw-editors-reference` Claim 6 as `[anecdotal]` for the 3-13% empirical success. State that the figures are for sole or compound-trigger workflows, that independent n is small, and that "success" is undefined.
+- Offer `schedule`, `workflow_dispatch`, or pre-steps as the alternatives both datasets recommend. Do NOT tell readers to avoid `workflow_run` outright, and do NOT present it as settled, reliable guidance, until a source isolates the trigger or defines success.
