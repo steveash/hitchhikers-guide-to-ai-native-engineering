@@ -131,6 +131,7 @@ stay in this file with their original ID.
 | C-047 | Chinese open-weight labs' capability gains: distillation as recurring structural advantage vs. marginal ~1-month speedup | 2026-08-06 | resolved | debated |
 | C-048 | Diagnosing coding-agent failures: harness/config first (HumanLayer) vs. a clean model-attributable regression (Yegge/Gas Town) | 2026-08-11 | resolved | unresolved |
 | C-049 | GitHub Copilot deprecation-notice "affected surfaces" sentence: fixed boilerplate vs. variable per-notice | 2026-08-12 | resolved | unresolved |
+| C-050 | TDD-in-agent-loop value: forces comprehension before generation (NetPace) vs. no measurable quality benefit at 3-8.5x token cost (Böckeler experiment) | 2026-08-12 | resolved | debated |
 
 ---
 
@@ -1973,3 +1974,43 @@ What would change this: mine issue #2637 into a source note, merge it, and re-ru
 ### Citation in the guide
 
 Make no guide changes from this issue yet. Continue citing `docs-github-copilot-aug2026-model-deprecations` Claim 2 at `[settled]` only for the observation across five notices (August 2026). Do not extend it into an unconditional "always" or "regardless of provider or model count" claim. Do not cite `docs-github-copilot-mai-code-1-flash-deprecation` anywhere, since it is not a corpus artifact. Once Side B is mined and the contradiction is re-assessed, expect to add a caveat ("usually but not universally") and to re-grade the unconditional framing from `settled` to `emerging`.
+
+## C-050: TDD-in-agent-loop value: forces comprehension before generation (NetPace) vs. no measurable quality benefit at 3-8.5x token cost (Böckeler experiment)
+
+- **Filed**: 2026-08-12 by Miner agent
+- **Issue**: #2653
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch00 §00-principles.md ("What this looks like in practice," ~line 254), Ch03 §03-verification.md ("Mitigating comprehension debt," ~line 472), Ch02 §02-harness-engineering.md (NetPace TDD-enforcement citations, ~lines 406-410, 465-481, 1415-1417)
+
+### Side A
+- **Source**: [practitioner-frankray78-netpace](source-notes/practitioner-frankray78-netpace.md)
+- **Claim**: Enforcing strict TDD via CLAUDE.md forces the human/agent pairing to understand expected behavior before implementation is written, and is the strongest structural mitigation for comprehension debt among profiled repos.
+- **Evidence**: Single-repo config analysis (NetPace, solo-maintainer C# CLI, 10 stars). CLAUDE.md repeats "TDD is non-negotiable" three times with a RED-GREEN-REFACTOR ASCII diagram and hard MUST NEVER/MUST ALWAYS constraints. No outcome measurement: this documents the practitioner's stated intent, not a measured comprehension effect. (The "forces comprehension" framing is the guide's own editorial extension of the source note's descriptive content, not a claim made by the source note itself.)
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-fowler-boeckeler-tdd-in-the-agent-loop](source-notes/blog-fowler-boeckeler-tdd-in-the-agent-loop.md) (the Assayer verified the claims directly against https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html when assessing)
+- **Claim**: When an agent runs TDD fully inside its own loop with no human checkpoint between writing the test and writing the implementation, it produces no measurably better design or test quality than non-TDD, costs 2.96x-8.5x more tokens depending on task size, and the human comprehension-forcing benefit of TDD plausibly doesn't transfer to agents because the agent can write the test and plan the implementation in the same instant, without the friction a human experiences.
+- **Evidence**: Small-sample exploratory evaluation (5 batches: small/medium/large greenfield business-logic tasks, 2 TDD + 2 non-TDD runs per batch, test-first variants in one medium batch). Sonnet 4.6 generated solutions; Opus 4.8, blind to workflow used, ranked quality. Non-TDD ranked #1/#2 in most batches; token multipliers 8.50x (small), 2.96x (medium), 4.89x (large). The author frames this as exploratory ("far from a comprehensive and structured eval result") and flags the small sample size. The comprehension-transfer claim is a reasoned argument, not a measured outcome; she did not test human comprehension under either condition.
+- **Confidence**: emerging (measured cost and ranking findings); anecdotal-tier argument (comprehension-mechanism claim)
+
+### Resolution
+
+Both sides are weaker on close reading than their headline framing suggests, and neither should stand as the guide's unqualified position. Side A's source note documents only a solo practitioner's stated intent, not any comprehension outcome. The "forces comprehension" claim is guide-editorial synthesis, already correctly tagged `[anecdotal]`. Side B holds up faithfully against the article: real, if tiny-N and self-caveated, measured evidence of no quality benefit and substantial token cost, plus a well-reasoned but unmeasured argument for why TDD's comprehension-forcing mechanism shouldn't survive an unsupervised agent loop.
+
+A plausible mediating variable is human-checkpoint presence. Böckeler's finding is scoped to her Pattern 3 (no human review of the test before implementation). The NetPace source note does not establish whether Frank Ray's actual usage (a solo maintainer interacting turn-by-turn) resembles that pattern or her Pattern 2 (human reviews the failing test), where she does not claim the benefit disappears. Task type also differs: Böckeler tested greenfield small/medium tasks, while NetPace is an evolving production codebase. Neither variable is confirmed by the corpus.
+
+Böckeler's evidence is stronger in kind (structured measurement vs. unmeasured intent) but weaker in scale (tiny sample, author declines to draw firm conclusions), on a claim the guide already treats as anecdotal. That profile is `debated`, not a winner-take-all resolution. Revisit if the merged source note or further evidence surfaces caveats not visible in the article as read.
+
+### Citation in the guide
+
+Ch00 §"What this looks like in practice" and Ch03 §"Mitigating comprehension debt" should convert the NetPace TDD recommendation into a `**Debated:**` block:
+- Keep `practitioner-frankray78-netpace` at `[anecdotal]` for "NetPace enforces strict TDD as a stated non-negotiable philosophy." Do not upgrade the confidence or state as fact that this forces comprehension.
+- Add the Böckeler finding at `[emerging]` for the measured claims only (no design/test-quality benefit; 2.96x-8.5x token cost). Tag the comprehension-transfer mechanism itself as `[anecdotal]`/argued, matching Side A's tier, since it is Böckeler's reasoning, not her measured result.
+- Surface the human-checkpoint mediating variable explicitly: TDD's comprehension-forcing rationale is most defensible when a human reviews the failing test before implementation; Böckeler's experiment (no such checkpoint) found no evidence for that benefit.
+- Cross-reference Böckeler's proposed alternatives (mutation testing for regression quality, static-analysis-triggered refactoring, "Approved Scenarios" for confidence) in Ch03's comprehension-debt mitigation list as options alongside, not instead of, TDD.
+
+Ch02 §Harness Engineering's NetPace citations (two-tier vs. three-tier pattern, repetition-for-context-resilience, no-settings.json anti-pattern) cite NetPace for prompt-structure and enforcement patterns, not comprehension or quality outcomes. They need no `**Debated:**` treatment, only an optional footnote pointer to the Ch00/Ch03 debate.
+
+Do not cite either side as `[settled]` for whether TDD-in-the-agent-loop improves human comprehension of the resulting code. This question remains untested by either source.
