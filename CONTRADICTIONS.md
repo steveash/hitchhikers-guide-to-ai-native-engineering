@@ -132,6 +132,7 @@ stay in this file with their original ID.
 | C-048 | Diagnosing coding-agent failures: harness/config first (HumanLayer) vs. a clean model-attributable regression (Yegge/Gas Town) | 2026-08-11 | resolved | unresolved |
 | C-049 | GitHub Copilot deprecation-notice "affected surfaces" sentence: fixed boilerplate vs. variable per-notice | 2026-08-12 | resolved | unresolved |
 | C-050 | TDD-in-agent-loop value: forces comprehension before generation (NetPace) vs. no measurable quality benefit at 3-8.5x token cost (Böckeler experiment) | 2026-08-12 | resolved | debated |
+| C-051 | Voice AI transport protocol: WebRTC is wrong for LLM voice (Curley) vs. OpenAI ships WebRTC+WARP in GPT-Live | 2026-08-12 | resolved | unresolved |
 
 ---
 
@@ -2014,3 +2015,37 @@ Ch00 §"What this looks like in practice" and Ch03 §"Mitigating comprehension d
 Ch02 §Harness Engineering's NetPace citations (two-tier vs. three-tier pattern, repetition-for-context-resilience, no-settings.json anti-pattern) cite NetPace for prompt-structure and enforcement patterns, not comprehension or quality outcomes. They need no `**Debated:**` treatment, only an optional footnote pointer to the Ch00/Ch03 debate.
 
 Do not cite either side as `[settled]` for whether TDD-in-the-agent-loop improves human comprehension of the resulting code. This question remains untested by either source.
+
+## C-051: Voice AI transport protocol: WebRTC is wrong for LLM voice (Curley) vs. OpenAI ships WebRTC+WARP in GPT-Live
+
+- **Filed**: 2026-08-12 by steveash
+- **Issue**: #2655
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch03 §Architecture & Design / Voice AI System Design (transport protocol selection)
+
+### Side A
+- **Source**: [blog-simonwillison-luke-curley-webrtc](source-notes/blog-simonwillison-luke-curley-webrtc.md)
+- **Claim**: WebRTC is architecturally the wrong transport for LLM voice AI. It drops packets to keep latency low (harmful when a corrupted prompt produces a garbage LLM response), browser WebRTC cannot retransmit a dropped audio packet at all, and connection setup costs a minimum of 8 round trips. Recommends WebSockets first, QUIC/WebTransport long-term.
+- **Evidence**: First-person technical critique from Luke Curley (built WebRTC SFUs at Twitch and Discord, created moq.dev, now at OpenAI), including a direct empirical claim ("we tried at Discord") and a spec-verifiable RTT count.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: blog-openai-gptlive-realtime-architecture (NOT IN CORPUS: the cited source note does not exist; the underlying mining issue #2641, "How we built a realtime system for responsive voice AI in six months", was open and unmined at assessment time)
+- **Claim**: (Per the filer's paraphrase, unverified.) OpenAI's production GPT-Live voice system uses WebRTC, citing its resilience to packet loss and clock drift as a strength, and introduces WARP (WebRTC Abridged Roundtrip Protocol) to cut connection-setup cost from six round trips to one, rather than switching away from WebRTC.
+- **Evidence**: The filer's paraphrase of a first-party OpenAI engineering blog post. It has not passed through the source-note pipeline (extraction, quote verification, grading).
+- **Confidence**: cannot be assessed (no extracted, graded source note exists).
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. Side B's cited source note does not exist in the corpus: it is not merged, not in an open PR, and not in git history. The underlying source (issue #2641) passed pre-screening and is queued for mining but has not been extracted. The contradiction was filed before its own evidence entered the corpus, so it cannot be resolved on the merits yet.
+
+Side A remains fully verified: the WebRTC-is-wrong-for-LLM-voice critique is accurately extracted and graded in the existing source note.
+
+Once Side B is mined and merged, re-check whether the extracted claims match the filer's paraphrase, and evaluate two candidate mediating variables the filer flagged. First, WARP (as described) addresses only the connection-setup RTT objection (Curley's Claim 5), not the mid-session packet-dropping/no-retransmission critique (Claims 1, 3, 4), so it may be a partial rather than head-on rebuttal. Second, GPT-Live's full-duplex, continuous-streaming architecture (see [blog-simonwillison-gptlive-voice-delegation](source-notes/blog-simonwillison-gptlive-voice-delegation.md), already in the corpus) may differ from the turn-based, discrete-prompt framing Curley's critique assumes. The most plausible eventual verdict is `debated`.
+
+What would change this: mine issue #2641 into a source note, merge it, and re-run the assessment against it.
+
+### Citation in the guide
+
+Do not cite GPT-Live's WebRTC+WARP architecture, its IETF submission status, or its RTT-reduction figures in the guide, since no source note backs them yet. Continue citing `blog-simonwillison-luke-curley-webrtc` at `[emerging]` for the WebRTC-is-architecturally-wrong-for-LLM-voice position in Ch03 §Voice AI System Design, consistent with that note's Guide Impact section (WebSockets first, QUIC/WebTransport long-term). Once Side B is mined and this is re-resolved, expect to update Ch03 with a `**Debated:**` block.
