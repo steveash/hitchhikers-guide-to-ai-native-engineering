@@ -98,6 +98,7 @@ stay in this file with their original ID.
 | C-014 | Compliance API conversation content: excluded (March 2026) vs. accessible to security partners (May 2026) | 2026-05-22 | resolved | superseded |
 | C-015 | Anthropic/Colossus compute scope: Colossus 1 only vs. both COLOSSUS and COLOSSUS II | 2026-05-30 | resolved | superseded |
 | C-016 | Gemini in Copilot CLI/agent surfaces: absent (May 20) vs. available (June 2) | 2026-06-03 | resolved | superseded |
+| C-017 | Primary gh-aw cost metric: ET (normalized, billing-independent) vs AIC (direct USD, billing-aligned) | 2026-06-08 | resolved | unresolved |
 
 ---
 
@@ -741,3 +742,44 @@ What would change this verdict: evidence that Gemini was available in CLI or age
 - Retain the surface-specific-policies principle as `[emerging]`, citing `docs-github-copilot-web-model-consolidation` Claim 7.
 - Do not cite the historical "never in CLI/agent" statement as settled. It was always an `emerging` inference. Any text asserting Gemini was never in CLI or agent surfaces must carry the qualifier "before June 2, 2026" or be removed. If mentioned for history, cite as: _[superseded as of 2026-06-02; see C-016]_.
 - Suggested framing: "Gemini models (3.1 Pro Preview and 3.5 Flash) were added to Copilot CLI, cloud agent, the Copilot app, and the Copilot SDK on June 2, 2026 [settled]. Gemini remains absent from Copilot web chat, where all Gemini models were removed on May 20, 2026 [settled]. This divergence illustrates that model availability in one Copilot surface does not imply availability in another [emerging]."
+
+## C-017: Primary gh-aw cost metric: ET (normalized, billing-independent) vs AIC (direct USD, billing-aligned)
+
+- **Filed**: 2026-06-08 by Miner agent (during extraction of issue #1113)
+- **Issue**: #1118
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Cost Measurement, Ch04 §Multi-Agent Cost Attribution, Ch05 §Cost Tracking
+
+### Side A
+- **Source**: [docs-ghaw-effective-tokens-specification](source-notes/docs-ghaw-effective-tokens-specification.md), Claim 2 (§1.3 Design Goal 6)
+- **Claim**: Effective Tokens (ET) is the normative primary cost metric for gh-aw. Its Design Goal 6 states that an ET implementation "carries no dependency on billing or pricing systems."
+- **Evidence**: First-party normative specification (W3C-style, RFC 2119 language) from the gh-aw team, dated 2026-04-02. The design goal is a stated requirement of a conforming implementation, not a practitioner observation.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [blog-ghaw-ai-credits-migration](source-notes/blog-ghaw-ai-credits-migration.md)
+- **Claim**: AI Credits (AIC, 1 AIC = $0.01 USD) replaces ET as the primary spend metric and the default cost metric in gh-aw output. ET is demoted to a legacy compatibility field.
+- **Evidence**: First-party breaking-change announcement on the gh-aw blog (2026-06-08), from the same team that wrote the ET specification. The spend metric is described as aligned to monetary cost instead of a normalized token proxy. The note records no ET removal date and does not cover the AIC formula or whether the Copilot Multiplier is preserved.
+- **Confidence**: settled (first-party platform announcement)
+
+### Resolution
+
+Unresolved. The Assayer's assessment was written when the Side B source note did not exist, because issue #1113 was still in the mining queue. The note now exists, but the assessment did not review it. The Assayer therefore did not render a verdict.
+
+Both claims answer the same question: which metric practitioners should use as the primary cost metric for gh-aw. They are designed to be mutually exclusive, since ET deliberately avoids billing dependency and AIC deliberately embraces it. The likely mediating variable is time. The ET specification dates from 2026-04-02 and the AIC announcement from 2026-06-08, and both come from the same team. If the announcement says what the filer describes, the expected verdict is `superseded`. AIC becomes the current default metric, and ET remains accurate as a description of ET mechanics and as a legacy field.
+
+Open points that the corpus does not settle:
+- Whether ET and AIC are mutually exclusive or parallel layers. ET could stay as a computational-intensity measure while AIC serves as the billing-facing metric.
+- Whether the per-workflow 24-hour effective-token guardrails shipped in v0.77.4 (2026-05-31, see `blog-ghaw-weekly-2026-06-01.md` Claim 4) are migrated to AIC-based limits. The announcement does not cover guardrail syntax.
+- No ET deprecation timeline is stated.
+
+To resolve, re-run the Assayer assessment against the merged Side B note, and confirm against the gh-aw documentation that the announcement links to. If the demotion of ET to legacy status is confirmed, resolve as `superseded`.
+
+### Citation in the guide
+
+- Do NOT cite either side as settled until resolved. In particular, do not present ET as the primary gh-aw cost metric, and do not present AIC as the sole metric.
+- Ch02 §Cost Measurement, Ch04 §Multi-Agent Cost Attribution, and Ch05 §Cost Tracking should present both data points. The ET specification (April 2026) defines ET as billing-independent. The 2026-06-08 gh-aw announcement makes AIC the default spend metric and demotes ET to a legacy field. Flag it with: _[primary cost metric may have changed from ET to AIC on 2026-06-08; see contradiction #1118]_.
+- ET mechanics (the formula, token classes, multipliers) may still be cited from `docs-ghaw-effective-tokens-specification` for describing how ET is computed.
+- In Ch05 §Cost Tracking, flag the interplay between the ET-based 24-hour guardrails and AIC as an open question pending platform documentation.
+- Flag for re-assessment, as described in Resolution.
