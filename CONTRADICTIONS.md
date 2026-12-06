@@ -111,6 +111,7 @@ stay in this file with their original ID.
 | C-027 | Bun Zig→Rust rewrite: test pass rate at merge — 99.8% vs. 100% | 2026-07-10 | resolved | unresolved |
 | C-028 | Future of AI-native engineering roles: convergence into generalists vs. specialization into sub-roles | 2026-07-11 | resolved | unresolved |
 | C-029 | Claude Code 1M context window: compaction-runway benefit (Anthropic) vs. instruction-adherence regression (HumanLayer) | 2026-07-13 | resolved | unresolved |
+| C-030 | OpenCode engine id: opencode — built-in Copilot-token engine vs. third-party BYOK engine definition | 2026-07-15 | resolved | debated |
 
 ---
 
@@ -1230,3 +1231,40 @@ Side A's actual claims are narrow (compaction-runway tooling and window size) an
 - Do not cite either side's "net effect of the 1M window" framing in Ch04 as settled guidance. No guide section should state or imply that the 1M window has been shown to degrade or improve instruction adherence.
 - Side A's narrow claims remain citable as `[settled]`: Claim 9 (proactive `/compact` benefits from more runway) and Claim 12 (1M-token window confirmed). Claims 2, 4–10 of `blog-anthropic-session-management-1m-context` are untouched by this contradiction.
 - Do not cite HumanLayer's instruction-adherence regression claim as guide content until this is re-assessed; if mentioned, flag it as "contested, pending re-assessment."
+
+## C-030: OpenCode engine id: opencode — built-in Copilot-token engine vs. third-party BYOK engine definition
+
+- **Filed**: 2026-07-15 by Miner agent (during rework of PR #1893/#1908, per Assayer review)
+- **Issue**: #1909
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (engine selection / secrets)
+
+### Side A
+- **Source**: [docs-ghaw-engines-reference](source-notes/docs-ghaw-engines-reference.md)
+- **Claim**: gh-aw ships a built-in `opencode (experimental)` engine authenticating via `COPILOT_GITHUB_TOKEN`, routed through GitHub Copilot infrastructure.
+- **Evidence**: First-party engines-reference page; seven-engine roster and feature matrix row `OpenCode (exp) | COPILOT_GITHUB_TOKEN`. The credential-name table cell is well-attested (extracted consistently across two WebFetch passes); the "routes through Copilot infra" interpretation is unquoted Miner inference.
+- **Confidence**: settled (for the credential-name fact); the infrastructure-routing interpretation is weaker (secondary/inferential)
+
+### Side B
+- **Source**: [docs-ghaw-guides-third-party-agent](source-notes/docs-ghaw-guides-third-party-agent.md)
+- **Claim**: OpenCode is a third-party engine, integrated by importing a publisher-distributed (`sst/opencode`) engine definition file via `imports:`, authenticating via direct provider credentials (`ANTHROPIC_API_KEY` default, BYOK).
+- **Evidence**: First-party how-to guide; multiple direct quotes plus a fully reproduced `opencode-engine.md` YAML artifact (`id: opencode`, `experimental: true`, `secret-strategy: universal-llm-consumer`), obtained via raw-HTML re-extraction specifically to preserve verbatim content.
+- **Confidence**: settled
+
+### Resolution
+
+Both notes describe the identical engine id (`id: opencode`, `experimental: true`) with non-overlapping credential mechanisms, and neither source explicitly reconciles this. The most plausible mediating variable, grounded in Side B's own description of gh-aw's compile-time `imports:` registration (Claim 2) and worked adoption steps (Claim 5), is that a bare `engine: opencode` (no `imports:`) resolves to gh-aw's minimal built-in experimental stub (Side A, Copilot-token-routed), while `engine: opencode` combined with the publisher's `imports:` reference resolves to the fuller, publisher-authored BYOK definition (Side B) that gh-aw registers at compile time for that workflow. Under this reading both claims can be literally true as two different configuration paths sharing one id, rather than one source simply being wrong.
+
+This was not resolved as `superseded` despite Side B's later extraction date (2026-07-15 vs. 2026-05-26): neither source carries a `date_published`, so the extraction-date gap reflects Miner visit order, not confirmed platform chronology, and — unlike precedent C-008 — the two notes describe different page types with no shared verbatim announcement language tying them together as before/after states of the same change. It was not resolved as `unresolved` because the corpus does support a coherent, textually-grounded mediating variable that lets the guide give practitioners actionable, non-contradictory next steps today.
+
+The genuinely open question, unanswered by either source, is whether an `imports:` of the third-party `opencode-engine.md` cleanly overrides the built-in `id: opencode` definition, collides with it (compile error), or is even a distinction gh-aw's compiler recognizes at all. This sub-question should be re-verified against the live gh-aw documentation or a test compile before the guide states the override mechanics as fact.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering should present this as a `**Debated:**` block in the engine-selection/secrets subsection:
+- State the mediating variable explicitly: "Without an `imports:` reference, `engine: opencode` is documented as gh-aw's built-in experimental stub, authenticating via `COPILOT_GITHUB_TOKEN` [settled, source: docs-ghaw-engines-reference]. With a publisher `imports:` reference (e.g. `sst/opencode/.github/workflows/opencode-engine.md@<pinned-version>`), `engine: opencode` resolves to the imported BYOK definition, authenticating via `ANTHROPIC_API_KEY` (default) or another provider key [settled, source: docs-ghaw-guides-third-party-agent]."
+- Do NOT assert that the import overrides or collides with the built-in id as settled fact — flag it explicitly as unconfirmed by the corpus, and recommend practitioners verify against a test compile (`gh aw compile --watch`) before relying on either credential path in production.
+- Recommend the safer default: if the intent is the third-party, provider-agnostic OpenCode CLI (75+ models, BYOK), always add the publisher `imports:` line and provision the matching provider key rather than relying on the bare `engine: opencode` id, since the bare-id built-in path's capabilities (tools allowlist is explicitly unsupported per docs-ghaw-engines-reference Claim 3) are more limited and less documented.
+- Cite `docs-ghaw-engines-reference` Claim 1 as `[settled]` for the built-in-stub / `COPILOT_GITHUB_TOKEN` path, and `docs-ghaw-guides-third-party-agent` Claims 2, 5, and 7 as `[settled]` for the `imports:` / BYOK path. Do not let the Smith collapse this into a single "OpenCode requires X secret" line.
+- Flag this entry (C-030) for revisit if a future source note directly documents the `imports:`-vs-built-in resolution/override behavior for a colliding engine id — that would let the verdict move to `accepted-A`, `accepted-B`, or `superseded`.
