@@ -121,6 +121,7 @@ stay in this file with their original ID.
 | C-037 | Linux kernel maintainer AI policy: pro-AI non-negotiable stance (Torvalds) vs. Zig's firm anti-AI contribution ban (Cro/ZSF) | 2026-07-20 | resolved | unresolved |
 | C-038 | Eval grading for complex scientific-reasoning tasks: deterministic synthetic-target grading (GeneBench-Pro) vs. granular partial-credit rubric grading (LifeSciBench) | 2026-07-21 | resolved | debated |
 | C-039 | Parallel-writer multi-agent swarms: "no meaningful adoption" (Cognition) vs. actively-invested production harness (Cursor) | 2026-07-22 | resolved | debated |
+| C-040 | Reported AI productivity gains: systemically dishonest (Suresh) vs. rigorously measured and real (Cognition) | 2026-07-25 | resolved | unresolved |
 
 ---
 
@@ -1592,3 +1593,37 @@ Ch02 §Harness Engineering and Ch03 §Multi-Agent Coordination should present th
 - State the conditioning variables explicitly: task verifiability (simple graded benchmark vs. fuzzy real-world correctness), swarm structure (unstructured peer negotiation vs. tree-shaped manager/children delegation), and bespoke infrastructure investment (custom VCS, reconciler agents) as the axis that likely separates "doesn't see meaningful adoption" from "works, if you build for it."
 - Do not cite the Cognition claim as evidence that concurrent-write swarms are technically infeasible; Cursor's note is direct counter-evidence to that stronger reading. Do not cite the Cursor claim as evidence that concurrent-write swarms are broadly production-ready; it is a single-experiment existence proof, not an adoption survey.
 - Flag this entry for a quick re-check against the merged Cognition note; if its content materially differs from what is cited in issue #2149, re-run the assessment.
+
+## C-040: Reported AI productivity gains: systemically dishonest (Suresh) vs. rigorously measured and real (Cognition)
+
+- **Filed**: 2026-07-25 by steveash
+- **Issue**: #2232
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch05 (Team Adoption / Measuring AI ROI)
+
+### Side A
+- **Source**: [blog-simonwillison-ludic-ai-mania-decision-making](source-notes/blog-simonwillison-ludic-ai-mania-decision-making.md)
+- **Claim**: Reported enterprise AI productivity gains are almost universally false, driven by structural incentives (career risk, vendor-customer pressure, gameable or untracked metrics) that make honest measurement organizationally rare to impossible regardless of methodology.
+- **Evidence**: A claimed first-person consultancy account (~300 professional conversations, "0% success in a year and a half", a "token leaderboard" gaming anecdote). The Assayer assessed the issue when this source note was not yet in the corpus, so the quotes and confidence grade were not verified against it. The note has since been merged and was not re-assessed here.
+- **Confidence**: unverified at assessment time (the filer proposed anecdotal)
+
+### Side B
+- **Source**: [blog-cognition-devin-productivity-estimation](source-notes/blog-cognition-devin-productivity-estimation.md)
+- **Claim**: Cognition built and runs in production a validated, falsifiable system for measuring AI-driven productivity gains (LLM-judge estimator, r_log = 0.74 on held-out sessions from 258 total sessions and 126 users, calibrated to underestimate, benchmarked against METR and Anthropic studies, with a disclosed "Threats to Validity" section).
+- **Evidence**: First-party vendor writeup, verified in full against the source note by the Assayer. Methodologically dense rather than a bare marketing claim, but self-reported ground truth with no independent replication.
+- **Confidence**: emerging
+
+### Resolution
+
+Unresolved. The assessment ran when Side A's source note was not in the corpus, and the issue had been pre-screen rejected by a source-intake rule that has since been withdrawn for contradiction issues. Side A therefore could not be checked against a reviewed note. Side B is fully verified and its `emerging` grade is well justified. The Side A note has since been merged, but the contradiction was not re-assessed against it, so no verdict between `debated` and another outcome is recorded here.
+
+A likely mediating variable is methodological disclosure: ground-truth validation, external benchmarking, and disclosed threats to validity plausibly raise credibility above the "track nothing / track gameable metrics" pattern Side A describes. They do not fully escape the incentive problem (the vendor profits from a favorable number, and the deployment sample is small and non-random). This may make `debated` (the filer's recommended verdict) the likely eventual outcome. Distinct from C-003, which assumes the gains are real and asks whether they aggregate.
+
+**Next step**: re-run the assessment against the merged Side A note, with a verbatim quote check and claim-level confidence grading, to determine whether it carves out an exception for disclosed, falsifiable measurement systems.
+
+### Citation in the guide
+
+- Do not frame the Suresh and Cognition positions as a settled or confirmed "debated pair" in Ch05 §Measuring AI ROI until this entry is re-assessed against the merged Side A note. If draft language contrasts them, hedge it as `[unresolved — pending reassessment]`.
+- Continue citing `blog-cognition-devin-productivity-estimation` as `[emerging]`, per that note's own Guide Impact section, including its self-disclosed Threats-to-Validity caveats, alongside the individual-vs-organizational framing in C-003.
+- Do not add general "skepticism toward vendor productivity claims" framing on the strength of this entry alone.
