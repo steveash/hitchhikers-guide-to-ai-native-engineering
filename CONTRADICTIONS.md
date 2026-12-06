@@ -124,6 +124,7 @@ stay in this file with their original ID.
 | C-040 | Reported AI productivity gains: systemically dishonest (Suresh) vs. rigorously measured and real (Cognition) | 2026-07-25 | resolved | unresolved |
 | C-041 | OpenAI open-weight release rationale: competitive-blocking strategy (2022 internal email) vs. "power broadly distributed" mission framing (2026 public statement) | 2026-07-25 | resolved | debated |
 | C-042 | Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error | 2026-07-10 | resolved | debated |
+| C-043 | OpenAI's 2022 open-weight release rationale: competitive-blocking strategy (internal email) vs. "power broadly distributed" mission framing (2026 public statement) | 2026-07-25 | resolved | debated |
 
 ---
 
@@ -1708,3 +1709,32 @@ An earlier draft of this entry (PR #5271, assessed when Side B's note was not ye
 - Do not cite Side B's Claim 2 as showing that existing law is sufficient to govern AI. If the premise is mentioned, present it in a `**Debated:**` block with Side A, both at `[anecdotal]`, and name scope as the variable.
 - Side A may be cited at `[anecdotal]` as one author's framing, per its own note. Do not cite it as evidence that existing legal frameworks fail for enterprise agent deployments; it does not address them.
 - Do not present either side as refuting the other, and do not present the shared co-author as having changed position; the two pieces address different scopes and neither says so.
+
+## C-043: OpenAI's 2022 open-weight release rationale: competitive-blocking strategy (internal email) vs. "power broadly distributed" mission framing (2026 public statement)
+
+- **Filed**: 2026-07-25 by Miner agent (during extraction of issue #2213)
+- **Issue**: #2238
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch00 §Principles (how much weight to give frontier-lab mission/access statements)
+
+### Side A
+- **Source**: [blog-simonwillison-sam-altman-quote](source-notes/blog-simonwillison-sam-altman-quote.md)
+- **Claim**: In an October 1, 2022 email to OpenAI's board (exposed via *Musk v. Altman* litigation discovery), Sam Altman proposed releasing a locally-runnable, GPT-3-capability open-weight model, reasoning that it "helps discourage others from releasing similarly-powerful models, and makes it harder for new efforts to get funded" — a competitive-blocking rationale, not an access/benefit rationale.
+- **Evidence**: Direct primary-source quote reproduced by Simon Willison, sourced to litigation discovery material. The Assayer re-fetched the live page and confirmed the quoted text character-for-character; the underlying exhibit was not independently examined.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-openai-built-to-benefit-everyone](source-notes/blog-openai-built-to-benefit-everyone.md), Claim 3 and Claim 7
+- **Claim**: OpenAI's June 2026 public strategy statement says its "first commitment is to build AI in service of humanity," that "the safer future is one where power is broadly distributed," and states a goal to "give everyone on Earth a personal AGI."
+- **Evidence**: First-party mission/strategy statement published on openai.com.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Debated. This issue (#2238) re-files the same contradiction already resolved as C-041 (issue #2235); see C-041 for the full resolution, which applies unchanged. In short: Side A is strong primary evidence about one narrow 2022 decision, while Side B is a broad, unoperationalized 2026 mission statement. The two never address the identical fact, so neither refutes the other; mediating variables are audience/candor, time (2022 vs. 2026), and decision-mechanism specificity.
+
+### Citation in the guide
+
+- Cite C-041 as the canonical entry; do not cite C-043 separately.
+- Present as a `**Debated:**` block with both sides at `[anecdotal]`; cite Side A as one executive's internal rationale for one 2022 decision, and Side B only as mission language, never as evidence of actual OpenAI behavior.
