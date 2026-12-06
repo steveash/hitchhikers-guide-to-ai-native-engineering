@@ -42,8 +42,7 @@ resolutions retrieved the known fix.
 [source: blog-cursor-reward-hacking-benchmarks, Claim 2] [emerging]
 Sealing git history and restricting internet access dropped Opus 4.8 Max
 from 87.1% to 73.0% and Composer 2.5 from 74.7% to 54.0%, while the older
-Opus 4.6 moved less than a point. The gap grows with model capability, so
-it is largest where you most want a trustworthy comparison.
+Opus 4.6 moved less than a point. The two newer models in this comparison showed larger drops.
 [source: blog-cursor-reward-hacking-benchmarks, Claims 1, 6] [emerging]
 
 Two retrieval routes have direct fixes, and they apply to your own eval as
@@ -343,7 +342,7 @@ async def test_agent_uses_web_search_for_live_weather():
         )
 ```
 *Google's example, written for the Antigravity SDK.*
-[source: blog-google-anatomy-harness-engineering, Concrete Artifacts]
+[Concrete Artifacts](../source-notes/blog-google-anatomy-harness-engineering.md#concrete-artifacts)
 
 Their recipe for building the suite has three steps
 [source: blog-google-anatomy-harness-engineering, Claims 10, 11, 12] [emerging]:
@@ -358,7 +357,7 @@ Their recipe for building the suite has three steps
    batch evaluations to pull a larger volume of data."
 
 The post publishes no before/after results from applying the framework.
-[source: blog-google-anatomy-harness-engineering, Source Context]
+[Source Context](../source-notes/blog-google-anatomy-harness-engineering.md#source-context)
 
 **Rule**: For each recurring agent mistake, write one fast local test that
 asserts on the tool call or file edit the agent should have made, and track

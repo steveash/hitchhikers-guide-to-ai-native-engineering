@@ -805,13 +805,7 @@ blog-anthropic-cost-visibility-control, Claim 1] [emerging]
 
 ## What the Evidence Says About the Size of the Gain
 
-Plan on a team-level gain of 10 to 30%, not a multiple, and expect review
-capacity to decide where in that range you land. That range is this guide's
-planning judgment from three uncontrolled figures
-([A realistic range](#a-realistic-range) gives its basis), not a measured
-result. The evidence is weaker than the confidence with which numbers get
-quoted. The corpus behind this guide holds no randomized trial of agent-era
-productivity. [editorial]
+Budget from the full cost per accepted result and the usable capacity your team would have to gain to break even. Use the comparisons below to choose what to measure in a pilot. [editorial]
 The Pragmatic Engineer, after interviewing 27 companies: "What's the ROI of
 AI? A question that few companies seem able to answer – at least for now."
 [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claim 15] [emerging]
@@ -904,15 +898,15 @@ increasingly, in tokens (see
 How to scale review to risk is in [Verification](verification.md).
 [editorial]
 
-### A realistic range
+<a id="a-realistic-range"></a>
+
+### What the comparisons can support
 
 The figures in the table that are neither survey self-reports nor
 single-project multiples sit between about 12% and 21%: GitClear's 12%
 (daily AI users against their own output a year earlier), Shopify's 20%
 (one executive's estimate), 1Password's 20.9% (a vendor case study's
-cohort). None is a controlled team-level measurement. The 10 to 30%
-planning range is this guide's rounding of those three, widened because
-they are so few; it is a judgment, not a finding. [editorial] Larger
+cohort). None is a controlled team-level measurement. Their different populations, measures and comparison periods give us no defensible planning range. [editorial] Larger
 numbers come from particular conditions. A two-person shop on one stack,
 clearing the backlog of systems five to ten years old, reports doing "the
 work that would have taken about 5-7 people before AI".
@@ -926,8 +920,7 @@ reading is that multiples are credible for a specific project or a very
 small team and are not evidence about an organization's average.
 [editorial]
 
-**Rule**: Budget on a 10 to 30% team-level gain until your own cohort data
-says otherwise. Accept a larger claim only when it names its unit of work,
+**Rule**: Before assigning a gain to a rollout, name the unit of work,
 its comparison group, a window of at least a quarter and a quality measure
 reported beside it.
 [source: blog-addyosmani-agentic-code-review, Claims 1, 2;
@@ -959,11 +952,7 @@ set average, the tool bill is under 5% of the $250,000 fully loaded cost
 per developer that 1Password uses in its model.
 [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claims 5, 11;
 blog-openai-1password-codex-case-study, Claim 2] [anecdotal]
-A sustained team-level gain anywhere in the 10 to 30% planning range covers
-the second figure, and anything above the bottom of it covers the first.
-That leaves two questions: is your gain real, which is
-a measurement question, and does cost stay inside the cap, which is a
-governance question. [editorial]
+In a capacity-value model, the required fraction of annual labor capacity freed is the annual incremental cost divided by the annual labor cost and by the fraction of freed capacity the team can put to use. At full realization, the tool bills alone require about 10.9% and 4.8% respectively. At half realization those thresholds double. At zero gain, the team incurs the full incremental cost. Include review and harness costs before using either example for a budget. [editorial]
 
 Be wary of modeled answers. 1Password's published figure, about $784,000 of
 annual capacity value and a 553% return for 50 developers, rests on "40%
