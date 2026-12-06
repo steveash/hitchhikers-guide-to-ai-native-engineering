@@ -105,6 +105,7 @@ stay in this file with their original ID.
 | C-021 | GitHub changelog "Retired" tag: retroactive-notice signal vs. uniform deprecation category | 2026-07-06 | resolved | accepted-B |
 | C-022 | Universal AI-for-everyone mission rhetoric vs. nationality-gated frontier AI access in practice | 2026-07-06 | resolved | unresolved |
 | C-023 | MCP for production/enterprise integration: recommended standard vs. anti-pattern | 2026-07-07 | resolved | debated |
+| C-024 | Orchestrator/subagent model tiering: cheap orchestrator + capable subagent vs. capable orchestrator + cheap subagent | 2026-07-07 | resolved | debated |
 
 ---
 
@@ -1013,3 +1014,39 @@ Ch02 §Harness Engineering should present this as a `**Debated:**` block:
 - Surface both candidate mediating variables (server ownership; single- vs. multi-system vocabulary overlap) explicitly as open questions, not settled conditioning rules — the corpus does not yet have evidence testing either.
 - Do NOT prescribe a blanket "always use MCP" or "never use raw MCP in production" rule.
 - The Side B source note (PR #1626) was not yet merged when this was assessed. Do not cite Side B until that note is on `main`; if its content changes materially in review, revisit this entry.
+
+## C-024: Orchestrator/subagent model tiering: cheap orchestrator + capable subagent vs. capable orchestrator + cheap subagent
+
+- **Filed**: 2026-07-07 by Miner agent (during extraction of issue #1617)
+- **Issue**: #1627
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Economics §Model Mixing Across Orchestration Tiers (guide/economics.md; the issue cited Ch04 in error)
+
+### Side A
+- **Source**: [blog-anthropic-managed-agents-dreaming-outcomes](source-notes/blog-anthropic-managed-agents-dreaming-outcomes.md)
+- **Claim**: When splitting work between an orchestrator and subagents, run the orchestrator on the cheaper/faster model and the subagents on the more capable model — not the reverse (Spiral/Every: lead agent on Haiku, drafting subagents on Opus).
+- **Evidence**: A single customer deployment described in a first-party Anthropic product-announcement post (Claim 8); no cost or quality comparison data. The guide currently states it as an explicit, unconditional "Rule".
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-simonwillison-fable-judgement](source-notes/blog-simonwillison-fable-judgement.md)
+- **Claim**: Keep the top-tier model as the main orchestrating loop for judgment, review, and synthesis, and delegate implementation subagent work to a lower-power model — the opposite tiering from Side A.
+- **Evidence**: Simon Willison's same-day first-person account of advice from Jesse Vincent and Claude Code team members (Cat Wu, Thariq Shihipar), concretized by a Claude Code-written memory file stating "implementation work rarely needs the top-tier model; judgment, review, and synthesis stay with the main loop." No measured outcome.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Both sides are single-practitioner-tier anecdotes and prescribe opposite fixed-role mappings for which side of an orchestrator/subagent split should run the more capable model. Side A (Spiral/Every, relayed through an Anthropic product announcement) has no comparative metrics; it assigns routing and follow-up questions to the cheap model and drafting to the capable one. Side B (Willison) is a same-day account of an instruction just adopted, with no measured outcome; it assigns implementation to the cheap model and judgment/review/synthesis to the capable one. The assessment was written before the Side B source note was merged, so Side B was originally judged on the filer's characterization alone and should be re-checked against the merged note.
+
+A plausible reconciling variable is to give the more capable model to whichever role does the higher-reasoning-depth work for a given task, rather than to a fixed orchestrator/subagent role. The rest of the corpus only partly supports it. `blog-addyosmani-code-agent-orchestra` (Claim 9) proposes a task-type-based routing scheme (planning to cheaper models, implementation to capable models, review to security-focused models), also `anecdotal`. It agrees with Side A that implementation deserves the capable model and disagrees with Side B on that point. The corpus therefore holds three not-fully-reconcilable framings, and the task-complexity reframe only resolves them if "implementation" is classified inconsistently across sources, which is the open question itself. The Osmani source tilts slightly toward Side A, but not enough for `accepted-A`.
+
+The verdict is `debated`. The guide should stop stating its current rule as an unconditional role-fixed mapping. It should present the tension and invite readers to reason about which role in their own split does the higher-reasoning-depth work. Revisit if Willison or the Claude Code team publish a follow-up on whether the "capable main loop, cheap implementation subagents" pattern held up.
+
+### Citation in the guide
+
+Economics §Model Mixing Across Orchestration Tiers (guide/economics.md) should:
+- Retain the Spiral example and `blog-anthropic-managed-agents-dreaming-outcomes` Claim 8 as `[anecdotal]`, but soften the unconditional "Rule" into a task-complexity heuristic: assign the more capable model to whichever role does the higher-reasoning-depth work in your split (in Spiral's case, drafting, not routing).
+- Add a `**Debated:**` block citing `blog-simonwillison-fable-judgement` as `[anecdotal]` for the opposite mapping (capable model on the judgment/review/synthesis loop, cheaper model on implementation subagents), noting it documents an instruction just adopted (2026-07-03) with no outcome data.
+- Cite `blog-addyosmani-code-agent-orchestra` Claim 9 as `[anecdotal]` evidence that task-type-based model routing recurs in the corpus, while noting it does not cleanly resolve the disagreement about where "implementation" belongs.
+- Do NOT cite either pattern as `[settled]` general guidance for orchestrator/subagent model assignment.
