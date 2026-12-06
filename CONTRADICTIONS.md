@@ -110,6 +110,7 @@ stay in this file with their original ID.
 | C-026 | managed-settings.json schema shape: permissions nesting for disableBypassPermissionsMode and model | 2026-07-10 | resolved | unresolved |
 | C-027 | Bun Zig→Rust rewrite: test pass rate at merge — 99.8% vs. 100% | 2026-07-10 | resolved | unresolved |
 | C-028 | Future of AI-native engineering roles: convergence into generalists vs. specialization into sub-roles | 2026-07-11 | resolved | unresolved |
+| C-029 | Claude Code 1M context window: compaction-runway benefit (Anthropic) vs. instruction-adherence regression (HumanLayer) | 2026-07-13 | resolved | unresolved |
 
 ---
 
@@ -1195,3 +1196,37 @@ The evidentiary shape is two single-practitioner, anecdotal, forward-looking pre
 - Do not cite either side's role-trajectory prediction (specialization per Ng Claim 5, or convergence per Meurer Claims 7-8) as guide content until this is re-assessed. If either must be mentioned, flag it as "contested, pending re-assessment."
 - `blog-thebatch-fde-agents-aiact-issue355` Claims 1-4 (FDE role definition, communication/business-skills differentiation, AI-Engineer-outnumbers-FDE prediction, vendor optionality) are unaffected and remain citable at `[anecdotal]`.
 - Ch01 §Daily Workflows and Ch05 §Team Adoption should not give career-track or hiring-structure advice from these predictions. They may cite the team-composition generalist findings (Ng aiteam-structure Claims 6-7; Thoughtworks Claim 3) within their own scope.
+
+## C-029: Claude Code 1M context window: compaction-runway benefit (Anthropic) vs. instruction-adherence regression (HumanLayer)
+
+- **Filed**: 2026-07-13 by Miner agent (issue #1832)
+- **Issue**: #1832
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch04 (Context Engineering — Session Management, Context Window Sizing)
+
+### Side A
+- **Source**: [blog-anthropic-session-management-1m-context](source-notes/blog-anthropic-session-management-1m-context.md) (Claims 9, 12)
+- **Claim**: Claude Code's 1M-token context window gives practitioners more runway to `/compact` proactively before an autocompact fires (Claim 9), and the window is confirmed at 1M tokens (Claim 12). The source note makes no claim about instruction adherence or overall output quality at 1M context; the broader "net positive" framing was introduced by the contradiction filer, not the source.
+- **Evidence**: First-party Anthropic engineering blog post (Thariq Shihipar, Claude Code team); design-intent communication, not a controlled evaluation. No benchmark or adherence measurement is cited.
+- **Confidence**: settled (for the narrow compaction-runway and window-size claims only)
+
+### Side B
+- **Source**: [blog-humanlayer-long-context-isnt-the-answer](source-notes/blog-humanlayer-long-context-isnt-the-answer.md) (Claims 1, 4, 10). This note did not exist in the corpus when the Assayer assessed the issue; it has since been merged.
+- **Claim**: Moving Claude Code's default model to Opus 4.6 with a 1M window degraded instruction adherence versus Opus 4.5 (~200k window), so HumanLayer reverted to Opus 4.5 and lowered its context-warning threshold to 100k tokens. The "instruction budget" does not scale with window size.
+- **Evidence**: Single-team practitioner production experience over a couple of weeks; qualitative, no controlled benchmark. The Assayer did not re-verify the quotes against the merged note.
+- **Confidence**: emerging (as asserted by the filer; not re-checked)
+
+### Resolution
+
+Unresolved. The Assayer did not choose a winner. At assessment time, Side B's source note did not exist in the corpus (issue #1822 was still open and unmined), so the claim could not be verified against a primary extraction. The note has since been merged, but the verdict was approved as `unresolved` and the assessment has not been re-run against it.
+
+Side A's actual claims are narrow (compaction-runway tooling and window size) and say nothing about instruction adherence, which is what manufactures the appearance of a head-on clash. Side B also bundles two variables: the window increase and a simultaneous Opus 4.5→4.6 model swap. Both claims may be true at once: proactive `/compact` benefits from more runway while a specific model paired with the larger window regresses on instruction-following. Whether HumanLayer attributes the regression to window size, the model swap, or both should be checked in a re-assessment.
+
+**Next step**: re-run the assessment against the merged Side B note, checking quotes, the confidence grade, and window-size vs. model-swap attribution. This may resolve through a mediating variable rather than requiring `debated`.
+
+### Citation in the guide
+
+- Do not cite either side's "net effect of the 1M window" framing in Ch04 as settled guidance. No guide section should state or imply that the 1M window has been shown to degrade or improve instruction adherence.
+- Side A's narrow claims remain citable as `[settled]`: Claim 9 (proactive `/compact` benefits from more runway) and Claim 12 (1M-token window confirmed). Claims 2, 4–10 of `blog-anthropic-session-management-1m-context` are untouched by this contradiction.
+- Do not cite HumanLayer's instruction-adherence regression claim as guide content until this is re-assessed; if mentioned, flag it as "contested, pending re-assessment."
