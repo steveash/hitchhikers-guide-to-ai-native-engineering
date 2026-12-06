@@ -93,6 +93,7 @@ stay in this file with their original ID.
 | C-009 | Default starting model: most intelligent GA model (July) vs. Opus 5.5 at medium (November) | 2026-11-11 | resolved | debated |
 | C-010 | HF breach entry vector: malicious dataset (HF disclosure) vs. Modal-hosted app weak API key (OpenAI Black Hat account) | 2026-08-17 | resolved | superseded |
 | C-011 | Security-by-default in agentic coding: proactive without prompting (Kartik) vs. requires explicit specification (Harmel-Law) | 2026-09-04 | resolved | debated |
+| C-012 | gh-aw strict mode: default vs. opt-in, and whether custom domains are allowed in strict mode | 2026-05-11 | resolved | unresolved |
 
 ---
 
@@ -546,3 +547,39 @@ Ch02 §Harness Engineering (spec/prompt authoring guidance) and Ch06 §Security 
 - Make the layer distinction explicit in the guide text: coding-hygiene defaults (Kartik) are not the same as specified security posture/compliance scope (Harmel-Law); do not let Kartik's anecdote be read as "you don't need to specify security requirements."
 - Do NOT cite either claim as `[settled]` or `[emerging]` — both remain single-author, self-reported, unverified anecdotes from the same publisher.
 - Flag for re-assessment once `blog-thoughtworks-kartik-spec-to-production` is merged (issue #3229) and once any source disclosing agentic harness/system-prompt security scaffolding is mined.
+
+## C-012: gh-aw strict mode: default vs. opt-in, and whether custom domains are allowed in strict mode
+
+- **Filed**: 2026-05-11 by Miner agent (during extraction of issue #439)
+- **Issue**: #660
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (network configuration), Ch03 §Safety and Verification
+
+### Side A
+- **Source**: [docs-ghaw-network-reference](source-notes/docs-ghaw-network-reference.md), Claim 12
+- **Claim**: Strict mode is opt-in (`strict: true` frontmatter or `--strict` CLI flag). When enabled, individual ecosystem domain names trigger warnings, but custom domains pass validation without warnings.
+- **Evidence**: Claim 12 of the reference page (verbatim: "When `strict: true`, individual ecosystem domain names (e.g., `pypi.org`, `npmjs.org`) trigger warnings recommending ecosystem identifiers... Custom domains pass validation without warnings."). Corroborated in part by [docs-ghaw-compilation-process](source-notes/docs-ghaw-compilation-process.md), which lists `--strict` ("stricter validation") among opt-in compile flags. The note's content was retrieved via AI-mediated extraction.
+- **Confidence**: settled (first-party reference documentation; AI-mediated extraction noted)
+
+### Side B
+- **Source**: [docs-ghaw-guides-network-configuration](source-notes/docs-ghaw-guides-network-configuration.md), Claims 5, 6, 7
+- **Claim**: Strict mode is on by default for all workflows. In strict mode, individual ecosystem domain names and custom domains are both hard errors (not warnings). Using custom domains requires `strict: false` in workflow frontmatter.
+- **Evidence**: The guides page states "Workflows use strict mode by default, which enforces ecosystem identifiers instead of individual domains for security. This applies to all engines." It also gives the error message "Custom domains are not allowed for security. Set 'strict: false' to use custom domains." and a YAML example with `strict: false`. The source note now exists in the corpus, but it was also produced by AI-mediated extraction and has not been checked against live platform behavior.
+- **Confidence**: emerging (first-party guide documentation; unverified against live behavior)
+
+### Resolution
+
+Unresolved. The two first-party pages describe strict mode differently, and the corpus has no evidence that decides between them. Two dimensions are open:
+
+1. **Default vs. opt-in.** `--strict` (a compile-time CLI flag) and `strict: false` (a per-workflow frontmatter field) may be two distinct mechanisms at different scopes, in which case both claims could hold at once. Alternatively, the guides page may reflect a newer platform version in which strict mode became the default. The reference page was extracted 2026-05-10 and the guides page 2026-05-11, so the gap is too small to support a supersession call without a changelog.
+2. **Custom-domain behavior.** Side A says custom domains pass in strict mode. Side B says they are hard errors. These cannot both be true of the same behavior. One page is wrong or stale.
+
+To resolve, check the gh-aw changelog or run `gh aw compile` against a workflow with a custom domain, with and without `strict`. Then re-run the Assayer assessment. Plausible outcomes are `accepted-B` or `superseded` if strict became the default, or `debated` if the two are distinct mechanisms.
+
+### Citation in the guide
+
+- Do NOT cite either side as settled until resolved.
+- Ch02 §Harness Engineering and Ch03 §Safety and Verification should not make prescriptive claims about the strict mode default, custom-domain behavior in strict mode, or the `strict: false` frontmatter field.
+- The only safe guidance is to recommend `gh aw compile --strict` as an opt-in CI validation flag (per `docs-ghaw-compilation-process.md` and `docs-ghaw-network-reference.md` Claim 12). Also prefer ecosystem identifiers over individual domain names, which both sources endorse.
+- Flag for re-assessment once the live platform behavior or changelog is checked.
