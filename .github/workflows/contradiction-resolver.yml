@@ -355,6 +355,21 @@ jobs:
           CID=$(grep -m1 -oE '^## C-[0-9]+:' "$ENTRY" | sed -E 's/^## (C-[0-9]+):/\1/')
           TITLE=$(grep -m1 -E '^## C-[0-9]+:' "$ENTRY" | sed -E 's/^## C-[0-9]+:[[:space:]]*//')
           if [ -z "$CID" ]; then echo "::error::entry missing '## C-NNN:' header"; exit 1; fi
+
+          # Assign the ID deterministically from the LATEST main, not the
+          # agent's checkout. A resolution PR that merged while this job was
+          # queued would otherwise give two PRs the same ID (C-010 was
+          # assigned twice on 2026-12-05: #5126 and #5127).
+          BRANCH="assayer/contradiction-${{ steps.pick.outputs.issue }}"
+          git fetch -q origin main
+          git checkout -q -B "$BRANCH" origin/main
+          MAXN=$(grep -oE '^\| C-[0-9]+' CONTRADICTIONS.md | grep -oE '[0-9]+' | sort -n | tail -1)
+          NEW=$(printf 'C-%03d' $(( 10#${MAXN:-0} + 1 )))
+          if [ "$NEW" != "$CID" ]; then
+            echo "Renumbering $CID -> $NEW (main moved since the agent read it)"
+            sed -i "s/\b$CID\b/$NEW/g" "$ENTRY" "$ROW"
+            CID="$NEW"
+          fi
           echo "Applying $CID: $TITLE"
 
           # Insert the index row after the last existing "| C-..." table row.
@@ -369,8 +384,6 @@ jobs:
           printf '\n' >> CONTRADICTIONS.md
           cat "$ENTRY" >> CONTRADICTIONS.md
 
-          BRANCH="assayer/contradiction-${{ steps.pick.outputs.issue }}"
-          git checkout -b "$BRANCH"
           git add CONTRADICTIONS.md
           git commit -m "resolve: $CID $TITLE (#${{ steps.pick.outputs.issue }})"
           git push -u origin "$BRANCH"
