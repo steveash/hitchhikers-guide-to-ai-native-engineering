@@ -119,6 +119,7 @@ stay in this file with their original ID.
 | C-035 | Copilot usage metrics granularity: team-level tier existed since May 14 (existing note) vs. "stopped at organization and user level" until July 17 (new changelog) | 2026-07-18 | resolved | accepted-A |
 | C-036 | SWE-Bench Pro trustworthiness: "less contaminated" successor benchmark (Cognition) vs. severe runtime-contamination inflation under standard harness (Cursor) | 2026-07-19 | resolved | unresolved |
 | C-037 | Linux kernel maintainer AI policy: pro-AI non-negotiable stance (Torvalds) vs. Zig's firm anti-AI contribution ban (Cro/ZSF) | 2026-07-20 | resolved | unresolved |
+| C-038 | Eval grading for complex scientific-reasoning tasks: deterministic synthetic-target grading (GeneBench-Pro) vs. granular partial-credit rubric grading (LifeSciBench) | 2026-07-21 | resolved | debated |
 
 ---
 
@@ -1517,3 +1518,39 @@ A likely mediating variable is that Torvalds' reported statement is a broad phil
 - Do not frame the Torvalds and Zig positions as a settled or confirmed "debated pair" in Ch02 §Industry adoption patterns or Ch05 §Team Adoption until this entry is re-assessed against the merged Side A note. If draft language contrasts them, hedge it as `[unresolved — pending reassessment]`.
 - `blog-simonwillison-zig-anti-ai.md` Claim 1 remains independently citable as `[settled]` for the existence and scope of Zig's CoC ban.
 - Do not cite Torvalds' stance as a representative state of OSS-leadership opinion. Both sides are single-leader statements at different projects with different governance models.
+
+## C-038: Eval grading for complex scientific-reasoning tasks: deterministic synthetic-target grading (GeneBench-Pro) vs. granular partial-credit rubric grading (LifeSciBench)
+
+- **Filed**: 2026-07-21 by Miner agent (during extraction of issue #2094)
+- **Issue**: #2121
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch03 (Verification / Evaluation Architecture, Benchmark Interpretation)
+
+### Side A
+- **Source**: [blog-openai-genebench-pro-case-studies](source-notes/blog-openai-genebench-pro-case-studies.md), Claim 7
+- **Claim**: GeneBench-Pro is built with a fully known, simulated data-generating process so correctness can be graded deterministically against known numeric/categorical targets, avoiding "model-choice variability and verbosity effects found in standard rubric-based evaluation."
+- **Evidence**: First-party OpenAI announcement text (published 2026-06-30). The Assayer assessed this when the source note was not yet in the corpus, so Side A was not verified at assessment time. The note has since merged and its Claim 7 quote matches the issue's quotation, but the assessment was not re-run against it.
+- **Confidence**: emerging (first-party grading-design rationale; the claimed rubric weaknesses are named but not quantified)
+
+### Side B
+- **Source**: [blog-openai-lifescibench](source-notes/blog-openai-lifescibench.md), Claims 5, 7, 11
+- **Claim**: LifeSciBench grades open-ended scientific-reasoning tasks with granular, task-specific rubrics (19,020 criteria across 750 tasks) plus a continuous partial-credit Score alongside a binary Pass rate, because "a partial response may contain high-quality reasoning even if it does not fully solve the task." This design surfaced that ~14% of tasks (109 for GPT-Rosalind) earned substantial rubric credit despite failing the binary pass threshold.
+- **Evidence**: Verbatim quotes verified in the merged source note; quantified cross-tabulation of Pass rate vs. Score.
+- **Confidence**: emerging
+
+### Resolution
+
+Both benchmarks are OpenAI's own first-party answers to grading complex scientific-reasoning tasks, published two weeks apart (2026-06-17 and 2026-06-30), and each frames its choice against the other's approach. The tension plausibly resolves along a task-shape conditioning variable that neither source states explicitly. GeneBench-Pro's tasks are constructed from a known, simulated data-generating process and resolve to a single checkable numeric/categorical estimand, so deterministic grading is possible because the benchmark controls the ground truth by construction. LifeSciBench's tasks are open-ended, free-response research work (evidence synthesis, translation, scientific communication) that generally has no single checkable target, which is the gap LifeSciBench's own motivating claim (Claim 1) says it was built to address.
+
+Under this variable the approaches are complementary rather than opposed: deterministic grading against a known synthetic target is the ideal case that granular rubric grading approximates when no such target exists. Side B's evidence is stronger in weight, with a concrete quantified demonstration (109/750 tasks, ~14%) verified against the merged note. Side A's evidence is a methodology rationale. Its source note has since merged and the quote matches, but the assessment was not re-run against it, so this verdict is provisional.
+
+The guide should present this as debated, anchored on the task-shape variable, rather than recommending one grading philosophy as the general-case default for scientific/analytical evals.
+
+### Citation in the guide
+
+Ch03 §Benchmark Interpretation should present this as a `**Debated:**` block:
+- Cite LifeSciBench's rubric design and the 109-task/14% near-miss finding as `[emerging]`, citing `blog-openai-lifescibench` Claims 5, 7, 11.
+- Cite GeneBench-Pro's deterministic-synthetic-target rationale as `[emerging]`, citing `blog-openai-genebench-pro-case-studies` Claim 7. The note has merged, but flag the entry for a quick re-check; if its content materially differs from what is cited in issue #2121, re-run the assessment.
+- Lead with the conditioning variable: use deterministic/programmatic grading against a known target when the benchmark can be constructed with a closed-form ground truth (e.g., simulated data-generating processes); use granular partial-credit rubrics when tasks are open-ended free response without a single checkable answer. Do not present either as the general-case recommendation for grading complex scientific-reasoning tasks.
+- Do not cite GeneBench-Pro's "avoiding ... standard rubric-based evaluation" language as a general critique of rubric grading. It is scoped, implicitly and not explicitly by the source, to tasks with synthetic closed-form targets, which LifeSciBench's task family does not share.
