@@ -7,9 +7,21 @@
   "thumbnail": {"kicker": "The Guide Tour", "headline": "Wrap-up"},
   "scenes": [
     {
-      "id": "one-thing",
-      "narration": "That's the whole guide in about ten minutes. If you remember one thing, make it this: generation is cheap, and verification is the job. Specs, hooks, context budgets, review ladders, sandboxes... it's all about making verification scale.",
-      "visual": {"type": "quote", "text": "Generation is cheap. Verification is the job.", "attribution": "The whole guide, in one line"}
+      "id": "one-line",
+      "narration": "That's the whole guide in about thirteen minutes. If you remember one line, make it this one: autonomy is earned by what a machine can check.",
+      "visual": {"type": "quote", "text": "Autonomy is earned by what a machine can check.", "attribution": "The whole guide, in one line"}
+    },
+    {
+      "id": "bookmarks",
+      "narration": "Two more pages worth bookmarking. The tool notes, where the version-specific details live. And What We No Longer Recommend: a log of advice the guide has changed its mind about. [chuckles] Yes, it admits when it was wrong.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Two pages worth bookmarking",
+        "items": [
+          {"text": "Tool notes: Claude Code, other harnesses, GitHub", "icon": "🧰", "cue": "tool notes"},
+          {"text": "What We No Longer Recommend: withdrawn advice", "icon": "↩️", "cue": "no longer"}
+        ]
+      }
     },
     {
       "id": "outro",
@@ -17,7 +29,7 @@
       "visual": {
         "type": "outro",
         "headline": "Happy hitchhiking!",
-        "items": ["Specs like test cases", "Rules into hooks", "Half the window", "Verify in layers"],
+        "items": ["Earn each rung", "Machines check first", "Rules into hooks", "One named human"],
         "signoff": "New catch-up video every week 👋"
       }
     }

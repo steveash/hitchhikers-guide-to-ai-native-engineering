@@ -1,165 +1,103 @@
 {
   "episode": "guide-tour",
   "kind": "overview",
-  "label": "Chapter 0 · Principles",
-  "title": "Principles: Verify, Specify, Delete | Hitchhiker's Guide to AI-Native Engineering Tour",
-  "description": "Chapter 0 of the Hitchhiker's Guide to AI-Native Engineering: the mental models underneath everything else. Verification over generation, specs with the precision of test cases, deterministic tools for deterministic work, and the comprehension work that is still the job.",
+  "label": "Part I · Principles",
+  "title": "Principles: Six Ideas Behind the Guide | Hitchhiker's Guide to AI-Native Engineering Tour",
+  "description": "The Principles chapter: verification over generation, specs a machine can check, and deterministic tools for deterministic work.",
   "tags": [
     "AI-native engineering",
     "AI coding agents",
-    "Claude Code",
-    "CLAUDE.md",
     "code review",
-    "verification",
-    "specifications"
+    "specification",
+    "instruction files",
+    "Claude Code"
   ],
   "thumbnail": {
-    "kicker": "Chapter 0",
-    "headline": "Verify Before You Trust",
-    "emoji": "🔍"
+    "kicker": "Foundations",
+    "headline": "Six Ideas Behind It All",
+    "emoji": "🧭"
   },
   "scenes": [
     {
       "id": "title",
-      "narration": "Chapter zero: Principles. Skip this one and the rest of the guide is a bag of tricks. The big idea: generation is cheap now. Verification is the bottleneck.",
+      "narration": "Part one: Foundations. First up, Principles, the ideas everything else is built on.",
       "visual": {
         "type": "title_card",
-        "kicker": "Chapter 0",
+        "kicker": "Foundations",
         "title": "Principles",
-        "subtitle": "The mental models that outlive every tool and model"
+        "subtitle": "Six ideas the rest of the guide derives from"
       }
     },
     {
-      "id": "postmortem",
-      "narration": "Exhibit A: Anthropic's own postmortem on a Claude Code regression. The bad change sailed past human reviews, automated reviews, unit tests, end-to-end tests and dogfooding. [sighs] Users found it. So treat your checks as a probability gate, not a guarantee.",
+      "id": "verification",
+      "narration": "Idea one: verification over generation. Agents write code faster than anyone can read it. Before Claude Code had a sandbox, users approved about ninety-three percent of permission prompts. [sighs] Rubber stamp. So machines check every change, and humans review where mistakes hurt.",
       "visual": {
-        "type": "flow_diagram",
-        "title": "How a regression shipped anyway",
-        "nodes": [
-          {
-            "id": "pr",
-            "label": "The change",
-            "icon": "📝",
-            "cue": "change"
-          },
-          {
-            "id": "review",
-            "label": "Human + automated review",
-            "icon": "👀",
-            "cue": "human reviews"
-          },
-          {
-            "id": "tests",
-            "label": "Unit + end-to-end tests",
-            "icon": "🧪",
-            "cue": "unit tests"
-          },
-          {
-            "id": "dogfood",
-            "label": "Dogfooding",
-            "icon": "🐶",
-            "cue": "dogfooding"
-          },
-          {
-            "id": "users",
-            "label": "Users found it",
-            "icon": "🚨",
-            "cue": "Users found it"
-          }
-        ],
-        "edges": [
-          {
-            "from": "pr",
-            "to": "review"
-          },
-          {
-            "from": "review",
-            "to": "tests",
-            "label": "passed"
-          },
-          {
-            "from": "tests",
-            "to": "dogfood",
-            "label": "passed"
-          },
-          {
-            "from": "dogfood",
-            "to": "users",
-            "label": "shipped"
-          }
-        ]
+        "type": "big_number",
+        "value": 93,
+        "suffix": "%",
+        "label": "of permission prompts approved",
+        "sublabel": "A gate that approves whatever arrives is theatre"
       }
     },
     {
-      "id": "specs",
-      "narration": "Second: write specs with the precision of test cases. Every task needs three things: what done looks like, what the agent must not touch, and how to verify it.",
+      "id": "spec",
+      "narration": "Idea two: write the task so a machine can tell when it's done. A finish line, how it's measured, and when to stop trying.",
       "visual": {
-        "type": "bullets",
-        "heading": "Every task spec needs",
-        "items": [
-          {
-            "text": "What \"done\" looks like",
-            "icon": "🏁",
-            "cue": "done"
-          },
-          {
-            "text": "What the agent must not touch",
-            "icon": "🚧",
-            "cue": "must not touch"
-          },
-          {
-            "text": "How to verify the result",
-            "icon": "✅",
-            "cue": "verify"
-          }
-        ]
+        "type": "before_after",
+        "chapter": "Principles",
+        "label": "Specification is the new leverage",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "A vague task, so the agent decides what \"good enough\" means and ends the loop early.",
+        "after": "Get the homepage Lighthouse score to 90 or above, stop after 5 tries."
       }
     },
     {
       "id": "deterministic",
-      "narration": "Third: if a linter can enforce it, it doesn't belong in your CLAUDE.md, the agent's instruction file. One project's file adds just two rules its tools can't catch. Every line costs attention.",
+      "narration": "Idea three: if a linter can enforce a rule, put it there, not in the instruction file. One study found lint rules leaking into sixty-two percent of popular repos' agent files.",
       "visual": {
-        "type": "before_after",
-        "chapter": "Chapter 0, Principles",
-        "label": "The filter test",
-        "beforeTag": "Instead of",
-        "afterTag": "Do this",
-        "before": "Restating formatter, import-order and type-check rules in CLAUDE.md.",
-        "after": "Let ruff, mypy and isort enforce those. Keep only what the agent can't discover from the code: judgment calls and history."
-      }
-    },
-    {
-      "id": "comprehension",
-      "narration": "Finally, the comprehension work is still the job. Simon Willison's rule, cited in the chapter: I won't commit code I couldn't explain to someone else.",
-      "visual": {
-        "type": "quote",
-        "text": "I won't commit code I couldn't explain to someone else.",
-        "attribution": "Simon Willison, cited in Chapter 0, Principles"
-      }
-    },
-    {
-      "id": "monday",
-      "narration": "So, on Monday: treat every AI change like a pull request from a brand-new contractor. Run the filter test on your CLAUDE.md. And [chuckles] if you can't explain it, you didn't verify it. You just approved it.",
-      "visual": {
-        "type": "bullets",
-        "heading": "Try this Monday",
-        "items": [
+        "type": "flow_diagram",
+        "title": "Where does each instruction belong?",
+        "nodes": [
           {
-            "text": "Review AI changes like a new contractor's PR",
-            "icon": "🧐",
-            "cue": "contractor"
+            "id": "line",
+            "label": "A line in the instruction file",
+            "icon": "📝"
           },
           {
-            "text": "Delete CLAUDE.md lines a linter can enforce",
-            "icon": "✂️",
-            "cue": "filter test"
+            "id": "tool",
+            "label": "Tool can check it: linter",
+            "icon": "🔧",
+            "cue": "linter"
           },
           {
-            "text": "Can't explain it? Don't approve it",
-            "icon": "🧠",
-            "cue": "explain"
+            "id": "keep",
+            "label": "Code can't show it: keep it",
+            "icon": "✅",
+            "cue": "instruction file"
+          }
+        ],
+        "edges": [
+          {
+            "from": "line",
+            "to": "tool",
+            "label": "enforce"
+          },
+          {
+            "from": "line",
+            "to": "keep",
+            "label": "explain"
           }
         ]
+      }
+    },
+    {
+      "id": "takeaway",
+      "narration": "And the ladder you already met? Autonomy is earned by what a machine can check.",
+      "visual": {
+        "type": "quote",
+        "text": "Autonomy is earned by what a machine can check.",
+        "attribution": "The Principles chapter"
       }
     }
   ]

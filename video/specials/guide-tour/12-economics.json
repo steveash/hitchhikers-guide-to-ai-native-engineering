@@ -1,0 +1,109 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part IV · Economics",
+  "title": "Economics: Cost and Measured Impact | Hitchhiker's Guide to AI-Native Engineering tour",
+  "description": "The Economics chapter in under a minute: govern AI spend in the order attribution, defaults, limits; judge it by full cost per accepted result; and plan on a modest team-level gain that review capacity caps.",
+  "tags": [
+    "AI-native engineering",
+    "AI coding agents",
+    "AI spend",
+    "token costs",
+    "engineering productivity",
+    "FinOps"
+  ],
+  "thumbnail": {
+    "kicker": "In an organisation",
+    "headline": "What Does AI Really Cost?",
+    "emoji": "💸"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Part four: in an organisation. [cheerfully] First up, Economics. Or as you may know it: the bill.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "In an organisation",
+        "title": "Economics",
+        "subtitle": "What it costs, and what you measurably get"
+      }
+    },
+    {
+      "id": "governance-order",
+      "narration": "Surprise: better models raise your token bill, because people hand them more work. So govern spend in order. Attribution first: every request traced to a person and a team. Then defaults, so the cheap model is the normal path. Limits come last, once you've seen a month of real usage.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "Govern spend in this order",
+        "nodes": [
+          {
+            "id": "attr",
+            "label": "Attribution",
+            "icon": "🏷️",
+            "cue": "Attribution"
+          },
+          {
+            "id": "defaults",
+            "label": "Defaults",
+            "icon": "⚙️",
+            "cue": "defaults"
+          },
+          {
+            "id": "limits",
+            "label": "Limits",
+            "icon": "🚧",
+            "cue": "Limits"
+          }
+        ],
+        "edges": [
+          {
+            "from": "attr",
+            "to": "defaults",
+            "label": "then"
+          },
+          {
+            "from": "defaults",
+            "to": "limits",
+            "label": "then"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost-per-outcome",
+      "narration": "Then judge it properly. Not price per token, not price per seat: full cost per accepted result, retries and review time included.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Economics",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Judging AI spend by price per token or price per seat.",
+        "after": "Report the full cost of each accepted result: retries, verification tokens, reviewer time and harness upkeep included."
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "Keep expectations honest. The guide plans on a ten to thirty percent team-level gain, not a multiple, because review capacity sets the ceiling. [short pause] For Monday: make spend visible per team, set a sensible default model, and name your unit of accepted work.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {
+            "text": "Make spend visible per person and team",
+            "icon": "🏷️",
+            "cue": "visible"
+          },
+          {
+            "text": "Set a sensible default model",
+            "icon": "⚙️",
+            "cue": "default model"
+          },
+          {
+            "text": "Name your unit of accepted work",
+            "icon": "✅",
+            "cue": "unit"
+          }
+        ]
+      }
+    }
+  ]
+}

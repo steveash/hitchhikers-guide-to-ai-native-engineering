@@ -1,0 +1,123 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part IV · Teams",
+  "title": "Teams: Rollout, Roles and Comprehension | Hitchhiker's Guide to AI-Native Engineering",
+  "description": "The Teams chapter of the Hitchhiker's Guide to AI-Native Engineering: roll out agents gated on checks, not dates; decide merge autonomy per code area by risk; watch for comprehension debt; and keep one named human accountable for every outcome.",
+  "tags": [
+    "AI-native engineering",
+    "AI coding agents",
+    "engineering teams",
+    "AI adoption",
+    "code review",
+    "comprehension debt"
+  ],
+  "thumbnail": {
+    "kicker": "In an organisation",
+    "headline": "Rolling Agents Out to a Team",
+    "emoji": "👥"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Last stop: Teams. Going from one engineer using agents well to a whole team is mostly organisational work.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "In an organisation",
+        "title": "Teams",
+        "subtitle": "Rollout, roles, and keeping your team's understanding"
+      }
+    },
+    {
+      "id": "rollout",
+      "narration": "Roll out in order, gated on checks, not dates. First, lint and tests the agent can run itself. Then one shared harness. Then a pilot, then the whole team, then risk tiers.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "The rollout sequence",
+        "nodes": [
+          {
+            "id": "checks",
+            "label": "Checks a machine can run",
+            "icon": "✅",
+            "cue": "lint"
+          },
+          {
+            "id": "harness",
+            "label": "One shared harness",
+            "icon": "🧰",
+            "cue": "harness"
+          },
+          {
+            "id": "pilot",
+            "label": "Pilot, human on every change",
+            "icon": "🧪",
+            "cue": "pilot"
+          },
+          {
+            "id": "team",
+            "label": "Widen to the team",
+            "icon": "👥",
+            "cue": "whole team"
+          },
+          {
+            "id": "tiers",
+            "label": "Tier review by risk",
+            "icon": "🚦",
+            "cue": "risk tiers"
+          }
+        ],
+        "edges": [
+          {
+            "from": "checks",
+            "to": "harness"
+          },
+          {
+            "from": "harness",
+            "to": "pilot"
+          },
+          {
+            "from": "pilot",
+            "to": "team"
+          },
+          {
+            "from": "team",
+            "to": "tiers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "merge",
+      "narration": "Can agents merge? It's not one switch. Decide per code area: written-down low-risk changes can get agent approval, and you tighten up the moment reverts or incidents rise.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Teams",
+        "label": "Who may merge",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "One switch for the whole organisation: a human on every change, or on none.",
+        "after": "Set merge autonomy per code area from the risk of the change, and tighten the tier when revert or incident rates move."
+      }
+    },
+    {
+      "id": "comprehension",
+      "narration": "[curious] The quiet cost is comprehension debt. In one trial, juniors learning a library with AI scored fifty percent on a quiz. By hand? Sixty-seven.",
+      "visual": {
+        "type": "big_number",
+        "value": 50,
+        "suffix": "%",
+        "label": "quiz score, learning with an AI assistant",
+        "sublabel": "67% for the group working by hand"
+      }
+    },
+    {
+      "id": "takeaway",
+      "narration": "So name who must be able to debug each area without the agent. And give every outcome one named human, because a task whose only owner is an agent has no owner.",
+      "visual": {
+        "type": "quote",
+        "text": "A task whose only owner is an agent has no owner.",
+        "attribution": "Teams chapter"
+      }
+    }
+  ]
+}

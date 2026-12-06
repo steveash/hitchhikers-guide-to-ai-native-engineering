@@ -1,0 +1,119 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part I · Context Engineering",
+  "title": "Context Engineering | The Hitchhiker's Guide to AI-Native Engineering, Guide Tour",
+  "description": "The Context Engineering chapter in under a minute: why everything in the window is paid for on every turn, why quality drops before the window is full, and three habits that keep it under control.",
+  "tags": [
+    "AI-native engineering",
+    "context engineering",
+    "context window",
+    "compaction",
+    "subagents",
+    "AI coding agents"
+  ],
+  "thumbnail": {
+    "kicker": "Foundations",
+    "headline": "Your Context Is a Budget",
+    "emoji": "🧠"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Next up: Context Engineering, which treats the context window as a budget.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Foundations",
+        "title": "Context Engineering",
+        "subtitle": "Everything in the window gets paid for, every turn"
+      }
+    },
+    {
+      "id": "every-turn",
+      "narration": "Here's the catch. A file the agent read at turn three is still being sent at turn forty. And quality drops long before the window is full. That's context rot.",
+      "visual": {
+        "type": "big_number",
+        "value": 40,
+        "prefix": "#",
+        "label": "turn, and that file is still being sent",
+        "sublabel": "read once at turn 3, re-sent ever since"
+      }
+    },
+    {
+      "id": "compact",
+      "narration": "So don't wait for automatic compaction, the harness summarizing your session at its dumbest moment. Compact yourself when a sub-task ends, and say what comes next.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Context Engineering",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Let automatic compaction fire when the window fills up.",
+        "after": "Compact at the end of a sub-task, and tell the summarizer what you'll do next and what it may drop."
+      }
+    },
+    {
+      "id": "subagent",
+      "narration": "Messy exploration? Ask: will I need this output again, or just the conclusion? Just the conclusion? Hand it to a subagent. Its own fresh window, and one line back.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "Isolate exploration",
+        "nodes": [
+          {
+            "id": "main",
+            "label": "Main session",
+            "icon": "🧑‍💻"
+          },
+          {
+            "id": "sub",
+            "label": "Subagent, fresh window",
+            "icon": "🔎",
+            "cue": "subagent"
+          },
+          {
+            "id": "answer",
+            "label": "One-line conclusion",
+            "icon": "📝",
+            "cue": "one line"
+          }
+        ],
+        "edges": [
+          {
+            "from": "main",
+            "to": "sub",
+            "label": "delegate"
+          },
+          {
+            "from": "sub",
+            "to": "answer",
+            "label": "returns"
+          }
+        ]
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "[cheerfully] Monday: open a fresh session and cut what's loaded but unused. New task, new session. And anything that must survive goes in a file.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {
+            "text": "Check a fresh session's context; cut what you don't use",
+            "icon": "✂️",
+            "cue": "fresh session"
+          },
+          {
+            "text": "New task, new session",
+            "icon": "🆕",
+            "cue": "New task"
+          },
+          {
+            "text": "What must survive goes in a file, not the chat",
+            "icon": "💾",
+            "cue": "file"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2,15 +2,15 @@
   "episode": "guide-tour",
   "kind": "overview",
   "label": "Welcome aboard",
-  "title": "The Hitchhiker's Guide to AI-Native Engineering in 10 Minutes",
-  "description": "Don't want to read 56,000 words? Here's the whole Hitchhiker's Guide to AI-Native Engineering in about ten minutes: the principles that hold up, what a good day with AI coding agents looks like, harness engineering, verification, context engineering, rolling it out to a team, and the security threat model.\n\nThe guide is a living, citation-backed handbook. Every claim carries a confidence badge (settled, emerging, anecdotal, stale) and it is updated weekly.",
-  "tags": ["AI-native engineering", "AI coding agents", "Claude Code", "agentic coding", "software engineering", "context engineering", "harness engineering", "developer productivity"],
-  "thumbnail": {"kicker": "The Guide Tour", "headline": "The Whole Guide in 10 Minutes", "emoji": "🚀"},
+  "title": "The Hitchhiker's Guide to AI-Native Engineering in 13 Minutes",
+  "description": "Don't want to read 90,000 words? Here's the whole Hitchhiker's Guide to AI-Native Engineering in about thirteen minutes. Its thirteen chapters come in four parts: Foundations (principles, the harness, context, guardrails), Ways of working (interactive sessions, delegation, multi-agent work, software factories), Assurance (verification, evals, security) and In an organisation (economics, teams).\n\nThe guide is a living, citation-backed handbook. Every claim carries a confidence badge (settled, emerging, anecdotal, stale), and it is updated weekly.",
+  "tags": ["AI-native engineering", "AI coding agents", "Claude Code", "agentic coding", "software engineering", "context engineering", "multi-agent", "software factory", "AI code review"],
+  "thumbnail": {"kicker": "The Guide Tour", "headline": "The Whole Guide in 13 Minutes", "emoji": "🚀"},
   "scenes": [
     {
       "id": "cold-open",
-      "narration": "[excited] Fifty-six thousand words. Seven chapters. Hundreds of cited sources. [short pause] Or... [whispers] ten minutes with me.",
-      "visual": {"type": "cold_open", "headline": "The whole guide in ten minutes", "subline": "no reading required", "emoji": "📖"}
+      "narration": "[excited] Ninety thousand words. Thirteen chapters. Over three hundred sources. [short pause] Or... [whispers] thirteen minutes with me.",
+      "visual": {"type": "cold_open", "headline": "The whole guide in thirteen minutes", "subline": "no reading required", "emoji": "📖"}
     },
     {
       "id": "title",
@@ -19,32 +19,48 @@
     },
     {
       "id": "badges",
-      "narration": "Here's what makes it trustworthy: every claim wears a badge. Settled means several independent sources agree. Emerging means a few consistent ones. Anecdotal is one practitioner's story. And stale means the source is over ninety days old, so take it with a pinch of salt.",
+      "narration": "Every claim wears a badge. Settled means several independent sources agree. Emerging means a few consistent ones. Anecdotal is one team's story. And stale means the source has aged out.",
       "visual": {
         "type": "bullets",
         "heading": "Every claim wears a badge",
         "items": [
           {"text": "Settled: several independent sources agree", "icon": "🟢", "cue": "settled"},
           {"text": "Emerging: a few consistent sources", "icon": "🔵", "cue": "emerging"},
-          {"text": "Anecdotal: one practitioner's report", "icon": "🟣", "cue": "anecdotal"},
-          {"text": "Stale: source older than 90 days", "icon": "⚪", "cue": "stale"}
+          {"text": "Anecdotal: one team's report", "icon": "🟣", "cue": "anecdotal"},
+          {"text": "Stale: the source has aged out", "icon": "⚪", "cue": "stale"}
         ]
       }
     },
     {
-      "id": "route",
-      "narration": "And here's our route. We start with the principles that hold up, then a day in the life, the harness you build around the model, how to verify what it writes, how to manage its context, rolling it out to a team, and finally, keeping the whole thing secure. [cheerfully] Let's go.",
+      "id": "parts",
+      "narration": "Our route has four parts. Foundations: what you tell the agent, and the limits you give it. Ways of working: how far you step back. Assurance: checking the work, measuring the agents, and fending off attackers. And finally, life in an organisation: cost, and teams.",
       "visual": {
         "type": "chapter_map",
-        "caption": "Your route through the guide",
+        "caption": "Four parts, thirteen chapters",
         "chapters": [
-          {"title": "Principles", "changes": 2, "badge": "0", "highlight": true},
-          {"title": "Daily Workflows", "changes": 5, "badge": "1", "highlight": true},
-          {"title": "Harness Engineering", "changes": 12, "badge": "2", "highlight": true},
-          {"title": "Verification", "changes": 9, "badge": "3", "highlight": true},
-          {"title": "Context Engineering", "changes": 9, "badge": "4", "highlight": true},
-          {"title": "Team Adoption", "changes": 13, "badge": "5", "highlight": true},
-          {"title": "Security", "changes": 6, "badge": "6", "highlight": true}
+          {"title": "Foundations", "changes": 4, "badge": "I", "highlight": true, "note": "4 chapters"},
+          {"title": "Ways of working", "changes": 4, "badge": "II", "highlight": true, "note": "4 chapters"},
+          {"title": "Assurance", "changes": 3, "badge": "III", "highlight": true, "note": "3 chapters"},
+          {"title": "In an organisation", "changes": 2, "badge": "IV", "highlight": true, "note": "2 chapters"}
+        ]
+      }
+    },
+    {
+      "id": "ladder",
+      "narration": "And the spine of it all is the autonomy ladder. Rung one, an attended session: you review every turn. Rung two, a delegated task: you review the finished change. Rung three, several agents at once. Rung four, a pipeline. The rule? You only climb as high as a machine can check the work.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "The autonomy ladder",
+        "nodes": [
+          {"id": "r1", "label": "1 · Attended session", "icon": "🧑‍💻", "cue": "attended"},
+          {"id": "r2", "label": "2 · Delegated task", "icon": "📬", "cue": "delegated"},
+          {"id": "r3", "label": "3 · Several agents", "icon": "🤹", "cue": "several"},
+          {"id": "r4", "label": "4 · Pipeline", "icon": "🏭", "cue": "pipeline"}
+        ],
+        "edges": [
+          {"from": "r1", "to": "r2", "label": "earned"},
+          {"from": "r2", "to": "r3", "label": "earned"},
+          {"from": "r3", "to": "r4", "label": "earned"}
         ]
       }
     }
