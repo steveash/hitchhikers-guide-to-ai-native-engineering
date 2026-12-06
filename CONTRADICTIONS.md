@@ -118,6 +118,7 @@ stay in this file with their original ID.
 | C-034 | Lobsters SQLite migration: unqualified success vs. data-loss incident + unresolved perf regression | 2026-07-18 | resolved | unresolved |
 | C-035 | Copilot usage metrics granularity: team-level tier existed since May 14 (existing note) vs. "stopped at organization and user level" until July 17 (new changelog) | 2026-07-18 | resolved | accepted-A |
 | C-036 | SWE-Bench Pro trustworthiness: "less contaminated" successor benchmark (Cognition) vs. severe runtime-contamination inflation under standard harness (Cursor) | 2026-07-19 | resolved | unresolved |
+| C-037 | Linux kernel maintainer AI policy: pro-AI non-negotiable stance (Torvalds) vs. Zig's firm anti-AI contribution ban (Cro/ZSF) | 2026-07-20 | resolved | unresolved |
 
 ---
 
@@ -1482,3 +1483,37 @@ The likely mediating variable is that training-data contamination and runtime co
 - Cite `blog-cursor-reward-hacking-benchmarks.md` Claims 2 and 6 as `[emerging]` in Ch03 §Benchmark Interpretation: standard-harness SWE-Bench Pro scores for capable models can be inflated by 14–21 points relative to strict-harness (history-isolated, egress-proxied) scores, and the gap grows with model capability.
 - Do not cite "less contaminated" as evidence that SWE-Bench Pro scores are free of runtime contamination. It addresses, at most, training-data contamination.
 - Any citation of SWE-Bench Pro numbers should state the harness configuration (internet access, git-history exposure) or flag that it is undisclosed.
+
+## C-037: Linux kernel maintainer AI policy: pro-AI non-negotiable stance (Torvalds) vs. Zig's firm anti-AI contribution ban (Cro/ZSF)
+
+- **Filed**: 2026-07-20 by steveash
+- **Issue**: #2078
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 (Industry adoption patterns), Ch05 (Team Adoption / organizational legitimacy)
+
+### Side A
+- **Source**: [blog-simonwillison-linus-torvalds-ai-tool](source-notes/blog-simonwillison-linus-torvalds-ai-tool.md)
+- **Claim**: Linus Torvalds has decided unilaterally and non-negotiably that Linux will not become an anti-AI project: AI is "a tool, just like other tools," and objectors can fork or leave.
+- **Evidence**: Reported quote from the Linux Media Mailing List (2026-07-16), relayed via a Simon Willison blog post. The Assayer assessed the issue when this source note was not yet in the corpus, so the quote and confidence grade were not verified against it. The note has since been merged and was not re-assessed here.
+- **Confidence**: unverified at assessment time (the filer proposed anecdotal: a single quotation, but from the top-level maintainer on an official mailing list)
+
+### Side B
+- **Source**: [blog-simonwillison-zig-anti-ai](source-notes/blog-simonwillison-zig-anti-ai.md)
+- **Claim**: The Zig Software Foundation has adopted a comprehensive, ratified Code of Conduct ban on LLM-generated content across issues, PRs, and bug-tracker comments, grounded in the "contributor poker" argument that LLM-assisted contributions break the long-term investment loop of developing trusted human contributors, regardless of code quality.
+- **Evidence**: Zig's published Code of Conduct (verbatim), plus a detailed rationale essay by Loris Cro (ZSF VP of Community), both independently cross-checked against their primary sources. Verified by the Assayer.
+- **Confidence**: settled (ban's existence and scope) / anecdotal (rationale)
+
+### Resolution
+
+Unresolved. The assessment ran when Side A's source note was not in the corpus, so Side A could not be checked against a reviewed note. Side B is fully verified and well-sourced. The Torvalds note has since been merged, but the contradiction was not re-assessed against it, so no verdict between `debated` and another outcome is recorded here.
+
+A likely mediating variable is that Torvalds' reported statement is a broad philosophical stance (AI as a tool), not a policy specifically addressing LLM-authored contributions as Zig's CoC does. The governance models also differ sharply: a BDFL-style unilateral decision versus a ratified institutional CoC. This may make `debated` (the filer's recommended verdict) the likely eventual outcome.
+
+**Next step**: re-run the assessment against the merged Side A note, with a verbatim quote check and claim-level confidence grading.
+
+### Citation in the guide
+
+- Do not frame the Torvalds and Zig positions as a settled or confirmed "debated pair" in Ch02 §Industry adoption patterns or Ch05 §Team Adoption until this entry is re-assessed against the merged Side A note. If draft language contrasts them, hedge it as `[unresolved — pending reassessment]`.
+- `blog-simonwillison-zig-anti-ai.md` Claim 1 remains independently citable as `[settled]` for the existence and scope of Zig's CoC ban.
+- Do not cite Torvalds' stance as a representative state of OSS-leadership opinion. Both sides are single-leader statements at different projects with different governance models.
