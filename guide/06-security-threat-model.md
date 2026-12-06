@@ -509,6 +509,35 @@ sandbox itself.
 [source: blog-simonwillison-jeremy-morrell-extensible-software, Claim 10;
 blog-simonwillison-smolmachines-untrusted-sandbox, Claims 5, 6] [emerging]
 
+### Files cross the boundary twice: pin what goes in, check what comes back
+
+A sandboxed coding agent still needs your repo going in and its changes
+coming out. Herdr's Vercel Sandbox plugin makes each crossing an explicit
+approval. Going in, Start is a dry run: "The plugin prints the upload
+manifest for review. Invoke Start again within 10 minutes with the workspace
+unchanged to approve exactly that file set."
+[source: blog-vercel-herdr-agent-sandboxes, Claim 3] [settled]
+Coming back, changes arrive as a checked patch: "Each apply copies only the
+work since the last apply, and checks the patch with `git apply --check`
+first: if it conflicts with local work, nothing is applied. Applying the
+same changes twice reports that they are already present instead of
+failing."
+[source: blog-vercel-herdr-agent-sandboxes, Claim 5] [settled]
+
+Credentials do not cross at all: "The plugin never copies Vercel or
+coding-agent credentials from your machine. You authenticate the agent
+inside its sandbox, where the credential persists across stops and
+resumes." That login then lives on the sandbox filesystem, and the docs do
+not claim it is unreachable from the agent's own tool calls — weaker than
+injecting the credential at the network boundary.
+[source: blog-vercel-herdr-agent-sandboxes, Claim 4] [settled]
+
+**Rule**: Gate both file crossings — approve a printed manifest before
+anything uploads, and bring changes home as an all-or-nothing patch that
+passes `git apply --check` against your working tree. (Documented for one
+vendor's plugin, Herdr on Vercel Sandbox.)
+[source: blog-vercel-herdr-agent-sandboxes, Claims 3, 5] [settled]
+
 ### Shared services are channels, and eval agents need production safeguards
 
 OpenAI's own post-incident account of the July 2026 breach shows a leak path
