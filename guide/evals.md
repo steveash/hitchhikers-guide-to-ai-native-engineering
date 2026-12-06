@@ -270,6 +270,23 @@ Vendor guidance, with no comparative data behind it, adds two habits:
   traces from top to bottom, including prompts, tool arguments and outputs.
   [source: blog-google-developers-evaluating-agents-vibe-check, Claim 10] [emerging]
 
+A generated grader needs the same check. Hamel Husain ran Anthropic's
+`build_eval` plugin on transcripts from an apartment-leasing voice agent.
+The evaluator it built folded four checks, one LLM-judged and three
+code-based, into one headline score, which Claude described as "A case
+passes only if all four checks pass." His verdict: "There were too many
+things bundled into this evaluator." A single pass/fail of that kind does
+not say which check failed.
+[source: blog-hamel-claude-auto-evals, Claim 5, Concrete Artifacts] [anecdotal]
+He would "scope the eval to focus on one error at a time, or at the very
+least separate the evals into those that needed a code-based eval vs a LLM
+as a Judge".
+[source: blog-hamel-claude-auto-evals, Claim 6] [emerging]
+He also wants the grader itself, not the model's prose summary of it: "I’d
+much rather see the code or the judge prompt so I can understand whats
+being created."
+[source: blog-hamel-claude-auto-evals, Claim 7] [anecdotal]
+
 **Rule**: Before using a score to make any decision, grade a sample of
 transcripts by hand and compare your verdicts with the grader's, whether the
 grader is a script or an LLM judge. Fix the grader until they agree.
@@ -935,6 +952,7 @@ blog-ghaw-ecosystem-spotlight-review-council,
 blog-google-agents-cli-eval-hill-climbing,
 blog-google-anatomy-harness-engineering,
 blog-google-developers-evaluating-agents-vibe-check,
+blog-hamel-claude-auto-evals,
 blog-jetbrains-caveman-token-savings-test,
 blog-jetbrains-kotlin-benchmark-2-closed-source,
 blog-jetbrains-ponytail-token-savings-test,
