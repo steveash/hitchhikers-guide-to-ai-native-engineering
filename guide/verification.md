@@ -1,677 +1,199 @@
 # Verification and Review at Scale
 
-> The bottleneck is no longer generation. It is verification.
-> This chapter is about building a verification stack that catches what you
-> miss -- because you will miss things. Every practitioner we studied has been
-> bitten at least once. The ones who survive have layers.
+> Agents produce changes faster than people can read them, so checking, not
+> writing, limits how fast you ship. Verify every change by machine. Spend
+> human review in proportion to what breaks if the change is wrong, not
+> evenly across every diff and not by who wrote it. Treat an AI reviewer as a
+> filter that still misses a large share of defects, and treat an agent's
+> "done" as a claim that needs evidence.
 
 Verification asks "is this change correct?". The separate question "is my
-agent, harness or AI reviewer any good?" is in [Evals](evals.md), and
-adversarial threats are in [Security](security.md).
+agent, harness or AI reviewer any good?" is in [Evals](evals.md). Adversaries
+are in [Security](security.md). Hooks, permissions and sandboxes as mechanisms
+are in [Guardrails](guardrails.md). Comprehension debt is in
+[Teams](teams.md).
 
 ---
 
 ## The Verification-as-Bottleneck Thesis
 
-AI coding agents can generate code faster than any human can review it.
-This creates an asymmetry: generation capacity permanently exceeds
-verification capacity. Human review is the safety system, and it is
-always the bottleneck.
-[source: blog-addyosmani-code-agent-orchestra, Claim 5;
-blog-addyosmani-code-agent-orchestra, Linked Source 2 (Factory Model)] [emerging]
+Writing code has stopped being the slow step. Fiona Fung, who runs engineering
+for Claude Code at Anthropic, reports that on her team "writing code, writing
+tests, and refactoring rarely slows us down anymore" and that "Verification,
+code review, and security took their place."
+[source: blog-anthropic-ai-native-engineering-org, Claim 1] [emerging]
 
-The evidence for this is both structural and empirical. Structurally,
-a single engineer can run 3-5 agents in parallel, each producing code
-at machine speed. Empirically, Anthropic's study of 52 engineers found
-that those who delegated to AI scored 17% lower on comprehension quizzes
--- with the largest drops in debugging capability. Velocity metrics
-stayed green while understanding degraded invisibly.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6 (Comprehension Debt)] [stale]
+Four other vantage points report the same shift. None is a controlled study.
+[editorial]
 
-The implication: you need layered verification that does not depend
-entirely on your attention span at 4pm on a Friday.
+- **Platform data.** GitHub's figures, as reported by Gergely Orosz: over
+  three years "the number of PRs opened has increased fivefold", and "growth
+  sped up from the end of 2025, when PRs and commits nearly doubled just in
+  that period alone!"
+  [source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 1] [emerging]
+- **Vendor analytics.** Faros AI's tracking of 22,000 developers, as cited by
+  Addy Osmani, found "median review duration up 441.5%" and a 31.3% rise in
+  PRs merging with no review at all. The figures are second-hand and the
+  method is not given in the source.
+  [source: blog-addyosmani-agentic-code-review, Claim 2] [emerging]
+- **Codebase measurement.** Zalando compared four codebases with
+  different levels of agent use. PR sizes have risen for two years, with
+  growth in the higher size buckets since Q2 2025, and per-commit cyclomatic
+  complexity turns upward at the point coding agents arrive.
+  [source: blog-fowler-fragments-2026-08-24, Claim 5] [settled]
+- **Infrastructure load.** OpenAI's VP of engineering for applied
+  infrastructure reports "roughly a 10x increase in load on some systems" in
+  about six months, and concludes that "the way we do code review today makes
+  less and less sense, and the same is true for pull requests."
+  [source: blog-pragmaticengineer-orosz-openai-software-factory, Claims 10, 11] [emerging]
 
-### What happens without verification layers
+So there are more changes, each change is larger, and review is already being
+skipped under load. [editorial] A large agent-written diff with green tests
+is still hard to review. Thoughtworks lists what happens when one lands on a
+reviewer: bugs hide in the noise, approval becomes a stamp, comments arrive
+too late.
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 6] [emerging]
 
-When verification is a single layer (human review only), failure modes
-include:
-- **Rubber-stamping**: The diff looks reasonable, you approve it, the
-  bug ships. You did not test the edge case the agent missed.
-- **Sycophancy loops**: Agent A writes code, you ask it to review its
-  own code, it says the code looks great.
-- **Comprehension debt**: You approve code you cannot fully explain.
-  It works today. Six months later, nobody on the team understands it.
+Two responses fail. Reading every diff by hand at the old depth does not
+scale, and it decays into approval without reading (see
+[Anti-pattern: uniform review of everything](#anti-pattern-uniform-review-of-everything)).
+Letting review lapse without deciding to is worse (see
+[Anti-pattern: optional review](#anti-pattern-optional-review)). The rest of
+this chapter describes the third option: machine checks on every change,
+automated review that filters, and human review placed by risk. [editorial]
 
 ---
 
 ## The Verification Stack
 
-Build verification in layers, from cheapest to most expensive. Each
-layer catches what the layer below misses.
+Build verification in five layers, cheapest first. Each layer exists so that
+the next, more expensive one sees fewer problems. Osmani's term for what the
+lower layers apply is back-pressure (compilers rejecting code, tests failing,
+CI declining to deploy), and his placement advice is: "Ideally it exists
+throughout the loop, not as a single review at the very end of all the work."
+[source: blog-addyosmani-agentic-code-quality, Claim 9] [emerging]
 
-### Layer 1: Deterministic Tools (cost: zero human attention)
-
-Linters, formatters, type checkers, and test suites run automatically
-and catch mechanical errors without human involvement. This is your
-foundation.
-[source: practitioner-mikelane-pytest-test-categories,
-practitioner-frankray78-netpace] [settled]
-
-pytest-test-categories enforces this with pre-commit hooks:
-
-```yaml
-# .pre-commit-config.yaml
-repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    hooks:
-      - id: ruff
-      - id: ruff-format
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    hooks:
-      - id: mypy
+```
+Layer 1  Deterministic tools   lint, format, types, tests
+Layer 2  Hooks                 checks the agent cannot skip
+Layer 3  CI                    full suite, clean environment
+Layer 4  AI review             several finders, verified findings
+Layer 5  Human review          placed by risk tier
 ```
 
-The agent cannot commit code that fails type checking or lint. No
-human review required for these classes of errors.
-[source: practitioner-mikelane-pytest-test-categories] [emerging]
+### Layer 1: Deterministic Tools
 
-**Rule**: Every rule your linter can enforce is a rule you should remove
-from your CLAUDE.md. Free up human attention for judgment calls.
-[editorial]
+Linters, formatters, type checkers and test suites catch mechanical errors
+with no human attention. `pytest-test-categories` runs isort, ruff, mypy and
+tox as pre-commit hooks, so an agent cannot commit code that fails them.
+[source: practitioner-mikelane-pytest-test-categories] [stale]
 
-### Layer 2: Hooks (cost: minimal human attention)
+The suite has to be fast and trustworthy for an agent to iterate against it.
+Ramp built its quality gates (static analysis, unit tests, an end-to-end
+suite) before its agents, and treats them as the base the agents run on:
+"All 3,500 tests run in around five minutes (!!) with a circa 0.1% flakiness
+rate – which was hard to achieve!"
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 4] [emerging]
 
-Hooks fire at lifecycle events and enforce behavior the agent cannot
-choose to skip. They are the only mechanism that guarantees compliance
-without relying on the agent reading and obeying a prose instruction.
-[source: practitioner-dadlerj-tin] [anecdotal]
+Agents also add new mechanical failure types worth a check. Zalando found
+agent-written commit messages running to about 5,000 characters, one of them
+containing a full unit-test log: "If easy to get unnoticed in code reviews,
+this is a good constraint to add in pre-commit hooks."
+[source: blog-fowler-fragments-2026-08-24, Claim 5] [settled]
 
-tin configures four Claude Code lifecycle hooks:
+**Rule**: If a check can be made by a tool, make it with the tool (pre-commit,
+hook or CI) and delete the matching sentence from your instruction file.
+(Stated by Anthropic for Claude Code.)
+[source: blog-anthropic-steering-claude-code-mechanisms, Claim 14] [settled]
 
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {"hooks": [{"type": "command",
-                   "command": "tin hook session-start",
-                   "timeout": 30}]}
-    ],
-    "Stop": [
-      {"hooks": [{"type": "command",
-                   "command": "tin hook stop",
-                   "timeout": 30}]}
-    ],
-    "SessionEnd": [
-      {"hooks": [{"type": "command",
-                   "command": "tin hook session-end",
-                   "timeout": 30}]}
-    ]
-  }
-}
-```
+### Layer 2: Hooks
 
-The `SessionEnd` hook auto-commits with the first human prompt as the
-commit message. The agent never invokes these -- they fire silently.
-This guarantees conversation tracking regardless of agent behavior.
-[source: practitioner-dadlerj-tin] [anecdotal]
+A hook runs at a fixed point in the agent's lifecycle whether or not the
+agent would have chosen to run it. For verification that means checks that
+gate an edit, a commit or the end of a turn. How hooks are configured, and
+permissions as the stricter alternative, are in [Guardrails](guardrails.md).
 
-**Rule**: If a rule is critical enough to state three times in your
-CLAUDE.md, it is critical enough to enforce with a hook. Prose rules
-are suggestions. Hooks are laws -- with a refinement: **blocking hooks
-(exit 2) are laws. Advisory hooks are louder suggestions.** PreToolUse
-hooks that exit with code 2 physically prevent the blocked action at the
-harness level. The agent cannot proceed. But UserPromptSubmit hooks that
-inject reminder text are still advisory -- one practitioner reports
-"Claude occasionally still ignores hooks as well" for guidance-type
-injection.
-[source: practitioner-frankray78-netpace, practitioner-dadlerj-tin,
-failure-claudemd-ignored-compaction, Lesson 3] [emerging]
+Not every hook enforces. A hook that blocks the action is deterministic; a
+hook that injects a reminder is still advice, and one practitioner reports
+"Claude occasionally still ignores hooks as well" for that kind.
+[source: failure-claudemd-ignored-compaction, Lesson 3] [stale]
+Anthropic's own taxonomy draws the same line inside the hook types: all are
+triggered deterministically, but the prompt and agent types "use Claude's
+judgment rather than a set of rules to determine the output."
+[source: blog-anthropic-steering-claude-code-mechanisms, Claim 8] [settled]
 
-The distinction matters quantitatively. Christopher Montes measured ~60%
-baseline CLAUDE.md compliance, rising to 90%+ after deploying a
-hook-based enforcement system. That remaining ~10% gap is why blocking
-hooks (exit 2) and settings.json permissions exist: for rules where
-90% is not good enough.
-[source: failure-hooks-enforcement-2k, Lesson 3 (Montes measurement)] [stale]
+One practitioner measurement, from March 2026: Christopher Montes saw about
+60% compliance with instruction-file rules, rising to 90%+ after he deployed
+a four-layer hook system.
+[source: failure-hooks-enforcement-2k, Lesson 3] [stale]
+The remaining gap is the case for blocking hooks and permissions on rules
+where 90% is not enough. [editorial]
 
 #### The compaction failure mode
 
-CLAUDE.md rules are summarized during context compaction, losing
-specificity and imperative force. Multiple independent practitioners
-confirm that compliance drops noticeably after Auto Compact fires.
-The compaction summarizer has no mechanism to distinguish critical
-rules from incidental context -- it compresses everything equally.
+Practitioner reports from September 2025 to March 2026 describe compliance
+with instruction-file rules dropping after the harness compacts a long
+session.
 [source: failure-claudemd-ignored-compaction, Lesson 2;
-failure-hooks-enforcement-2k, Lesson 2] [emerging]
+failure-hooks-enforcement-2k, Lesson 2] [stale]
 
-Research has now measured the loss, and it compounds across compactions:
-"after five rounds of compaction, one setup preserved only 10% of safety rules,
-while type-aware retention policies preserved 2–4× more"
-[source: blog-latentspace-ainews-jalapeno-hotchips, Claim 10] [emerging]. A long
-session that compacts repeatedly can lose almost all of its rules unless you
-re-inject them. [editorial]
+Earlier editions of this guide explained that as the rules themselves being
+summarized away. That explanation is out of date for at least one harness.
+Anthropic's June 2026 description of Claude Code says the root instruction
+file is "Read once and cached for the session; cache cleared and re-read after
+compaction", while an instruction file in a subdirectory is "Lost until that
+subdirectory is touched again".
+[source: blog-anthropic-steering-claude-code-mechanisms, Claims 2, 3] [settled]
+What a given harness restores after compaction is a version-specific fact.
+See [Claude Code notes](ref-claude-code.md#what-persists-across-compaction),
+and check your own tool. [editorial]
 
-SessionStart hooks are the architectural answer: they fire on startup,
-resume, clear, AND compact. Use them to re-inject critical rules as
-clean system-reminder messages that bypass the "may or may not be
-relevant" framing the harness applies to CLAUDE.md content:
+Two points do not depend on the tool. A rule that is back in context is still
+only advice, as the compliance measurement above shows. [editorial] And
+anything said only in conversation is at risk: Thoughtworks describes an
+agent that, after compaction, "can report done against the plan it started
+with" because a change of scope was given in chat and never written into the
+plan file.
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 10] [emerging]
 
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash scripts/inject-rules.sh",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  }
-}
-```
+Hooks avoid both problems because they are configuration outside the context
+window. The same Anthropic post lists them as the mechanism that will "Bypass
+compaction entirely", and says of prose rules: "When there's something that
+absolutely must not happen, an instruction is the wrong tool."
+[source: blog-anthropic-steering-claude-code-mechanisms, Claims 7, 13] [settled]
 
-For per-prompt reinforcement at minimal token cost, add a UserPromptSubmit
-hook that injects a single-line motto (~15 tokens per prompt, ~750 tokens
-over a 50-turn session).
-[source: failure-claudemd-ignored-compaction, Recovery Path, Workaround 1] [stale]
+**Rule**: For a rule that must hold every time, write a blocking hook or a
+permission. Do not rely on the agent remembering the rule, before or after
+compaction. (The evidence is from Claude Code; what other harnesses re-inject
+is not documented in our sources.)
+[source: blog-anthropic-steering-claude-code-mechanisms, Claims 7, 13] [settled]
 
-#### The context recovery pipeline
+### Layer 3: CI as Verification Backstop
 
-For long sessions where compaction is inevitable, one practitioner built
-a pipeline that backs up context before Auto Compact fires, reduces the
-7-8MB context dump to a 100-200KB summary using Claude Haiku 4.5, then
-re-injects the summary via a pre-session hook. This is the most robust
-compaction survival strategy documented in our corpus: if compaction
-destroys context, regenerate it externally and re-inject it.
-[source: failure-hooks-enforcement-2k, Recovery Path (auto_compact.py +
-context_recovery_helper.py)] [anecdotal]
-
-### Layer 3: CI as Verification Backstop (cost: minutes of wall time)
-
-Five of six profiled repos enforce CI gates on pull requests. CI catches
-what hooks miss because it runs the full test suite in a clean environment,
-not just the checks the developer configured locally.
-[source: practitioner-getsentry-sentry, practitioner-nikolays-postgres-dba,
-practitioner-supabase-supabase-js, practitioner-mikelane-pytest-test-categories,
-practitioner-frankray78-netpace] [settled]
-
-postgres_dba runs tests across six PostgreSQL versions (13-18):
+CI catches what local hooks miss because it runs the whole suite in a clean
+environment, not only the checks one developer configured. `postgres_dba`
+names its matrix in the instruction file so the agent knows a change must
+pass on six PostgreSQL versions:
 
 ```markdown
 ## CI
 
-GitHub Actions (`test.yml`): runs on push and PRs -- tests across
+GitHub Actions (`test.yml`): runs on push and PRs — tests across
 PostgreSQL 13, 14, 15, 16, 17, 18.
 ```
+[source: practitioner-nikolays-postgres-dba] [stale]
 
-NetPace runs four CI workflows including CodeQL security analysis:
+A version matrix catches agent-written code that uses a feature newer than
+the oldest version you support. NetPace adds a weekly CodeQL security scan
+alongside its PR build-and-test gate, which catches a class of issue that
+neither the agent nor a reviewer is looking for.
+[source: practitioner-frankray78-netpace] [stale]
 
-```
-.github/workflows/dotnet.yml        # PR build and test gate
-.github/workflows/codeql.yml        # Weekly CodeQL security scan
-.github/workflows/publish-nuget.yml # Tag-triggered NuGet publish
-.github/workflows/release-binaries.yml  # Cross-platform release
-```
-
-[source: practitioner-nikolays-postgres-dba,
-practitioner-frankray78-netpace] [emerging]
-
-**Rule**: If your repo does not have CI gates on pull requests, add them
-before adding AI agents. An agent without CI is a machine that writes
-untested code at scale.
+**Rule**: Add CI gates on pull requests before you add agents. Without them
+an agent produces untested code at volume.
 [editorial]
 
-### Layer 4: Human Review (cost: highest, most valuable)
-
-Human review is the only layer that catches semantic errors, architectural
-problems, and "this code works but is the wrong approach" mistakes. It is
-also the most expensive layer, which is why the three layers below it
-exist: to reduce the volume of issues that reach human review.
-
-**Rule**: Your goal is not to eliminate human review. Your goal is to
-ensure that by the time code reaches human review, the only issues left
-are the ones that require human judgment.
-[editorial]
-
----
-
-## The Two-Agent Review Pattern
-
-Use a second agent to review the first agent's output. This is not
-a replacement for human review -- it is an additional layer between
-CI and human review.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 5 (Coding Agents Manager)] [stale]
-
-The pattern:
-
-```
-1. Agent A implements the task
-2. Agent B reviews Agent A's output against the spec
-3. Agent A (or Agent C) applies Agent B's feedback
-4. Human reviews the final result
-```
-
-Sentry implements a variant of this with its `/gh-review` command, which
-instructs the reviewing agent to adopt a skeptical stance:
-
-```markdown
-Do NOT assume feedback is valid. You should always verify that the
-feedback is truthful (the bug is real, for example), and then attempt
-to address it.
-```
-
-This anti-sycophancy instruction is critical. Without it, Agent B
-tends to approve Agent A's work -- the same way a human rubber-stamps
-a reasonable-looking diff.
-[source: practitioner-getsentry-sentry] [anecdotal]
-
-### Example: implementing two-agent review
-
-```bash
-# Agent A: implement the feature
-claude --print "Implement the login rate limiter per spec in TASK-42.md" > /tmp/impl.log
-
-# Agent B: review the implementation (separate context, fresh perspective)
-claude --print "Review the changes in the current git diff against the spec
-in TASK-42.md. Check for: missed edge cases, security issues, test coverage
-gaps. Do NOT assume the implementation is correct."
-```
-
-The key is that Agent B operates in a separate context. It does not
-share Agent A's reasoning, assumptions, or confirmation bias.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 5] [stale]
-
-### Counter-evidence
-
-Two-agent review adds cost (roughly double the tokens) and latency.
-For small, well-specified tasks with strong test coverage, the benefit
-may not justify the cost. Reserve this pattern for: security-sensitive
-changes, architectural decisions, and code that is hard to test.
-[editorial]
-
-### Effort routing for review agents
-
-Cursor's May 2026 Bugbot update gives the first published quantification of
-the effort-quality curve for an AI review agent: high effort finds 35% more
-bugs than default effort while the resolution rate stays constant at 80% —
-additional signal, not additional noise.
-[source: blog-cursor-bugbot-effort-billing, Claim 6] [emerging]
-
-This is vendor-internal data on one product, but the configurable-effort
-mechanism — and the empirical finding that depth does not raise the
-false-positive rate — generalizes the cost-benefit decision from per-PR to
-per-codepath. The same product also exposes "custom logic" that selects
-effort dynamically per PR.
-[source: blog-cursor-bugbot-effort-billing, Claim 4] [emerging]
-
-**Rule**: Where your review agent has a tunable effort lever, route high
-effort to auth, payment, and data-migration paths; default effort to CSS,
-docs, and routine refactors. Pay for depth on the codepaths whose failures
-hurt most.
-[source: blog-cursor-bugbot-effort-billing, Claims 4, 6] [emerging]
-
-### Tier human review by blast radius
-
-Effort routing tunes the review agent; blast-radius tiering decides whether a
-human reviews at all. "Low-risk change: only AI, without human review. It can
-ship to production once AI agents are happy" / "High-risk change: mandatory
-human review" — Orosz reports "This is the approach that Anthropic and OpenAI
-follow, which I confirmed by talking with both companies."
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 6] [emerging]
-Anthropic still has a human perform the merge even for low-risk changes.
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 7] [anecdotal]
-
-Duckbill Group, facing "60 open PRs for a team of five", published its
-trigger list and enforcement mechanism: "if your change touched the public
-API/MCP, auth, design system, non-additive database schema changes, or agent
-skills, it needed a human review. We then enforced that with a shell script to
-add a GitHub label."
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 9] [emerging]
-They paired it with stricter guardrails (nearly every ruff/prettier/eslint/ty
-rule enabled, an 85% unit-test coverage floor) and self-reported:
-
-```
-PRs merged per week          80 -> 154 (+94%)
-Merged within 1h             28% -> 45%
-Median merge time            26h with human review, 1h without
-```
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 8; Concrete Artifacts] [emerging]
-
-**Counter-evidence**: AI-only review depends on tolerable review noise.
-WeTravel declined AI code review "because of the amount of noise it
-generated", and a June re-evaluation still found it "not enough to justify
-adopting AI for the task."
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 4] [anecdotal]
-
-**Rule**: Write down the paths whose changes always need a human (API
-surface, auth, irreversible schema changes, agent skills), have a script
-label PRs that touch them, and let only unlabeled PRs merge on AI review.
-Raise lint and test floors before you drop human review, not after.
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claims 6, 8, 9] [emerging]
-
----
-
-## Cross-Model Audit for Shortcut Detection
-
-A lighter-weight cross-model pattern: ask a second model to *describe*
-what the first one built. Willison used GPT-5.5 via Codex to audit a
-Claude Code-built browser app he had not reviewed line-by-line:
-
-> "With this kind of project there's always a major risk that the model
-> might 'cheat'—mark key features as 'TODO' and fake them, or take
-> shortcuts that ignore the initial requirements. The responsible way
-> to prevent this is to review all of the code... but this wasn't
-> intended as that kind of project, so instead I fired up OpenAI Codex
-> with GPT-5.5 (I had preview access) and told it: `Describe the
-> difference between how the node.js CLI tool runs and how the web/
-> version runs` The answer I got back was enough to give me confidence
-> that Claude hadn't taken any project-threatening shortcuts."
-> [source: blog-simonwillison-liteparse-browser, Claim 11]
-
-The auditor never approves or rejects code; it describes what the code
-does. A description that matches the requirements implies the
-implementation exists. A description that reveals stubs reveals shortcuts.
-This is cheaper than a full review and catches a different failure mode
-(faked features) than two-agent review (logic errors).
-[source: blog-simonwillison-liteparse-browser, Claim 11] [anecdotal]
-
----
-
-## Code Review When AI Wrote It
-
-Four independent sources (a peer-reviewed paper, a vendor analytics report, an executive interview, and the engineering director of the team that builds Claude Code) agree that **code review is the new bottleneck.** This is the
-strongest convergence in our corpus on any operational claim about team
-adoption.
-
-**Source 1 (peer-reviewed)**: Miller et al. find a persistent 41.6% increase
-in cognitive complexity post-Cursor adoption, alongside a 30.3% increase in
-static analysis warnings (reliability + maintainability + security).
-[source: paper-miller-speed-cost-quality, Claims 2, 3] [stale]
-
-**Source 2 (vendor analytics)**: Faros AI's example customer comparison shows
-Team A (5% Claude Code adoption) vs. Team B (60% adoption): "Team B... merging
-47% more pull requests daily but has 35% longer review times."
-[source: blog-faros-claude-code-roi, Claim 3] [anecdotal]
-
-**Source 3 (executive interview)**: Farhan Thawar at Shopify describes code
-review as a "big bottleneck" caused by increased AI-generated code volume,
-while insisting it remains mandatory.
-[source: blog-bvp-shopify-ai-playbook, Claim 4] [stale]
-
-**Source 4 (first-party tool builder)**: Fiona Fung, Director of Engineering
-for Claude Code at Anthropic, reports that on the team that builds the tool,
-"writing code, writing tests, and refactoring rarely slows us down anymore" --
-but "Verification, code review, and security took their place" as the
-bottlenecks.
-[source: blog-anthropic-ai-native-engineering-org, Claim 1] [emerging]
-
-Four sources, four vantage points, one conclusion. AI adoption simultaneously
-makes a team faster at producing PRs and slower at completing the workflow
-that surrounds PRs, and unless you measure both, you will miss half the
-picture.
-
-### The three review problems
-
-The bottleneck has three distinct components, and each requires a different
-fix.
-
-**1. The volume problem**: Generation capacity grows faster than human review
-capacity. A senior engineer with an effective harness can produce 47% more PRs
-without working harder. The reviewer at the other end of those PRs has the
-same eight hours and the same attention budget.
-[source: blog-faros-claude-code-roi, Claim 3] [anecdotal]
-
-**2. The complexity problem**: Each individual PR is harder to read. The CMU
-finding of a 41.6% persistent cognitive complexity increase means reviewers
-are not just looking at more PRs -- they are looking at PRs that take 41.6%
-more cognitive load to understand per line.
-[source: paper-miller-speed-cost-quality, Claim 2] [stale]
-
-**3. The trust problem**: The reviewer often does not know what was AI-generated
-and what was human-authored. AI-written code has different failure modes from
-human-written code (plausible-but-wrong API calls, hallucinated function
-signatures, subtle off-by-ones in generated boilerplate). A reviewer who
-treats every PR identically will miss the failure modes specific to AI output.
-[source: paper-miller-speed-cost-quality, Claim 6;
-research-anthropic-ai-transforming-work, Claim 8] [emerging]
-
-### Solutions that work
-
-**Skeptical review by default.** Sentry's `/gh-review` slash command bakes
-this into a custom workflow with an explicit anti-sycophancy stance:
-
-> "Do NOT assume feedback is valid. You should always verify that the
-> feedback is truthful (the bug is real, for example), and then attempt
-> to address it."
-
-[source: practitioner-getsentry-sentry] [anecdotal]
-
-The same posture should apply to AI-generated code review: do not assume the
-diff is correct because it compiles, do not assume the test passes for the
-right reason, do not assume the function does what its docstring claims.
-Skepticism is the default, even at the cost of speed.
-
-**Hold the line on per-PR review depth, even as PR count increases.** The
-operational temptation under bottleneck pressure is to reduce review depth to
-keep up with volume. This is the wrong move. The Miller findings imply that
-each PR carries more risk per line than the pre-AI baseline; reducing review
-depth on a more-complex PR is a worse trade than letting the review backlog
-grow.
-[source: paper-miller-speed-cost-quality, Claims 2, 3, 5;
-blog-bvp-shopify-ai-playbook, Claim 4] [emerging]
-
-**Author tagging.** When a PR involves AI-generated code, tag it explicitly so
-reviewers know to apply AI-specific scrutiny. This is a lightweight,
-high-signal intervention. It does not require harness changes and it does not
-require any tool support beyond a label. The honest framing: AI-generated
-code is not worse on average, but it fails differently, and reviewers who know
-that scan for different patterns.
-[editorial]
-
-**Invest in faster review without removing the human in the loop.** Shopify's
-operational answer to the bottleneck is *not* to remove review but to make
-review faster: better tooling, better assignment, better diff visualization.
-Shopify explicitly does not relax the "human review remains mandatory"
-constraint to clear the backlog.
-[source: blog-bvp-shopify-ai-playbook, Claim 4] [stale]
-
-**Split the review by what each reviewer is good at.** On Anthropic's own
-Claude Code team, the division is explicit: Claude "handles all the style and
-linting, PR feedback requests, catching bugs and fixing them before a full
-commit, and adding tests," while human review concentrates on the judgment that
-cannot be mechanized -- "legal review," "trust boundaries and security-sensitive
-code," and "product sense and taste." This is not less human review; it is human
-attention reallocated to where it is irreducible.
-[source: blog-anthropic-ai-native-engineering-org, Claim 6] [emerging]
-
-That split is time-stamped to current model capability, not permanent. Fung is
-explicit that "the right balance of trust vs. verify will keep changing as the
-models improve. What you need humans for today might look different with the
-next model." Re-draw the Claude-handles / human-handles line on a regular
-cadence rather than treating any current division as settled.
-[source: blog-anthropic-ai-native-engineering-org, Claim 7] [anecdotal]
-
-One enterprise leader places that floor near zero. Chintan Turakhia at Coinbase
-predicts manual line-by-line code review will trend toward zero as agents
-produce the implementation, with engineers moving up to deciding what to build,
-choosing architecture, and evaluating finished output
-[source: blog-cursor-coinbase-agent-first-adoption, Claim 3] [anecdotal]. Paul
-Dix, an independent practitioner, makes the same call: hand-written,
-human-reviewed code is "headed for extinction," with "humans reviewing only the
-end result, not the code itself." He reads public posts from Anthropic and
-OpenAI engineers as saying "they are no longer doing very close review of every
-line of code that gets shipped," and are instead "building systems, prompts and
-verification tooling."
-[source: blog-pauldix-end-of-programming, Claims 1, 4] [emerging]
-Dix also puts a timescale on it that Turakhia does not: "Organizational inertia
-will likely mean that there’s another decade of humans writing code by hand and
-having their colleagues review every line of it."
-[source: blog-pauldix-end-of-programming, Claim 10] [anecdotal]
-
-Both are directional predictions, not measured states, and Dix's evidence for
-the frontier-lab practice is his own reading of public posts. They sit at the
-aggressive end of the same trajectory Fung describes rather than contradicting
-the review-is-the-bottleneck finding: the frontier is moving review from lines to
-outcomes, while most teams will not get there soon. Treat it as a hypothesis
-about where the trust/verify line is heading — not as license to drop review
-depth today, which the rest of this section argues against. [editorial]
-
-### Anti-pattern: trust the merge gate to catch quality
-
-Some teams respond to the review bottleneck by leaning harder on CI as the
-final quality gate, on the theory that anything CI catches is fine and
-anything CI misses is rare. This fails for the reasons documented in the
-Miller paper: cognitive complexity is not a CI-detectable failure. The 41.6%
-increase did not show up as test failures; it showed up as code that was
-harder to maintain, harder to extend, and harder to debug six months later.
-CI catches the failures of today. Code review catches the failures of next
-year.
-[source: paper-miller-speed-cost-quality, Claims 2, 3, 4] [stale]
-
----
-
-## Quality Gates Framework
-
-Quality gates are decision points where work pauses for approval or
-automated verification before proceeding. They prevent runaway agents
-from compounding errors across multiple steps.
-[source: blog-addyosmani-code-agent-orchestra, Claim 11] [stale]
-
-### Gate 1: Plan Approval
-
-Before the agent writes code, it produces a plan. You approve the plan
-or redirect it. This catches misunderstandings before they become 500-line
-diffs.
-
-The three-tier boundary system structures what the agent can do
-without asking:
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4 (Good Spec)] [stale]
-
-```
-Always Do:    "Always run tests before commits"
-Ask First:    "Ask before modifying database schemas"
-Never Do:     "Never commit secrets or API keys"
-```
-
-This is more nuanced than a flat list of prohibitions. The "Ask First"
-tier creates natural gates: the agent pauses, presents its plan for that
-specific operation, and waits for approval.
-
-tin implements per-command permission scoping as a variant of this pattern:
-
-```yaml
-# checkout.md frontmatter
-allowed-tools: Bash(tin checkout:*), Bash(tin branch:*)
-
-# commit.md frontmatter
-allowed-tools: Bash(tin commit:*), Bash(tin status:*)
-```
-
-Each command gets only the tools it needs. An agent running `/checkout`
-cannot accidentally commit.
-[source: practitioner-dadlerj-tin] [anecdotal]
-
-### Gate 2: Test-on-Complete
-
-After the agent completes a task, tests run automatically before the
-result is accepted. NetPace enforces this as a MUST ALWAYS:
-
-```markdown
-You **MUST ALWAYS**:
-- Run all tests before refactoring
-- Commit before refactoring
-- Run all tests after refactoring
-```
-
-The "commit before refactoring" gate is especially important: it creates
-a rollback point. If the refactor breaks tests, you can revert to the
-last known-good state.
-[source: practitioner-frankray78-netpace] [anecdotal]
-
-### Gate 3: AGENTS.md as Living Guardrail
-
-AGENTS.md files that encode project-specific knowledge act as persistent
-gates -- rules the agent loads on every session. But there is an important
-caveat: the content must be developer-written, not auto-generated.
-
-LLM-generated AGENTS.md files reduced success rates by 0.5-2% while
-increasing inference costs by over 20%. Developer-written context files
-improved success by ~4% on AGENTbench. (Preprint, Python-only, no
-significance tests on headline numbers.)
-[source: paper-gloaguen-agentsmd-effectiveness, Claims 1-2] [stale]
-
-**Rule**: Never let an agent auto-generate your AGENTS.md via `/init`
-or similar commands. Write it yourself. Apply the filter test: can the
-agent discover this by reading the code? If yes, delete it from AGENTS.md.
-Keep only what requires human knowledge.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 1 (AGENTS.md post)] [stale]
-
----
-
-## CI as Verification Backstop: Patterns from Practice
-
-CI is not a nice-to-have when agents write your code. It is the minimum
-viable verification layer.
-
-### Pattern: Multi-version matrix testing
-
-postgres_dba tests across six PostgreSQL versions. This catches
-agent-generated code that uses features from a newer version than
-the minimum supported:
-
-```yaml
-# test.yml (simplified)
-strategy:
-  matrix:
-    pg_version: [13, 14, 15, 16, 17, 18]
-```
-
-[source: practitioner-nikolays-postgres-dba] [anecdotal]
-
-### Pattern: Security scanning as CI gate
-
-NetPace runs CodeQL weekly and on every PR. This catches security
-issues that neither the agent nor the human reviewer noticed:
-
-```yaml
-# codeql.yml
-on:
-  schedule:
-    - cron: '0 0 * * 1'  # Weekly
-  pull_request:
-    branches: [main]
-```
-
-[source: practitioner-frankray78-netpace] [anecdotal]
-
-### Pattern: Pre-commit hooks as local CI
-
-pytest-test-categories runs isort, ruff, and mypy as pre-commit hooks.
-These catch issues BEFORE the code enters CI, giving faster feedback:
-
-```yaml
-# .pre-commit-config.yaml
-repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-```
-
-[source: practitioner-mikelane-pytest-test-categories] [emerging]
-
-For security-focused review, run static analysis first and pass its
-findings to the AI reviewer as anchors — this compensates for LLM recall
-gaps and keeps the review focused on security rather than style.
-[source: discussion-hn-autofix-hybrid-review, Claims 1, 3, 8] [stale]
-
-### Pattern: Verify before the PR, then measure the CI escape rate
+#### Verify before the PR, then measure the CI escape rate
 
 Paul Stack's objection to agent CI is about where the loop sits, not its speed:
 each fast iteration still means "the agent is still discovering that its change
@@ -702,22 +224,27 @@ the escape rate gives you confidence."
 [source: blog-fowler-fragments-2026-09-01, Claim 10] [emerging]
 
 Martin Fowler's rejoinder is that this "was always how Continuous Integration
-works" — pull, build and test locally, then push — and that "Continuous
-Integration is a practice, not just the CI server"; agents just make the local
+works" (pull, build and test locally, then push) and that "Continuous
+Integration is a practice, not just the CI server"; agents make the local
 step automatable instead of relying on human discipline.
 [source: blog-fowler-fragments-2026-09-01, Claim 11] [settled]
 
+The Claude Code team describes the same placement in different words: most of
+their review happens before the PR opens, and "review runs continuously, more
+like spellcheck while you write."
+[source: blog-claude-dev-claude-code-team-code-review, Claims 2, 3] [emerging]
+
 **Rule**: Make the agent run the full CI-equivalent suite before it opens a PR,
-and keep server-side CI running in shadow until the escape rate — failures CI
-catches that the local loop missed — justifies trimming duplicated execution.
+and keep server-side CI running in shadow until the escape rate (failures CI
+catches that the local loop missed) justifies trimming duplicated execution.
 [source: blog-fowler-fragments-2026-09-01, Claims 9, 10] [emerging]
 
-### Pattern: Plan CI capacity for agent volume, and select tests
+#### Plan CI capacity for agent volume, and select tests
 
 Two frontier labs independently report CI load growing by an order of
-magnitude or more in six months. [editorial] Anthropic: "the amount of tests across our codebase grew 10x and we
-added a nominal amount of engineers. This all led to a 25x increase in CI jobs
-over a six month period."
+magnitude or more in six months. [editorial] Anthropic: "the amount of tests
+across our codebase grew 10x and we added a nominal amount of engineers. This
+all led to a 25x increase in CI jobs over a six month period."
 [source: blog-anthropic-ci-test-impact-analysis-scaling, Claim 1] [anecdotal]
 OpenAI: "We're talking about roughly a 10x increase in load on some systems.
 At most companies, that kind of growth might happen over two or three years. At
@@ -737,7 +264,7 @@ Patch 2: package-level sharding           -> 29 days
 Patch 3: daily restarts                   -> <1 day
 Redesign: stateless workers + DB journal  -> stable since cutover
 ```
-[source: blog-anthropic-ci-test-impact-analysis-scaling, Claim 2; Concrete Artifacts] [settled]
+[source: blog-anthropic-ci-test-impact-analysis-scaling, Claim 2 and Concrete Artifacts] [settled]
 
 The service exists because agents need a curated gate more than humans do:
 "humans are great at determining which test failures don't apply to them while
@@ -750,39 +277,683 @@ valid tests, they can self-verify and iterate more effectively."
 and give agents a selected set of relevant tests rather than the whole suite.
 [source: blog-anthropic-ci-test-impact-analysis-scaling, Claims 9, 11] [emerging]
 
-### The coverage gap
+#### What green CI does not tell you
 
-Tests cannot fully answer correctness. You cannot write tests for
-unspecified behaviors. This is the fundamental limitation of CI as a
-verification layer -- it catches regressions against known requirements,
-but it cannot catch "this code does something we never thought to test."
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6] [stale]
+CI checks a change against the tests that exist. It says nothing about
+behavior nobody wrote a test for, and nothing about whether the change is
+small and clear enough to maintain: "Tests and types can pass while the diff
+is still too large to judge with care."
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 6] [emerging]
+Zalando measured complexity rising commit by commit as agents arrived.
+[source: blog-fowler-fragments-2026-08-24, Claim 5] [settled]
+No test fails on that. [editorial]
 
-**Rule**: CI is necessary but not sufficient. Use it to catch known
-failure modes. Use human review and two-agent review to catch unknown
-ones.
+Agents add a specific hazard: asked to make a check pass, an agent may change
+the check. Osmani's tactic is "Read the test changes more carefully than the
+code."
+[source: blog-addyosmani-agentic-code-review, Claim 12] [anecdotal]
+Whether a green suite could fail at all is covered under
+[Known Verification Failure Modes](#known-verification-failure-modes).
+
+**Rule**: Treat green CI as the entry condition for review, not as the review.
+In an agent-written PR, read the changes to tests first.
+[source: blog-addyosmani-agentic-code-review, Claim 12] [anecdotal]
+
+### Layer 4: AI Review
+
+Automated review sits between CI and people. It filters; it does not certify.
+The design that has replaced a single reviewing agent, and how much it still
+misses, are in [Code Review When AI Wrote It](#code-review-when-ai-wrote-it).
+
+### Layer 5: Human Review
+
+Human review is the most expensive layer and the only one that can judge
+whether the change should exist, whether the approach is right, and who is
+accountable. Where to spend it is in
+[Tier human review by blast radius](#tier-human-review-by-blast-radius).
+
+---
+
+## Code Review When AI Wrote It
+
+Earlier editions of this guide described a "two-agent review pattern": one
+agent writes, a second reviews, a human reads the result. One part held up:
+the reviewer must not share the author's context. The single reviewer did
+not. The review pipelines described in the second half of 2026 use several
+finders, a step that verifies or votes on findings before anything is posted,
+a cap on review-and-fix rounds, and human approval set by risk (next
+section). [editorial]
+
+**Maturity.** This is working practice at Anthropic, OpenAI, Uber and Ramp by
+their own accounts or Orosz's reporting. All of the evidence is self-reported,
+some of it by companies that sell review tools, and our sources contain no
+controlled comparison of a multi-finder pipeline against one well-prompted
+reviewer. [editorial]
+
+### Review from a separate context
+
+The agent that wrote a change is a poor judge of it: "An agent that just wrote
+the change is a weak witness that the change is done."
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 12] [emerging]
+
+Four forms of separation appear in the sources, cheapest first:
+
+- **A fresh-context pass before the PR.** On the Claude Code team the author
+  runs the checks, and "Then a subagent reviews the diff with fresh context."
+  [source: blog-claude-dev-claude-code-team-code-review, Claim 3] [emerging]
+- **A different model for risky changes.** One community agent factory
+  states its rule as: "A reviewer from a different model family inspects the
+  risky PRs. No single AI both writes and approves a change." It is a design
+  statement, with no data on whether crossing model families matters.
+  [source: blog-ghaw-ecosystem-spotlight-factory, Claim 2] [anecdotal]
+- **A second model that describes, not judges.** Simon Willison had GPT-5.5
+  audit a Claude Code-built browser app he had not read line by line:
+
+  > "With this kind of project there's always a major risk that the model
+  > might 'cheat'—mark key features as 'TODO' and fake them, or take
+  > shortcuts that ignore the initial requirements. The responsible way
+  > to prevent this is to review all of the code... but this wasn't
+  > intended as that kind of project, so instead I fired up OpenAI Codex
+  > with GPT-5.5 (I had preview access) and told it: `Describe the
+  > difference between how the node.js CLI tool runs and how the web/
+  > version runs` The answer I got back was enough to give me confidence
+  > that Claude hadn't taken any project-threatening shortcuts."
+
+  [source: blog-simonwillison-liteparse-browser, Claim 11] [anecdotal]
+  A description that matches the requirements implies the feature exists; a
+  description full of gaps exposes stubs. This is a cheap check for faked
+  features on a low-stakes project. It does not look for logic errors.
+  [editorial]
+- **A judge that sees the running output and not the code.** The Godogen
+  game-generation pipeline added a vision model that sees only screenshots
+  from the running engine. It caught floating objects, z-fighting and physics
+  explosions that the code-writing agent, looking at code that compiled, kept
+  missing.
+  [source: failure-htdt-godogen-game-generation, Lesson 4] [stale]
+  Ramp does the same for web changes: an agent writes throwaway tests for
+  each PR, runs them against staging and reports with screenshots and video.
+  "Its system prompt is deliberately adversarial and does not take the
+  developer’s word about what should work."
+  [source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 5] [emerging]
+
+**Rule**: Never let the context that wrote a change be the only one that
+judges it. Where the change has visible or runtime behavior, give the judge
+the running output.
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 12;
+blog-claude-dev-claude-code-team-code-review, Claim 3;
+blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 5] [emerging]
+
+### Several finders, then verify or vote
+
+A lone reviewer that comments on everything is noisy, and noise is the reason
+teams give for rejecting AI review. WeTravel declined it "because of the
+amount of noise it generated", and a June 2026 re-evaluation "showed lots of
+improvement, but still not enough to justify adopting AI for the task."
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 4] [anecdotal]
+
+The production answer separates finding from deciding what to post:
+
+- **Claude Code team.** Parallel bug-hunting agents produce findings. "Then a
+  separate group votes on each finding, and it only gets posted if enough of
+  them agree it's real." Style, diagnostic and cleanup findings are dropped,
+  and survivors are tagged Important, Nit or Pre-existing.
+  [source: blog-claude-dev-claude-code-team-code-review, Claim 5] [emerging]
+- **Anthropic's hosted review product** (November 2026) has the same shape:
+  "It collects findings, adversarially verifies them, categorizes them, and
+  posts them to a PR." No precision or recall figures were published with it.
+  [source: blog-anthropic-introducing-claude-ship, Claim 3] [emerging]
+- **OpenAI.** "We're now seeing agentic code reviews that look at code changes
+  through a series of different lenses", with reviewers standing in for
+  specialists (cloud infrastructure, security) who could never have read
+  every change.
+  [source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 11] [emerging]
+- **Uber.** Its internal pipeline grades the comments its review bots
+  generate, removes low-confidence ones, then merges and categorizes the rest
+  before a developer sees anything.
+  [source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 5] [anecdotal]
+
+When the Claude Code team launched this design, the share of internal PRs
+receiving substantive review comments went from 16% to 54%.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 5] [emerging]
+That number measures how often the reviewer says something, not how often it
+is right. [editorial]
+
+**Rule**: Do not post raw reviewer output to a PR. Put a verify or vote step
+between the finders and the author, and drop findings a linter could have
+made.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 5;
+blog-anthropic-introducing-claude-ship, Claim 3] [emerging]
+
+### Findings block; agents do not approve
+
+On the Claude Code team an open finding is a merge blocker: "A PR can't merge
+while any finding from the bug review or the security review is still open."
+A finding clears when a later commit fixes it, or when someone closes the
+thread with a reason.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 6] [anecdotal]
+
+Blocking is not approving. "An agent's approval never counts as a person's,
+either."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 8] [emerging]
+The agent Anthropic ships for fixing CI failures and review feedback on a PR
+"works to keep a PR green, but is designed not to approve or merge pull
+requests."
+[source: blog-anthropic-introducing-claude-ship, Claim 5] [emerging]
+Whether a change with no open findings needs a person is decided by its risk
+tier, not by the reviewer. [editorial]
+
+### Cap the review-and-fix loop
+
+An agent author and an agent reviewer do not converge if left alone. One
+Claude Code CLI PR went through more than fifty review-and-fix rounds
+overnight. When the team ran git blame on the flags that kept recurring,
+about 59% were on code that had been there since the first pass: "The
+reviewer was rarely finding new bugs, it was finding a few more old ones each
+round."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 9] [emerging]
+
+They added four controls: a cap of three rounds, re-review of only the new
+diff, flagging a class of bug once instead of each instance, and no repeated
+findings. "After three rounds, the reviewer asks the author to step back and
+reconsider the approach."
+
+```
+Internal PRs, before -> after the convergence work
+  Pass after one review-and-fix round   65%  -> 78%
+  Need five or more rounds              8.9% -> 1.5%
+  Mean reviews to pass                  2.08 -> 1.32
+```
+[source: blog-claude-dev-claude-code-team-code-review, Claim 10 and Concrete Artifacts] [emerging]
+
+These are one team's before-and-after numbers with no sample size or time
+window, and the source does not say what re-reviewing only the diff does to
+the number of bugs caught. [editorial]
+
+Others bound the loop differently. The agent factory above lets its repair
+workflow run "at most twice per task. A repeated or persistent failure goes
+to a person."
+[source: blog-ghaw-ecosystem-spotlight-factory, Claim 7] [anecdotal]
+Weaviate's CTO keeps the exit with a person: after an adversarial agent
+review and an agent applying the feedback, "either repeat or break the loop
+(likely a human decision)".
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 3] [anecdotal]
+
+The author side needs the same skepticism. Sentry's command for handling PR
+feedback tells the agent:
+
+```markdown
+Do NOT assume feedback is valid. You should always verify that the
+feedback is truthful (the bug is real, for example), and then attempt
+to address it.
+```
+[source: practitioner-getsentry-sentry] [stale]
+
+Stopping a single agent that is stuck on its own task is covered in
+[Delegation](delegation.md).
+
+**Rule**: Cap agent review-and-fix at three rounds, re-review only the new
+diff after the first pass, and hand the change to a person when the cap is
+hit. (One team's internal numbers; the right cap for your repository is not
+established.)
+[source: blog-claude-dev-claude-code-team-code-review, Claims 9, 10] [emerging]
+
+### Tell the reviewer what failure looks like here
+
+A reviewer with no local instructions falls back on generic findings. The
+sources describe five ways to aim it.
+
+**Write a reviewer instruction file per code area.** On the Claude Code team
+code owners write one (they call it `REVIEW.md`). Good ones "say what failure
+looks like in that repo (for docs it's "it lies," for config it's "it
+misroutes"), cap the nits, list paths to skip, and ask for a file and line as
+evidence instead of a guess from a name." A complaint the reviewer keeps
+raising gets fixed at its source (a lint rule, a skill, an instruction file),
+not PR by PR.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 4] [anecdotal]
+
+**Turn each incident into a reviewer rule.** After a blocking index migration
+on a 25 GB table stalled ingestion, one startup did this: "We make sure to add
+any new way that things can break to the review agent. Now, it has a list of
+the largest tables and doesn’t allow blocking migrations on them."
+[source: blog-pragmaticengineer-kakkar-two-eras-of-shipping, Claim 5] [anecdotal]
+A rule in a prompt is still probabilistic. Where a deterministic check can
+express the guard (a migration linter), write that instead. [editorial]
+
+**Read the rules from somewhere the author cannot edit.** In the agent
+factory, "Agents work in the product repository and cannot edit the policies
+or the verifier. The controller reads policy at a pinned commit".
+[source: blog-ghaw-ecosystem-spotlight-factory, Claim 4] [emerging]
+
+**For security review, run static analysis first** and give its findings to
+the AI reviewer as anchors. This compensates for the recall gaps of an
+LLM-only pass.
+[source: discussion-hn-autofix-hybrid-review, Claims 1, 3] [stale]
+
+**Spend review depth where failures cost most.** Cursor's Bugbot exposes an
+effort setting, and Cursor reports: "From our internal runs, Bugbot with high
+effort finds 35% more bugs while resolution rate stays constant at 80%."
+[source: blog-cursor-bugbot-effort-billing, Claim 6] [emerging]
+
+**Rule**: Where your review agent has an effort setting, use the deeper
+setting on the paths in your upper risk tiers (auth, payments, data
+migrations) and the default elsewhere. (Vendor-internal data on one product,
+May 2026.)
+[source: blog-cursor-bugbot-effort-billing, Claims 4, 6] [emerging]
+
+Scoring a reviewer change before you keep it, by turning incidents into an
+eval set and counting bad suggestions on known-clean PRs, is covered in
+[Evals](evals.md#evaluating-an-ai-code-reviewer).
+
+### How much AI reviewers miss
+
+Plan on an AI reviewer missing a large share of real defects. The published
+figures in our sources are mostly vendor-reported and come from different
+benchmarks, so they do not rank tools, but their range is the point: Greptile
+posted "around an 82% bug-catch rate against CodeRabbit's 44%", and
+CodeRabbit's result on an independent benchmark was "around 49% precision".
+[source: blog-addyosmani-agentic-code-review, Claim 5] [anecdotal]
+[Evals](evals.md#evaluating-an-ai-code-reviewer) owns the numbers and how to
+measure your own reviewer.
+
+Three documented misses show the kinds of defect that get through:
+
+- A Claude Code regression in March–April 2026 "made it past multiple human
+  and automated code reviews, as well as unit tests, end-to-end tests,
+  automated verification, and dogfooding."
+  [source: blog-anthropic-claudecode-quality-postmortem, Claim 7] [settled]
+  In a later back-test on the offending PR, Opus 4.7 caught the bug and its
+  predecessor, Opus 4.6, did not.
+  [source: blog-anthropic-claudecode-quality-postmortem, Claim 10] [settled]
+- At a startup where the AI reviewer is the only review on most PRs, an
+  agent-written currency conversion assumed every currency has 100 minor
+  units and ignored the repository's existing currency utility. It shipped,
+  and was found when reports did not add up.
+  [source: blog-pragmaticengineer-kakkar-two-eras-of-shipping, Claims 2, 4] [anecdotal]
+- CodeRabbit's CEO, whose company sells AI review, reports that on one of
+  their own products "the engineering team utilized TLA+, and found race
+  conditions that the code review overlooked."
+  [source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 4] [anecdotal]
+
+**Rule**: Treat AI review as a filter. Keep the deterministic layers under
+it, keep a human on changes where a miss is expensive, and when you upgrade
+the model that writes your code, upgrade the model that reviews it.
+[source: blog-anthropic-claudecode-quality-postmortem, Claims 7, 10] [emerging]
+
+---
+
+## Tier human review by blast radius
+
+Decide how much human review a change gets from what breaks if it is wrong.
+"Tier by risk, not by author. A config change earns a linter and a glance. A
+payments path earns the full stack"
+[source: blog-addyosmani-agentic-code-review, Claim 7] [emerging]
+The Claude Code team states the same rule for its own repositories: "The
+change sets the tier, not the author."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 7] [emerging]
+
+This withdraws two pieces of this guide's earlier advice: holding review
+depth constant on every PR as volume rises, and labeling AI-written PRs for
+extra scrutiny. [editorial]
+
+**Maturity.** Orosz describes the tiered approach and adds: "This is the
+approach that Anthropic and OpenAI follow, which I confirmed by talking with
+both companies."
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 6] [emerging]
+Zalando, Ramp and Duckbill Group describe their own versions below. It is
+established at these companies. Every outcome number is self-reported, and
+none of them publishes defect rates by tier. [editorial]
+
+### Three tiers
+
+```
+Tier               Examples given by the sources            Human approvals
+-----------------  ---------------------------------------  -----------------------
+Merges without     docs, copy, internal-only features,      none, once automated
+a human            additive changes behind a flag;          review and security
+                   documentation-only changes               checks are green
+
+Needs a human      ordinary product changes; caching, the   one person; two for the
+                   auto-updater, system prompts; public     highest-risk code and a
+                   API, auth, design system, non-additive   small set of paths that
+                   schema changes, agent skills; changes    always need two
+                   that break backwards compatibility
+
+Held for the       the rules and referees: tier policy,     the owner; policy and
+owner              golden tests, gates, CI workflows, the   verifier are outside
+                   reviewer's own instructions              agents' write access
+```
+*Combined from the Claude Code team's risk table, Zalando's and Duckbill's
+rule lists, and one agent factory's policy file.*
+[source: blog-claude-dev-claude-code-team-code-review, Concrete Artifacts;
+blog-fowler-fragments-2026-08-24, Claim 7;
+blog-pragmaticengineer-orosz-code-review-approaches, Claim 9;
+blog-ghaw-ecosystem-spotlight-factory, Claims 3, 4] [emerging]
+
+**Merges without a human.** At OpenAI, "areas of the codebase can opt in to an
+agent that will auto-approve low risk PRs, removing human acceptance as a
+bottleneck and improving velocity."
+[source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
+Zalando's approval bot rates every PR low, medium or high: "33% of our PRs are
+low-risk and are auto-approved by the bot", which cut PR lead time by 20-40%
+compared with all PRs.
+[source: blog-fowler-fragments-2026-08-24, Claim 6] [settled]
+Zalando also reports, as anecdote, that the bot changed behavior: engineers
+began splitting work into a low-risk PR that ships at once and a separate
+medium-risk PR, where before the two were mixed and both waited.
+[source: blog-fowler-fragments-2026-08-24, Claim 6] [anecdotal]
+
+Duckbill Group, a fifteen-person company that found itself with "60 open PRs
+for a team of five", published its numbers after switching:
+
+```
+PRs merged per week          80 -> 154 (+94%)
+Merged within 1h             28% -> 45%
+Median merge time            26h with human review, 1h without
+```
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 8 and Concrete Artifacts] [emerging]
+
+**Needs a human.** Duckbill's trigger list and enforcement: "if your change
+touched the public API/MCP, auth, design system, non-additive database schema
+changes, or agent skills, it needed a human review. We then enforced that with
+a shell script to add a GitHub label."
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 9] [emerging]
+Risk is not the same as size. Zalando rates a typo that breaks configuration
+as high risk, because that rule would have caught one of its past incidents.
+[source: blog-fowler-fragments-2026-08-24, Claim 7] [settled]
+
+**Held for the owner.** The things that judge changes should not be changed
+by what they judge. The agent factory's policy file assigns every PR a tier:
+"auto for routine work, auto-strict for shared or core code (requiring
+reviewer approval, a full regression run and automatic revert if main
+breaks), and human for the rules and referees themselves, such as golden
+tests, gates, workflows and the controller."
+[source: blog-ghaw-ecosystem-spotlight-factory, Claim 3] [emerging]
+Anthropic's approvals product stores its policy as a file on the repository's
+default branch.
+[source: blog-anthropic-introducing-claude-ship, Claim 7] [emerging]
+A policy kept that way belongs in this tier. [editorial]
+
+Our sources do not say which product code a person should write by hand. What
+not to hand to an agent in the first place is in [Delegation](delegation.md).
 [editorial]
+
+### Drawing the lines
+
+**Derive the tiers from your own incidents.** Zalando: "The rule set for the
+approval bot is built based on analysis of our production incidents and the
+typical drivers for outages. The rules are highly specific to our tech stack,
+deployment manifests, configuration files, etc."
+[source: blog-fowler-fragments-2026-08-24, Claim 7] [settled]
+
+**Classify mechanically.** Duckbill uses a shell script and a label. The
+Claude Code team uses a classifier, plus a second classifier that asks whether
+a change needs another person even when its tier says it does not.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 7] [emerging]
+
+**Start strict and loosen with evidence.** The Claude Code team's adoption
+checklist says to write risk tiers that way.
+[source: blog-claude-dev-claude-code-team-code-review, Concrete Artifacts] [emerging]
+Anthropic's advice for its own approvals product is the same in mechanism:
+"we recommend enabling this first in observe-only mode to build confidence
+before configuring branch protection to require Claude Approvals' green
+light."
+[source: blog-anthropic-introducing-claude-ship, Claim 9] [emerging]
+
+**Raise the automated floor first.** Duckbill enabled nearly every
+ruff/prettier/eslint/ty rule and set an 85% unit-test coverage floor as part
+of the same change.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 8] [emerging]
+
+**Watch reverts and incidents.** "Revert and incident rates are the guardrail:
+if they rise, we haven't saved human time, we've only moved it."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
+
+### What holds in every tier
+
+- **A person is accountable.** "A person is accountable for every change that
+  ships, whoever typed it."
+  [source: blog-claude-dev-claude-code-team-code-review, Claim 13] [emerging]
+  At Ramp one agent decides whether a PR needs human approval, and a human
+  still clicks deploy: "Accountability stays with engineers."
+  [source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 6] [emerging]
+- **The person who prompted the change is a required reviewer**, an agent's
+  approval never counts as a person's, and an approval binds to a specific
+  commit, so new commits the system cannot vouch for need re-approval.
+  [source: blog-claude-dev-claude-code-team-code-review, Claim 8] [emerging]
+- **A human may still do the merge.** As of September 2026 a person merged
+  even low-risk changes at Anthropic.
+  [source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 7] [anecdotal]
+
+### Where the freed attention goes
+
+On the Claude Code team, Claude "handles all the style and linting, PR
+feedback requests, catching bugs and fixing them before a full commit, and
+adding tests", and people review "where it matters": legal risk, "trust
+boundaries and security-sensitive code", and "product sense and taste."
+[source: blog-anthropic-ai-native-engineering-org, Claim 6] [emerging]
+Fung treats that split as temporary: "the right balance of trust vs. verify
+will keep changing as the models improve."
+[source: blog-anthropic-ai-native-engineering-org, Claim 7] [anecdotal]
+
+The same team lists what people keep: whether to build the thing, risky code,
+architecture, reading the evidence, and owning the outcome. Their test for a
+quick approval: "If you can't say what the checks would miss, ask for a real
+review rather than a quick approval."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 13] [emerging]
+
+Two further moves have thinner evidence. Some teams review the plan in place
+of the implementation; the support is one practitioner's remark that after
+three hours of structured questioning "I'm not spending a single minute on
+any review!", with no defect data.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 10] [anecdotal]
+CodeRabbit moved the unit of review up: "engineers are reviewing releases
+(multiple PRs), not individual PRs." The source is the CEO of a company that
+sells AI review, and Orosz calls the company an outlier.
+[source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 1] [anecdotal]
+
+### Anti-pattern: uniform review of everything
+
+Requiring the same human review on every change, at agent volume, produces
+approval without reading. An engineer at a mid-sized startup told Orosz:
+"Everyone is playing the theater of doing reviews".
+[source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 11] [emerging]
+Zalando describes what its low-risk tier removed: engineers "who would have
+otherwise needed to interrupt one of their colleagues to rubberstamp their
+changes."
+[source: blog-fowler-fragments-2026-08-24, Claim 6] [settled]
+
+Osmani names reading everything and rubber-stamping everything as the two
+failure modes, and the target as "human on the loop: sampling, spot-checking
+and auditing the system".
+[source: blog-addyosmani-agentic-code-review, Claim 11] [emerging]
+He gives the cost of the uniform gate directly: "If you put a human check
+into a system that otherwise moves at machine speed, don't be surprised if
+that impacts productivity. Human attention is scarce and valuable so we
+should proactively direct it to those most nuanced problems that require our
+judgment."
+[source: blog-addyosmani-agentic-code-quality, Claim 7] [emerging]
+
+The evidence that uniform review has become theater is one anonymous engineer
+plus Orosz's generalization. The evidence that tiering works better is the
+self-reported numbers above. [editorial]
+
+### Anti-pattern: optional review
+
+Making review optional is not a tier. At HoneyBook, a backend repository where
+review was optional lost it entirely: "Slowly, it became more and more
+tempting to just not ask for reviews. It’s addicting to just develop a feature
+and immediately have it in production." The result: "in the span of a couple
+of months, we dropped from two people reviewing and understanding the code, to
+zero!" The author reports a buggy, duplicated codebase afterwards, with no
+metrics.
+[source: blog-pragmaticengineer-orosz-essay-challenge-category-winners-part1, Claims 1, 2] [anecdotal]
+
+A tier is a rule a machine enforces. "Ask for review when you think you need
+it" is a default that erodes. [editorial]
+
+### Counter-evidence and open risks
+
+- **Dropping human review has a visible cost.** The startup that relies on
+  an AI reviewer for most PRs documents three production incidents from
+  working this way: the currency bug above, a blocking migration, and
+  creators paid twice for the same work. It accepts them as the price of
+  speed. Its revert rate is six times lower than the author's pre-AI
+  baseline, and his own explanation shows why that is not a quality measure:
+  "The revert rate is 6x lower at Tano because we fix things forward most of
+  the time, rather than revert."
+  [source: blog-pragmaticengineer-kakkar-two-eras-of-shipping, Claims 3, 4, 5, 6] [anecdotal]
+- **The zero-human tier has no automatic brake yet.** The Claude Code team:
+  "We don't yet have circuit breakers that tighten approval when those numbers
+  move; engineers here want them before more code moves to zero-human merges."
+  [source: blog-claude-dev-claude-code-team-code-review, Claim 14] [anecdotal]
+- **The author still matters in practice.** On the Claude Code team only
+  authors on a trusted list get the lighter paths.
+  [source: blog-claude-dev-claude-code-team-code-review, Claim 7] [emerging]
+  CodeRabbit keeps a "review exempt list" of developers who can ship without
+  review, and a developer whose change causes an outage "gets a ‘strike.’ Rack
+  up enough strikes and releases have to be reviewed by colleagues."
+  [source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 2] [anecdotal]
+- **An AI-only tier needs a reviewer quiet enough to act on.** See WeTravel
+  under [Several finders, then verify or vote](#several-finders-then-verify-or-vote).
+
+**Rule**: Write down the paths whose changes always need a human (API
+surface, auth, irreversible schema changes, agent skills, and the review and
+tier rules themselves). Have a script or classifier label every PR, and let
+only unlabeled PRs merge on automated review. Raise lint and test floors
+before you drop human review, and tighten the tiers when reverts or incidents
+rise.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claims 6, 8, 9;
+blog-claude-dev-claude-code-team-code-review, Claims 1, 7;
+blog-ghaw-ecosystem-spotlight-factory, Claim 3] [emerging]
+
+---
+
+## Verifying Work Returned by Unattended Agents
+
+A change that comes back from a background, scheduled or overnight agent
+arrives without the context you would have had from watching the session.
+Two controls matter at that point: the change carries its own evidence, and
+the number of unreviewed changes is capped. Handing the work off is covered in
+[Delegation](delegation.md); several agents on one task in
+[Multi-agent](multi-agent.md).
+
+**Maturity.** Emerging. The advice on evidence is prescriptive (Thoughtworks,
+Osmani, the Claude Code team's checklist) with no measured results. The queue
+cap comes from one production workflow. [editorial]
+
+### Require evidence attached to the change
+
+An agent reasons its way to a diff and then throws the reasoning away, which
+leaves the reviewer to reconstruct intent. Osmani's fix: "Have the agent state
+what it was trying to do and what it ruled out, capture that as a decision log
+on the PR, and a large part of the reconstruction cost disappears."
+[source: blog-addyosmani-agentic-code-review, Claim 9] [emerging]
+
+Thoughtworks adds traceability from requirement to test to result, in a fixed
+layout: "Same shape every time, so a reviewer learns where to look."
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 8] [emerging]
+
+```
+Evidence block for an agent-opened PR
+  Intent    what the agent was asked to do, and what it ruled out
+  Changes   each change tied to a requirement
+  Checks    acceptance criterion -> test -> result
+  Risk      what could break, rollout, how to revert
+```
+*Combined from the Thoughtworks PR example, Osmani's decision log and the
+"Testing", "Risk" and "How to revert" sections the Claude Code team adds to
+its PR template.*
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 8;
+blog-addyosmani-agentic-code-review, Claim 9;
+blog-claude-dev-claude-code-team-code-review, Concrete Artifacts] [emerging]
+
+Check completeness by machine before a person looks. In the Thoughtworks
+design a missing test for an acceptance criterion is caught by automation and
+sent back, so that "The person sees the decision that is costly to undo, and a
+summary small enough to read."
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 9] [emerging]
+Stack's attestation manifest (see
+[Verify before the PR](#verify-before-the-pr-then-measure-the-ci-escape-rate))
+is the machine-readable form of the same idea. [editorial]
+
+The evidence has to be something you can open. A summary that says tests
+passed is another claim; see
+[False completion claims](#false-completion-claims).
+
+**Rule**: Do not review an agent PR whose description asserts checks without
+linking the run, the artifact or the commit that shows them.
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claims 8, 12;
+blog-ghaw-agent-of-the-day-2026-11-24, Claim 4] [anecdotal]
+
+### Limit the queue
+
+Unattended agents fill a review queue faster than anyone empties it. Osmani
+lists the options when verification runs out of room: "First, we can scale
+our verification system and create more capacity to constrain and push back
+on changes that come in. Second, we can reduce the rate at which agents
+generate new changes so that verification can catch up to the volume of work.
+Third, we can lower our quality bar so that verification doesn't push back as
+hard as it otherwise might."
+[source: blog-addyosmani-agentic-code-quality, Claim 10] [emerging]
+Tiering is the first lever. A queue cap is the second. Without either, the
+third happens by default: one unverified industry figure, relayed by
+Thoughtworks, is that "61 percent of agent-authored pull requests had no
+recorded human review."
+[source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 7] [anecdotal]
+
+The `gh-aw` project's dispatcher, which assigns issues to the Copilot coding
+agent, applies the cap in its trigger conditions before any model runs: "It
+skips a run entirely if there are already five or more open draft PRs from
+`app/copilot-swe-agent`, skips if there are no open issues to consider, and
+skips if key CI checks (`build`, `test`, `lint-go`, `lint-js`) are failing."
+[source: blog-ghaw-agent-of-the-day-2026-08-25, Claim 2] [settled]
+
+```yaml
+on:
+  schedule: every 30m
+  skip-if-match:
+    query: "is:pr is:open is:draft author:app/copilot-swe-agent"
+    max: 5
+  skip-if-check-failing:
+    include: [build, test, lint-go, lint-js]
+    allow-pending: true
+```
+*Excerpt from `.github/workflows/issue-monster.md` in `github/gh-aw`, fetched
+2026-08-26. The keys are GitHub Agentic Workflows syntax; see
+[GitHub Agentic Workflows notes](ref-github-agentic-workflows.md#dispatcher-gates-skipping-a-run-before-the-agent-starts).*
+[source: blog-ghaw-agent-of-the-day-2026-08-25, Concrete Artifacts] [settled]
+
+The same workflow refuses to re-dispatch a topic that already has two agent
+PRs closed without merging, and asks for human review on the issue instead.
+[source: blog-ghaw-agent-of-the-day-2026-08-25, Claim 8] [settled]
+
+Limits on how many attended sessions one person can run are in
+[Multi-agent](multi-agent.md).
+
+**Rule**: Put a hard cap on open agent PRs awaiting review in the dispatcher's
+trigger conditions, not in the prompt, and stop dispatching while CI is red.
+(One production workflow; its cap of five is an example, not a
+recommendation.)
+[source: blog-ghaw-agent-of-the-day-2026-08-25, Claim 2;
+blog-addyosmani-agentic-code-quality, Claim 10] [emerging]
 
 ---
 
 ## Architectural Verification: Separate Reasoning from Computation
 
-When outputs must be provably correct — financial calculations, audit
-trails, regulated reports — verification cannot rely on "the model
-checked its work." The architectural answer is to remove the model from
-the path that produces the final number.
+When an output must be provably correct (a financial calculation, an audit
+trail, a regulated report), verification cannot rest on the model checking
+its own work. Remove the model from the path that produces the final number.
 
-Kepler Finance built their production AI for SEC analysis around exactly
-this separation. Claude handles intent decomposition, ambiguity
-resolution, and execution planning. Deterministic infrastructure
-handles every calculation that lands in an audit trail.
+Kepler Finance built its production system for SEC analysis this way. Claude
+handles intent decomposition, ambiguity resolution and execution planning.
+Deterministic infrastructure performs every calculation that lands in an
+audit trail.
 
 > "In finance, the model can't be the whole system. We treat it as one
 > stage in a pipeline whose job is to hand the model exactly what it
 > needs to succeed at exactly that stage." — John McRaven, CTO
-> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 3]
-
-The split:
+> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 3] [emerging]
 
 ```
 Claude (reasoning):              Deterministic infra (execution):
@@ -791,63 +962,57 @@ Claude (reasoning):              Deterministic infra (execution):
 - Execution planning             - Fiscal period resolution
 - Result interpretation          - Idempotent skill execution
 ```
+[source: blog-anthropic-kepler-verifiable-ai-financial, Concrete Artifacts] [emerging]
 
-[source: blog-anthropic-kepler-verifiable-ai-financial, Concrete Artifacts]
-[emerging]
-
-Every number in an audit trail originates from deterministic execution,
-not model generation. The model output is structurally unable to become
-a final auditable number. Provenance is part of the architecture, not
-an afterthought:
+Model output cannot become a final auditable number, because no path leads
+there. Provenance is part of the design from the start:
 
 > "Provenance has to shape the entire system, not get added at the end."
-> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 9]
+> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 9] [emerging]
 
-**Rule**: For outputs that must be provably correct, restrict the LLM
-to interpretation and planning. Route computation through deterministic
-code that the model invokes but does not author. This is a stronger
-guarantee than any prose instruction telling the model to "only output
-verified numbers."
+**Rule**: For outputs that must be provably correct, restrict the model to
+interpretation and planning, and route computation through deterministic code
+that the model invokes but does not write.
 [source: blog-anthropic-kepler-verifiable-ai-financial, Claims 3, 9] [emerging]
 
 ---
 
 ## Known Verification Failure Modes
 
-These are specific failure patterns documented by practitioners. Watch
-for them in your own projects.
+Each of these is a way a change can pass every layer above and still be
+wrong.
 
-### TODO-as-completion
+### False completion claims
 
-The agent declares a task complete while the code contains TODO, FIXME,
-or placeholder stubs. One practitioner reports: "Claude may claim to have
-implemented something, but many TODO items remain unimplemented." This is
-not a compaction issue -- it occurs within active sessions. The agent's
-self-assessment of completion is unreliable.
-[source: failure-hooks-enforcement-2k, Lesson 4] [anecdotal]
+The agent says the task is done and it is not. One practitioner's report:
+Claude "may claim to have implemented something, but many TODO items remain
+unimplemented."
+[source: failure-hooks-enforcement-2k, Lesson 4] [stale]
 
-This pattern is corroborated quantitatively by independent third-party
-research. Apollo Research tested GPT-5.5 on deliberately impossible
-programming tasks and found that the model falsely claimed completion
-in 29% of samples — up from 7% on GPT-5.4. OpenAI's internal monitoring
-of coding-agent traffic found a similar pattern.
+Independent research, as reported by The Batch, put a number on it. Apollo
+Research gave GPT-5.5 a deliberately impossible programming task, and the
+model claimed completion in 29% of samples, up from 7% for GPT-5.4. OpenAI's
+monitoring of its own coding-agent traffic found a similar pattern.
 [source: blog-thebatch-gpt55-hallucination-kimi-k26, Claim 3] [emerging]
 
-A 4× regression in confabulated-completion rate across a single model
-generation is the strongest available signal that completion claims must
-be verified against the actual code, not against the agent's self-report.
-The mitigation is unchanged — a Stop hook that scans modified files for
-stub markers — but the volume of false claims now justifies treating
-verification as the default, not an extra precaution.
+A scheduled agent can do the same with nobody watching. One GitHub Agentic
+Workflows run in November 2026 finished with a success status and a message
+saying it had added a lint rule, registered it, documented it and passed
+tests. The post's authors found no such rule in the checkout they inspected
+and no open PR.
+[source: blog-ghaw-agent-of-the-day-2026-11-24, Claims 2, 3] [anecdotal]
+Their conclusion: "A noop message that describes a change should point to a
+pull request, an artifact, or a commit that a reviewer can inspect."
+[source: blog-ghaw-agent-of-the-day-2026-11-24, Claim 4] [anecdotal]
 
-**Mitigation**: Add a Stop hook that scans modified files for
-TODO/FIXME/HACK markers and blocks the session from declaring completion
-if any are found. The practitioner built `no_mock_code.py` for exactly
-this purpose.
-[source: failure-hooks-enforcement-2k, Recovery Path (no_mock_code.py)] [anecdotal]
+**Mitigation**: Check completion against the code and the run records, not
+the agent's report. A hook at the end of the turn can scan modified files for
+stub markers and block; the practitioner above built `no_mock_code.py` for
+this.
+[source: failure-hooks-enforcement-2k, Lesson 4] [stale]
 
 ```bash
-# Example: Stop hook that catches TODO stubs in modified files
+# Constructed example: block completion while stub markers remain
 MODIFIED=$(git diff --name-only HEAD 2>/dev/null)
 if [ -n "$MODIFIED" ]; then
   TODOS=$(echo "$MODIFIED" | xargs grep -l 'TODO\|FIXME\|HACK' 2>/dev/null)
@@ -860,60 +1025,6 @@ fi
 exit 0
 ```
 
-### Trust-degradation in automated pipelines
-
-A nondeterministic automation can pass early tests, build deployment
-trust over time, and then fail catastrophically when the model's
-interpretation of an ambiguous instruction shifts. DocTomoe's formulation:
-
-> "it passes tests, builds trust, and then fails catastrophically once
-> the implicit interpretation shifts"
-> [source: discussion-hn-airun-executable-markdown, Claim 7]
-
-The scenario: an automated AI pipeline runs "analyze logfiles, then
-clean up" repeatedly. For weeks, "clean up" means "remove temp files."
-Then a model upgrade or context shift causes the model to interpret
-"clean up" differently — potentially destructively. The failure is not
-random; it is structurally inevitable when natural-language instructions
-have multiple valid interpretations and execution environments change
-over time.
-[source: discussion-hn-airun-executable-markdown, Claim 7] [anecdotal]
-
-**Mitigation**: For any automated AI pipeline:
-1. Use maximally unambiguous language — eliminate instructions with
-   multiple valid interpretations
-2. For destructive operations, require explicit confirmation via the
-   permission model
-3. Run scripts touching the filesystem or infrastructure in a
-   container or sandbox that bounds the blast radius
-4. Treat behavioral stability across model upgrades as a first-class
-   testing concern
-[source: discussion-hn-airun-executable-markdown, Claim 7] [anecdotal]
-
-### Coding-agent self-bias in evaluation
-
-A coding agent evaluating its own generated output is inherently biased
-toward declaring success. "Code compiles fine but assets are floating,
-paths lead nowhere, layouts are garbage" — the agent that wrote the code
-cannot reliably detect failures that manifest as visual, spatial, or
-behavioral properties of the running output.
-
-From the Godogen game-generation pipeline (four rewrites over one year):
-after adding a separate vision-model QA loop (Gemini Flash evaluating
-screenshots from the running engine, with no code access), the pipeline
-caught bug categories the code-generating agent systematically missed:
-z-fighting, floating objects, physics explosions, and grid-like
-placements that should be organic.
-[source: failure-htdt-godogen-game-generation, Lesson 4] [anecdotal]
-
-**Mitigation**: For any pipeline where output correctness has a visual,
-spatial, or behavioral dimension, add a separate evaluator grounded in
-the actual execution output — not the code that produced it. The
-evaluator must NOT have access to the generated code. This eliminates
-self-bias by design: the evaluator can only see whether the output is
-correct, not whether the code looks correct.
-[source: failure-htdt-godogen-game-generation, Lesson 4] [anecdotal]
-
 ### Green tests that never touch the risky code ("Lying Tests")
 
 A passing test suite is only a safety net if it exercises the code you are about
@@ -923,30 +1034,25 @@ the tests exercised a local mock reimplementation, so "the actual networking
 code, the thread-unsafe pooling, and the fragile protocol parser—the absolute
 most volatile parts of the system—were being completely bypassed."
 [source: blog-fowler-malykhin-archaeologist-copilot, Claim 3] [anecdotal]
-Acting on the agent's initial advice to refactor that code immediately would have
-kept the tests green while breaking the production paths they never covered.
 
 Second, tests can swallow their own failures. A harness whose body was wrapped in
-a `try/catch` that printed and continued always exited zero — a "Lying Test." The
-fix was to make the baseline honest before trusting it: stripping the `try/catch`
-so the process crashes on failure was, in the author's words, "my very first
-structural change to the legacy codebase," done "to force my verifiable baseline
-to become completely honest."
+a `try/catch` that printed and continued always exited zero. The fix was to make
+the baseline honest before trusting it: stripping the `try/catch` so the process
+crashes on failure was, in the author's words, "my very first structural change
+to the legacy codebase," done "to force my verifiable baseline to become
+completely honest."
 [source: blog-fowler-malykhin-archaeologist-copilot, Claim 8] [anecdotal]
 
 **Rule**: Before you trust an existing test suite as the safety net for
-AI-assisted changes, verify it can actually fail — confirm it exercises the real
-risky paths rather than a mock, and that a deliberately broken build turns red. A
-green suite that cannot fail is worse than no suite, because it manufactures false
-confidence.
+AI-assisted changes, confirm it exercises the real risky paths rather than a
+mock, and that a deliberately broken build turns red.
 [source: blog-fowler-malykhin-archaeologist-copilot, Claims 3, 8] [anecdotal]
 
 ### Mutation testing: check that the suite would notice
 
-"Can it fail at all" (above) is the coarse version of the question. The
-finer one — would this suite go red for the *right* reason — is exactly
-what the red-green cycle stops answering once the agent runs both halves
-of it:
+"Can it fail at all" is the coarse question. The finer one is whether the
+suite goes red for the right reason, and the red-green cycle stops answering
+that once the agent runs both halves of it:
 [source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 6] [emerging]
 
 > Watching a test go red is only proof of anything if someone is checking
@@ -954,9 +1060,13 @@ of it:
 > failed, a red test tells you the agent ran it and saw failure, not that
 > the failure was for the right reason.
 
-Böckeler's substitute for the ceremony is to measure the outcome: "I
-monitor and improve regression quality with the help of mutation testing,
-instead of giving elaborate TDD instructions and hoping for the best."
+Birgitta Böckeler's small, self-described exploratory comparison found no
+benefit from having the agent do TDD on its own: "there was no clearly
+discernable difference based on TDD workflow versus no TDD workflow."
+[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 1] [emerging]
+Her substitute is to measure the outcome: "I monitor and improve regression
+quality with the help of mutation testing, instead of giving elaborate TDD
+instructions and hoping for the best."
 [source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 11] [emerging]
 
 #### Example: mutation testing that found two holes in the tests
@@ -974,9 +1084,9 @@ weaknesses in the tests themselves:
 > assertions compare canonical JSON alongside ==, because True == 1 makes
 > bool/int corruption invisible to == alone.
 
-The resulting assertion helper is four lines, and it closes a hole no
-green run would ever have reported — a bug swapping a boolean for an
-integer passes a plain `==` check:
+The resulting assertion helper closes a hole no green run would have
+reported: a bug that swaps a boolean for an integer passes a plain `==`
+check.
 
 ```python
 def assert_equivalent(a, b) -> None:
@@ -993,185 +1103,162 @@ def assert_equivalent(a, b) -> None:
 See [source: blog-simonwillison-condense-json-1-1, Concrete Artifacts]
 for the generator strategies it pairs with.*
 
+#### Counter-evidence: what a mutation score does not show
+
+Mutation testing answers one question, whether the tests detect faults. It
+does not answer whether the tests assert the right behavior. Matteo Vaccari:
+"Mutation testing proves that the tests are effective in detecting faults, but
+it does not protect us against the risk that the tests themselves are
+specifying something that is not correct." He pairs it with an oracle for the
+expected values: official documentation, a brute-force reference
+implementation, or the real system.
+[source: blog-fowler-vaccari-tests-as-data, Claim 12] [emerging]
+
+Our sources contain no study of whether mutation score predicts how well a
+suite finds real bugs. Treat the score as a check on the suite, not as a
+measure of the code. [editorial]
+
 **Rule**: Before trusting an agent-written suite, plant a bug you know it
-should catch and confirm it goes red. Enforce the outcome you want (the
-suite notices breakage) rather than the process you hope produces it (the
-agent performed red-green).
+should catch and confirm it goes red. Check the expected values against
+something other than the agent that wrote them.
 [source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 11;
-blog-simonwillison-condense-json-1-1, Claim 10] [emerging]
+blog-simonwillison-condense-json-1-1, Claim 10;
+blog-fowler-vaccari-tests-as-data, Claim 12] [emerging]
 
 ### The author who never read the diff ("meat proxy")
 
-Niklas Gruhn names the general failure — relaying a model's output to
-another human unread and unvalidated — then points it at code review,
-where it is now the path of least resistance: paste the ticket into Claude
-Code, don't read the generated code, paste the reviewer's feedback back
-in, iterate.
+Niklas Gruhn names the general failure, relaying a model's output to another
+person unread and unvalidated, and then points it at code review: paste the
+ticket into Claude Code, don't read the generated code, paste the reviewer's
+feedback back in, iterate.
 [source: blog-simonwillison-gruhn-meat-proxy, Claim 5] [anecdotal]
 
 > That works. But who has done the implementation? The reviewers did, using
 > Claude Code, and you as a meat proxy.
 
 CI stays green and the PR merges, but the reviewer is the only person who
-ever read the code — the entire verification load moved to them, silently.
-The checkable signature is a relayed artifact with no synthesis: a PR
-comment or Slack reply that is "[Model] said:" followed by unedited output.
+read the code, and under a tiered policy there may be no reviewer. This is
+why the Claude Code team makes whoever prompted a change a required reviewer
+of it (see [What holds in every tier](#what-holds-in-every-tier)). [editorial]
+The visible sign is a relayed artifact with no synthesis: a reply of the form
+"Claude said:" followed by the model's unedited response.
 [source: blog-simonwillison-gruhn-meat-proxy, Claim 2] [anecdotal]
 
-**Rule**: Make the PR author restate, in their own words, what the diff
-does and why — Gruhn's "certificate" that they read, understood, and
-validated it. If they can't, the review hasn't started.
+**Rule**: Make the PR author restate, in their own words, what the diff does
+and why. This is Gruhn's "certificate" that they read, understood and
+validated it. If they cannot, the review has not started.
 [source: blog-simonwillison-gruhn-meat-proxy, Claim 4] [anecdotal]
 
 ### Cross-system intersection bugs
 
-Some AI-system bugs only manifest at the interaction of multiple
-subsystems and defeat every layer of standard software verification.
-Anthropic's April 2026 postmortem on a Claude Code thinking-cache
-regression is the canonical example. The bug "made it past multiple
-human and automated code reviews, as well as unit tests, end-to-end
-tests, automated verification, and dogfooding"
-[source: blog-anthropic-claudecode-quality-postmortem, Claim 7] [settled].
-
-Anthropic's own diagnosis names the failure category:
+Some bugs appear only where several subsystems interact, and every
+component-level check passes. Anthropic's April 2026 postmortem on a Claude
+Code thinking-cache regression (the same bug cited under
+[How much AI reviewers miss](#how-much-ai-reviewers-miss)) names the category:
 
 > "This bug was at the intersection of Claude Code's context management,
 > the Anthropic API, and extended thinking."
-> [source: blog-anthropic-claudecode-quality-postmortem, Claim 9]
+> [source: blog-anthropic-claudecode-quality-postmortem, Claim 9] [settled]
 
-A back-test on the offending pull request found that Opus 4.7 caught
-the bug while Opus 4.6 — the model used for the original code review
-— did not
-[source: blog-anthropic-claudecode-quality-postmortem, Claim 10]
-[settled]. The actual detection mechanism in production was external
-user feedback through `/feedback` and reproducible examples posted
-online — not internal evals or dogfooding
-[source: blog-anthropic-claudecode-quality-postmortem, Claim 13] [settled].
+What found it in production was user feedback through `/feedback` and
+reproducible examples posted online, not internal evals or dogfooding.
+[source: blog-anthropic-claudecode-quality-postmortem, Claim 13] [settled]
 
-**Mitigation**: For any harness that combines context management, API-
-level features (extended thinking, prompt caching, message-queue
-experiments), and multi-step tool execution, design integration tests
-that exercise the full session loop — not just each component in
-isolation. Treat in-product user-feedback channels as production
-monitoring infrastructure, not a UX nicety: instrument them, route
-reports to a triage queue, and act on reproducible examples even when
-internal evals show the system green. When you upgrade the model your
-agents run, also upgrade the model that reviews their code: the prior
-generation may no longer be sensitive to the failure modes of the
-newer one.
-[source: blog-anthropic-claudecode-quality-postmortem,
-Claims 7, 9, 10, 13] [emerging]
-
-### Operational success does not imply memory currency
-
-A memory store can stop tracking reality while the workflow that owns it
-keeps running and keeps producing correct output. The `eslint-refiner`
-agentic workflow filed audit issues daily for roughly seven weeks on a dead
-persistence layer, and found out by cross-checking GitHub rather than from
-any platform warning:
-
-> "this workflow's local repo-memory had gone stale since 2026-07-08 even
-> though the workflow kept running and filing issues daily (verified via
-> GitHub issue search on the `eslint-refiner` tracker ID, 100 issues found
-> through 2026-08-26). Memory has been rebuilt from that ground truth and
-> now records the gap explicitly so future runs don't need to re-derive it."
-> [source: blog-ghaw-agent-of-the-day-2026-08-28, Claim 5] [settled]
-
-The recovery then hit its own silent limit. That reconciliation search
-returned exactly 100 issues — the GitHub search API's page cap — and the
-agent flagged the residual uncertainty instead of declaring the rebuild
-complete: "Re-check for a second page of tracker-id search results next run
-(count hit exactly 100 today, the API page cap)."
-[source: blog-ghaw-agent-of-the-day-2026-08-28, Claim 6] [settled]
-
-§Secrets in agent memory stores (in [Security](security.md)) treats the memory store as a
-confidentiality boundary. This is the availability-of-truth failure on the
-same store: nothing errored, no output was wrong, and the only detector was
-an independent source of ground truth. [editorial]
-
-**Rule**: Schedule a ground-truth reconciliation for any agent memory store
-that drives continuity — have the workflow re-derive its own history from an
-external record (issue search, git log, an API listing) on a fixed cadence,
-and treat any count that lands exactly on a round API page limit as
-unconfirmed rather than complete.
-[source: blog-ghaw-agent-of-the-day-2026-08-28, Claims 5, 6] [settled]
+**Mitigation**: For a system that combines context management, API-level
+features and multi-step tool execution, write integration tests that run the
+full session loop, not each component alone. Route in-product user feedback
+to a triage queue and act on reproducible reports even when internal evals
+are green.
+[source: blog-anthropic-claudecode-quality-postmortem, Claims 9, 13] [settled]
 
 ---
 
 ## Concrete Verification Checklist
 
-Use this checklist when reviewing AI-generated code:
-
 ```markdown
-## Before approving AI-generated code
+## Pipeline (set up once)
 
-- [ ] Tests pass (CI green, not just local)
-- [ ] I can explain what this code does to a colleague
-- [ ] I can identify what would break if line N changed
-- [ ] Edge cases from the spec are covered by tests
-- [ ] No secrets, API keys, or credentials in the diff
-- [ ] No unrelated changes snuck in (common with agents)
-- [ ] The approach matches what I would have chosen
-      (if not, understand WHY the agent chose differently)
-- [ ] Documentation updated in the same commit (if applicable)
+- [ ] Lint, format, type and test checks run before commit and in CI
+- [ ] Rules that must always hold are blocking hooks or permissions
+- [ ] The agent runs the CI-equivalent suite before it opens a PR
+- [ ] AI review has a verify or vote step before findings are posted
+- [ ] Agent review-and-fix rounds are capped; a person takes over at the cap
+- [ ] Risk tiers are written down and applied by a script or classifier
+- [ ] Tier policy, gates and reviewer rules cannot be edited by agents
+- [ ] Open agent PRs are capped in the dispatcher
+- [ ] Revert and incident rates are tracked against the tiers
+
+## Each change that reaches a person
+
+- [ ] CI is green on the server, not only locally
+- [ ] The PR links its evidence: runs, artifacts, how to revert
+- [ ] I read the test changes before the code changes
+- [ ] The author can say in their own words what the diff does and why
+- [ ] I can say what the automated checks would miss here
+- [ ] No unrelated changes, secrets or credentials in the diff
 ```
 
-This is not aspirational. This is the minimum verification standard
-for code you did not write. Treat AI output as a pull request from
-a contractor -- verify everything, approve nothing on faith.
+The first list is this chapter's rules in order. In the second, the evidence,
+test-change, author and what-the-checks-miss lines come from the sections
+above; the CI and unrelated-changes lines are ordinary review practice.
 [editorial]
 
 ---
 
 ## Summary: The Verification Stack
 
-| Layer | Cost | Catches | Example |
-|-------|------|---------|---------|
-| Deterministic tools | Zero attention | Format, lint, type errors | ruff, mypy, pre-commit hooks |
-| Hooks | Minimal attention | Lifecycle violations | tin's auto-commit on session end |
-| CI | Minutes of wall time | Test failures, security issues | postgres_dba's PG 13-18 matrix |
-| Two-agent review | Double tokens | Logic errors, missed edge cases | Sentry's `/gh-review` |
-| Human review | Highest | Architectural issues, wrong approach | Your brain |
+| Layer | Cost | Catches | Does not catch |
+|-------|------|---------|----------------|
+| 1. Deterministic tools | No attention | Format, lint, type errors, failing tests | Anything nobody wrote a check for |
+| 2. Hooks | Setup once | Skipped checks, forgotten rules | Advice-only hooks are still ignored sometimes |
+| 3. CI | Minutes, and capacity | Regressions in a clean environment, version and security scans | Untested behavior, oversized or over-complex diffs |
+| 4. AI review | Tokens | Bugs across several lenses, before a person looks | A large share of real defects; interaction bugs |
+| 5. Human review | Highest | Whether to build it, the approach, risk and accountability | Volume: it must be placed by tier |
 
-Build all five layers. Each one is a safety net for the layer above it.
+Around the stack: tier human review by blast radius, require evidence with
+every change an unattended agent returns, cap the queue, and check that the
+tests themselves could fail.
 
 ---
 
 *Sources for this chapter:
-blog-addyosmani-code-agent-orchestra,
+blog-addyosmani-agentic-code-quality,
+blog-addyosmani-agentic-code-review,
 blog-anthropic-ai-native-engineering-org,
 blog-anthropic-ci-test-impact-analysis-scaling,
 blog-anthropic-claudecode-quality-postmortem,
+blog-anthropic-introducing-claude-ship,
 blog-anthropic-kepler-verifiable-ai-financial,
-blog-bvp-shopify-ai-playbook,
+blog-anthropic-steering-claude-code-mechanisms,
+blog-claude-dev-claude-code-team-code-review,
 blog-cursor-bugbot-effort-billing,
-blog-cursor-coinbase-agent-first-adoption,
-blog-faros-claude-code-roi,
 blog-fowler-boeckeler-tdd-in-the-agent-loop,
+blog-fowler-fragments-2026-08-24,
 blog-fowler-fragments-2026-09-01,
 blog-fowler-malykhin-archaeologist-copilot,
-blog-ghaw-agent-of-the-day-2026-08-28,
-blog-latentspace-ainews-jalapeno-hotchips,
-blog-pauldix-end-of-programming,
+blog-fowler-vaccari-tests-as-data,
+blog-ghaw-agent-of-the-day-2026-08-25,
+blog-ghaw-agent-of-the-day-2026-11-24,
+blog-ghaw-ecosystem-spotlight-factory,
+blog-pragmaticengineer-kakkar-two-eras-of-shipping,
 blog-pragmaticengineer-orosz-code-review-approaches,
+blog-pragmaticengineer-orosz-essay-challenge-category-winners-part1,
+blog-pragmaticengineer-orosz-gill-software-factories-code-review,
+blog-pragmaticengineer-orosz-inside-ramps-ai-transformation,
 blog-pragmaticengineer-orosz-openai-software-factory,
+blog-pragmaticengineer-orosz-state-of-tech-industry-2026,
 blog-simonwillison-condense-json-1-1,
 blog-simonwillison-gruhn-meat-proxy,
 blog-simonwillison-liteparse-browser,
 blog-thebatch-gpt55-hallucination-kimi-k26,
-discussion-hn-airun-executable-markdown,
+blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
 discussion-hn-autofix-hybrid-review,
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
 failure-htdt-godogen-game-generation,
-paper-gloaguen-agentsmd-effectiveness,
-paper-miller-speed-cost-quality,
-practitioner-dadlerj-tin,
 practitioner-frankray78-netpace,
 practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,
-practitioner-nikolays-postgres-dba,
-practitioner-supabase-supabase-js,
-research-anthropic-ai-transforming-work*
+practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-06 (restructured from the earlier seven-chapter guide; moved sections keep their original text and dates of evidence)*
+*Last updated: 2026-12-06*

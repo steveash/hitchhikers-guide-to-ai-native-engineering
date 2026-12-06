@@ -1,109 +1,171 @@
 # Teams: Rollout, Roles and Comprehension
 
-> How to go from one person using AI agents to a team doing it consistently.
-> The earlier chapters were about getting one engineer's setup right.
-> This chapter is about what changes -- and what doesn't -- when you scale that
-> to twenty, two hundred, or two thousand. The honest answer: less than vendors
-> claim, more than skeptics fear, and almost nothing about it is automatic.
+> Going from one engineer using agents well to a team doing it is mostly
+> organisational work. Put checks a machine can run in place first. Share one
+> harness and let the client vary. Widen the rollout as fast as your
+> verification capacity allows, decide who may merge area by area, and keep a
+> named human accountable for every outcome. The agent-era evidence for this is
+> self-reported by a handful of well-resourced companies; the measured studies
+> are older and describe IDE assistants. This chapter says which is which.
 
-Measuring whether adoption is paying off, and what it costs, is in
-[Economics](economics.md). Reviewing AI-written code is in
-[Verification](verification.md#code-review-when-ai-wrote-it).
+What adoption costs, and how to measure whether it pays off, is in
+[Economics](economics.md). How to review AI-written code is in
+[Verification](verification.md#code-review-when-ai-wrote-it). The rungs of
+autonomy are defined in [Principles](principles.md#the-autonomy-ladder).
 
 ---
 
-## The Empirical Anchor
+## What the Evidence Is, and How Old
 
-Before recommending anything, anchor on three numbers from three independent
-sources. Every recommendation in this chapter follows from these.
+The chapter rests on two layers of evidence that differ in strength and age.
 
-**1. Senior engineers are the heaviest agent users, not juniors.** The
-Pragmatic Engineer 2026 AI Tooling Survey (n=906, January-February 2026) found
-that staff+ engineers regularly use AI agents at 63.5%, versus 49.7% for
-regular engineers, 51.9% for directors/VPs, and 46.1% for engineering managers.
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 3] [stale]
+### Agent-era accounts (May to December 2026)
 
-**2. The 60% ceiling is real even at the most AI-aggressive engineering
-culture on Earth.** Anthropic's mixed-methods internal study (132 surveys, 53
-interviews, 200,000 Claude Code transcripts analyzed via Clio) reports that
-Anthropic engineers use Claude in 60% of their work, up from 28% one year prior.
-[source: research-anthropic-ai-transforming-work, Claim 1] [stale]
+These are first-party posts and on-site reporting from organisations where
+agents write most of the code: Anthropic, OpenAI, Ramp, Coinbase, PayPal, and
+a Thoughtworks practitioner retreat. They agree on three things.
 
-**3. More than half of those same Anthropic engineers say they can only fully
-delegate 0-20% of their work to the agent.**
-[source: research-anthropic-ai-transforming-work, Claim 4] [stale]
+**Adoption saturates quickly once the tool is good.** Ramp (about 300
+engineers) reports that its in-house agent "is used by 99% of devs at Ramp",
+up from 75% in August.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 11] [anecdotal]
+Fiona Fung, Anthropic's Director of Engineering for Claude Code, wrote in
+June: "I don't think I've seen a non-Claude-assisted commit in the last four
+months".
+[source: blog-anthropic-ai-native-engineering-org, Claim 11] [emerging]
+OpenAI reports that a goal setting for long-running tasks took Codex adoption
+from 60% to 90% between April and May 2026.
+[source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 4] [emerging]
 
-Hold these three numbers in mind for the rest of the chapter. The first one
-tells you who to roll out to. The second tells you what "transformation" looks
-like (it is not 100%). The third tells you that verification capacity is the
-binding constraint -- even at the upper bound of what is possible today.
+**Writing code stops being the constraint; checking it takes over.**
+
+> "On the Claude Code team, writing code, writing tests, and refactoring
+> rarely slows us down anymore. But the bottlenecks didn't go away when
+> agentic coding took away the actual need to type code. Verification, code
+> review, and security took their place."
+> [source: blog-anthropic-ai-native-engineering-org, Claim 1] [emerging]
+
+The Thoughtworks retreat report puts the same finding first in its list of
+five: "Code generation is no longer the bottleneck — verification is."
+[source: blog-fowler-fragments-2026-07-21, Claim 1] [emerging]
+
+**More output is not more delivery.** Orosz's summary of Ramp: "the number of
+product releases stayed flat while Ramp spent more on AI, even as engineers
+commit 6x as much code versus before." Only the article's free preview was
+read for this guide, so what counts as a "release" is not known.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 12] [anecdotal]
+The retreat report names the mechanism: teams find that "while developer
+throughput has exploded, overall cycle time hasn't improved; this is because
+decision-making and specification clarity are now the constraint."
+[source: blog-fowler-fragments-2026-07-21, Claim 5] [emerging]
+At Anthropic, "The average engineer actually spends more time coordinating
+than on implementation!"
+[source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claim 9] [anecdotal]
+Fung's warning to other leaders: "Don't confuse throughput with success."
+[source: blog-anthropic-ai-native-engineering-org, Claim 12] [emerging]
+
+Every figure above is self-reported, by AI labs or well-funded technology
+firms that had strong engineering practices before agents arrived. No
+controlled study of an agent-era team rollout is in this guide's corpus. Read
+the accounts as what is possible under good conditions.
+[editorial]
+
+### The IDE-era baseline (2025 to early 2026)
+
+The measured studies are older and describe a different tool: an assistant
+inside an editor, with a person accepting each change.
+
+- **Miller et al.** (MSR '26, peer-reviewed; 806 open-source projects that
+  adopted Cursor, 1,380 matched controls): lines added rose 281% in the first
+  month and 48% in the second, then the gain disappeared, while cognitive
+  complexity rose 41.6% and stayed up.
+  [source: paper-miller-speed-cost-quality, Claims 1, 2, 4] [stale]
+- **Anthropic's internal study** (132 surveys, 53 interviews, 200,000 Claude
+  Code transcripts, February to August 2025): engineers used Claude in 60% of
+  their work, and more than half said they could fully delegate only 0-20% of
+  it.
+  [source: research-anthropic-ai-transforming-work, Claims 1, 4] [stale]
+- **The Pragmatic Engineer survey** (n=906, January-February 2026): 70% of
+  respondents used two to four AI tools at once, and staff+ engineers were
+  the heaviest agent users (63.5%, against 49.7% for regular engineers).
+  [source: survey-pragmaticengineer-ai-tooling-2026, Claims 2, 3] [stale]
+
+Earlier versions of this chapter were built on these three sources. They are
+still the only measured ones, and they are a year old and about a different
+way of working. Use them as the baseline for what happened when teams adopted
+AI assistance without quality automation, not as a forecast for agents.
+[editorial]
 
 ---
 
 ## Start with the Harness
 
-If you take one operational recommendation from this chapter, take this one:
-**stop trying to standardize which AI tool your team uses, and start
-standardizing the harness underneath the tools.**
+### Standardize the harness, not the client
 
-The empirical case for this is the multi-tool finding. The Pragmatic Engineer
-2026 survey reports that 70% of respondents use 2-4 AI tools simultaneously,
-and 15% use 5 or more.
+Teams tend to standardize the tool ("everyone uses X") and leave the harness
+personal ("write your own instruction file"). Do the opposite.
+
+The client layer is not stable enough to standardize on. In the early-2026
+survey, 70% of respondents already used two to four tools at once.
 [source: survey-pragmaticengineer-ai-tooling-2026, Claim 2] [stale]
-
-This is not chaotic individual preference; it is a stable pattern across
-seniority levels and company sizes. Any team-adoption playbook that mandates a
-single tool is fighting the median practitioner reality and will be silently
-violated.
-
-Shopify made this an explicit policy. Farhan Thawar, Shopify's VP of
-Engineering, describes engineers using Cursor, Claude Code, GitHub Copilot,
-OpenAI Codex, and Gemini in parallel by deliberate company choice.
+As of April 2026 Shopify ran several clients in parallel as deliberate
+policy.
 [source: blog-bvp-shopify-ai-playbook, Claim 1] [stale]
+Ramp set "no mandates on any specific tools to use" and still reached 99%
+adoption.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claims 11, 14] [anecdotal]
+A client can also lose its models for reasons unrelated to your team. In
+August 2026 OpenAI gave notice, under a change-of-control clause triggered
+by Cursor's acquisition, that "we intend to wind down our contract providing
+OpenAI models to Cursor, with a proposed shutoff date of November 12, 2026."
+[source: blog-openai-cursor-spacex-decision, Claims 1, 4] [settled]
 
-The reason is structural: cost control, model flexibility, no procurement
-lock-in. The implication for adoption strategy is that the standardization
-target moves down the stack, away from the client and toward the harness layer
-that all clients consume.
+Leaving the harness to each team fails in the other direction. Ramp lists
+"every team building their own harness" among the things that did not work,
+and has started consolidating duplicate efforts.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claims 13, 14] [anecdotal]
 
-### The harness above the harness
+| Layer | Standardize? | Why |
+|-------|--------------|-----|
+| Model gateway (one route for every model call) | Yes | Spend, audit and model choice in one place |
+| Instruction files, commands, skills | Yes, in a tool-agnostic format | Survive a change of client |
+| Permissions and hooks | Yes | Enforcement cannot be per-person (see [Guardrails](guardrails.md)) |
+| Lint, format, typecheck and test commands | Yes | The agent must be able to check its own work |
+| Which client wraps the API | No | Preference; changes too often to fix |
+| Aliases, editor and terminal setup, notes | No | Personal ergonomics |
 
-Shopify's architectural answer is an LLM proxy: a centralized infrastructure
-layer that routes all AI requests through one control point.
+[editorial]
+
+**Rule**: Standardize the gateway, the instruction files, the permissions
+and the check commands. Leave the choice of client to the engineer.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claims 13, 14] [anecdotal]
+[source: blog-bvp-shopify-ai-playbook, Claims 1, 2] [stale]
+
+### Put one gateway in front of every model call
+
+Shopify routes all AI requests through a single LLM proxy.
 [source: blog-bvp-shopify-ai-playbook, Claim 2] [stale]
+Ramp built a router in 2023 and sends every call from its agent through it,
+which lets it track usage by model, provider, cost and team.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 2] [anecdotal]
 
-The proxy is the layer that survives tool churn. By routing every client
-through one gateway, Shopify gets cost analytics, model choice flexibility,
-audit logging, and a single point to enforce policy -- without locking
-engineers to one client. This is the most architecturally interesting pattern
-in our corpus for organizational AI adoption: it makes per-engineer freedom
-possible by standardizing the layer engineers do not see.
+The gateway is what makes client freedom affordable: spend limits, audit
+logs and model switches happen in one place whatever the engineer runs. A
+large organisation builds one, a mid-sized team buys one, and a small team
+gets most of the benefit from one shared secrets store that every client
+reads its keys from. Budgets and spend data are in [Economics](economics.md).
+[editorial]
 
-**Pattern**: Build (or buy) a meta-harness layer. For Shopify-scale
-organizations, this is a custom proxy. For mid-sized teams, an off-the-shelf
-gateway (LiteLLM, Helicone, Portkey, or equivalent) serves the same purpose
-with less infrastructure investment. For solo engineers and small teams, the
-equivalent is a single shared `.env` or secrets manager that holds the API
-keys all clients consume -- the discipline is "one configuration source," not
-"one client."
-[source: blog-bvp-shopify-ai-playbook, Claim 2] [editorial]
+### Keep instruction files tool-agnostic
 
-### Standardize the harness files, not the client
-
-The next layer up the standardization stack is the harness files themselves --
-CLAUDE.md, AGENTS.md, slash commands, hooks, settings.json. [The Harness](harness.md)
-documents the patterns for getting these right at the project level. The
-team-adoption move is to make those files **tool-agnostic** so they survive
-the inevitable tool change.
-
-Sentry's pattern is the cleanest example. Their `CLAUDE.md` is 11 bytes:
+Sentry's `CLAUDE.md` is 11 bytes:
 
 ```
 @AGENTS.md
 ```
 
-All guidance lives in `AGENTS.md` files (root + subdirectories), and an
-`agents.toml` declares support for both Claude and Cursor:
+All guidance lives in `AGENTS.md` files (root and subdirectories), and an
+`agents.toml` declares both supported clients:
 
 ```toml
 agents = ["claude", "cursor"]
@@ -111,625 +173,560 @@ agents = ["claude", "cursor"]
 
 [source: practitioner-getsentry-sentry] [stale]
 
-This is the architectural posture the multi-tool reality demands. Putting
-guidance in a tool-agnostic file means the file remains useful when your team
-adds a third tool, drops the first one, or has half its engineers on Cursor
-and half on Claude Code -- which, per the survey, is the median state.
+The file keeps working when the team adds a third tool or drops the first.
+What goes inside it is covered in [The Harness](harness.md). [editorial]
 
-**Caveat**: The team must still operate one of the convergent CLAUDE.md
-patterns from [The Harness](harness.md) (thin redirect, hub-and-spoke, monolith, or terse
-external) when shaping the actual content of `AGENTS.md`. Tool-agnosticism is
-about the file format and naming, not about the content density. A blank
-AGENTS.md is no better than no AGENTS.md.
-[editorial]
+### Put quality automation in before the agents
 
-### Stage the harness rollout to match how usage matures
+Ramp is the clearest agent-era example. Static analysis, unit tests and an
+end-to-end suite of about 3,500 tests, running in about five minutes at
+roughly 0.1% flakiness, were in place before the agents; the end-to-end work
+began around 2022. Ramp's coding agent, its AI reviewer and its adversarial
+test agent all run on top of those gates.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 4] [emerging]
 
-The Anthropic transformation report's most operationally useful behavioral finding (because it comes from instrumented log analysis, not self-report) is the change in *what* engineers use Claude Code for over time.
+Thoughtworks states the general form: "AI amplifies the foundations already
+in place. Teams with strong engineering practices can move faster because
+they have mechanisms for validating and controlling change; weak foundations
+simply allow problems to scale faster too."
+[source: blog-thoughtworks-xu-path-to-ai-first-organization, Claim 13] [anecdotal]
 
-Between February 2025 and August 2025, feature implementation grew from 14%
-to 37% of Claude Code usage, and code design/planning grew from 1% to 10%.
-[source: research-anthropic-ai-transforming-work, Claim 6] [stale]
-
-The harness needed for code-design tasks is fundamentally different from the
-harness needed for autocomplete. A team that ships an autocomplete-grade
-CLAUDE.md and walks away will hit a wall when their engineers try to use the
-same harness for feature implementation six months later. The right move is
-to stage the harness rollout in three phases that match this trajectory:
-
-| Phase | Dominant usage | Harness focus |
-|-------|---------------|---------------|
-| Phase 1 (months 1-3) | Refactoring, explanation, debugging | Stack context, surgical LLM-targeting rules, prohibitions |
-| Phase 2 (months 3-9) | Feature implementation | Slash commands for repeated workflows, test scaffolding patterns, CI awareness |
-| Phase 3 (months 9+) | Design and planning | Skills for domain knowledge, plan templates, architecture-decision context |
-
-[source: research-anthropic-ai-transforming-work, Claim 6;
-practitioner-getsentry-sentry] [editorial]
-
-A team that tries to ship Phase 3 content on day one will overwhelm the agent
-context budget and the engineers' attention. A team that never expands past
-Phase 1 will see usage plateau and engagement decay.
-
-A second timing finding sharpens the rollout schedule. Cursor's behavioral
-study with the University of Chicago Booth School (n=500 companies, 8 months,
-two model step-changes) measured the lag between a model upgrade and the
-visible shift in *what* developers used the model for: low-complexity
-messages grew +22% over the period, but high-complexity messages grew +68%
-— "with most of that growth occurring during the last six weeks." The
-authors attribute the lag to "the time it takes developers to discover what
-a better model can do, and the need for firms to reorient their workflows
-around new capabilities."
-[source: blog-cursor-better-models-ambitious-work, Claims 2, 3] [stale]
-
-The operational implication is direct: a measurement window that closes at
-week 1 or 2 captures volume growth in existing-complexity tasks and *misses*
-the complexity shift entirely. A team that evaluates a model upgrade — or a
-phase-transition rollout — at the four-week mark will conclude the change
-did less than it actually did.
-
-**Rule**: Set rollout-evaluation milestones at weeks 4, 8, and 12 — not
-week 2. Behavioral shifts after a model upgrade or phase transition take
-4–6 weeks to manifest in the data.
-[source: blog-cursor-better-models-ambitious-work, Claim 2] [stale]
-
-### The harness must include quality automation from day one
-
-The Speed at the Cost of Quality study (Miller et al., MSR '26, peer-reviewed,
-n=806 Cursor adopters + 1,380 matched controls) provides the hardest-edged
-finding for harness design: **AI tools amplify the existing velocity-quality
-dynamics of a project rather than introducing new bug categories.**
+The IDE-era measurement agrees. Miller et al. found that AI assistance
+amplified a project's existing velocity-quality dynamics; it did not add
+more quality problems than a project moving at the same speed without it.
 [source: paper-miller-speed-cost-quality, Claim 6] [stale]
 
-The implication is direct. A team with strong existing quality practices (lint,
-typecheck, test coverage, code review, CI gates) will scale those practices
-under AI adoption. A team with weak practices will see the cracks widen at
-exactly the rate the AI lets them ship faster. A CLAUDE.md that omits lint,
-test, and typecheck commands is a CLAUDE.md that will let your team's
-cognitive complexity drift up by 41.6% -- which is what Miller et al.
-measured, *persistently*, across 806 adopting projects.
-[source: paper-miller-speed-cost-quality, Claim 2] [stale]
+**Counter-evidence**: "gates first, then agents" is the reporter's reading
+of Ramp's history; it was not tested against the other order.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 4] [emerging]
 
-**Rule**: Before rolling out AI tools to a team, audit the harness to
-guarantee it can run lint, format, typecheck, and tests as documented commands
-the agent will discover. If the harness cannot quickly verify its own work,
-the velocity gain from AI adoption will mortgage your future quality.
-[source: paper-miller-speed-cost-quality, Claims 2, 5, 6;
-practitioner-mikelane-pytest-test-categories] [emerging]
+**Rule**: Before widening a rollout, confirm the repository can run lint,
+format, typecheck and tests from documented commands the agent will find,
+and that the suite is fast and stable enough to run on every agent change.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 4] [emerging]
 
 ---
 
-## Verification Before Autonomy
+## Verification Capacity Sets the Pace
 
-This is the empirical anchor for the entire chapter. Read it first, recommend
-it loudest, repeat it most often.
+Once agents write the code, the amount of change a team can absorb is set by
+how much it can check, and how much of that a person must do depends on
+whether a machine can do it instead. [editorial]
 
-> More than half of Anthropic engineers report they can only "fully delegate"
-> 0-20% of their work to the agent.
-> [source: research-anthropic-ai-transforming-work, Claim 4] [stale]
-
-These are the engineers who built the model. They have direct model access, no
-procurement friction, no security review delays, internal Slack channels with
-the model team, and a culture that rewards AI use. **At the upper bound of
-what is operationally possible today, full delegation is the exception, not
-the norm.**
-
-Any team-adoption playbook that promises "you can hand work off to agents"
-should set expectations against this number. Verification is not a temporary
-phase you escape. It is the binding constraint.
-
-### The most credible practical adopter does not allow autonomous merges
-
-Shopify is one of the most aggressive AI adopters in commerce technology. They
-intentionally use multiple tools, they put AI behavior in performance reviews,
-and they invest in building meta-harness infrastructure. They also do not
-allow agents to commit code:
-
-> "Shopify is not yet at the place where we allow AI to check in code
-> automatically into the repos."
-> [source: blog-bvp-shopify-ai-playbook, Claim 3] [stale]
-
-The "not yet" framing is honest. Farhan is not opposed in principle; he is
-opposed in current practice because the harness isn't trustworthy enough yet.
-Cite this as the empirical answer when an executive or vendor asks "when can
-we let agents commit?" The answer from the most aggressive practical adopter
-in our corpus is: "not yet, and we're being deliberate about why."
-
-**Counter-evidence: OpenAI auto-approves low-risk PRs.** By September 2026
-OpenAI lets parts of its codebase skip human acceptance, according to Orosz's
-on-site report: "Code changes are classified by risk. High-risk changes can be
-sent through stricter processes; for example, they might invoke more AI code
-reviews, or mandate that a human reviews it after the AI agents finish. Low-risk
-changes follow an easier path; areas of the codebase can opt in to an agent that
-will auto-approve low risk PRs, removing human acceptance as a bottleneck and
-improving velocity."
-[source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
-
-**Our take** [editorial]: The two adopters do not disagree on principle. OpenAI's
-autonomy covers only code areas that opt in, and only low-risk changes; high-risk
-changes get more review, not less. "Can agents merge?" is a per-area decision you
-make after classifying risk, not one org-wide switch. [Verification](verification.md) §Tier human review by
-blast radius covers how to draw the line.
-
-### Quality assurance is the major bottleneck
-
-The peer-reviewed evidence converges with the executive interview. Miller et
-al. find that AI tools cause a 281% velocity spike in month 1, decaying to
-48% in month 2, and to *zero* by month 3 -- alongside a persistent 41.6%
-increase in cognitive complexity that does not decay. The authors' synthesis
-is unambiguous:
-
-> "[We identify] quality assurance as a major bottleneck for early Cursor
-> adopters."
-> [source: paper-miller-speed-cost-quality, Claim 5] [stale]
-
-The cause-and-effect chain implied by the data: velocity spike → expanding
-codebase size → accumulated complexity → quality degradation creates a
-long-tail of complexity-driven slowdowns → those slowdowns wash out the
-original velocity gains. The treated repositories still have the Cursor
-config files and presumably still use the tool. The decay is not "people
-stopped using it." The decay is "the quality cost caught up."
-[source: paper-miller-speed-cost-quality, Claims 1, 2, 4, 5] [stale]
-
-**Rule**: A team rolling out AI tools must invest in quality automation
-*before* the velocity gains decay, not after. By the time the productivity
-spike has flattened, the technical debt has already accumulated.
-[source: paper-miller-speed-cost-quality, Claim 5] [stale]
-
-### Senior engineers should be the early adopters
-
-The Pragmatic Engineer survey's staff+ adoption finding (63.5% vs. 49.7% for
-regular engineers) cuts directly against the common framing that "AI helps
-juniors more."
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 3] [stale]
-
-The pattern is consistent with the verification finding. The people who get
-the most out of agents are the people who can verify the output competently
-and quickly. AI is a verification-capacity multiplier, not a verification
-substitute. A team rollout that prioritizes seniors as early adopters is
-working *with* the empirical pattern; a rollout that prioritizes juniors is
-working against it.
-
-**Operational implication**: Pilot AI tooling with the engineers who already
-have the strongest review instincts. They will catch the harness failures
-fastest, build the team-specific corrections, and produce the patterns that
-become the second-wave rollout's documentation. Pilot with juniors and you
-will build a feedback loop where the agent's mistakes go uncorrected and the
-team's harness drifts toward a configuration that does not catch them.
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 3;
-research-anthropic-ai-transforming-work, Claim 4] [editorial]
-
-This is uncomfortable advice because it is the opposite of how junior-focused
-training programs are often structured. The honest framing: AI tools can
-*help* juniors learn, but they should not be the first place a junior learns
-verification discipline. That has to come from review interaction with seniors
-who have already calibrated their own AI workflow.
-
----
-
-## Shared Commands and Rules
-
-The team-adoption question that produces the most arguments is: what should we
-standardize, and what should we leave personal?
-
-The evidence tells you the answer is the *opposite* of the default
-intuition. Most teams default to standardizing the tool ("everyone use Claude
-Code") and leaving the harness personal ("write your own CLAUDE.md however you
-like"). This is exactly backwards.
-
-### Standardize the harness, not the client
-
-The Pragmatic Engineer 70% multi-tool finding makes single-tool standardization
-empirically untenable for any team larger than a handful of engineers. Even
-when an org tries, individual engineers will install other tools as personal
-augments (autocomplete in one IDE, agent in another, code review in a third)
-because the cost of doing so is approximately zero and the marginal value of
-each additional tool is positive for at least some workflows.
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 2] [stale]
-
-Shopify's decision to make this explicit policy is the leading-edge pattern.
-Recognize the multi-tool reality, build a meta-harness that all clients
-consume, and standardize *up* to that layer rather than *down* to the client.
-[source: blog-bvp-shopify-ai-playbook, Claims 1, 2] [stale]
-
-### What to standardize
-
-| Layer | Standardize? | Why |
-|-------|--------------|-----|
-| LLM proxy / API gateway | Yes | Cost analytics, audit logging, model choice |
-| Harness files (CLAUDE.md, AGENTS.md) | Yes | Stability across tool churn |
-| Slash commands and skills | Yes (if multi-tool format) | Repeated workflows, domain knowledge |
-| Settings.json permissions | Yes | Hard enforcement (see the enforcement hierarchy in [Guardrails](guardrails.md)) |
-| Lint, format, test, typecheck commands | Yes | Quality automation; agent-discoverable |
-| Hook scripts (lifecycle enforcement) | Yes | The only 100%-reliable enforcement layer |
-
-[source: practitioner-getsentry-sentry; blog-bvp-shopify-ai-playbook, Claims 1, 2;
-failure-claudemd-ignored-compaction; failure-hooks-enforcement-2k] [emerging]
-
-### What to leave personal
-
-| Layer | Personal? | Why |
-|-------|-----------|-----|
-| Which client wraps the API | Yes | Engineer preference, IDE integration |
-| Per-engineer aliases and shortcuts | Yes | Workflow ergonomics |
-| Editor and terminal configuration | Yes | Personal productivity tools |
-| Note-taking and scratchpad practices | Yes | Cognitive style varies |
-
-The boundary principle is "who pays the cost of inconsistency." Standardizing
-the proxy and harness files distributes a small one-time cost (everyone learns
-one set of conventions) for a large recurring benefit (the harness improves
-over time as a shared artifact). Standardizing the client distributes a large
-recurring cost (every engineer fights their preferred tool) for almost no
-benefit (the underlying API is the same).
+In Anthropic's 2025 study, more than half of engineers said they could
+fully delegate only 0-20% of their work.
+[source: research-anthropic-ai-transforming-work, Claim 4] [stale]
+By late 2026 the same company had rewritten its Messages API from Python to
+Rust with engineers closely reading an estimated 20% of the generated code.
+The old API served as the test oracle: the new one shadowed it "until all
+responses were identical".
+[source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claims 3, 4] [anecdotal]
+The 20% is one lead's estimate, and it applies where an exact behavioural
+oracle exists. Most product work has none. The 2025 delegation figure has
+not been re-measured in the corpus, so treat neither number as current.
 [editorial]
 
-### Tool-agnostic from day one
+### Decide who may merge per area, by risk
 
-The Pragmatic Engineer survey's company-size finding is operationally relevant
-here. Startups (<50 engineers) hit 75% Claude Code adoption; enterprises
-(10K+) sit at 56% GitHub Copilot dominance. This is procurement, not
-preference.
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 6] [stale]
+Earlier versions of this chapter said the most credible adopters do not
+allow autonomous merges, on the strength of Shopify's April 2026 position:
+"Shopify is not yet at the place where we allow AI to check in code
+automatically into the repos."
+[source: blog-bvp-shopify-ai-playbook, Claim 3] [stale]
 
-Enterprise teams should assume a 6-12 month lag between "the best tool exists"
-and "your engineers can install it." Any team-adoption playbook for a large
-organization should make harness files tool-agnostic from the first commit, so
-they survive the inevitable tool change when procurement catches up. The
-Sentry `@AGENTS.md` redirect pattern (see [The Harness](harness.md)) is the cheapest
-implementation of this principle.
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 6;
-practitioner-getsentry-sentry] [emerging]
+That is no longer the leading practice. By autumn 2026 three teams at two
+companies describe approving or merging some changes without a person, each
+scoped by risk:
+
+- **OpenAI** classifies changes by risk. "Low-risk changes follow an easier
+  path; areas of the codebase can opt in to an agent that will auto-approve
+  low risk PRs". High-risk changes get more AI reviews or a mandatory human
+  review.
+  [source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
+- **The Claude Code team** has a classifier set the approval tier from the
+  change: low risk needs no person, medium one, high two. "The change sets
+  the tier, not the author." Low risk means docs, copy, internal-only
+  changes and additions behind a flag. Only authors on a trusted list are
+  eligible for the lighter paths.
+  [source: blog-claude-dev-claude-code-team-code-review, Claim 7] [emerging]
+- **Anthropic's platform team** lets mechanical changes skip human review;
+  for flaky-test fixes, "another Claude does the review, then merges and
+  deploys it."
+  [source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claim 6] [anecdotal]
+
+Ramp has not gone that far. Its agents review and route each PR, a human
+still clicks deploy, and the no-human path for low-risk changes is an
+experiment: "So far, these are not live".
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 6] [emerging]
+[source: blog-pragmaticengineer-orosz-how-ramp-builds-with-ai, Claim 7] [anecdotal]
+
+Two conditions travel with the autonomy. Accountability does not move: "A
+person is accountable for every change that ships, whoever typed it", and
+"An agent's approval never counts as a person's, either."
+[source: blog-claude-dev-claude-code-team-code-review, Claims 8, 13] [emerging]
+And the outcome is watched: "Revert and incident rates are the guardrail: if
+they rise, we haven't saved human time, we've only moved it."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
+
+**Counter-evidence**: the safety valve is unfinished even at the team that
+built the tool. "We don't yet have circuit breakers that tighten approval
+when those numbers move; engineers here want them before more code moves to
+zero-human merges."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 14] [anecdotal]
+The practice is also weeks old. In September 2026 one Anthropic engineer
+told Orosz that there "a human merges even low-risk changes"; the two
+Anthropic accounts above were published in October and November.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 7] [anecdotal]
+Elsewhere, review volume has outrun reviewers with no such design. One
+startup engineer told Orosz: "Everyone is playing the theater of doing
+reviews".
+[source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 11] [emerging]
+
+**Our take** [editorial]: "Can agents merge?" is not one switch for the
+organisation. It is a decision per code area, taken after you have classified
+risk and have checks in that area that are hard to fake. A human on every
+change produces review theater at agent volume; a human on none removes the
+control where it matters.
+[Verification](verification.md#tier-human-review-by-blast-radius) covers how
+to draw the tiers; the [autonomy ladder](principles.md#the-autonomy-ladder)
+defines the rungs.
+
+**Rule**: Set merge autonomy per code area from the risk of the change.
+Start every area at human review, let an area opt in to agent approval only
+for change types you have written down as low-risk, keep a named person
+accountable for each change, and tighten the tier when the revert or
+incident rate moves.
+[source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12;
+blog-claude-dev-claude-code-team-code-review, Claims 1, 7, 13] [emerging]
+
+### What the IDE-era decay does and does not tell you
+
+Miller et al. found the velocity gain from Cursor gone by the third month,
+with the complexity increase still there, and identified "quality assurance
+as a major bottleneck for early Cursor adopters."
+[source: paper-miller-speed-cost-quality, Claims 4, 5] [stale]
+
+Earlier versions of this chapter told teams to expect that curve in their
+own rollout. The evidence does not support carrying it over to agents. The
+study covers open-source projects adopting an editor assistant, and the
+agent-era accounts show volume that keeps rising: the Claude Code team
+reports merged PRs more than doubling from June to September 2026 while the
+share reverted fell by more than 40% (self-reported, no control group).
+[source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
+
+The throughput figures behind that, and what to measure over what window,
+are in [Economics](economics.md#ide-era-decay-is-a-baseline-not-a-forecast-for-agents).
+
+What carries over is the mechanism: more change exposes whatever quality
+practice the project already had. The agent-era pattern to watch for is the
+one Ramp reports, where output rises and delivery does not. Whether agent
+rollouts also raise complexity the way Miller measured has not been studied
+in any source the corpus holds. [editorial]
+
+### Pilot with people who can specify and verify
+
+The older data says seniors adopt agents most: staff+ engineers were the
+heaviest agent users in the early-2026 survey.
+[source: survey-pragmaticengineer-ai-tooling-2026, Claim 3] [stale]
+
+**Debated: is it seniority, or something narrower?** Two authors read the
+same Anthropic study of about 400,000 Claude Code sessions differently.
+Osmani reports that "having even intermediate expertise about the task that
+you were trying to complete increased the chances of you reaching verified
+success", without needing "a decade of experience across the stack".
+[source: blog-addyosmani-agentic-skill-decay, Claim 5] [emerging]
+Kamelman says the study rated expertise by "precision of instruction,
+verification behavior, error detection and the ability to redirect the
+agent", and concludes "expertise isn't the multiplier; transmissibility is."
+[source: blog-thoughtworks-kamelman-unbundling-expertise, Claims 2, 6] [anecdotal]
+Neither source note read the study itself.
+
+**Our take** [editorial]: Both readings point away from job title. Choose
+pilot engineers who know the problem domain well enough to say what good
+looks like, who write precise instructions, and who catch errors. Many will
+be senior. A senior who does not check agent output is a worse pilot than a
+mid-level engineer who does.
+
+### Spread it by showing, not by mandate
+
+The vendor case studies describe pull, not push. PayPal (8,000 engineers)
+seeded the teams building its highest-impact products and let adoption
+spread as other engineers saw the results.
+[source: blog-cursor-paypal-enterprise-adoption, Claim 1] [emerging]
+Coinbase's Senior Director of Engineering used the tool daily himself and
+promoted early power users as champions: "You can't tell people to use AI
+and expect meaningful change. You have to show them what is possible." He
+also ran "agent speedruns", 30-minute sessions in which every developer on
+the team ships a PR with the agent. Early sessions produced 50-70 PRs; later
+ones more than 500.
+[source: blog-cursor-coinbase-agent-first-adoption, Claims 6, 7] [emerging]
+OpenAI found that once the product was capable, the limit was awareness:
+people learned new uses "from teammates via word-of-mouth". Its response was
+skills and plugins built per team and role.
+[source: blog-pragmaticengineer-orosz-openai-software-factory, Claims 5, 6] [emerging]
+These are vendor case studies and an AI lab describing itself; none reports
+a team where the approach failed. [editorial]
 
 ---
 
 ## Model Deprecation Is a Recurring Governance Event
 
-Workflows that pin specific model identifiers have a shelf life
-measured in weeks, not months. GitHub deprecated GPT-5.2 and
-GPT-5.2-Codex on May 1, 2026, with a June 1 cutover — approximately
-seven weeks after GPT-5.4 support was added to Copilot.
+A workflow that pins a model identifier has a shelf life of weeks. On May 1,
+2026 GitHub announced that GPT-5.2 and GPT-5.2-Codex would be deprecated in
+Copilot on June 1, about seven weeks after it added GPT-5.4.
 [source: docs-github-copilot-gpt52-deprecation, Claim 7] [emerging]
+Admin policy did not migrate by itself: administrators had to enable the
+replacement models before the cutover.
+[source: docs-github-copilot-gpt52-deprecation, Claim 5] [settled]
 
-The failure mode is silent. Enterprise admins who do not enable the
-replacement model in policy before the cutover find that pinned models
-simply disappear, with no automatic migration:
+Notice can be zero. On May 7, 2026 GitHub published a changelog entry
+labelled "Retired" for Claude Sonnet 4, effective the previous day.
+[source: docs-github-copilot-claude-sonnet4-deprecation, Claim 2] [settled]
+Watching changelogs cannot protect against a notice published after the
+model is gone. A successor already enabled in policy can. [editorial]
 
-> "update your workflows and integrations to use supported models
-> before these dates"
-> [source: docs-github-copilot-gpt52-deprecation, Claim 5]
-
-> "Enterprise administrators should enable alternative models through
-> Copilot settings and verify availability in the model selector
-> across VS Code and github.com"
-> [source: docs-github-copilot-gpt52-deprecation, Claim 5]
-
-The same pattern, framed at the industry level by The Batch's editorial
-on the GPT-5.5 launch — the fourth flagship model in approximately
-three months:
-
-> "Developers should design their software stacks to swap models as
-> easily as bumping a dependency."
-> [source: blog-thebatch-gpt55-hallucination-kimi-k26, Claim 4]
-
-Model lifecycle management cannot be a one-time setup. The Copilot
-case is concrete evidence that hardcoded model identifiers are
-fragile: the platform retired one generation seven weeks after
-documenting the next.
-
-The notice window can also collapse to zero. On May 7, 2026, GitHub
-published a Copilot changelog labeled "Retired" announcing that Claude
-Sonnet 4 had been deprecated across all Copilot surfaces effective
-the previous day, May 6 — a *retroactive* notice with negative lead
-time
-[source: docs-github-copilot-claude-sonnet4-deprecation, Claim 2]
-[settled]. The same May 7 changelog also carried a 25-day advance
-notice for GPT-4.1; notice characteristics now vary by model rather
-than by provider or platform-wide policy
-[source: docs-github-copilot-claude-sonnet4-deprecation, Claim 8]
-[emerging]. A governance process designed only to monitor changelogs
-and schedule migrations cannot protect against a notice published
-after the model is already gone — proactive policy coverage of the
-successor model is the only mitigation that survives the zero-notice
-case
-[source: docs-github-copilot-claude-sonnet4-deprecation, Claim 3]
-[settled].
-
-**Rule**: Treat model identifiers as versioned dependencies. Prefer
-auto-routing or admin-policy-managed selection over hardcoded model
-names in scripts, harness configurations, or CI jobs. Maintain admin
-policy entries for the *next* generation of every model your team
-uses — based on the model roadmap, not the deprecation notice — so
-that a zero-notice retirement leaves a working successor already
-enabled.
-[source: docs-github-copilot-gpt52-deprecation, Claims 5, 7;
-docs-github-copilot-claude-sonnet4-deprecation, Claims 2, 3, 8;
-blog-thebatch-gpt55-hallucination-kimi-k26, Claim 4] [emerging]
-
-### Deprecation is the soft version; availability shock is the hard one
-
-Deprecation at least names a successor. A model can also vanish with no successor
-and no notice at all. The week of June 13, 2026, a US export-control directive
-required Anthropic to block Fable 5 and Mythos 5 for all non-US nationals, and its
-only compliance path was to shut both models down globally: "The dependency didn't
-degrade; it disappeared overnight."
+A model can also vanish with no successor. In the week of June 13, 2026 a
+US export-control directive led Anthropic to shut Fable 5 and Mythos 5 down
+globally: "The dependency didn't degrade; it disappeared overnight."
 [source: blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 4] [emerging]
-A team "near-entirely reliant on Fable for coding work" switched to Codex within
-hours — survivable only because the alternative already worked: "Resilience
-architecture that hadn't been built couldn't be improvised at that moment."
+One team "near-entirely reliant on Fable for coding work" switched to Codex
+within hours, which worked only because the alternative already ran:
+"Resilience architecture that hadn't been built couldn't be improvised at
+that moment."
 [source: blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 4] [anecdotal]
 
-This is a different failure than vendor lock-in or jurisdictional risk, and moving
-to a domestically-hosted or "sovereign" model does not fix it: assurance tiers
-"define who owns and controls the infrastructure. None of them specify what
-happens when that infrastructure fails."
-[source: blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 1] [emerging]
+The standing advice from The Batch, after four flagship launches in about
+three months: "Developers should design their software stacks to swap models
+as easily as bumping a dependency."
+[source: blog-thebatch-gpt55-hallucination-kimi-k26, Claim 4] [emerging]
+Nadella says the same from the vendor side: keep "the harness, memory, and
+model" uncoupled "so that they can be changed with ease", and build private
+evals to choose and upgrade models.
+[source: blog-pragmaticengineer-orosz-nadella-software-engineering-after-cheap-code, Claim 6] [emerging]
+A model change is a change to the thing producing your code. Re-run your
+own evals on the replacement before it becomes the default; see
+[Evals](evals.md#re-run-evals-when-the-model-changes). [editorial]
 
-**Rule**: Keep a second model provider genuinely runnable — periodically exercised
-on your real workload, not merely configured — so a zero-notice availability shock
-is a config switch rather than an emergency migration. Resilience that isn't built
-before the outage cannot be improvised during it.
-[source: blog-thoughtworks-kamelman-sovereign-ai-dependency, Claims 1, 4] [emerging]
+**Rule**: Treat model identifiers as versioned dependencies. Keep them out
+of scripts and CI jobs where a routing or policy layer can hold them, enable
+the next generation in admin policy before any notice arrives, and keep a
+second provider that you exercise on real work, so a retirement or outage is
+a configuration change.
+[source: docs-github-copilot-gpt52-deprecation, Claims 5, 7;
+docs-github-copilot-claude-sonnet4-deprecation, Claim 2;
+blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 4] [emerging]
 
 ---
 
-## How AI Changes Who Does the Iteration Work
+## How Roles Are Changing
 
-Most of this chapter has been about engineering throughput — PRs merged,
-review cycle time, complexity drift, license allocation. There is a parallel
-adoption question: *which decisions still require an engineer as
-intermediary between a domain expert and an answer?* For some classes of
-work, AI collapses that intermediation, which changes the team composition
-and the iteration timeline more than any productivity number does.
+The evidence in this section is thinner than elsewhere in the chapter:
+self-descriptions from a few companies, one consultancy essay and one
+retreat report. It shows what some leading teams have done. It does not show
+that the changes cause better outcomes. [editorial]
 
-The clearest production case in our corpus is Carta Healthcare, who replaced
-a rules/NLP-based clinical data extraction pipeline with an LLM-based one.
-The before/after on iteration velocity, from Hannah Glaser, their applied
-AI applications manager:
+### Who judges and who verifies
 
-> "Our clinical abstractors regularly hand us long explanations of how a
-> specific data point works in practice. Instead of spending weeks
-> translating that into data science models and custom code, we use that
-> feedback directly in the prompts. What used to take months of engineering
-> and QA per registry now ships in a week."
-> [source: blog-anthropic-carta-healthcare-context-engineering, Claim 7] [stale]
+Thoughtworks describes the shift as "from execution to judgment": the human
+contribution becomes "deciding what to delegate, evaluating outputs and
+determining when intervention is required."
+[source: blog-thoughtworks-xu-path-to-ai-first-organization, Claim 5] [anecdotal]
+The Claude Code team lists the decisions its people keep: whether to build
+something, risky code, architecture, reading the evidence the checks
+produce, and owning the outcome.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 13] [emerging]
 
-The structural change is not "things are faster." It is *who does which
-iteration step*. In the old workflow, a clinical abstractor explained an
-extraction rule to a data scientist, who translated it into labeled training
-data, retrained a model, ran QA, and shipped — over months. In the new
-workflow, the abstractor explains the rule in natural language, an engineer
-edits the prompt, and the change is in production in a week. The data
-science translation layer is gone. Domain expert language goes directly to
-prompt language.
+Review splits by kind of judgment. On the Claude Code team the AI reviewer
+handles style, linting, bug-catching and added tests; people are brought in
+for expertise: legal for risk tolerance, domain experts for trust boundaries
+and security-sensitive code, product and design for taste.
+[source: blog-anthropic-ai-native-engineering-org, Claim 6] [emerging]
+Code owners still own the standard: they write the file that tells the AI
+reviewer what failure looks like in their area.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 4] [anecdotal]
+Whoever prompted a change is a required reviewer of it.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 8] [emerging]
 
-The Cursor + UChicago Booth study finds the same shift in a different
-dataset. Across 500 companies, the task categories that grew fastest as
-models improved were **documentation (+62%), architecture (+52%), code
-review (+51%), and learning (+50%)** — not raw code generation, which only
-grew +15% in UI/styling specifically. The authors' interpretation:
+### Who owns the agent platform
 
-> "as AI-generated code expands codebase size, the need to document,
-> understand, and review that code grows in proportion. Larger and
-> faster-moving codebases also increase the complexity of managing how
-> it all fits together, which may explain the sharp growth in cross-system
-> tasks like architecture and deployment."
-> [source: blog-cursor-better-models-ambitious-work, Claim 4] [stale]
+Somebody has to own the shared harness, and the accounts differ on who.
+Coinbase created a dedicated group: "These developers are carved off from
+the product roadmap and are tasked solely with increasing engineering
+velocity with internal tooling."
+[source: blog-cursor-coinbase-agent-first-adoption, Claim 8] [emerging]
+Ramp began with no central AI team and is now consolidating the duplicate
+harnesses that produced.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claims 13, 14] [anecdotal]
+At Anthropic, product engineers themselves spend "a lot more time building
+tools that help them to accelerate their own work."
+[source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claim 11] [anecdotal]
 
-Both findings point in the same direction: AI shifts work composition
-toward judgment-heavy, integrative, non-engineer-translated tasks. For team
-adoption, the operational question is not just "are engineers more
-productive?" but "which decisions still need an engineer in the loop?"
+**Rule**: Name an owner for the shared harness and gateway, with time that
+product deadlines cannot take back. (One company's named role and one
+company's trouble without it; no comparison of outcomes exists.)
+[source: blog-cursor-coinbase-agent-first-adoption, Claim 8;
+blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claims 13, 14] [anecdotal]
 
-### What this means for measurement
+### Team shape, hiring and performance
 
-Most adoption measurement programs (Layer 1–4 above) are calibrated to
-engineering throughput. A team running clinical extraction, document
-classification, compliance checks, or any other domain-expert-driven
-pipeline should add a fifth measurement layer:
+Small teams persist where systems need owners. "Teams at Anthropic are still
+two-pizza teams of around 5-8 people", sized to understand a system and
+staff its on-call rotation, even though a single project often has no more
+than two people on it.
+[source: blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026, Claim 10] [anecdotal]
+[source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 10] [anecdotal]
 
-```
-Layer 5: Domain-expert unblocking
-  — How long does it take a non-engineer SME to ship a rule change?
-  — How many decisions still require an engineer as intermediary?
-  — Are domain experts authoring/iterating on prompts directly?
-```
+Performance measures move from output to impact. "Ramp focuses on business
+and customer impacts, not on the number of pull requests."
+[source: blog-pragmaticengineer-orosz-how-ramp-builds-with-ai, Claim 11] [anecdotal]
+Hiring moves the same way. The Claude Code team looks for product sense and
+deep systems expertise: "What I index on less, on the other hand, is raw
+throughput; the models handle that."
+[source: blog-anthropic-ai-native-engineering-org, Claim 9] [emerging]
 
-If the answer to the first two questions has not improved after AI
-adoption, the AI-native value of the change is limited even when the
-engineering throughput numbers look good.
+### Domain experts move closer to the work
 
-**Rule**: For domains where expertise lives in natural language (clinical
-knowledge, legal reasoning, compliance rules, content guidelines), measure
-whether domain experts are unblocked, not only whether engineers are
-faster. The biggest AI-native wins in these domains come from removing the
-engineering translation layer, not from speeding it up.
+Carta Healthcare replaced a rules-and-NLP extraction pipeline with an
+LLM-based one, and with it the data-science step between a clinician's
+explanation and a shipped change: "Instead of spending weeks translating
+that into data science models and custom code, we use that feedback directly
+in the prompts. What used to take months of engineering and QA per registry
+now ships in a week."
+[source: blog-anthropic-carta-healthcare-context-engineering, Claim 7] [stale]
+On the Claude Code team, "Our PMs code a lot now".
+[source: blog-anthropic-ai-native-engineering-org, Claim 8] [emerging]
+
+**Counter-evidence**: this has a limit and a cost. Orosz asked AI labs and
+startups and "did not find any single company where PMs/designers/non-technical
+people ship to production!"
+[source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 15] [anecdotal]
+The Thoughtworks retreat describes a team where a product manager and a
+designer shipped features with agents while the engineer did cleanup. It was
+productive, and leadership saw it as "a disaster in the making".
+[source: blog-fowler-fragments-2026-07-21, Claim 5] [emerging]
+
+**Rule**: Where expertise lives in natural language (clinical, legal,
+compliance, content rules), let domain experts change prompts and rules
+directly, and keep an engineer accountable for what reaches production.
+[source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 15] [anecdotal]
 [source: blog-anthropic-carta-healthcare-context-engineering, Claim 7] [stale]
 
+### Junior hiring: the evidence is contested
+
+**The case that agents are closing the entry level.** Indeed Hiring Lab
+data shows junior and standard tech postings down 34% since early 2020,
+against 19% for senior and manager roles. A Stanford Digital Economy Lab
+follow-up found a 16% relative employment decline through October 2025 for
+the most AI-exposed workers aged 22-25.
+[source: blog-addyosmani-earning-taste-judgment, Claim 4] [emerging]
+Microsoft's Russinovich and Hanselman argue that agents "help senior
+developers while robbing juniors of theirs and narrowing the pyramid".
+[source: blog-addyosmani-earning-taste-judgment, Claim 5] [emerging]
+Senior practitioners at the Thoughtworks retreat raised the same fear in at
+least six separate sessions: if juniors never struggle with real code and
+real incidents, the industry loses its way of growing engineers with
+judgment.
+[source: blog-fowler-fragments-2026-07-21, Claim 6] [emerging]
+
+**The case against.** Fowler reports organisations treating junior training
+as more urgent, not less: "Recent graduates, who are growing up with LLMs,
+are often well-suited to figuring this future out." He adds that teaching
+juniors is part of how seniors develop.
+[source: blog-fowler-fragments-2026-09-29, Claims 11, 12] [anecdotal]
+Nadella expects the slowdown to be a temporary effect of teams reorganising,
+a prediction with no hiring data behind it. Microsoft and Carnegie Mellon
+have started a preceptorship, borrowed from nursing, that pairs experienced
+engineers with newer ones; no outcomes are published.
+[source: blog-pragmaticengineer-orosz-nadella-software-engineering-after-cheap-code, Claims 9, 10] [anecdotal]
+At Anthropic, new engineers "ship real code now within their first week".
+[source: blog-anthropic-ai-native-engineering-org, Claim 11] [emerging]
+
+**Our take** [editorial]: The postings figure starts in 2020, before agents,
+and the employment figure ends in October 2025, before most of the change
+this chapter describes. The reassurance on the other side is opinion and one
+new programme, and no source compares teams that kept hiring juniors with
+teams that stopped. Both sides agree that learning by doing the routine work
+no longer happens by default. If you hire juniors, design their practice on
+purpose ([Comprehension Debt](#comprehension-debt) lists how), and do not
+expect agents to make a junior perform as a senior: checking agent output is
+the skill a junior has had least time to build.
+
 ---
 
-## Comprehension Debt: The Invisible Risk
+## Comprehension Debt
 
-Comprehension debt is the gap between code that exists and your team's
-understanding of that code. AI-generated code creates comprehension debt
-by default because you did not write it -- and the act of writing is how
-engineers build mental models.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6 (Comprehension Debt)] [stale]
+Comprehension debt is the gap between the code a team owns and the code its
+people understand. Agents widen it by default, because writing the code was
+how engineers used to build the understanding.
+[source: blog-addyosmani-agentic-skill-decay, Claim 1] [anecdotal]
 
-### The numbers
+### What has been measured
 
-Anthropic's randomized controlled trial (52 engineers):
-- AI users scored **17% lower** on comprehension quizzes (50% vs. 67%)
-- Largest declines in **debugging capability** specifically
-- Two usage patterns emerged:
-  - **Delegation** (below 40% comprehension): "Write the function for me"
-  - **Conceptual inquiry** (above 65% comprehension): "Explain how this handles X"
+A randomized controlled trial by Anthropic had junior engineers learn the
+Python library Trio with and without an AI assistant. The assisted group
+scored 50% on a follow-up comprehension quiz; the group working by hand
+scored 67%.
+[source: blog-addyosmani-own-the-outer-loop, Claim 7;
+blog-addyosmani-agentic-skill-decay, Claim 4] [settled]
+The corpus holds this study only through Osmani's summaries, and he adds his
+own caveat: "this was a short-term study of just one Python library, so I
+wouldn't say it's conclusive".
+[source: blog-addyosmani-agentic-skill-decay, Claim 4] [settled]
 
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6] [stale]
+A Wharton study that Osmani cites alongside it found the confidence problem
+that makes the gap hard to see from inside: "When the AI was wrong, nearly
+three-quarters of people accepted it anyway, and felt more confident than
+they would have without the AI."
+[source: blog-addyosmani-own-the-outer-loop, Claim 6] [emerging]
 
-### Why metrics miss it
+The people closest to the tools say the same. Anthropic engineers in the
+2025 study: "When producing output is so easy and fast, it gets harder to
+actually take time to learn something." They also named the supervision
+problem: overseeing an agent takes the skills that erode when you lean on
+one.
+[source: research-anthropic-ai-transforming-work, Claim 8] [stale]
+Shopify's VP of Engineering: "The brain is a muscle. If you stop using your
+brain — it will atrophy."
+[source: blog-bvp-shopify-ai-playbook, Claim 8] [stale]
 
-Velocity and DORA metrics remain green while comprehension declines.
-You ship more features, your cycle time drops, your test coverage is
-high -- but nobody on the team can debug the code without asking the
-agent. This becomes visible only when:
-- The agent is unavailable (outage, rate limit, policy change)
-- A bug requires understanding the full call chain across 10 files
-- A new team member asks "why does it work this way?" and nobody knows
+Delivery metrics miss all of this. "When a task is finished, it doesn't
+necessarily mean that you have learned something."
+[source: blog-addyosmani-agentic-skill-decay, Claim 3] [anecdotal]
+The debt shows when the agent is unavailable, when a bug crosses ten files,
+or when a new joiner asks why something works the way it does. [editorial]
 
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6] [stale]
+### Debated: does anyone need to read the code?
 
-### Mitigating comprehension debt
+Some of the teams furthest along have stopped reading most of it. A Ramp
+platform engineer: "Engineers own systems of which they have not read the
+code."
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 8] [anecdotal]
+The Claude Code team no longer relies on review to spread understanding:
+"When someone wants to understand a part of the codebase, they ask Claude to
+write an explainer for exactly that slice." Nobody has measured whether
+understanding survives this.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 15] [anecdotal]
 
-**1. Write the test first — yourself.**
-Writing the test first means you must understand the expected behavior
-before the agent writes any implementation code. NetPace's CLAUDE.md
-makes this mandatory:
-[source: practitioner-frankray78-netpace] [anecdotal]
+**Our take** [editorial]: These reports come from teams with fast,
+trustworthy automated checks, and they are testimony, not measurement. The
+trial above measured the opposite outcome in learners. The two fit together
+if the question is asked per area, like merge autonomy. Where a machine can
+prove behaviour, reading every line is not what protects you. Where it
+cannot, somebody on the team has to be able to debug the code without the
+agent. Decide which areas those are, and name the people.
+
+### What a team can do
+
+**1. Make the author explain the change.** A PR author who cannot say in
+their own words what the diff does has not read it; see "The author who
+never read the diff" in [Verification](verification.md). [editorial]
+
+**2. Use the agent to ask, not only to delegate.** Within the assisted
+group in the Anthropic trial, "the strong results came from those who asked
+conceptual questions and requested explanations rather than treating the
+model as a code vending machine."
+[source: blog-addyosmani-agentic-skill-decay, Claim 4] [settled]
+
+**3. Write the test yourself.** Specifying the expected behaviour before the
+agent writes the implementation forces you to understand it. NetPace's
+`CLAUDE.md` makes it mandatory:
+[source: practitioner-frankray78-netpace] [stale]
 
 ```markdown
 TDD (Test-Driven Development) is non-negotiable. Every line of
 production code must be written in response to a failing test.
 ```
 
-**Debated: does TDD *inside the agent loop* buy anything?**
+The benefit comes from the person writing the test. Böckeler's exploratory
+eval at Thoughtworks had agents do TDD entirely inside their own loop and
+found, on blind judging, "no clearly discernable difference based on TDD
+workflow versus no TDD workflow", at roughly 3x to 8.5x the tokens. She has
+stopped instructing her agents to do it. Her experiment did not cover tests
+written by a person.
+[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claims 1, 9, 10, Source Context] [anecdotal]
+Keep test-first as your own discipline, and check an agent-written suite by
+outcome instead; see mutation testing in [Verification](verification.md).
+[editorial]
 
-Böckeler's exploratory eval at Thoughtworks ran five batches of matched
-greenfield Python tasks, half built under a fully agent-internal TDD
-workflow and half without, and had an Opus 4.8 judge — blind to which
-workflow produced each solution — rank them:
-[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 1] [emerging]
+**4. Sort tasks into work and gym when you assign them.** The test
+Schneier borrows from Daniel Miessler: if only the output matters, use the agent; if doing the task is how someone
+builds a skill the team needs, do not. It applies to delegation too: "If
+it's a gym task, it's a waste of everyone's time to give it to an AI because
+no one learns or gets stronger as a result." He also explains why leaving
+this to individuals fails: nobody is paid to go to the gym.
+[source: blog-simonwillison-schneier-work-vs-gym, Claims 10, 11] [anecdotal]
 
-> TLDR; Based on Opus's judgment of the quality of the outcomes, there was
-> no clearly discernable difference based on TDD workflow versus no TDD
-> workflow. On the contrary, more than once Opus ranked the non-TDD
-> workflow solutions slightly higher in design and test quality. There was
-> also no meaningful difference in mutation scores across the solutions.
+**5. Give juniors designed practice.** The retreat report lists
+countermeasures already being piloted: a "design quorum" in which "a senior
+leads design conversation while juniors do the actual prompting", and
+"explicit non-AI learning exercises with public accountability".
+[source: blog-fowler-fragments-2026-07-21, Claim 6] [emerging]
 
-Her proposed mechanism: the non-TDD runs front-loaded a full design
-(architecture, data types, edge cases, contracts) before writing anything,
-while the TDD runs let the design emerge from many locally-minimal
-decisions that were rarely revisited — and behaviour the agent never
-thought to test never got implemented at all.
-[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 3] [emerging]
-Agent-internal TDD also cost 2.96x-8.5x the tokens depending on task size,
-though the author flags that figure as a rough proxy inflated by cheap
-cache reads.
-[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 9] [emerging]
-She has stopped instructing her own agents to do it.
-[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claim 10] [anecdotal]
-
-**Our take** [editorial]: The two sides are not measuring the same thing.
-Böckeler's experiment covers only the fully autonomous mode — agent writes
-the failing test, agent writes the implementation, no human checkpoint in
-between — and explicitly does not evaluate the mode where the human writes
-the tests.
-[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Source Context] [emerging]
-That distinction is the whole comprehension argument: the understanding
-comes from *you* specifying the expected behavior, not from the ceremony
-happening somewhere in the transcript. Keep test-first as your own
-discipline. Stop paying several times the tokens to make the agent perform
-it unsupervised, and check the resulting suite by outcome instead — see
-"Mutation testing: check that the suite would notice" under Known
-Verification Failure Modes.
-
-**2. Use the agent for inquiry, not just delegation.**
-Ask "explain this function" and "what edge cases does this miss?"
-The comprehension study found that conceptual inquiry sessions produced
-above-65% comprehension scores -- better than the control group in some
-cases.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6] [stale]
-
-**3. Apply Willison's rule: "I won't commit code I couldn't explain to
-someone else."**
-This is a personal kill criterion for comprehension debt. If you cannot
-explain the code, do not commit it -- ask the agent to explain it until
-you can.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4 (Good Spec)] [anecdotal]
-
-**4. Require documentation in the same commit as code.**
-pytest-test-categories mandates this:
-
-```markdown
-Keep documentation synchronized with code changes.
-Update relevant documentation in the SAME commit as code changes.
-```
-
-Documentation forces articulation, and articulation forces comprehension.
-[source: practitioner-mikelane-pytest-test-categories] [anecdotal]
+**Rule**: For each area where the team must be able to debug without the
+agent, name who holds that understanding and assign them work in it that
+they do or specify by hand. Individual discipline will not hold against
+delivery pressure.
+[source: blog-simonwillison-schneier-work-vs-gym, Claims 10, 11;
+blog-addyosmani-own-the-outer-loop, Claim 7] [anecdotal]
 
 ---
 
 ## Forming the Human-Agent Team
 
-Most of this chapter treats agents as throughput infrastructure. Anthropic's
-June 2026 guidance on human-agent teams treats them instead as team *members*,
-and names the organizational scaffolding that lets them function as one. The
-framing is deliberately deflationary:
+Anthropic's June 2026 guidance treats agents as team members and names what
+a team needs for that to work. Its framing is modest:
 
 > "A strong north star, clear roles, strong documentation, a shared bar for
 > quality, and room to learn from mistakes are the healthy team habits we've
 > known for decades. Agents just make it even more important not to skip them."
 > [source: blog-anthropic-human-agent-teams, Claim 11] [settled]
 
-These habits stop being optional for a mechanical reason: an agent builds its
-understanding entirely from text the team makes searchable, so anything living
-only in hallway conversations or private DMs is invisible to it.
+The reason is mechanical. An agent builds its understanding from the text a
+team makes searchable, so knowledge that lives in hallway conversations or
+private messages does not exist for it.
 [source: blog-anthropic-human-agent-teams, Claim 3] [settled]
 
-### Write down the roster
+### Write down the roster and the goal
 
-Without an explicit statement of what each human and each agent owns, teams
-default to running "fleets of personal AIs on the side, duplicating work and
-fracturing the team's context."
+Without a statement of what each human and each agent owns, "people end up
+running fleets of personal AIs on the side, duplicating work and fracturing
+the team's context."
 [source: blog-anthropic-human-agent-teams, Claim 5] [emerging]
-The remedy is a written roster — every human and every agent, with the scope
-each one owns — maintained as shared team infrastructure alongside the harness
-files this chapter already tells you to standardize.
-[editorial]
+Keep a written roster of every human and every agent with the scope each
+owns, next to the shared harness files. [editorial]
 
-### Name a human accountable for the outcome, not just the work
-
-A roster says who owns each piece of work; it does not say who is *accountable*
-if the work goes wrong. Those are different, and only one of them can be an agent.
-Borrowing Apple's term (via GitLab's handbook), a project's Directly Responsible
-Individual (DRI) is the person "ultimately accountable for the success or failure
-of a specific project, initiative, or activity."
-[source: blog-simonwillison-directly-responsible-individuals, Claim 1] [settled]
-An agent can hold none of that — being a DRI is "something that feels uniquely
-human... because humans can take accountability for their actions where machines
-cannot."
-[source: blog-simonwillison-directly-responsible-individuals, Claim 2] [emerging]
-
-DRI is not a rubber stamp on agent output: the role has "final decision-making
-power but should consult and collaborate with relevant stakeholders," and its
-value depends on there being exactly one such person, not a diffuse "the team" or
-"the model."
-[source: blog-simonwillison-directly-responsible-individuals, Claims 4, 5] [settled]
-
-**Rule**: However much of the work an agent performs, assign a single named human
-as the DRI accountable for the outcome — accountability does not transfer to a
-machine, so a task whose only "owner" is an agent has no owner.
-[source: blog-simonwillison-directly-responsible-individuals, Claims 1, 2] [emerging]
-
-### Give agents a north star
-
-A shared, mission-aligned goal is what makes agent proactivity productive
-rather than random: the agent can test a proposed action against the goal
-before initiating it. In Anthropic's internal example, a tools team with the
-north star "make product onboarding more helpful" saw an agent proactively
-recommend onboarding error-message copy revisions that measurably increased
-onboarding success the following week.
+Write the team's goal down in the same place. A shared goal lets an agent
+test a proposed action before starting it. In Anthropic's example, a tools
+team whose goal was to "make product onboarding more helpful" had an agent
+propose revised error-message copy, and onboarding success rose the
+following week.
 [source: blog-anthropic-human-agent-teams, Claim 7] [emerging]
 
-### Decide when a channel-resident agent should speak
+### Name a human accountable for the outcome
 
-A north star tells a proactive agent what to aim at. It does not tell the agent
-when to open its mouth in a shared channel, which is the decision teams actually
-complain about. Anthropic rebuilt exactly that layer in Claude Tag and published
-the before state: "Previously a lightweight classifier decided when Claude should
-act. It looked at each new message on its own and made one yes-or-no call."
+A roster says who does each piece of work. It does not say who answers if
+the work goes wrong, and only a person can. A Directly Responsible
+Individual (Apple's term, defined in GitLab's handbook) is the person
+"ultimately accountable for the success or failure of a specific project,
+initiative, or activity."
+[source: blog-simonwillison-directly-responsible-individuals, Claim 1] [settled]
+Willison's position is that an agent should never hold that role, because
+"humans can take accountability for their actions where machines cannot."
+[source: blog-simonwillison-directly-responsible-individuals, Claim 2] [emerging]
+The DRI is not a rubber stamp. The role has "final decision-making power but
+should consult and collaborate with relevant stakeholders," and it works
+only when it is one person, not "the team" or "the model."
+[source: blog-simonwillison-directly-responsible-individuals, Claims 4, 5] [settled]
+
+**Rule**: However much of the work an agent does, assign one named human as
+the DRI for the outcome. A task whose only owner is an agent has no owner.
+[source: blog-simonwillison-directly-responsible-individuals, Claims 1, 2] [emerging]
+
+### Decide when an agent in a shared channel should speak
+
+Anthropic replaced a per-message yes-or-no classifier in its Slack agent
+with a choice among four moves:
 [source: blog-anthropic-claude-tag-context-awareness, Claim 2] [settled]
-
-The replacement is a choice among four named moves, each with a stated trigger:
 
 ```
 Reply inline                        "when the answer is short, verifiable, and
@@ -741,69 +738,26 @@ Say nothing                         "when nothing is called for"
 ```
 [source: blog-anthropic-claude-tag-context-awareness, Claim 3] [settled]
 
-The third mode is the one a yes/no classifier cannot express at all: it requires
-the agent to track its own open workstreams per channel and match incoming
-messages against them. [editorial]
-
-The grading criteria are just as portable as the taxonomy. Decisions are graded
-"against a rubric based on principles like how useful the comment is, how
-confident Claude is in the response, and whether there is a person better suited
-to respond."
-[source: blog-anthropic-claude-tag-context-awareness, Claim 4] [settled]
-"Is there a person better suited" is a comparative-advantage test rather than a
-quality test, and it is the criterion most teams leave out when they write a
-proactivity prompt. [editorial]
-
-Two throttles ship with it. The agent stands down where it has repeatedly had
-nothing to offer: "In a channel where, message after message, Claude keeps
-concluding it has nothing to add, it goes to sleep. A @-mention wakes it
-instantly."
-[source: blog-anthropic-claude-tag-context-awareness, Claim 5] [settled]
-And teams get two controls that look similar but work differently — a
-plain-language instruction the model interprets ("Never respond here unless
-someone tags you," or "Feel free to jump in on anything about the deploy
-pipeline.") and a deterministic switch: "And if you'd rather Claude only spoke
-in a channel when someone tags it, any member can switch 'Respond
-automatically' off."
-[source: blog-anthropic-claude-tag-context-awareness, Claims 6, 7] [settled]
-
-Only the toggle is guaranteed rather than steered, and any channel member can
-flip it without an admin in the loop. That makes it the thing to name in the
-pilot announcement — before anyone decides the agent is noise and quietly stops
-reading the channel. [editorial]
-
-None of this widens what the agent may do: "It acts within the boundaries of the
-permissions, tools, and scope you have configured."
-[source: blog-anthropic-claude-tag-context-awareness, Claim 8] [settled]
-
-**Rule**: When you put an agent in a shared channel, specify its response
-decision as a choice among a small set of named actions — answer, escalate to a
-thread, fold into work already open, stay silent — rather than a
-respond/don't-respond judgment, and grade it on whether a human was better
-suited to answer, not only on whether the answer was good. Tell the channel
-where the hard off switch is on day one.
+**Rule**: Specify a channel agent's decision as a choice among a few named
+actions that include staying silent, grade it on whether a person was better
+placed to answer, and tell the channel on day one how to switch proactive
+replies off. (One vendor's design for one product; the taxonomy is the
+portable part.)
 [source: blog-anthropic-claude-tag-context-awareness, Claims 3, 4, 7] [settled]
 
-### Expand autonomy in proportion to demonstrated reliability
+### Expand autonomy as reliability is shown
 
 Anthropic's teams "grant agents autonomy in proportion to demonstrated
-reliability, then expand it deliberately" — starting with heavy oversight,
-teaching agents to surface hard tradeoffs, and widening scope only as
-reliability is shown.
+reliability, then expand it deliberately".
 [source: blog-anthropic-human-agent-teams, Claim 9] [emerging]
-This is the human-team framing of the [autonomy ladder](principles.md#the-autonomy-ladder) in the Principles
-chapter: the rung you trust an agent at is earned by evidence, not granted on
-a schedule.
-[editorial]
-One concrete tracking mechanism is a weekly, agent-compiled "lessons &
-missteps" report, so recurring mistakes are recorded and avoided rather than
-repeated.
+This is the [autonomy ladder](principles.md#the-autonomy-ladder) seen from
+inside a team: a rung is earned by evidence. One way to collect the evidence
+is a weekly agent-compiled "lessons & missteps" report.
 [source: blog-anthropic-human-agent-teams, Claim 10] [anecdotal]
 
 ### Run the pre-launch self-assessment
 
-Anthropic offers five yes/no questions for a team forming a human-agent
-collaboration:
+Anthropic offers five yes/no questions for a team about to work with agents:
 
 ```
 1. Is all the information and access that agents and humans need
@@ -819,381 +773,231 @@ collaboration:
 ```
 [source: blog-anthropic-human-agent-teams, Claim 12] [settled]
 
-Question 4 is this chapter's verification-first stance applied at the team
-level. Anthropic's named mechanism for it is the "Doer-Verifier" harness — one
-agent does the task, a second checks the first agent's work — which only adds
-value when the verifier has an explicit rubric to check against rather than a
-vague instruction to "review."
-[source: blog-anthropic-human-agent-teams, Claims 8, 12] [emerging]
-
-**Rule**: Before pointing agents at shared team work, run Anthropic's
-five-question self-assessment and treat any "no" as a gap to close first — an
-agent cannot bridge it by social inference the way a human teammate can.
+**Rule**: Before pointing agents at shared team work, answer the five
+questions and close every "no" first. An agent cannot fill the gap by
+social inference the way a new colleague would.
 [source: blog-anthropic-human-agent-teams, Claims 3, 12] [settled]
 
 ---
 
 ## Common Objections and Real Answers
 
-The discipline this section requires is to take objections seriously when the
-evidence supports them and to push back precisely when it doesn't. Cheerleading
-is the failure mode at one end. Reflexive skepticism is the failure mode at
-the other. Both are easy to spot and both are unhelpful.
+### "AI tools are a fad"
 
-### Objection 1: "AI tools are a fad that will pass"
+Not on the adoption evidence. Agent-authored pull requests grew ninefold in
+eight months and outnumbered human-authored ones on GitHub in August 2026,
+on a GitHub chart Orosz published that does not define "agent-authored".
+[source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 3] [emerging]
+High adoption shows the tools are worth using. It does not show that a given
+team uses them well. [editorial]
 
-**Honest answer**: Empirically false in the short term. The Pragmatic Engineer
-2026 survey reports that 95% of respondents use AI weekly or more, 75% use AI
-for at least 50% of engineering work, and 56% do at least 70% of their work
-with AI. Anthropic's internal data shows usage doubling year-over-year (28%
-→ 60% of work). Resistance to *trying* AI tools is no longer a meaningful
-position in the senior tech audience.
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 4;
-research-anthropic-ai-transforming-work, Claim 1] [emerging]
+### "The productivity numbers are inflated"
 
-**But** here's the part vendors leave out: high adoption is not the same as high effectiveness. The fact that everyone is using these tools is
-not evidence that the tools are working. It is evidence that the tools have
-crossed a threshold of utility where engineers find some value in them. The
-right follow-up question is "how do we use them well," not "should we use
-them."
+Often correct, and the reason is what gets counted. Self-reports run high:
+Anthropic's engineers self-reported a 50% gain in 2025.
+[source: research-anthropic-ai-transforming-work, Claim 2] [stale]
+Osmani sets the two kinds of number side by side: "Surveys put the
+productivity gain at 25 to 39%. A METR study found experienced developers
+going 19% slower on some tasks once you count the time spent checking and
+fixing. Both are true."
+[source: blog-addyosmani-new-software-lifecycle, Claim 9] [emerging]
+The METR study predates this guide's December 2025 source cutoff, so the
+corpus holds it only second-hand, and it predates the agents this chapter is
+about. Set beside the surveys, it shows that self-reported and measured
+figures can disagree. It is not a current estimate, and this chapter no
+longer leans on it.
+[editorial]
 
-### Objection 2: "AI helps juniors more than seniors"
-
-**Honest answer**: The data points the other direction. Staff+ engineers are
-the heaviest agent users at 63.5%, versus 49.7% for regular engineers. The
-pattern is consistent across the Anthropic data, where the heaviest internal
-adoption is in research and infrastructure teams led by senior engineers.
-[source: survey-pragmaticengineer-ai-tooling-2026, Claim 3;
-research-anthropic-ai-transforming-work, Claim 7] [emerging]
-
-The mechanism is the verification finding: AI is a multiplier on verification
-capacity, and seniors have more of it. Pair this with the >50%-of-engineers-
-can-only-fully-delegate-0-20% finding and the picture is clear: AI is
-sharpest in the hands of someone who can sanity-check the output at speed.
-[source: research-anthropic-ai-transforming-work, Claim 4;
-survey-pragmaticengineer-ai-tooling-2026, Claim 3] [emerging]
-
-The implication for adoption strategy: do not treat agents as a productivity
-floor for juniors; treat them as a productivity multiplier for seniors who
-can sanity-check outputs at speed.
-
-### Objection 3: "The productivity numbers are inflated"
-
-**Honest answer**: This objection is largely correct and is supported by the
-strongest peer-reviewed evidence in our corpus.
-
-Miller et al. measured a 281% velocity spike in month 1 that decayed to *zero*
-by month 3. That decay alone disproves any vendor claim that 30-day pilot
-numbers represent durable productivity gains.
-[source: paper-miller-speed-cost-quality, Claims 1, 4] [stale]
-
-Self-reported productivity estimates are consistently higher than instrumented
-measurements. Anthropic engineers self-report 50% gains, but the same report
-acknowledges that 12-month productivity recall is unreliable and that the
-METR study (pre-cutoff) found self-reports wildly diverging from objective
-measurement -- specifically, experienced developers self-reported a 24%
-productivity gain on the same tasks where objective measurement showed a 19%
-*slowdown*.
-[source: research-anthropic-ai-transforming-work, Claim 2] [anecdotal]
-
-A practitioner summarizing their own experience with unstructured agentic use
-independently arrives at the same pattern as Miller et al.:
+Output counts run high too. Ramp's sixfold rise in commits came with flat
+product releases.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 12] [anecdotal]
+One practitioner's account of unstructured use:
 
 > "Our output has not changed, except maybe a little more speed alongside a
 > little more slop. People who do get it to work do so by throwing a lot of
-> money at tokens. Is that all we are doing? Funding the AI platform vendors
-> and stressing ourselves over... a minor speed improvement?"
+> money at tokens."
 > — codingdave
-[source: discussion-hn-agentic-coding-jobs, Claim 10] [anecdotal]
+> [source: discussion-hn-agentic-coding-jobs, Claim 10] [stale]
 
-This experience (more speed, more slop, marginal net gain) is the expected result for engineers who have not adopted spec-first, harness-structured,
-verification-checkpointed workflows. Miller et al.'s measured data (41% more
-complexity, speed spike decaying to zero) and codingdave's self-report are
-consistent. The guide's thesis is that structured agentic use changes this
-outcome -- but that claim needs to be defended, not assumed.
+Ask of any productivity claim what it measured, over how long, and against
+what comparison. [Economics](economics.md) covers how to measure your own.
 [editorial]
 
-Shopify's "humble 20%" framing is much closer to what the durable evidence
-supports than the typical "5x productivity" vendor pitch.
-[source: blog-bvp-shopify-ai-playbook, Claim 5] [anecdotal]
+### "AI generates worse code"
 
-The honest framing: yes, AI productivity gains are commonly overstated. The
-gains are real but smaller than advertised, transient if you don't pair them
-with quality investment, and difficult to measure correctly without a 6-month
-cohort design.
+Mixed. In the IDE-era study, cognitive complexity rose 41.6% and
+static-analysis warnings 30.3% after adoption, and stayed up. The mechanism
+was more code exposing existing practice, not worse code at a given speed.
+[source: paper-miller-speed-cost-quality, Claims 2, 3, 6] [stale]
+Agent-era reports conflict. The Claude Code team reports a falling revert
+share as volume doubled; Orosz relays practitioners who see quality and
+reliability declining, as opinion with no measurement.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
+[source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 12] [anecdotal]
+A revert rate catches bugs bad enough to roll back, not a slow rise in
+complexity. A team can have a flat revert rate and code that is getting
+harder to change. [editorial]
 
-### Objection 4: "AI generates worse code"
+### "We'll lose comprehension of our own systems"
 
-**Honest answer**: The evidence is mixed in a specific way. Miller et al.
-found a persistent 41.6% increase in cognitive complexity and 30.3% increase
-in static analysis warnings post-Cursor adoption. These are large effects,
-peer-reviewed, and survive matching.
-[source: paper-miller-speed-cost-quality, Claims 2, 3] [stale]
+The best-supported objection in the chapter, raised by the people building
+and deploying the agents. See [Comprehension Debt](#comprehension-debt) for
+the measurement, the counter-reports and what to do.
+[editorial]
 
-But the *mechanism* matters. The same paper finds that AI tools amplify
-existing velocity-quality dynamics rather than introducing new bug categories
-per line of code. A team with strong existing quality practices (lint,
-typecheck, code review, CI) will scale those practices under AI adoption. A
-team with weak practices will see the cracks widen.
-[source: paper-miller-speed-cost-quality, Claim 6] [stale]
+### "I don't want to be forced to use AI"
 
-Shopify reports no quality decline based on reversion rate tracking, which is
-consistent with both findings: reversion rate captures bugs serious enough to
-revert, but not the slow drift in complexity that the CMU paper measures. A
-team can have flat reversion rates and rising complexity at the same time.
-[source: blog-bvp-shopify-ai-playbook, Claim 6;
-paper-miller-speed-cost-quality, Claims 2, 6] [emerging]
-
-The honest framing: AI does not generate "worse code" per line, but it lets
-teams ship more code, which exposes the limits of their existing quality
-practices. If your team's quality bar is fragile, AI adoption will expose it.
-If your quality bar is strong, AI adoption will scale it.
-
-### Objection 5: "We'll lose comprehension of our own systems"
-
-**Honest answer**: This is the most credible objection in the corpus, raised
-independently by the engineers building the agents and by the executives
-deploying them. Take it seriously.
-
-The Anthropic transformation report quotes Anthropic engineers directly:
-
-> "When producing output is so easy and fast, it gets harder to actually take
-> time to learn something."
->
-> "I like working with people and it's sad that I need them less now."
->
-> "I feel optimistic short-term but long-term AI will make me irrelevant."
-> [source: research-anthropic-ai-transforming-work, Claim 8] [stale]
-
-These are the engineers building the model voicing concerns that are usually
-dismissed as outsider Luddism.
-
-Farhan Thawar at Shopify reaches the same conclusion from the executive
-vantage:
-
-> "The brain is a muscle. If you stop using your brain -- it will atrophy."
-> [source: blog-bvp-shopify-ai-playbook, Claim 8] [stale]
-
-Two of the most AI-aggressive engineering organizations on Earth (Shopify and Anthropic) independently warn about comprehension debt and skill atrophy. This is the strongest convergence in our objections evidence base,
-and the most credible voices on AI risks are not AI skeptics; they are AI
-insiders.
-[source: research-anthropic-ai-transforming-work, Claim 8;
-blog-bvp-shopify-ai-playbook, Claim 8] [emerging]
-
-The Miller findings supply the mechanism: if AI-generated code is 41.6% more
-complex on average, then *not reading it carefully* compounds two problems
-into one feedback loop. Complexity goes up because AI helped you ship faster.
-Comprehension goes down because you stopped reading carefully. The loop runs
-until someone has to debug code nobody understands.
-[source: paper-miller-speed-cost-quality, Claim 2;
-research-anthropic-ai-transforming-work, Claim 8] [emerging]
-
-The supervision-paradox concern (that atrophied coding skills undermine the ability to oversee AI output) directly contradicts the "AI lets juniors
-operate at senior level" framing. If senior engineers atrophy, the
-verification capacity that the staff+ adoption pattern depends on will erode
-over time. This is not a future risk. It is a present concern raised by the
-current heaviest users.
-[source: research-anthropic-ai-transforming-work, Claim 8;
-survey-pragmaticengineer-ai-tooling-2026, Claim 3] [emerging]
-
-**The defensive practice**: Make code review a deliberate learning ritual,
-not a rubber stamp. Require engineers to be able to *explain* code in their
-PRs, not just to have authored or accepted it. This is the only sustainable
-counter to comprehension debt at the team level.
-[source: research-anthropic-ai-transforming-work, Claim 8;
-blog-bvp-shopify-ai-playbook, Claim 8] [editorial]
-
-### Objection 6: "I don't want to be forced to use AI"
-
-**Honest answer**: This objection is legitimate and the operational stance on
-the leading edge is to make AI use a measured competency rather than a
-prohibition or a personal choice.
-
-Shopify includes "AI-reflexive" behavior in performance reviews -- engineers
-are evaluated on whether they used AI tools where appropriate.
+Organisations differ. As of April 2026 Shopify evaluated "AI-reflexive"
+behaviour in performance reviews.
 [source: blog-bvp-shopify-ai-playbook, Claim 7] [stale]
-
-This is the most operationally radical claim in the Bessemer interview and
-the one most likely to be controversial. Tooling adoption is no longer
-optional in this org; it is a measured competency.
-[source: blog-bvp-shopify-ai-playbook, Claim 7] [stale]
-
-The legitimate pushback is real: skill atrophy, autonomy reduction, and
-top-down mandate replacing engineering judgment are all valid concerns
-(see Objection 5). A team adopting the Shopify framing should also adopt the
-Shopify caveats: comprehension debt is a tracked risk, autonomous merges are
-not allowed, and the brain-as-muscle warning is part of the same playbook as
-the AI-reflexivity expectation.
-[source: blog-bvp-shopify-ai-playbook, Claims 3, 7, 8] [stale]
-
-The honest framing: forcing AI use without forcing the verification discipline
-that goes with it is a failure mode. The two together are the leading-edge
-practice.
-
-### Objection 7: "AI catches security bugs my engineers miss"
-
-**Honest answer**: This is a vendor claim, not a finding. The most credible
-practitioner in our corpus on this question is Farhan Thawar at Shopify, who
-runs one of the largest e-commerce attack surfaces in the world, and who is
-explicitly skeptical that AI writes more secure code. Shopify uses AI as a
-security partner, not a security guarantor.
-[source: blog-bvp-shopify-ai-playbook, Claim 9] [stale]
-
-The Miller paper's 30.3% increase in static analysis warnings includes a
-security-warning subcategory, which is evidence in the *opposite* direction:
-AI-generated code triggers more security warnings, not fewer.
-[source: paper-miller-speed-cost-quality, Claim 3] [stale]
-
-The honest framing: the security-improvement claim should be treated as
-"possibly true on average for some narrow categories of vulnerability,
-definitely not a guarantee, and definitely not a substitute for security
-review."
+Ramp never mandated a tool and reports 99% adoption anyway.
+[source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claims 11, 14] [anecdotal]
+Coinbase's engineering lead rejects telling people to use AI, and also makes
+the speedrun sessions compulsory.
+[source: blog-cursor-coinbase-agent-first-adoption, Claims 6, 7] [emerging]
+The version to refuse is an expectation to use the tools with no matching
+expectation to check their output and keep one's skills.
+[editorial]
 
 ---
 
-## Pulling It Together: A Rollout Playbook
+## The Rollout Sequence
 
-For a team of 20-200 engineers considering a deliberate AI adoption program,
-the operational sequence the evidence supports is:
+Earlier versions of this chapter laid out a 12-month calendar and called it
+deliberately slow. The agent-era accounts do not move at that pace: adoption
+at OpenAI and Ramp moved in weeks to months (see the top of this chapter),
+and PayPal's first teams went from weekly or biweekly deployment to daily
+within two weeks of adopting the tool.
+[source: blog-cursor-paypal-enterprise-adoption, Claim 2] [emerging]
+None of these accounts includes a team that tried the same speed without
+strong checks already in place. The sequence below is gated on conditions,
+not dates: move to the next step when the exit check passes, whether that
+takes a week or a quarter. [editorial]
 
-**A note on the demo gap.** High-efficiency parallel workflows — multiple
-terminal windows, agents running concurrent features in the background —
-embed months of configuration investment (git worktrees, harness tuning,
-planning discipline, tool familiarity) that is invisible in the demo. One
-practitioner documented trying to replicate the Claude Code author's
-parallel-session demo and failing:
+**Step 1: Checks a machine can run.**
+- Lint, format, typecheck and tests run from documented commands, and the
+  suite is fast and stable enough to run on every agent change.
+  [source: blog-pragmaticengineer-orosz-inside-ramps-ai-transformation, Claim 4] [emerging]
+- *Exit check*: an agent given a small task runs the checks itself, and the
+  checks fail when you seed a defect. [editorial]
 
-> "He runs multiple sessions in parallel. I tried to replicate that.
-> It didn't work." — sukit
-
-The thread's responses revealed the gap: the demonstrator's workflow
-depended on infrastructure and practices the practitioner had not yet set
-up. When those were added (worktrees, ticket-based task scoping, planning
-first), parallel sessions became possible — but the ramp took weeks, not
-hours.
-[source: failure-sukit-parallel-session-ceiling, Lesson 4] [editorial]
-
-Benchmark your team's month-1 results against realistic month-1 baselines,
-not against an expert's year-1 workflow. The playbook below reflects the
-timeline the evidence actually supports.
-[editorial]
-
-**Months 1-3: Prepare the harness.**
-- Audit existing quality automation (lint, format, typecheck, tests, CI).
-  Fix gaps before introducing AI tools, not after.
-  [source: paper-miller-speed-cost-quality, Claims 5, 6] [stale]
-- Build tool-agnostic harness files (CLAUDE.md → AGENTS.md, with
-  Sentry-style redirect or equivalent).
+**Step 2: One shared harness, one gateway.**
+- A tool-agnostic instruction file in the repository, every model call
+  through one gateway, and a named owner for both.
   [source: practitioner-getsentry-sentry;
-  survey-pragmaticengineer-ai-tooling-2026, Claim 6] [emerging]
-- Stand up a meta-harness layer (LLM proxy, gateway, or shared secrets store)
-  proportional to org size.
-  [source: blog-bvp-shopify-ai-playbook, Claim 2] [stale]
-- Identify 5-10 senior pilot users with strong review instincts. Allocate
-  full-tier licenses to them, not to a representative sample.
-  [source: survey-pragmaticengineer-ai-tooling-2026, Claim 3;
-  blog-faros-claude-code-roi, Claim 6] [emerging]
+  blog-bvp-shopify-ai-playbook, Claim 2] [stale]
+- Spend limits before unattended use: see [Economics](economics.md).
+  [editorial]
+- *Exit check*: two different clients produce a passing change from the
+  same repository setup. [editorial]
 
-**Months 3-6: Pilot with verification at Rung 1-2 of the [autonomy ladder](principles.md#the-autonomy-ladder).**
-- Pilot users operate at turn-by-turn or action-batch review (no autonomous
-  task completion).
-  [source: research-anthropic-ai-transforming-work, Claims 4, 5] [stale]
-- Stand up the four-layer measurement framework (adoption, trust, performance,
-  quality) with weekly tracking.
-  [source: blog-faros-claude-code-roi, Claims 4, 7] [stale]
-- Capture the surgical LLM-targeting rules pilot users discover. These become
-  the second-wave harness improvements.
-  [source: practitioner-nikolays-postgres-dba;
-  practitioner-mikelane-pytest-test-categories] [emerging]
-- Maintain code review depth even as PR volume grows. Resist the bottleneck
-  pressure to relax review.
-  [source: blog-bvp-shopify-ai-playbook, Claim 4;
-  paper-miller-speed-cost-quality, Claims 2, 3] [emerging]
+**Step 3: Pilot with people who can verify, a human on every change.**
+- Choose pilots for domain knowledge and checking habits, on the
+  highest-value work.
+  [source: blog-addyosmani-agentic-skill-decay, Claim 5;
+  blog-cursor-paypal-enterprise-adoption, Claim 1] [emerging]
+- Turn each correction the pilots make into a lint rule, a type constraint,
+  a documentation convention or a test, not a chat message.
+  [source: blog-addyosmani-agentic-skill-decay, Claim 10] [anecdotal]
+- Do not judge the pilot on its first two weeks. In Cursor's study of
+  developer usage, developers "did more of the same" after a model upgrade
+  and moved to more complex tasks only "after a lag of 4–6 weeks".
+  [source: blog-cursor-better-models-ambitious-work, Claim 2] [stale]
+- *Exit check*: revert and incident rates are no worse than before, and a
+  baseline for the measures in [Economics](economics.md) exists. [editorial]
 
-**Months 6-12: Expand to second wave with cohort measurement.**
-- Compare pilot-team metrics against a matched non-pilot team across all four
-  measurement layers.
-  [source: blog-faros-claude-code-roi, Claims 1, 2, 4] [stale]
-- Watch for the velocity-decay pattern (281% → 48% → 0%). If month-3 velocity
-  has not been sustained by month 6, the harness is the prime suspect.
-  [source: paper-miller-speed-cost-quality, Claims 1, 4] [stale]
-- Stage harness expansion from Phase 1 (refactoring) into Phase 2 (feature
-  implementation) per the Anthropic usage trajectory.
-  [source: research-anthropic-ai-transforming-work, Claim 6] [stale]
-- Address comprehension debt explicitly: require PR authors to be able to
-  explain the code, not just to have authored or accepted it.
-  [source: research-anthropic-ai-transforming-work, Claim 8;
-  blog-bvp-shopify-ai-playbook, Claim 8] [emerging]
+**Step 4: Widen to the team.**
+- Spread by demonstration: leaders using the tool, pilots as champions,
+  short sessions where everyone ships a real PR.
+  [source: blog-cursor-coinbase-agent-first-adoption, Claims 6, 7] [emerging]
+- Write the roster and name a DRI for each outcome.
+  [source: blog-anthropic-human-agent-teams, Claim 5;
+  blog-simonwillison-directly-responsible-individuals, Claim 1] [emerging]
+- Watch PR cycle time, one of the three signals Anthropic's Claude Code
+  team uses to tell whether new norms are holding.
+  [source: blog-anthropic-ai-native-engineering-org, Claim 11] [emerging]
+- *Exit check*: the review queue is not growing. If it is, review is the
+  constraint and more agent output will not help. [editorial]
 
-**Month 12 onwards: Org-wide rollout with continuous measurement.**
-- Maintain the meta-harness as the standardization point. Let clients vary.
-  [source: blog-bvp-shopify-ai-playbook, Claims 1, 2;
-  survey-pragmaticengineer-ai-tooling-2026, Claim 2] [emerging]
-- Treat productivity gains in the 10-30% range as the realistic ceiling.
-  Any number above 30% should be checked against a 6-month window.
-  [source: blog-bvp-shopify-ai-playbook, Claim 5;
-  paper-miller-speed-cost-quality, Claims 1, 4] [editorial]
-- Keep autonomous merges off until the harness produces evidence (not vendor benchmarks) that it can be trusted.
-  [source: blog-bvp-shopify-ai-playbook, Claim 3;
-  research-anthropic-ai-transforming-work, Claim 4] [emerging]
+**Step 5: Tier review by risk, area by area.**
+- Classify changes, write down what always needs a person, and let areas
+  with strong checks opt in to agent approval for low-risk changes.
+  [source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12;
+  blog-claude-dev-claude-code-team-code-review, Claim 7] [emerging]
+- *Exit check*: none. This step is reversible by design; tighten the tier
+  when revert or incident rates rise.
+  [source: blog-claude-dev-claude-code-team-code-review, Claims 1, 14] [anecdotal]
 
-The playbook is deliberately slow. The honest case for the slowness is
-empirical: the velocity-decay finding means a 30-day sprint will overstate
-your gain, the complexity-increase finding means rushing the harness will
-cost you maintainability, and the verification-capacity finding means rushing
-the rollout will outrun your reviewers' ability to catch the failures the
-agent will inevitably produce.
+**Continuously.** Name who must understand which areas and protect their
+practice ([Comprehension Debt](#comprehension-debt)). Keep a successor model
+enabled and a second provider exercised, and re-run evals on every model
+change ([Evals](evals.md)). [editorial]
 
-A team that runs this playbook deliberately and reaches Shopify-realistic
-gains (~20% productivity, no quality decline, comprehension preserved) at
-month 12 is ahead of the median. A team that promises "5x productivity by
-end of quarter" is selling fiction the evidence does not support.
+**The demo gap.** Do not benchmark a first month against an expert's
+practised workflow. One practitioner tried to copy a demo of parallel
+sessions: "He runs multiple sessions in parallel. I tried to replicate that.
+It didn't work." What he lacked was the setup behind the demo: worktrees,
+ticket-scoped tasks and a planning-first habit.
+[source: failure-sukit-parallel-session-ceiling, Lesson 4] [stale]
 
 ---
 
-## Summary: The Three Anchors
+## Summary
 
-Every recommendation in this chapter follows from three numbers. Memorize
-them, and you can derive the operational implications yourself.
+| Question | Answer | Evidence |
+|----------|--------|----------|
+| What comes first? | Checks a machine can run, then a shared harness | Ramp, Dec 2026 (self-reported); Miller et al., IDE era |
+| What do we standardize? | Gateway, instruction files, permissions, check commands; not the client | Shopify, Apr 2026; Ramp, Dec 2026; OpenAI-Cursor cutoff, Aug 2026 |
+| How fast can we roll out? | As fast as each exit check passes; weeks in the reported cases | PayPal, OpenAI, Ramp (vendor and first-party) |
+| Can agents merge? | Per code area, by risk, with a person accountable | OpenAI and Claude Code team, Sep-Oct 2026 (self-reported) |
+| Will velocity decay to zero? | Measured for IDE assistants; not shown for agents. Watch for output without delivery | Miller et al.; Ramp |
+| Who owns the outcome? | One named human per outcome | Willison; Claude Code team |
+| What about comprehension? | Decide where the team must debug unaided; assign that practice | Anthropic RCT (via Osmani); practitioner counter-reports |
+| Should we hire juniors? | Contested; no outcome data. If you do, design their practice | Indeed and Stanford data; Fowler; Nadella |
 
-| Anchor | Value | Source | Implication |
-|--------|-------|--------|-------------|
-| Senior agent adoption | 63.5% (vs. 49.7% regular) | Pragmatic Engineer 2026 (n=906) | Pilot with seniors, allocate licenses by verification capacity |
-| The 60% ceiling | 60% of work (up from 28% YoY) | Anthropic Societal Impacts (n=132+53+200k) | Aim for transformation, not 100% |
-| The delegation floor | >50% of engineers can only fully delegate 0-20% | Anthropic Societal Impacts | Verification is the binding constraint -- not a phase to escape |
-
-If your adoption strategy contradicts any of these three anchors, the
-empirical evidence is against you. If your adoption strategy is consistent
-with all three, you are in alignment with the most rigorous data available
-in early 2026.
+[editorial]
 
 ---
 
 *Sources for this chapter:
-blog-addyosmani-code-agent-orchestra,
+blog-addyosmani-agentic-skill-decay,
+blog-addyosmani-earning-taste-judgment,
+blog-addyosmani-new-software-lifecycle,
+blog-addyosmani-own-the-outer-loop,
+blog-anthropic-ai-native-engineering-org,
 blog-anthropic-carta-healthcare-context-engineering,
 blog-anthropic-claude-tag-context-awareness,
 blog-anthropic-human-agent-teams,
 blog-bvp-shopify-ai-playbook,
+blog-claude-dev-claude-code-team-code-review,
 blog-cursor-better-models-ambitious-work,
-blog-faros-claude-code-roi,
+blog-cursor-coinbase-agent-first-adoption,
+blog-cursor-paypal-enterprise-adoption,
 blog-fowler-boeckeler-tdd-in-the-agent-loop,
+blog-fowler-fragments-2026-07-21,
+blog-fowler-fragments-2026-09-29,
+blog-openai-cursor-spacex-decision,
+blog-pragmaticengineer-orosz-code-review-approaches,
+blog-pragmaticengineer-orosz-how-ramp-builds-with-ai,
+blog-pragmaticengineer-orosz-inside-ramps-ai-transformation,
+blog-pragmaticengineer-orosz-lesse-how-anthropic-builds-software-2026,
+blog-pragmaticengineer-orosz-nadella-software-engineering-after-cheap-code,
 blog-pragmaticengineer-orosz-openai-software-factory,
+blog-pragmaticengineer-orosz-state-of-tech-industry-2026,
 blog-simonwillison-directly-responsible-individuals,
+blog-simonwillison-schneier-work-vs-gym,
 blog-thebatch-gpt55-hallucination-kimi-k26,
 blog-thoughtworks-kamelman-sovereign-ai-dependency,
+blog-thoughtworks-kamelman-unbundling-expertise,
+blog-thoughtworks-xu-path-to-ai-first-organization,
 discussion-hn-agentic-coding-jobs,
 docs-github-copilot-claude-sonnet4-deprecation,
 docs-github-copilot-gpt52-deprecation,
-failure-claudemd-ignored-compaction,
-failure-hooks-enforcement-2k,
 failure-sukit-parallel-session-ceiling,
 paper-miller-speed-cost-quality,
 practitioner-frankray78-netpace,
 practitioner-getsentry-sentry,
-practitioner-mikelane-pytest-test-categories,
-practitioner-nikolays-postgres-dba,
 research-anthropic-ai-transforming-work,
 survey-pragmaticengineer-ai-tooling-2026*
 
-*Last updated: 2026-12-06 (restructured from the earlier seven-chapter guide; moved sections keep their original text and dates of evidence)*
+*Last updated: 2026-12-06*

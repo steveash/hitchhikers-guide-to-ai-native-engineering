@@ -29,4 +29,10 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `discussion-hn-autofix-hybrid-review`
+- **Added**: `blog-cursor-rollouts-security-reviewer`
+- **Why**: The removed note (status stale, published 2025-12) supplied one vendor-run recall figure for a model generation that is no longer current, as the argument for a dedicated security reviewer; the pointer that located it in the verification chapter was also broken. The point now rests on Cursor's 2026-09 description of its shipped security reviewer, with the text saying that neither Cursor source publishes a detection rate.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending

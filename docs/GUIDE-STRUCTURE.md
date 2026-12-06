@@ -61,6 +61,12 @@ machine can run, a sandbox, a spend limit.
 | [`ref-other-harnesses`](../guide/ref-other-harnesses.md) | Cursor, Codex, Gemini CLI and other harnesses, until one needs its own page |
 | [`ref-github-agentic-workflows`](../guide/ref-github-agentic-workflows.md) | GitHub Agentic Workflows specifics |
 
+### Record of withdrawn advice
+
+| Page | Covers |
+|---|---|
+| [`no-longer-recommended`](../guide/no-longer-recommended.md) | Advice the guide used to give and has withdrawn or reversed: what it said, what it says now, why, and when. Also corrections of errors in earlier text. Entries are never deleted. |
+
 ## Rules for placing material
 
 1. **Scope decides, not citations.** Put material in the page whose "covers"
@@ -85,6 +91,13 @@ machine can run, a sandbox, a spend limit.
    test oracle.
 6. **Link, don't repeat.** When a topic touches two pages, one owns it and
    the other links to it.
+7. **Log withdrawn advice.** When a change removes or reverses advice a
+   reader may have acted on (not a rewording, and not a version fact moving
+   to a tool page), the same PR adds an entry to
+   [`no-longer-recommended`](../guide/no-longer-recommended.md) linking to
+   the section that holds the current advice. A contradiction resolved as
+   "superseded" in `CONTRADICTIONS.md` gets an entry when the chapters are
+   updated to match.
 
 ## Changing the structure
 
@@ -104,9 +117,17 @@ Until 2026-12-06 the guide had seven numbered chapters (`00-principles.md`
 to `06-security-threat-model.md`, also written Ch00–Ch06). Issues, sticky
 notes, changelogs and `CONTRADICTIONS.md` entries from before that date use
 those names. The table maps every old section to its new page. "↳" marks a
-subsection that moved separately from its parent section. Text was moved, not
-rewritten; `scripts/migrations/restructure_guide_2026_12.py` is the exact
-record.
+subsection that moved separately from its parent section. The move itself
+changed no text; `scripts/migrations/restructure_guide_2026_12.py` is the
+exact record of it.
+
+The table says which page a section went to, not what it is called now. The
+content pass that followed the move, on the same day, rewrote most pages:
+many headings changed, some sections were merged or cut, and tool-version
+facts moved to the tool-notes pages. If a heading below is not on the page it
+points to, search that page for the topic, and check
+[`no-longer-recommended`](../guide/no-longer-recommended.md) in case the
+advice was withdrawn.
 
 **`00-principles.md`**
 

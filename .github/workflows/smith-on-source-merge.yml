@@ -381,6 +381,12 @@ jobs:
             tool's version go in that tool's `guide/ref-*.md` page, with
             the version and the date checked, not in a chapter.
 
+            **Withdrawn advice.** If your change removes or reverses a
+            recommendation a reader may have acted on, add an entry to
+            `guide/no-longer-recommended.md` in the same PR, as described
+            under "Log withdrawn advice" in `agents/SMITH.md`. Never edit
+            or delete an existing entry on that page.
+
             If the affected-chapters list above is empty, the changed
             sources are not yet cited anywhere — read every chapter
             under `guide/` (excluding `guide/SOURCES.md`, which is an

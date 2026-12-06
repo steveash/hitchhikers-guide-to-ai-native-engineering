@@ -75,7 +75,7 @@ The primary production failure revealed by the leak:
 - **The fix was a three-line circuit breaker**: Setting
   `MAX_CONSECUTIVE_AUTOCOMPACT_FAILURES = 3` disabled compaction after three consecutive
   failures, preventing further waste. The simplicity of the fix underscores the severity
-  of the omission: the entire $250K/day API burn was preventable with a single constant.
+  of the omission: the entire ~250K-calls-per-day API burn was preventable with a single constant.
 
 Secondary issues surfaced (not user-facing failures but engineering observations):
 

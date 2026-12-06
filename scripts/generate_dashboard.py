@@ -111,7 +111,7 @@ def chapter_sources(chapter: Path, known: set[str]) -> set[str]:
     """
     found: set[str] = set()
     for match in CITATION_RE.finditer(chapter.read_text()):
-        for part in match.group(1).split(","):
+        for part in re.split(r"[,;]", match.group(1)):
             cleaned = re.sub(r"\s*\(.*\)\s*$", "", part.strip())
             if cleaned in known:
                 found.add(cleaned)

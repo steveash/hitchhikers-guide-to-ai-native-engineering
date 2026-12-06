@@ -46,9 +46,13 @@ The guide lives in [`guide/`](guide/). Read in order, or jump to what you need:
 
 - [Claude Code](guide/ref-claude-code.md) · [Other harnesses](guide/ref-other-harnesses.md) · [GitHub Agentic Workflows](guide/ref-github-agentic-workflows.md)
 
-The guide was reorganized on 2026-12-06. Delegation, Multi-Agent Work,
-Software Factories, Evals and Economics are new chapters that are still being
-filled in. [docs/GUIDE-STRUCTURE.md](docs/GUIDE-STRUCTURE.md) says what each
+**Corrections**
+
+- [What We No Longer Recommend](guide/no-longer-recommended.md) — Advice the guide used to give and has withdrawn, with the reason for each change
+
+The guide was reorganized and substantially rewritten on 2026-12-06.
+Delegation, Multi-Agent Work, Software Factories, Evals and Economics are new
+chapters. [docs/GUIDE-STRUCTURE.md](docs/GUIDE-STRUCTURE.md) says what each
 chapter covers and where the sections of the old numbered chapters went.
 
 - [Sources](guide/SOURCES.md) — Master index of every source the guide cites

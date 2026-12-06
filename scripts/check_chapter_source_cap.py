@@ -138,13 +138,14 @@ def collect_source_note_names() -> set[str]:
 def extract_unique_sources(text: str, known_notes: set[str]) -> set[str]:
     """Return the set of source-note slugs cited anywhere in ``text``.
 
-    A citation looks like ``[source: foo, bar (Claim 5)] [settled]``. We
-    split on commas, strip trailing parenthetical qualifiers, and keep only
+    A citation looks like ``[source: foo, bar (Claim 5)] [settled]`` or
+    ``[source: foo, Claim 2; bar, Claim 5] [emerging]``. We split on commas
+    and semicolons, strip trailing parenthetical qualifiers, and keep only
     tokens that match a real source-note filename.
     """
     sources: set[str] = set()
     for match in CITATION_RE.finditer(text):
-        for part in match.group(1).split(","):
+        for part in re.split(r"[,;]", match.group(1)):
             cleaned = re.sub(r"\s*\(.*\)\s*$", "", part.strip())
             if cleaned in known_notes:
                 sources.add(cleaned)
@@ -323,7 +324,12 @@ def _show(ref: str, rel: str) -> str | None:
 
 
 def _normalize_ledger(text: str) -> str:
-    """Blank out Review status lines (the only editable part) for append-only checks."""
+    """Blank out the parts of a ledger that may change, for append-only checks.
+
+    Those are the Review status lines of SWAP/PRUNE entries, and the
+    ``_None yet._`` placeholder a new ledger carries until its first entry.
+    """
+    text = re.sub(r"(?m)^_None yet\._\s*$\n?", "", text)
     return REVIEW_LINE_RE.sub("- **Review**: *", text).rstrip() + "\n"
 
 

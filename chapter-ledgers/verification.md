@@ -29,4 +29,25 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-addyosmani-code-agent-orchestra`, `blog-faros-claude-code-roi`, `paper-miller-speed-cost-quality`, `blog-bvp-shopify-ai-playbook`, `research-anthropic-ai-transforming-work`, `blog-pauldix-end-of-programming`, `blog-cursor-coinbase-agent-first-adoption`
+- **Added**: `blog-claude-dev-claude-code-team-code-review`, `blog-addyosmani-agentic-code-review`, `blog-addyosmani-agentic-code-quality`, `blog-fowler-fragments-2026-08-24`, `blog-pragmaticengineer-orosz-gill-software-factories-code-review`, `blog-pragmaticengineer-kakkar-two-eras-of-shipping`, `blog-pragmaticengineer-orosz-inside-ramps-ai-transformation`, `blog-pragmaticengineer-orosz-state-of-tech-industry-2026`, `blog-pragmaticengineer-orosz-essay-challenge-category-winners-part1`, `blog-anthropic-introducing-claude-ship`, `blog-ghaw-ecosystem-spotlight-factory`, `blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention`
+- **Why**: The review-is-the-bottleneck thesis and the review sections rested on IDE-era and early-2026 evidence (Miller's 2025 Cursor study, the Faros two-team comparison, the stale Osmani roundup, Shopify's April 2026 no-autonomous-merge policy, 2025 Anthropic usage data, and two single-author accounts). They are replaced by dated 2026-H2 accounts of the same points: review volume under agent output, multi-finder review with a verify step, approval tiered by risk, and a cap on review-and-fix rounds. The Shopify and Anthropic-usage citations supported advice this revision reverses (hold per-PR review depth for every change), so they were not kept as counter-evidence under a stale grade; the tier section carries its own counter-evidence from current notes.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending
+
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-latentspace-ainews-jalapeno-hotchips`, `practitioner-dadlerj-tin`
+- **Added**: `blog-anthropic-steering-claude-code-mechanisms`
+- **Why**: "The compaction failure mode" claimed that instruction-file rules are summarized away on compaction and prescribed a session-start re-injection recipe, citing a newsletter item and one practitioner repo (stale). The vendor's own description of which instructions survive compaction contradicts the blanket claim, so the subsection now cites that note and states only the durable point: enforce a rule with a blocking hook, not with the agent's memory of the rule. The tin hook configuration is already cited in Guardrails, which owns hook mechanisms.
+- **Prior decisions consulted**: the SWAP entry above (same revision); no conflict, different section and different sources.
+- **Review**: pending
+
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `paper-gloaguen-agentsmd-effectiveness`, `practitioner-supabase-supabase-js`, `discussion-hn-airun-executable-markdown`, `blog-ghaw-agent-of-the-day-2026-08-28`
+- **Why**: Cut with the material they supported, not replaced. The "Quality Gates Framework" section (Gloaguen) repeated what Harness and Guardrails own. The supabase-js citation backed only a count of repos with CI checks that was dropped when the two CI sections were merged. The trust-degradation failure mode (airun, stale) and the memory-currency case (gh-aw 2026-08-28) are not about verifying a change, so they were removed when "Known Verification Failure Modes" was cut from eight to five; both are offered to other pages in the revision report.
+- **Prior decisions consulted**: the two SWAP entries above (same revision); no conflict. Net effect of the three entries plus additions for new material (`blog-fowler-vaccari-tests-as-data`, `blog-ghaw-agent-of-the-day-2026-08-25`, `blog-ghaw-agent-of-the-day-2026-11-24`): 34 distinct sources before by the gate's count, 38 after, cap 40.
+- **Review**: pending

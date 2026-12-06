@@ -1,164 +1,207 @@
 # Principles
 
-> The mental models that hold up across tools, models, and workflows.
-> These are the foundational ideas underneath every recommendation in this guide.
-> If you skip this chapter, the rest of the guide is a bag of tricks.
-> If you internalize this chapter, you can derive the rest yourself.
+> Six ideas the rest of the guide derives from, and the ladder that orders
+> Part II. Each section gives the rule, the evidence behind it as of late
+> 2026, and what cuts against it. The other chapters are the how-to detail.
 
 ---
 
 ## Verification Over Generation
 
-The bottleneck is no longer generation. It is verification.
-[source: blog-addyosmani-code-agent-orchestra, Claim 5] [stale]
+Agents write code faster than anyone can read it, so checking limits
+delivery and writing does not. Osmani's July 2026 wording: "Verification,
+not generation, is the real constraint on a factory."
+[source: blog-addyosmani-software-factories-light-dark, Claim 5] [emerging]
 
-This is the lead principle because it reframes everything else. AI coding
-agents can produce code faster than you can read it. The scarce resource
-is not writing speed -- it is your ability to confirm that what was written
-is correct, secure, and comprehensible.
+The numbers are vendor-reported. GitHub's platform data shows pull requests
+opened up fivefold over three years.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 1] [emerging]
+Faros AI's tracking of 22,000 developers found median review duration up
+441.5% and a 31.3% rise in PRs merging with no review at all.
+[source: blog-addyosmani-agentic-code-review, Claim 2] [emerging]
+
+A human reading every diff does not survive that volume. "A reviewer who
+checks 10 outputs a day can read closely and push back. A reviewer facing
+100,000 approves whatever arrives."
+[source: blog-thoughtworks-kumar-govindarasu-sonawane-human-in-the-loop-not-enough, Claim 1] [emerging]
+The same thing was measured on permission prompts: before Claude Code had a
+sandbox, "users approved roughly 93% of permission prompts."
+[source: blog-anthropic-how-contain-claude, Claim 6] [settled]
+A gate that approves whatever arrives is theatre. It records a check that
+did not happen.
+[editorial]
+
+The practice that replaced it has two parts. Every change goes through the
+checks a machine can run. Human review is then assigned by what breaks if
+the change is wrong: "Tier by risk, not by author. A config change earns a
+linter and a glance. A payments path earns the full stack".
+[source: blog-addyosmani-agentic-code-review, Claim 7] [emerging]
+Orosz confirmed with both companies that Anthropic and OpenAI work this way.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 6] [emerging]
 
 ### What this looks like in practice
 
-Sentry's `/gh-review` command encodes a verification-first stance:
+The Claude Code team's published tiers (October 2026). A classifier sets
+the tier from the change; AI review and a security review run on everything
+first, and their open findings block the merge.
 
-```markdown
-Do NOT assume feedback is valid. You should always verify that the
-feedback is truthful (the bug is real, for example), and then attempt
-to address it.
 ```
+Risk    Examples                                                              Human approvals
+Low     Docs, copy, internal-only features, additive changes behind a flag    None required once automated review and security checks are green
+Medium  Ordinary product changes, and changes to sensitive areas such as      One person
+        caching, the auto-updater, or system prompts
+High    The highest-risk code, plus a small set of paths that always need two Two people
+        people
+```
+[source: blog-claude-dev-claude-code-team-code-review, Claims 6, 7 (risk-tier table)] [anecdotal]
 
-This is anti-sycophancy applied to code review. The agent is told to
-distrust feedback -- including feedback from other agents.
-[source: practitioner-getsentry-sentry] [anecdotal]
+Three rules keep the tiers honest: "An agent's approval never counts as a
+person's", whoever prompted the change is a required reviewer, and "A person
+is accountable for every change that ships, whoever typed it."
+[source: blog-claude-dev-claude-code-team-code-review, Claims 8, 13] [emerging]
+Reverts and incidents are the team's test of whether this works: "if they
+rise, we haven't saved human time, we've only moved it." Its reported
+results are self-measured, with no absolute numbers.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
 
-Five of six profiled repos enforce CI gates on pull requests. The CI
-pipeline is the verification backstop that catches what human review
-misses after a long session.
-[source: practitioner-getsentry-sentry, practitioner-nikolays-postgres-dba,
-practitioner-supabase-supabase-js, practitioner-mikelane-pytest-test-categories,
-practitioner-frankray78-netpace] [settled]
-
-A single CI gate is not enough. Anthropic's own April 2026 postmortem on
-a Claude Code regression reports that the offending pull request "made
-it past multiple human and automated code reviews, as well as unit tests,
-end-to-end tests, automated verification, and dogfooding"
-[source: blog-anthropic-claudecode-quality-postmortem, Claim 7] [settled].
-The bug was diagnosed only after external users reported it via the
-`/feedback` command and reproducible examples online
-[source: blog-anthropic-claudecode-quality-postmortem, Claim 13] [settled].
-
-If Anthropic's full verification stack — the people who wrote the harness,
-running the harness on the harness — could not catch the regression
-internally, treat your own multi-layer verification as a probability gate,
-not a guarantee.
-[source: blog-anthropic-claudecode-quality-postmortem, Claims 7, 13] [editorial]
+How to write the tiers and enforce them is in
+[Verification](verification.md#tier-human-review-by-blast-radius).
 
 ### The rule
 
-**Treat every AI-generated change as untrusted input.** Review it with
-the same rigor you would apply to a pull request from a new contractor
-who has never seen your codebase. If you cannot explain what the code
-does and why, you have not verified it -- you have just approved it.
-[editorial]
+**Rule:** Verify every change by machine, whoever or whatever wrote it, and
+spend human review in proportion to what breaks if the change is wrong.
+Write down which paths always need a person. Where a person does approve,
+the approval means they read it.
+[source: blog-addyosmani-agentic-code-review, Claims 7, 11; blog-claude-dev-claude-code-team-code-review, Claims 7, 13] [emerging]
 
 ### Counter-evidence
 
-Some practitioners report running 50+ turn sessions with no quality
-degradation when the harness is well-configured (strong CLAUDE.md,
-CI gates, hooks). The comprehension debt research studied engineers
-without these guardrails. It is possible that a sufficiently good
-harness reduces comprehension loss -- but no study has tested this yet.
-[editorial]
+Stacked checks lower the odds of a bad change; they do not remove it.
+Anthropic's April 2026 postmortem reports a regression that "made it past
+multiple human and automated code reviews, as well as unit tests, end-to-end
+tests, automated verification, and dogfooding"
+[source: blog-anthropic-claudecode-quality-postmortem, Claim 7] [settled]
+and was diagnosed from external users' reports.
+[source: blog-anthropic-claudecode-quality-postmortem, Claim 13] [settled]
+
+The zero-human tier is new and its safety valve is unfinished. The same
+Claude Code team writes: "We don't yet have circuit breakers that tighten
+approval when those numbers move; engineers here want them before more code
+moves to zero-human merges."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 14] [anecdotal]
+
+Removing human review altogether has one dated failure report. Dex Horthy's
+team stopped reviewing AI-written code in July 2025; four months later
+"they shut things down and threw the whole system out." When it broke in
+production, "no matter how much the team prompted Opus 4.1, the model could
+not find the root cause."
+[source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 2] [anecdotal]
 
 ---
 
 ## Specification Quality Is the New Leverage Point
 
-When you orchestrate multiple agents in parallel, vague thinking multiplies
-errors across the entire fleet. Specification clarity is what separates
-engineers who get 10x leverage from agents from those who get 10x bugs.
-[source: blog-addyosmani-code-agent-orchestra, Claim 10] [stale]
-
-GitHub analyzed 2,500+ agent configuration files and found that most
-fail because they are too vague -- not because they are wrong.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4 (Good Spec)] [stale]
-
-This finding has a corollary that some engineers find uncomfortable:
-strong software engineers get MORE leverage from AI tools than weak ones,
-not less. The skill that matters is not "prompting" -- it is the ability
-to decompose problems, specify acceptance criteria, and anticipate edge
-cases. These are the same skills that made engineers effective before AI.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 2 (Factory Model)] [stale]
+"An agent can't generate intent, because intent is the one input that has
+to come from you."
+[source: blog-addyosmani-intent-debt, Claim 2] [emerging]
+The further you step back, the more your written task has to carry. Claude
+Code's goal loop is built on this: "When you define the success criteria,
+Claude doesn't have to make a determination on what is "good enough" and end
+the loop early."
+[source: blog-anthropic-getting-started-with-loops, Claim 3] [settled]
+The limit is stated just as plainly: "if you don't have a clear idea of what
+the end-state/done/good means for your completion, it may not be the right
+pattern for your work."
+[source: blog-addyosmani-practical-loop-engineering, Claim 11] [settled]
 
 ### What this looks like in practice
 
-NetPace's CLAUDE.md encodes a complete TDD specification in its MUST
-NEVER / MUST ALWAYS lists. The spec is so precise that the agent has
-no room for interpretation:
+Anthropic's shortest example of a task a machine can close out, written for
+Claude Code's goal loop:
 
-```markdown
-You **MUST NEVER**:
-- Write production code without a failing test first
-- Skip the RED step (must see test fail)
-- Refactor on red (always get to green first)
-- Add "bonus" features not covered by tests
-
-You **MUST ALWAYS**:
-- Start with a failing test (RED)
-- Run the test and verify it fails
-- Write minimal code to pass (GREEN)
-- Run all tests before refactoring
 ```
+/goal get the homepage Lighthouse score to 90 or above, stop after 5 tries.
+```
+[source: blog-anthropic-getting-started-with-loops, Claim 3] [settled]
 
-This is not a vague instruction to "follow TDD." It is a specification
-with unambiguous success and failure criteria.
-[source: practitioner-frankray78-netpace] [anecdotal]
-
-Sentry takes a different approach to the same principle: domain-specific
-skills with explicit acceptance criteria. The `sentry-backend-bugs` skill
-encodes patterns from 638 real production issues with confidence thresholds
-(HIGH = report with fix, MEDIUM = needs verification, LOW = do not report).
-[source: practitioner-getsentry-sentry] [anecdotal]
+It names a finish line a tool can measure and a point at which to stop.
+Osmani's fuller version adds an invariant ("Do not change the public API of
+any hooks") and a rule for giving up when progress stalls.
+[source: blog-addyosmani-practical-loop-engineering, Claim 5] [anecdotal]
+[Delegation](delegation.md) shows it in full. The same parts work as the
+first prompt of an attended session.
+[editorial]
 
 ### The rule
 
-**Write specs with the precision of test cases.** Every task you give an
-agent should have: (1) what "done" looks like, (2) what the agent must
-not touch, and (3) how to verify the result. If you cannot write these
-three things, you do not understand the task well enough to delegate it.
+**Rule:** Write the task so a machine can tell when it is done: the finish
+line, how it is measured, and when to stop trying.
+[source: blog-anthropic-getting-started-with-loops, Claim 3; blog-addyosmani-practical-loop-engineering, Claim 11] [settled]
+Add what must not change.
+[source: blog-addyosmani-practical-loop-engineering, Claim 5] [anecdotal]
+If you cannot write these, you do not understand the task well enough to
+hand it off. Work it in an attended session until you can.
 [editorial]
+
+### Counter-evidence
+
+Up-front specification is not always worth its cost. Matt Pocock, whose
+`grill-me` skill has the agent interview him before work starts, skips it
+for small changes: "Is it a small enough thing that I can align afterwards?
+Then don't use grill me."
+[source: blog-pragmaticengineer-orosz-pocock-ai-skills, Claim 5] [anecdotal]
 
 ---
 
 ## Deterministic Tools for Deterministic Work
 
-If a linter, formatter, type checker, or test suite can enforce a rule,
-that rule should not be in your CLAUDE.md. AI agents are for judgment calls,
-not mechanical enforcement.
+If a linter, formatter, type checker or test suite can enforce a rule,
+enforce it there and leave it out of the instruction file.
 [editorial, see also: Editorial Constitution Tenet #10]
 
-This principle now has quantitative support. The ETH Zurich study
-(Gloaguen et al., arXiv:2602.11988) tested four agents across SWE-bench
-Lite and AGENTbench (138 tasks) and found that LLM-generated AGENTS.md
-files reduced success rates by 0.5-2% while increasing inference costs
-by over 20% (including a 22% reasoning token overhead). The auto-generated
-content was redundant: agents could discover it by reading the code.
-[source: paper-gloaguen-agentsmd-effectiveness, Claim 1] [stale]
+Most published instruction files break this rule. A June 2026 study of 100
+popular repositories found "lint-related leakage in 62%" of their AGENTS.md
+and CLAUDE.md files.
+[source: blog-addyosmani-audit-agent-files, Claim 2] [settled]
+Prose also does not enforce. Anthropic's guidance on its own harness:
+"When there's something that absolutely must not happen, an instruction is
+the wrong tool", and anything that must happen every time belongs in a hook.
+[source: blog-anthropic-steering-claude-code-mechanisms, Claims 13, 14] [settled]
+[Guardrails](guardrails.md) covers hooks, permissions and sandboxes.
 
-Developer-written context files improved success by ~4% on AGENTbench.
-The difference: developers wrote what the agent could NOT discover on its
-own -- judgment calls, historical context, "we tried X and it broke Y."
-Note: the paper is a preprint without significance tests on headline
-numbers and covers Python-only repos, so treat as strong directional
-evidence rather than settled fact.
-[source: paper-gloaguen-agentsmd-effectiveness, Claim 2] [stale]
+### What the studies say instruction files are for
+
+The February 2026 ETH Zurich study (Gloaguen et al.) found LLM-generated
+context files lowered task success by 0.5% on SWE-bench Lite and 2% on
+AGENTbench and raised inference cost by 20-23%, while developer-written
+files improved success by about 4% on AGENTbench. No single repository
+showed a significant effect, so read the direction and not the magnitudes.
+[source: paper-gloaguen-agentsmd-effectiveness, Claims 1, 2, 3, 10] [stale]
+
+Two other studies measured something else and found a benefit. Lulla et
+al. ran 124 small pull requests with and without the repository's
+developer-written AGENTS.md, using one agent (Codex): median wall-clock time
+fell 28.64% and median output tokens 16.58%. Correctness was not measured.
+[source: paper-gloaguen-agentsmd-effectiveness, Companion Study (Lulla et al.)] [stale]
+A later ablation, 288 runs on 17 real tasks, found context files "didn't
+make a clear difference to correctness" but changed how the agent worked:
+told the full test suite was slow, it ran targeted tests instead.
+[source: blog-addyosmani-audit-agent-files, Claim 6] [emerging]
+
+Read together: a hand-written instruction file buys efficiency and
+adherence to your workflow, and little or no correctness.
+[editorial]
+"A context file can tell an agent about expensive commands, generated files,
+architectural boundaries, or project-specific safety rules. It can't
+necessarily teach the agent how to make a subtle design decision".
+[source: blog-addyosmani-audit-agent-files, Claim 7] [emerging]
 
 ### What this looks like in practice
 
-pytest-test-categories has ruff, mypy, and isort configured in
-`pyproject.toml` and enforced via pre-commit hooks. The CLAUDE.md does
-not restate those rules. It adds only the two surgical corrections that
-the tools do not catch:
+pytest-test-categories enforces ruff, mypy and isort through pre-commit
+hooks. Its CLAUDE.md does not restate them. It adds the two corrections the
+tools do not catch:
 
 ```markdown
 - all import statements must be at the top of the file unless there is
@@ -166,181 +209,287 @@ the tools do not catch:
 - You will never import anything from unittest. If you need something like
   unittest.Mock, fetch it from the pytest-mock mocker fixture.
 ```
-
-Two lines. High correction-per-byte ratio. Everything the linter handles
-is left to the linter.
-[source: practitioner-mikelane-pytest-test-categories] [emerging]
-
-postgres_dba demonstrates the same principle at the extreme: its entire
-CLAUDE.md is ~30 lines, containing exactly two style rules that LLMs
-consistently get wrong (lowercase SQL keywords, `<>` not `!=`). Everything
-else is delegated to CI and an external rule repository.
-[source: practitioner-nikolays-postgres-dba] [anecdotal]
+[source: practitioner-mikelane-pytest-test-categories] [anecdotal]
 
 ### The rule
 
-**Apply the filter test to every line of your CLAUDE.md**: Can the agent
-discover this by reading the code, config files, or tool output? If yes,
-delete it. Keep only what requires human judgment, historical context, or
-knowledge the codebase does not encode.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 1 (AGENTS.md post)] [stale]
+**Rule:** For each line of an instruction file, ask where it belongs. If a
+tool can check it, move it to the tool. If it must never happen, or must
+happen every time, make it a hook or a permission. If the agent can read it
+from the code, delete it. Keep the operational facts and the reasons that
+the code does not show.
+[source: blog-addyosmani-audit-agent-files, Claim 7; blog-anthropic-steering-claude-code-mechanisms, Claims 13, 14] [emerging]
 
 ---
 
 ## Context Is a Budget, Not a Feature
 
-Every line you add to CLAUDE.md costs attention. Model performance drops
-as instructions pile up, even for frontier models -- a phenomenon documented
-as "the Curse of Instructions."
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4 (Good Spec)] [stale]
+Everything loaded on every turn is paid for on every turn. Anthropic rates
+the context cost of a root CLAUDE.md as "High. Every line costs tokens
+whether relevant or not."
+[source: blog-anthropic-steering-claude-code-mechanisms, Claim 2] [settled]
 
-This interacts with the "deterministic tools" principle above: lines that
-restate linter rules are not just redundant, they actively degrade performance
-on the rules that matter. Bloated context files dilute signal.
+The strongest evidence that less is enough comes from the vendor cutting its
+own prompt: "We removed over 80% of Claude Code's system prompt for models
+like Claude Opus 5 and Claude Fable 5 with no measurable loss on our coding
+evaluations."
+[source: blog-anthropic-context-engineering-claude-5, Claim 1] [emerging]
+Those evaluations are not public. Osmani's caution applies: "That result is
+not a target; the evaluations are not public, and it covers specific models
+in a specific harness."
+[source: blog-addyosmani-audit-agent-files, Claim 9] [emerging]
+
+The same post names the habit to drop: "A common myth is that you want to
+make these a central repository for every known practice that you _might_
+run into, because Claude would not find it otherwise."
+[source: blog-anthropic-context-engineering-claude-5, Claim 7] [emerging]
+It is a common habit: the 100-repository study found context bloat in 42%.
+[source: blog-addyosmani-audit-agent-files, Claim 2] [settled]
+
+A larger window does not lift the budget: "A long context window allows a
+model to process more information, but it doesn't guarantee that all of it
+will be used equally well."
+[source: blog-thoughtworks-sonawane-context-rot-in-ai-agents, Claim 2] [emerging]
+[Context Engineering](context.md) has the mechanics.
 
 ### What this looks like in practice
 
-The profiled repos show a clear pattern: the most effective configurations
-are not the longest. postgres_dba's 30-line CLAUDE.md is arguably more
-effective per-byte than supabase's 931-line version, because every line
-in postgres_dba carries novel, non-discoverable information.
-[source: practitioner-nikolays-postgres-dba, practitioner-supabase-supabase-js] [stale]
+Sentry's root CLAUDE.md is 11 bytes. It redirects to an AGENTS.md that
+routes the agent to the guide for the files it is editing:
 
-Sentry solves the length problem architecturally: a thin root CLAUDE.md
-(11 bytes) redirects to AGENTS.md, which acts as a router to subdirectory
-guides. The agent loads only the guide relevant to the files it is editing.
+```
+- Backend (src/**/*.py) -> src/AGENTS.md (backend patterns)
+- Tests (tests/**/*.py, src/**/tests/**/*.py) -> tests/AGENTS.md (testing patterns)
+- Frontend (static/**/*.{ts,tsx,js,jsx,css,scss}) -> static/AGENTS.md (frontend patterns)
+```
 [source: practitioner-getsentry-sentry] [anecdotal]
-
-```
-- Backend (src/**/*.py) -> src/AGENTS.md
-- Tests (tests/**/*.py) -> tests/AGENTS.md
-- Frontend (static/**/*.{ts,tsx}) -> static/AGENTS.md
-```
 
 ### The rule
 
-**Treat your agent configuration like a token budget.** Every line must
-earn its place. If you cannot point to a concrete failure it prevents,
-cut it.
-[editorial]
+**Rule:** Load what the current task needs. Keep the always-loaded file
+short and spend it on what the code does not show; put the rest where the
+agent loads it on demand; after a model or harness upgrade, make each line
+earn its place again.
+[source: blog-anthropic-context-engineering-claude-5, Claims 7, 12; blog-addyosmani-audit-agent-files, Claim 1] [emerging]
 
 ---
 
 ## The Comprehension Work Is the Job
 
-AI makes code cheap to generate. It does not make understanding cheap to
-skip. The comprehension work (reading the code, understanding why it was written that way, knowing what breaks when you change it) is still the job.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6 (Comprehension Debt)] [stale]
+Generating code got cheap and understanding it did not. "Comprehension debt
+is the widening gap between how much code exists and how much any human
+still understands", and a pipeline nobody reads takes it on "with the tests
+green the whole way."
+[source: blog-addyosmani-software-factories-light-dark, Claim 3] [emerging]
 
-The Anthropic study found two distinct usage patterns among engineers using
-AI tools:
+The controlled evidence is one Anthropic randomized trial, which our corpus
+holds only through Osmani's summaries of it. Engineers who worked
+through AI scored 50% on a comprehension quiz against 67% for those who
+wrote the code themselves.
+[source: blog-addyosmani-own-the-outer-loop, Claim 7] [settled]
+The subjects were junior engineers learning one Python library over a short
+period. Within the AI group, "the strong results came from those who asked
+conceptual questions and requested explanations rather than treating the
+model as a code vending machine."
+[source: blog-addyosmani-agentic-skill-decay, Claim 4] [settled]
 
-1. **Delegation** (below 40% comprehension): "Write the function for me."
-2. **Conceptual inquiry** (above 65% comprehension): "Explain how this
-   function handles edge case X."
+Two field reports are first-hand (a third, Horthy's, is under the first
+principle):
 
-Sessions where you use the agent to learn produce better comprehension
-outcomes than sessions where you delegate blindly.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 6] [stale]
+- Jepsen's October 2026 analysis of a database built with LLM assistance
+  found a vendor that could not explain its bugs or its fixes: "New builds
+  simply materialized, sans changelogs, each hopefully containing a slew of
+  improvements." Jepsen hedges on how much of this the LLM use caused.
+  [source: failure-jepsen-particledb-llm-assisted-database, Claim 5] [emerging]
+- Osmani, on a feature he had approved with tests passing: "I returned to
+  the code, and I couldn't explain to you how the feature worked."
+  [source: blog-addyosmani-human-judgment-relocates, Claim 13] [anecdotal]
 
-### What this looks like in practice
+This does not contradict the first principle. Under risk-tiered review some
+changes ship that no person read. What has to survive is that someone can
+still explain each part of the system where a wrong call is expensive, well
+enough to direct the next change to it.
+[editorial]
+Geoffrey Litt's bar, as Willison reports it: "you need to understand the
+code to a depth that enables you to participate further with the model."
+[source: blog-simonwillison-litt-understand-to-participate, Claim 2] [emerging]
 
-Simon Willison's heuristic, cited in the Good Spec post: "I won't commit
-code I couldn't explain to someone else." This is the practitioner version
-of the comprehension principle -- a personal rule that forces understanding
-before approval.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4] [anecdotal]
-
-NetPace's TDD-first workflow enforces comprehension structurally: you write
-the failing test first, which means you must understand the expected
-behavior before the agent writes any implementation code.
-[source: practitioner-frankray78-netpace] [anecdotal]
-
-That structural effect depends on *you* writing the test. A blind-judged
-Thoughtworks eval of TDD run entirely inside the agent loop — agent writes
-the failing test, agent writes the implementation, no human checkpoint —
-found no quality advantage over skipping TDD, at several times the token
-cost.
-[source: blog-fowler-boeckeler-tdd-in-the-agent-loop, Claims 1, 9] [emerging]
-The [Verification](verification.md) chapter carries the full debate.
+[Teams](teams.md) covers comprehension debt at team scale.
 
 ### The rule
 
-**Before you approve AI-generated code, answer two questions**: (1) What
-does this code do? (2) What would break if I changed line N? If you cannot
-answer both, you are accumulating comprehension debt. Use the agent to help
-you understand, not to help you avoid understanding.
-[editorial]
+**Rule:** For a change you approve yourself, be able to say what it does and
+what would break if it changed. For code no person reads, keep that
+understanding at the level of the component: its contract, its tests and a
+named owner. Ask the agent to explain before you ask it to write.
+[source: blog-addyosmani-agentic-skill-decay, Claim 4; blog-claude-dev-claude-code-team-code-review, Claim 13] [emerging]
+
+### Counter-evidence
+
+Understanding may be recoverable on demand. The Claude Code team no longer
+relies on review to spread knowledge: "When someone wants to understand a
+part of the codebase, they ask Claude to write an explainer for exactly that
+slice." Nobody has measured whether that preserves understanding.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 15] [anecdotal]
+
+Whether a test-first workflow protects understanding is argued in
+[Verification](verification.md).
 
 ---
 
 ## The Autonomy Ladder
 
-Anthropic's behavioral data shows autonomy growing over time. Between February
-and August 2025, the average number of consecutive Claude Code tool calls
-per task doubled (~10 → ~20 actions), and the number of human turns per task
-dropped from 6.2 to 4.1 (-33%).
-[source: research-anthropic-ai-transforming-work, Claim 5] [stale]
+Part II of this guide is ordered by how far you step back from the work.
+Each rung hands the agent one more thing you used to do yourself.
 
-This is the strongest piece of behavioral evidence in the report -- it is
-instrumented, not self-reported. Tasks are getting longer-horizon, with fewer
-human interruptions per task. But "longer-horizon" is not the same as
-"unsupervised." The right review checkpoint slides outward as the team's
-harness matures, not as a function of calendar time or vendor confidence.
+| Rung | You hand off | You review | In place first |
+|---|---|---|---|
+| 1. [Attended session](interactive-sessions.md) | The typing, and the check inside each turn | Each turn or small batch of actions | Instructions the agent follows; checks it can run |
+| 2. [Delegated task](delegation.md) | The decision that the work is done | The finished change and its evidence | A goal a machine can check; guardrails and a sandbox; a spend limit |
+| 3. [Several agents](multi-agent.md) | Coordinating parallel work | The merged result | Rung 2 for each agent; isolated workspaces; a way to merge |
+| 4. [Pipeline](software-factories.md) | The trigger, and approval of low-risk changes | The high-risk tier, a sample of the rest, production outcomes | Risk tiers for review; fast rollback; incidents fed back into the checks |
 
-A useful framing for the verification ramp -- where each rung must be earned
-by evidence the previous rung worked:
+[editorial]
 
-```
-Rung 1: Turn-by-turn review        (every agent action confirmed)
-Rung 2: Action-batch review        (review 5-10 actions at a time)
-Rung 3: Task-level review          (review the diff at task completion)
-Rung 4: Multi-task review          (review groups of related task diffs)
-Rung 5: Sampled review             (review a fraction; trust the harness for the rest)
-Rung 6: Autonomous                 (no human in the loop -- opt-in, low-risk areas only)
-```
+The rungs are this guide's grouping. They follow the progression Anthropic
+gives for loops, where you hand off first the check, then the stop
+condition, then the trigger, then the prompt itself.
+[source: blog-anthropic-getting-started-with-loops, Claim 8] [emerging]
 
-Rung 6 is no longer theoretical, but only for scoped areas. OpenAI runs
-agent auto-approval in low-risk areas of its codebase that opt in.
+### Each rung is earned
+
+Autonomy is granted per kind of task, on evidence, and it can be withdrawn.
+"Back pressure is the rule that you can only hand a loop as much autonomy as
+you can cheaply and reliably verify, and not one inch more."
+[source: blog-addyosmani-software-factories-light-dark, Claim 5] [emerging]
+"Teams at Anthropic grant agents autonomy in proportion to demonstrated
+reliability, then expand it deliberately".
+[source: blog-anthropic-human-agent-teams, Claim 9] [emerging]
+
+The Claude Code team's account of how some files reached AI-only review
+shows what the evidence looks like: "In the beginning we had human review
+for everything, and then increasingly we would say, okay, for code changes
+that touch these files, code review is catching 100% of the issues there —
+so we actually don't need a human manually reviewing those." Pull requests
+that caused incidents went into an eval set for the reviewer.
+[source: blog-simonwillison-cat-thariq-fireside-chat, Claim 5] [settled]
+
+### What has to be in place
+
+Above rung 1 nobody is watching each step, so four things take your place.
+[editorial]
+
+1. **A goal a machine can check.** "A loop can earn itself fully automated
+   status only if the check is cheap, runs at high frequency, and relies on
+   something that can't be easily faked out."
+   [source: blog-addyosmani-software-factories-light-dark, Claim 8] [emerging]
+2. **Limits that do not depend on the agent's judgment.** An unattended
+   agent's permissions are granted in advance, because "nobody is there" to
+   approve a prompt.
+   [source: blog-claude-dev-building-effective-agent-automations, Claim 13] [emerging]
+   The boundary therefore has to be the environment: "A sandbox is a
+   protection that doesn't depend on any model's judgment."
+   [source: blog-primeradiant-external-sandboxes-coding-agents, Claim 2] [emerging]
+   See [Guardrails](guardrails.md).
+3. **Verification by something other than the agent that did the work**: an
+   evaluator for the stop condition, a reviewer with fresh context for the
+   diff.
+   [source: blog-anthropic-getting-started-with-loops, Claims 3, 6] [emerging]
+   See [Verification](verification.md).
+4. **A spend limit.** One team's starting point is a per-run cap at three to
+   five times a normal run, with a warning attached: "A run that hits its
+   cap pauses instead of failing, so a cap set too low looks like a brief
+   that went quiet."
+   [source: blog-claude-dev-building-effective-agent-automations, Claim 11] [anecdotal]
+   See [Economics](economics.md).
+
+### How mature each rung is
+
+Rung 1 is the baseline every harness ships: "Every prompt you send starts a
+manual loop with you directing each turn."
+[source: blog-anthropic-getting-started-with-loops, Claim 2] [settled]
+Rung 2 is established for narrow, well-defined work; in about 210 replies to
+Orosz, triggers and scheduled jobs were the common uses, and "Several devs
+reject looping after trying it."
+[source: blog-pragmaticengineer-orosz-loop-engineering, Claims 6, 8] [anecdotal]
+Rung 3 is emerging and is bounded by your attention: "your cognitive
+bandwidth doesn't parallelize in the same way."
+[source: blog-addyosmani-own-the-outer-loop, Claim 8] [emerging]
+
+Rung 4 is reported mostly by AI labs and vendors about themselves. OpenAI
+lets areas of its codebase opt in to an agent that auto-approves low-risk
+pull requests.
 [source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
+At Anthropic in September 2026 a human still performed the merge even for
+low-risk changes.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 7] [anecdotal]
+Not every team needs it: "you can get surprisingly far with your stock
+coding harness", and a factory helps "when this system needs to be
+repeatable and event-driven".
+[source: blog-addyosmani-human-judgment-relocates, Claim 1] [anecdotal]
 
-Anthropic's data implies the median internal usage is somewhere between Rung 2
-and Rung 3. Shopify's no-autonomous-merge policy puts them at Rung 3 or 4 with
-mandatory human review. Most teams new to AI tools should start at Rung 1 and
-move up explicitly when they have evidence of stable harness behavior under
-their workload.
-[source: research-anthropic-ai-transforming-work, Claims 4, 5;
-blog-bvp-shopify-ai-playbook, Claim 3] [editorial]
+### The rule
 
-The mistake is to skip rungs because the *vendor* says you can. The vendor
-benchmarks are not your codebase, your engineers, or your harness.
+The ladder is not a maturity score. Anthropic's own advice is "start with
+the simplest solution and use these patterns selectively."
+[source: blog-anthropic-getting-started-with-loops, Claim 9] [settled]
+The same engineer can run a lint fix at rung 4 and an authentication change
+at rung 1 on the same afternoon.
+[editorial]
+
+**Rule:** Autonomy is earned by what a machine can check. Move a kind of
+task up a rung only when its goal can be verified by a machine, the agent
+runs inside limits that do not depend on its judgment, and that kind of task
+has a record of passing verification on the rung below. Move it back down
+when reverts or incidents rise. A vendor saying its product can run
+unattended is not a record on your codebase.
+[source: blog-addyosmani-software-factories-light-dark, Claims 5, 8; blog-anthropic-human-agent-teams, Claim 9; blog-primeradiant-external-sandboxes-coding-agents, Claim 2] [emerging]
 
 ---
 
-## Summary: Five Principles
+## Summary: Six Principles
 
 | # | Principle | One-line test |
 |---|-----------|---------------|
-| 1 | Verification over generation | Can I explain what this code does and why? |
-| 2 | Specification quality is leverage | Does my task spec have acceptance criteria? |
-| 3 | Deterministic tools for deterministic work | Can the linter catch this? Then delete it from CLAUDE.md. |
-| 4 | Context is a budget | Does every line in my config prevent a concrete failure? |
-| 5 | The comprehension work is the job | Would I stake my reputation on this code? |
+| 1 | Verification over generation | Did a machine check this, and did a person review it if the blast radius calls for one? |
+| 2 | Specification quality is leverage | Could a machine tell when this task is done? |
+| 3 | Deterministic tools for deterministic work | Can a tool or a hook enforce this? Then it is not a sentence in the instruction file. |
+| 4 | Context is a budget | Does the current task need this loaded? |
+| 5 | The comprehension work is the job | Can someone explain this part of the system well enough to direct the next change? |
+| 6 | Autonomy is earned by what a machine can check | What evidence moved this kind of task up the [ladder](#the-autonomy-ladder)? |
 
 ---
 
 *Sources for this chapter:
-blog-addyosmani-code-agent-orchestra,
+blog-addyosmani-agentic-code-review,
+blog-addyosmani-agentic-skill-decay,
+blog-addyosmani-audit-agent-files,
+blog-addyosmani-human-judgment-relocates,
+blog-addyosmani-intent-debt,
+blog-addyosmani-own-the-outer-loop,
+blog-addyosmani-practical-loop-engineering,
+blog-addyosmani-software-factories-light-dark,
 blog-anthropic-claudecode-quality-postmortem,
-blog-bvp-shopify-ai-playbook,
-blog-fowler-boeckeler-tdd-in-the-agent-loop,
+blog-anthropic-context-engineering-claude-5,
+blog-anthropic-getting-started-with-loops,
+blog-anthropic-how-contain-claude,
+blog-anthropic-human-agent-teams,
+blog-anthropic-steering-claude-code-mechanisms,
+blog-claude-dev-building-effective-agent-automations,
+blog-claude-dev-claude-code-team-code-review,
+blog-pragmaticengineer-orosz-code-review-approaches,
+blog-pragmaticengineer-orosz-horthy-context-engineering,
+blog-pragmaticengineer-orosz-loop-engineering,
 blog-pragmaticengineer-orosz-openai-software-factory,
+blog-pragmaticengineer-orosz-pocock-ai-skills,
+blog-primeradiant-external-sandboxes-coding-agents,
+blog-simonwillison-cat-thariq-fireside-chat,
+blog-simonwillison-litt-understand-to-participate,
+blog-thoughtworks-kumar-govindarasu-sonawane-human-in-the-loop-not-enough,
+blog-thoughtworks-sonawane-context-rot-in-ai-agents,
+failure-jepsen-particledb-llm-assisted-database,
 paper-gloaguen-agentsmd-effectiveness,
-practitioner-frankray78-netpace,
 practitioner-getsentry-sentry,
-practitioner-mikelane-pytest-test-categories,
-practitioner-nikolays-postgres-dba,
-practitioner-supabase-supabase-js,
-research-anthropic-ai-transforming-work*
+practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-06 (restructured from the earlier seven-chapter guide; moved sections keep their original text and dates of evidence)*
+*Last updated: 2026-12-06*

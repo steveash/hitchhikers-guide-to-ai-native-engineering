@@ -1,7 +1,7 @@
 {
   "_comment": "Project-wide tunables for the hitchhiker-guide automation. Read by scripts/ and .github/workflows/. Keep keys small and namespaced; this file is loaded by Python with json.load (no comments allowed by spec — use _comment fields).",
   "guide": {
-    "_comment": "Knobs for guide-chapter synthesis (see agents/SMITH.md, agents/GARDENER.md). chapters lists every page under guide/ in reading order; kind is 'chapter' or 'reference' (tool notes: version-specific facts). Each page is guide/<slug>.md with a ledger at chapter-ledgers/<slug>.md and sticky notes at sticky-notes/<slug>.md. What belongs in each page is described in docs/GUIDE-STRUCTURE.md. max_sources_per_chapter is only the DEFAULT cap for a page whose ledger has no CAP entry; each page's live cap is the newest CAP entry in its ledger. max_cap_change_per_decision bounds how far an agent may move a cap in one PR.",
+    "_comment": "Knobs for guide-chapter synthesis (see agents/SMITH.md, agents/GARDENER.md). chapters lists every page under guide/ in reading order; kind is 'chapter', 'reference' (tool notes: version-specific facts) or 'log' (the record of withdrawn advice). Each page is guide/<slug>.md with a ledger at chapter-ledgers/<slug>.md and sticky notes at sticky-notes/<slug>.md. What belongs in each page is described in docs/GUIDE-STRUCTURE.md. max_sources_per_chapter is only the DEFAULT cap for a page whose ledger has no CAP entry; each page's live cap is the newest CAP entry in its ledger. max_cap_change_per_decision bounds how far an agent may move a cap in one PR.",
     "chapters": [
       {
         "slug": "principles",
@@ -98,6 +98,12 @@
         "title": "Tool Notes: GitHub Agentic Workflows",
         "part": "Reference",
         "kind": "reference"
+      },
+      {
+        "slug": "no-longer-recommended",
+        "title": "What We No Longer Recommend",
+        "part": "Reference",
+        "kind": "log"
       }
     ],
     "max_sources_per_chapter": 40,

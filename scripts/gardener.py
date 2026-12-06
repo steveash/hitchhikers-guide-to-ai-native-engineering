@@ -412,7 +412,7 @@ def extract_source_names(citation_body: str, known_notes: set[str]) -> list[str]
     match a real source-note filename. Qualifiers like "Claim 5" or
     "Linked Source 6" naturally fall away because they aren't files.
     """
-    parts = [p.strip() for p in citation_body.split(",")]
+    parts = [p.strip() for p in re.split(r"[,;]", citation_body)]
     names: list[str] = []
     for p in parts:
         p = re.sub(r"\s*\(.*\)\s*$", "", p)

@@ -29,4 +29,34 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-addyosmani-code-agent-orchestra`,
+  `practitioner-nikolays-postgres-dba`
+- **Added**: `blog-addyosmani-agentic-skill-decay`,
+  `blog-addyosmani-own-the-outer-loop`
+- **Why**: The comprehension-debt section rested on the March 2026 Osmani
+  roundup, graded `[stale]`; two current Osmani notes report the same
+  randomized trial and carry the point at a current grade. The "capture
+  corrections into the harness" item is now backed by
+  `blog-addyosmani-agentic-skill-decay` Claim 10 rather than the single
+  practitioner repo. Details only the old roundup had (sample size, the
+  debugging-score breakdown, the 40%/65% thresholds) were dropped, not
+  re-attributed.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending
+
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-faros-claude-code-roi`,
+  `failure-claudemd-ignored-compaction`, `failure-hooks-enforcement-2k`,
+  `practitioner-mikelane-pytest-test-categories`
+- **Why**: The chapter was cut from about 1,200 to about 1,000 lines and
+  re-grounded on agent-era sources. Licence allocation and ROI measurement
+  (Faros) belong to `guide/economics.md`; the enforcement hierarchy the two
+  failure notes supported belongs to `guide/guardrails.md`, which the harness
+  table now links to; the "docs in the same commit" item (mikelane) was cut
+  for length. The page stands at 38 of 40 sources after 19 additions.
+- **Prior decisions consulted**: the SWAP entry above, written in the same
+  revision; no earlier entries exist
+- **Review**: pending

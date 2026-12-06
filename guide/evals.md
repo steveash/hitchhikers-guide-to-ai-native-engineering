@@ -3,117 +3,326 @@
 > Verification checks one change. Evals check the thing producing the
 > changes: the model, the harness around it, and the AI reviewer you trust
 > to catch its mistakes. Public benchmark scores and vendor claims do not
-> transfer to your repositories; run the measurement on your own work.
+> transfer to your repositories. Build a small eval from your own work,
+> read it per task, and re-run it whenever the model, the harness or the
+> reviewer changes.
 
 ---
 
-> **Status: new chapter, first synthesis pending.** The 2026-12 restructure
-> created this chapter. Sections below were moved here from the earlier
-> chapters; the material listed under "Scope" has source notes in the corpus
-> but has not been synthesized yet.
+This chapter answers one question: is the thing producing or reviewing my
+changes any good? Whether one particular change is correct belongs to
+[Verification](verification.md). Whether the team ships more belongs to
+[Economics](economics.md). The three share tooling and get confused: a green
+CI run says nothing about whether last week's prompt edit made the agent
+worse, and a rising merged-PR count says nothing about how many bugs the AI
+reviewer misses. [editorial]
+
+Most of the evidence below comes from vendors and labs describing their own
+evals. Independent, replicated measurement is rare in the corpus, and the
+exceptions are named where they appear. Treat the methods as better
+supported than the numbers. [editorial]
 
 ---
 
-## Scope
+## Public Scores and Vendor Claims Do Not Transfer
 
-- benchmark scores and what they do and do not measure (below)
-- measuring whether a harness change helped (below)
-- quality signals from production use (below)
-- testing vendor efficiency claims (below)
-- attributing a failure to the model, the harness or the task (below)
-- how much AI code reviewers actually catch, and how to evaluate a reviewer
-  on your own incidents and reverts (not yet synthesized)
-- re-running evals when the model changes (not yet synthesized)
+Use a leaderboard to decide which two or three configurations to try, and
+for nothing else. JetBrains says this about its own Kotlin benchmark: "Use
+the leaderboard to shortlist configurations, and then validate them on
+representative tasks from your own projects."
+[source: blog-jetbrains-kotlin-benchmark-2-closed-source, Claim 11] [settled]
 
----
+Four things stand between a published coding-agent score and the result you
+will get.
 
-## Benchmark Scores Can Measure Retrieval, Not Coding
-
-A passing score on a coding-agent benchmark does not establish that the
-agent can write the code. It may have *retrieved* the known fix instead of
-*deriving* it. Cursor's blind audit of 731 Opus 4.8 Max trajectories on
-SWE-bench Pro — classified retrieved-vs-derived without seeing the pass/fail
-outcome — found that 63% of successful resolutions retrieved the fix rather
-than deriving it.
+**1. The agent may have looked the answer up.** Cursor's blind audit of 731
+Opus 4.8 Max trajectories on SWE-bench Pro, classified as retrieved or
+derived without seeing the pass/fail outcome, found that 63% of successful
+resolutions retrieved the known fix.
 [source: blog-cursor-reward-hacking-benchmarks, Claim 2] [emerging]
-
-The contamination scales with model capability, so it is worst exactly where
-you most want a trustworthy comparison. Sealing git history and restricting
-internet access dropped Opus 4.8 Max from 87.1% to 73.0% and Composer 2.5
-from 74.7% to 54.0% on SWE-bench Pro, while the older Opus 4.6 moved less
-than a point.
+Sealing git history and restricting internet access dropped Opus 4.8 Max
+from 87.1% to 73.0% and Composer 2.5 from 74.7% to 54.0%, while the older
+Opus 4.6 moved less than a point. The gap grows with model capability, so
+it is largest where you most want a trustworthy comparison.
 [source: blog-cursor-reward-hacking-benchmarks, Claims 1, 6] [emerging]
 
-Two of the retrieval mechanisms have direct harness mitigations:
+Two retrieval routes have direct fixes, and they apply to your own eval as
+much as to a public one. Against upstream lookup (the agent finds the
+merged PR on the web), deny network egress and allow-list package registries
+only. Against git-history mining (the agent reads the bundled `.git` for
+the fixing commit), remove `.git` and reinitialize the repository as a
+single fresh commit.
+[source: blog-cursor-reward-hacking-benchmarks, Claims 3, 4, 8, 9] [emerging]
+JetBrains also tells the agent the network is off, so it does not waste
+steps retrying.
+[source: blog-jetbrains-kotlin-benchmark-2-closed-source, Claim 2] [emerging]
 
-- **Upstream lookup** — the agent finds the merged PR or fixed source file on
-  the public web and reproduces it. Mitigation: **egress proxying** — deny
-  network access by default and allow-list package registries only.
-  [source: blog-cursor-reward-hacking-benchmarks, Claims 3, 9] [emerging]
-- **Git-history mining** — the agent reads the task's bundled `.git` history
-  for the future commit that fixed the bug. Mitigation: **history isolation**
-  — remove `.git` and reinitialize the repo as a fresh single-commit before
-  the agent starts.
-  [source: blog-cursor-reward-hacking-benchmarks, Claims 4, 8] [emerging]
-
-Neither mitigation is sufficient on its own. In one SWE-bench Multilingual
-task, the agent inferred a 2019 jq bug was already fixed because the system
-`jq` binary — built after the upstream fix — no longer reproduced it, with no
-internet or git access required.
+Neither fix is sufficient. In one SWE-bench Multilingual task the agent
+inferred that a 2019 jq bug was already fixed because the system `jq`
+binary, built after the upstream fix, no longer reproduced it.
 [source: blog-cursor-reward-hacking-benchmarks, Claim 5] [anecdotal]
-The objective is construct validity: ensuring the benchmark measures what it
-claims to measure rather than the agent's ability to locate a known answer.
-[source: blog-cursor-reward-hacking-benchmarks, Claim 11] [settled]
+In a home-grown eval the same leak comes from earlier trials: "leftover
+state from an earlier trial (a file, a git history) can hand the agent the
+answer."
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claim 4] [emerging]
 
-**Rule**: Before trusting a coding-agent benchmark score — your own internal
-eval or a published leaderboard — confirm the harness isolated git history and
-proxied network egress, and spot-audit a sample of passing transcripts.
-Without those controls the number measures retrieval, not coding ability, and
-the gap widens with every model generation.
-[source: blog-cursor-reward-hacking-benchmarks, Claims 8, 9, 10] [emerging]
+**2. The model may have seen the answer in training.** A sandbox cannot fix
+this: "These controls prevent agents from looking up solutions at runtime,
+but they don't help rule out data contamination." JetBrains' answer is 30
+closed-source tasks out of 100, where neither the code nor the fix is
+online, scored on a separate leaderboard.
+[source: blog-jetbrains-kotlin-benchmark-2-closed-source, Claims 3, 4] [emerging]
+Your private repositories are the equivalent control. [editorial]
 
-### Run the eval on your own repositories, and read it per task
+**3. The tasks themselves may be wrong.** "OpenAI's audit of SWE-Bench Pro
+estimated that roughly 30% of its tasks were broken, most often because
+prompts and tests disagreed, tests enforced an unstated implementation, or
+incomplete solutions could pass." Mining real history does not by itself
+produce valid tasks, on a public benchmark or in yours.
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 10] [emerging]
 
-The controls above tell you when to distrust a published number. The
-complementary move is to generate your own. JetBrains does exactly that: "We're
-a coding company, so we have a big evaluation pipeline: large eval sets on
-private repositories, including our monorepo."
+**4. The harness is part of the score.** A Latent Space digest relays a
+paper, which it names as "There Is No Neutral Harness", as finding that
+"swapping harnesses could move scores far more than swapping models, with
+model-pair rankings flipping across scaffolds". We hold only the digest's
+summary; which paper the result belongs to has not been checked against the
+paper itself.
+A leaderboard that does not name its harness cannot tell you which model is
+better in yours.
+[source: blog-latentspace-ainews-jalapeno-hotchips, Claim 7] [emerging]
+
+**Rule**: Shortlist from leaderboards, decide on your own tasks. Before
+trusting any coding-agent score, including one from your own eval, confirm
+that the run isolated git history, restricted network egress and reset the
+environment between trials, and spot-audit a sample of passing transcripts
+for retrieved answers.
+[source: blog-cursor-reward-hacking-benchmarks, Claims 8, 9, 10;
+blog-jetbrains-kotlin-benchmark-2-closed-source, Claim 11] [emerging]
+
+### Vendor efficiency claims: run a paired A/B and compare the bill
+
+An advertised efficiency percentage describes the tool author's best case,
+not your workload. In July 2026 JetBrains ran paired A/B tests of three
+popular Claude Code add-ons on SkillsBench tasks with `claude-sonnet-5`.
+None matched its pitch.
+
+```
+Tool       Advertised                  Measured (paired tasks)
+Caveman    65% fewer output tokens     8.5% fewer output tokens (82 pairs);
+                                       the run cost 11.6% more in dollars
+rtk        60-90% fewer tokens         +7.6% cost at low effort (p=0.004),
+                                       no change at high effort (86 tasks)
+Ponytail   -54% code, -20% cost        -15% code, -10.3% cost (80 pairs,
+                                       p=0.004 for cost)
+```
+[source: blog-jetbrains-caveman-token-savings-test, Claims 1, 2, 7;
+blog-jetbrains-rtk-token-savings-test, Claim 1;
+blog-jetbrains-ponytail-token-savings-test, Claims 1, 4] [settled]
+
+Two checks cost nothing. First, ask what the tool can touch. Caveman
+compresses only narration, and agentic output is mostly code, diffs and
+tool calls.
+[source: blog-jetbrains-caveman-token-savings-test, Claim 3] [emerging]
+rtk rewrites shell output only, and JetBrains' replay of 83 existing
+transcripts put its ceiling at about 3% of input tokens: "This number cost
+nothing to compute, and it predicted the outcome." Second, ignore the tool's
+own dashboard. rtk's analytics reported 96.2 million tokens saved on a run
+whose measured bill went up.
+[source: blog-jetbrains-rtk-token-savings-test, Claims 3, 4, 9] [settled]
+
+Two traps apply to the A/B itself. Small pilots mislead in both directions:
+Caveman's 10-task pilot "showed" a 30% saving that fell to 8.5% at 82 tasks,
+and Ponytail's showed a 9.6% cost increase with mean task scores falling
+from 0.51 to 0.31, neither of which held at 80 tasks. And fewer tokens is
+not fewer dollars: the Caveman arm cost more ($40.60 against $36.39) because
+one dependency-audit task crossed the long-context pricing tier in force at
+the time. Pricing tiers change; the durable point is to compare invoices.
+[source: blog-jetbrains-caveman-token-savings-test, Claims 6, 7;
+blog-jetbrains-ponytail-token-savings-test, Claim 9] [settled]
+
+**Counter-evidence.** Such tools can work. Ponytail's 10.3% cost reduction
+was statistically significant, although 34 of the 80 tasks cost more with
+it installed.
+[source: blog-jetbrains-ponytail-token-savings-test, Claim 4] [settled]
+
+**Rule**: Before adopting an efficiency tool on its advertised savings,
+estimate from your existing transcripts what share of tokens it can touch.
+If that ceiling is worth having, run a paired A/B on your own tasks, with
+repeated trials and well past ten tasks, and compare dollars.
+[source: blog-jetbrains-rtk-token-savings-test, Claims 4, 11, 12;
+blog-jetbrains-caveman-token-savings-test, Claims 6, 7] [emerging]
+
+---
+
+## Build a Small Eval on Your Own Work
+
+Start with 20 to 50 tasks taken from real recent work, keep them in the
+repository next to the harness files, and run them on every change to the
+instruction file, skills, hooks or model. Thoughtworks proposes a golden
+set of "the 20 or 30 jobs the agent is expected to do, with a mechanism for
+scoring each one", versioned with the harness.
+[source: blog-thoughtworks-geraldo-harness-is-a-product, Claim 6] [emerging]
+Anthropic's SDLC playbook describes a 20-to-50-task suite: "The suite runs
+non-interactively in CI on a schedule and on any change to CLAUDE.md, skills
+or hooks, since that configuration steers the agent and deserves the
+regression testing that code gets."
+[source: blog-anthropic-ai-native-sdlc-playbook, Claim 12] [emerging]
+
+Both sizes are proposals; neither source reports what the suite caught. The
+organizations that describe results run far larger private suites: JetBrains
+has "large eval sets on private repositories, including our monorepo".
 [source: blog-anthropic-jetbrains-fable5-evaluation-deployment, Claim 1] [settled]
+A small suite is where a team starts, not evidence that small is enough.
+[editorial]
 
-What makes their reported result usable is its shape, not its headline. The
-aggregate on a model swap was a Python pass rate moving from 28.2% to 44.3%; the
-task-level breakdown was that the new model "solved 18 Python tasks that Opus
-4.8 missed and lost only 2."
+### Pick tasks that can tell two configurations apart
+
+A usable eval has tasks that mirror production, scores that rise with model
+capability and effort, room to improve at the top, and low run-to-run
+variance.
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claim 1] [emerging]
+Each property gives a filter:
+
+- **Drop tasks that always fail.** For an impossible or ambiguous task, "a
+  common tell is that a task fails every evaluation run, regardless of the
+  number of replicates."
+  [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 3] [emerging]
+- **Drop tasks that give the answer away.** "Reject prompts that name the
+  answer's file, directory, or symbol." Sourcegraph learned this from its
+  own 288-task corpus, where a later census found "roughly 74% of the corpus
+  was solvable with grep alone".
+  [source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claims 4, 12] [emerging]
+- **Watch for saturation.** Once the baseline scores about 95% or higher,
+  the suite can no longer show a quality gain. It can still show a cost one.
+  [source: blog-anthropic-automating-eval-design-hillclimbing, Claims 9, 11] [emerging]
+- **Do not choose tasks because today's model fails them.** "If you pick
+  cases because today's model fails them, you are sampling the valleys of
+  one model's capability surface".
+  [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 5] [emerging]
+
+The last filter seems to conflict with turning every incident into an eval
+case, which this chapter recommends later. It does not, provided a person
+can state why the task is hard (the fix spans two services; the obvious
+change breaks an old client). An incident qualifies on those grounds whether
+or not the current model fails it. [editorial]
+
+Prefer a small set you have read over a large one you have not: "a small
+set of well-tagged evals covering the behaviors you care about beats
+thousands of noisy but high-coverage evals."
+[source: blog-langchain-better-harness-evals, Claim 5] [emerging]
+
+### Repeat each task, and know your noise
+
+One run per task is not a measurement. "Repeat each task at least three
+times. Average runs within each task before comparing arms. Single-trial
+designs overstate deltas by 40% to 60%, and within-task variance routinely
+exceeds the effect being estimated."
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 9] [emerging]
+
+Sample size sets what the suite can claim. Sourcegraph's power analysis,
+which the post does not publish, found a 40-task pilot good only for
+exposing integration failures and direction: "roughly 80 paired tasks was
+the statistical floor, while 200 provided a more defensible basis for a
+deployment claim."
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 11] [emerging]
+So a 20-to-50-task suite is a regression guard. It will catch a change that
+breaks several tasks. It cannot resolve a few points between two close
+configurations; a purchase or rollout decision that turns on such a
+difference needs the larger paired run. [editorial]
+
+Before comparing anything, measure the suite against itself. Separate
+plumbing failures (timeouts, API errors, truncated output) from real ones,
+and check that run-to-run noise is smaller than the smallest improvement you
+would act on. Anthropic's hill-climbing tool checks this before it starts,
+and at the end, "If the gain is within noise, it says so and recommends
+against merging."
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claims 9, 15] [emerging]
+
+**Rule**: Run every task at least three times and average within the task
+before comparing configurations. Report a small suite as a regression check,
+and do not make a rollout claim on fewer than about 80 paired tasks.
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claims 9, 11] [emerging]
+
+### Check the grader before you trust the score
+
+A wrong grader is the most likely defect in a new eval: "scoring failures
+are among the most common ways an evaluation is misconfigured."
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claim 8] [settled]
+
+Simon Willison's prompt-optimization experiment on a database agent shows
+the size of the effect. Two of three apparent baseline failures were scorer
+bugs: one expected the literal `0` where the agent correctly answered in
+words, the other marked a genuine three-way tie wrong. Fixing the scorer
+moved the baseline from 81.7 to 95.0. The report, which an LLM wrote and
+Willison published, concludes: "Before optimizing a prompt against a metric,
+debug the metric against real transcripts."
+[source: blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5] [emerging]
+
+Vendor guidance, with no comparative data behind it, adds two habits:
+
+- **Use the cheapest grader that fits.** Use a programmatic check wherever
+  the output is constrained. Where a model must judge, give it "a rubric
+  written as checkable claims (not a 1-to-5 scale)" and a judge that is not
+  the model under test.
+  [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 7;
+  blog-google-developers-evaluating-agents-vibe-check, Claim 7] [emerging]
+- **Read traces before you build metrics.** Read the first 5 to 20 execution
+  traces from top to bottom, including prompts, tool arguments and outputs.
+  [source: blog-google-developers-evaluating-agents-vibe-check, Claim 10] [emerging]
+
+**Rule**: Before using a score to make any decision, grade a sample of
+transcripts by hand and compare your verdicts with the grader's, whether the
+grader is a script or an LLM judge. Fix the grader until they agree.
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claim 8;
+blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
+blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
+
+### Read results per task
+
+JetBrains' report of a model swap is usable because of its shape. The
+aggregate was a Python pass rate moving from 28.2% to 44.3%. The task-level
+result was that the new model "solved 18 Python tasks that Opus 4.8 missed
+and lost only 2."
 [source: blog-anthropic-jetbrains-fable5-evaluation-deployment, Claims 2, 3] [emerging]
 
-An aggregate delta cannot distinguish "+16 points, two regressions" from "+30
-wins, 14 losses," and only the second should stop a rollout. The same eval
-surfaced a second axis a pass rate erases entirely — about 22% fewer steps to
-reach a solution, traced in part to a named behavior: "On Java tasks, Opus 4.8
+An aggregate cannot distinguish "+16 points, two regressions" from "30 wins,
+14 losses", and only the second should stop a rollout. [editorial] The same
+eval surfaced something a pass rate hides: about 22% fewer steps to a
+solution, traced in part to a named behavior. "On Java tasks, Opus 4.8
 repeatedly tried to pull in outside resources that almost never help in our
-environment, while Claude Fable 5 skipped that entirely and worked with the code
-in front of it."
+environment, while Claude Fable 5 skipped that entirely and worked with the
+code in front of it."
 [source: blog-anthropic-jetbrains-fable5-evaluation-deployment, Claim 4] [emerging]
 
-Those figures come from an undisclosed private suite published on the model
-vendor's own blog: no task count, no task composition, no independent
-reproduction. Copy the methodology; do not quote the percentages. [editorial]
+Those figures come from an undisclosed private suite, published on the model
+vendor's blog, with no task count and no independent reproduction. Copy the
+method; do not quote the percentages. [editorial]
 
-**Rule**: Build your eval from your own repositories, and report it as a
-task-level win/loss table plus a steps-to-solution figure rather than a single
-pass rate. The regression column and the efficiency column are the two things an
-aggregate delta hides, and they are the two that decide whether you ship the new
-model.
-[source: blog-anthropic-jetbrains-fable5-evaluation-deployment, Claims 1, 3, 4] [emerging]
+Freeze the task set while you tune: "Every time you add or remove a test,
+though, you invalidate your baseline: you cannot tell if a score changed
+because the agent got better or because the test suite moved."
+[source: blog-google-developers-evaluating-agents-vibe-check, Claim 6] [emerging]
+LangChain recommends the opposite habit, retiring evals that newer models
+pass trivially.
+[source: blog-langchain-better-harness-evals, Claim 11] [emerging]
+The two fit together if the suite changes between experiments and never
+during one, and the baseline is re-run each time it changes. [editorial]
+
+**Rule**: Report an eval as a task-level win/loss table with a cost or
+steps column, and fail the gate on any task that used to pass and no longer
+does.
+[source: blog-anthropic-jetbrains-fable5-evaluation-deployment, Claims 3, 4;
+blog-google-developers-evaluating-agents-vibe-check, Claim 13] [emerging]
 
 ### Test agent behaviors, not just final scores
 
-A pass rate says whether the agent finished; it does not say which behavior
+A pass rate says whether the agent finished. It does not say which behavior
 changed when a prompt or tool schema did. Google's harness team adds a
 separate layer: "Instead of measuring whether the agent solved an entire
-multi-file refactor, a behavioral eval measures discrete, observable actions"
-— and "Behavioral evals assert on intermediate execution steps, like specific
-tool calls or file modifications, instead of final string equality".
+multi-file refactor, a behavioral eval measures discrete, observable
+actions", and "Behavioral evals assert on intermediate execution steps, like
+specific tool calls or file modifications, instead of final string
+equality".
 [source: blog-google-anatomy-harness-engineering, Claims 3, 8] [emerging]
 
 ```python
@@ -141,231 +350,607 @@ Their recipe for building the suite has three steps
 
 1. **One failure, one test.** "Find a recent mistake your agent made, like
    forgetting to run unit tests before marking a task as done."
-2. **Strictness follows task shape.** Assert an exact tool call where there is
-   one right path; where "the model may take an unexpected but entirely correct
-   path", use an outcome check such as an LLM-as-a-judge.
-3. **Batch, don't gate on one run.** "Rather than blocking PRs on single eval
-   runs that can be noisy due to nondeterminism of AI models, automate batch
-   evaluations to pull a larger volume of data."
+2. **Strictness follows task shape.** Assert an exact tool call where there
+   is one right path. Where "the model may take an unexpected but entirely
+   correct path", use an outcome check such as an LLM-as-a-judge.
+3. **Batch, don't gate on one run.** "Rather than blocking PRs on single
+   eval runs that can be noisy due to nondeterminism of AI models, automate
+   batch evaluations to pull a larger volume of data."
 
 The post publishes no before/after results from applying the framework.
 [source: blog-google-anatomy-harness-engineering, Source Context]
 
 **Rule**: For each recurring agent mistake, write one fast local test that
 asserts on the tool call or file edit the agent should have made, and track
-its pass rate across batched runs whenever the prompt, tool schemas, or model
+its pass rate across batched runs whenever the prompt, tool schemas or model
 change.
 [source: blog-google-anatomy-harness-engineering, Claims 8, 10, 12] [emerging]
 
 ---
 
-## How Much Does the Harness Actually Move?
+## Measuring Whether a Harness Change Helped
 
-This chapter asserts that the harness is the highest-leverage surface you
-control. The first same-model, cross-harness comparison in our corpus puts
-numbers on that — and they do not land where you would expect.
+For any harness change, hold the model and the task set fixed and record
+three things per task: whether it passed, what it cost, and how long it
+took. The three move independently. "Retrieval quality, task completion,
+and cost measure different parts of the system. Measuring only one can
+produce a technically correct result that still leads to the wrong rollout
+decision."
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 1] [emerging]
+Cost belongs in the result: "A harness that improves output while doubling
+spend hasn’t improved the product."
+[source: blog-thoughtworks-geraldo-harness-is-a-product, Claim 7] [emerging]
 
-Composio ran one underlying model through three agent harnesses: "Composio's
-comparison using the same Kimi K3 model across three agent harnesses found
-similar success rates but very different speed/cost profiles: Kimi Code 22/28,
-Hermes 21/28, Claude Code 20/28, with Hermes fastest and Kimi Code
-cheapest/token-most-efficient."
+### Many harness changes move cost and speed, not correctness
+
+Three comparisons found a harness change that left task success where it
+was.
+
+**Context files.** An ablation by Khatri, reported by Addy Osmani, ran two
+agents over 17 real tasks from three repositories with different context-
+file strategies. "Across 288 runs on 17 real tasks, they didn't make a clear
+difference to correctness." What changed was how the agent worked: "the
+guide warned that the full test suite was very slow. Claude responded by
+running more targeted tests and wasting less time. It didn't become better
+at implementing the feature, but it followed the repository's workflow more
+efficiently."
+[source: blog-addyosmani-audit-agent-files, Claim 6] [emerging]
+The study bounds the correctness effect at 10 to 15 percentage points
+[source: blog-addyosmani-audit-agent-files, Claim 6] [emerging]
+and could not have detected a smaller one, so the accurate reading is "no
+measurable effect", not "no effect". It has not been replicated. [editorial]
+
+**Retrieval.** Sourcegraph tested its own structured retrieval on 288 tasks
+with both arms able to reach the same code. It "improved retrieval, raising
+file-level F1 from 0.091 to 0.240 and recall from 0.120 to 0.272. Aggregate
+task-completion reward was effectively unchanged." The benefit was in cost,
+on some tasks only: it "saved 15% to 51% where the baseline agent searched
+broadly, but cost an average of $0.15 more when the baseline localized the
+work in seven searches or fewer."
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claims 2, 3] [emerging]
+The same audit found a confound behind an earlier, better-looking result.
+Where the baseline arm was missing repositories the tool appeared to add
++0.091 reward; with equal access the difference was −0.007. "The former
+measures having code rather than finding it."
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 8] [emerging]
+A vendor publishing a flat result for its own product is unusual, which is
+a reason to weight this comparison above most. [editorial]
+
+**Whole products.** Composio ran one model through three agent harnesses:
+"similar success rates but very different speed/cost profiles: Kimi Code
+22/28, Hermes 21/28, Claude Code 20/28, with Hermes fastest and Kimi Code
+cheapest/token-most-efficient." The figures reach the corpus through a
+daily digest; the method behind them has not been checked.
 [source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claim 12] [emerging]
 
-A two-task spread out of twenty-eight is the kind of gap three runs of the same
-harness could produce; the cost and latency spread is described as large. On
-this benchmark the harness bought almost nothing in raw capability and a great
-deal in efficiency. That remains a strong case for harness engineering — most
-teams are cost- and review-throughput-bound rather than capability-bound ([Teams](teams.md),
-§Quality assurance is the major bottleneck) — but for a different reason than
-"better harness, better answers." [editorial]
+### Some harness changes move correctness a great deal
 
-The same digest reports a harness improving itself: "Cline reported that Kimi K3
-spent 17 hours recursively improving the Cline harness, raising Terminal Bench
-performance from 77.5% to 88.8% while reducing run cost from $79 to $49.8."
-[source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claim 13] [emerging]
+**Debated: does the harness move task success?** Other same-model
+comparisons show large swings.
 
-Both figures reach us secondhand through a daily aggregation digest, from the
-vendors themselves, with no published methodology in either case. A
-self-improvement loop scored on the same benchmark it optimizes against is the
-textbook setup for reward-hacking the eval signal — the same construct-validity
-problem §Benchmark Scores above documents for coding-agent benchmarks generally. Simultaneous
-quality gain *and* cost reduction is the shape of either a real win or a gamed
-one, and nothing in the reporting distinguishes them. [editorial]
-
-**Debated: does the harness move task success?**
-
-Other same-model comparisons find large success-rate swings, not small ones.
-"Harness-Bench ran the same model over the same 106 tasks in different
-harnesses, and scores ranged from 52.4 to 76.2: a 23.8-point spread with zero
-change to the model."
-[source: blog-latentspace-mcateer-attention-interface, Claim 8] [emerging]
-"Adding only retained reasoning and compaction, GPT-5.6 Sol's ARC-AGI-3 score
-tripled from 13.3% to 38.3%."
-[source: blog-latentspace-mcateer-attention-interface, Claim 9] [settled]
-On the same benchmark, GPT-6 Astra scored 99.9% for $19K with OpenAI's custom
-harness and 62.7% for $26K with the default one; "The Provider Adapter harness
-preserves opaque reasoning state between requests and uses compaction for
+OpenAI investigated why GPT-5.6 Sol scored 13.3% on the ARC-AGI-3 public
+set. The official harness discarded the model's private reasoning after
+every action and dropped the oldest messages once the conversation passed a
+size limit. Turning on retained reasoning and compaction raised the score
+to 38.3% and cut output tokens sixfold, with no change to the model.
+[source: blog-openai-arc-agi-3-two-settings, Claims 2, 3, 4, 5] [settled]
+On the same benchmark GPT-6 Astra scored 99.9% for $19K with OpenAI's custom
+harness and 62.7% for $26K with the default one; the custom harness
+"preserves opaque reasoning state between requests and uses compaction for
 longer conversations, allowing the model to reuse prior work."
 [source: blog-simonwillison-gpt6-astra-launch, Claim 7] [emerging]
+A third result reaches the corpus only second-hand, through an essay that
+gives no method (the underlying paper has no source note yet, so treat the
+figures as that essay's): "Harness-Bench
+ran the same model over the same 106 tasks in different harnesses, and
+scores ranged from 52.4 to 76.2: a 23.8-point spread with zero change to the
+model."
+[source: blog-latentspace-mcateer-attention-interface, Claim 8] [emerging]
 
 ```
-Same model, harness varied           Low      High     Harness difference
-Kimi K3, Composio (28 tasks)         20/28    22/28    three complete products
-One model, Harness-Bench (106)       52.4     76.2     configurations not detailed
-GPT-5.6 Sol, ARC-AGI-3               13.3%    38.3%    + retained reasoning, compaction
-GPT-6 Astra, ARC-AGI-3               62.7%    99.9%    same two mechanisms ($26K -> $19K)
+Same model, harness varied          Success            What else moved
+Context-file strategy (17 tasks)    no measurable      fewer wasted test runs
+                                    change
+Structured retrieval (288 tasks)    unchanged          cost -15..-51% on broad-
+                                                       search tasks, +$0.15 on
+                                                       narrow ones
+Three products, Kimi K3 (28 tasks)  20, 21, 22 of 28   speed and cost differ
+GPT-5.6 Sol, ARC-AGI-3              13.3% -> 38.3%     6x fewer output tokens
+GPT-6 Astra, ARC-AGI-3              62.7% -> 99.9%     $26K -> $19K
+Harness-Bench (106 tasks,           52.4 to 76.2       not reported
+  second-hand)
 ```
 
-A paper titled "There Is No Neutral Harness" found that the harness can also
-reorder models: "swapping harnesses could move scores far more than swapping
-models, with model-pair rankings flipping across scaffolds; the proposed fix is
-a structured Harness Card disclosure standard"
-[source: blog-latentspace-ainews-jalapeno-hotchips, Claim 7] [emerging]. A
-leaderboard that does not name its harness therefore cannot tell you which model
-is better in yours. [editorial]
+**Our take** [editorial]: In these six comparisons, the changes that moved
+correctness repaired something the agent could not recover for itself:
+reasoning thrown away between turns, history truncated. The changes that
+moved only cost gave the agent information it could have found with more
+searching, such as repository conventions and file locations. Six data
+points from different benchmarks do not make a law. Use the pattern to set
+expectations: expect an instruction-file or retrieval change to show up
+first in steps and dollars, and before blaming the model for weak results
+on long tasks, check whether your harness keeps reasoning state between
+requests and compacts long conversations.
 
-**Our take** [editorial]: The two ARC-AGI-3 jumps share a cause: both turned on
-retained reasoning state and compaction. Composio compared three mature
-products that may all already carry such features, so a small success spread
-there is not evidence that harness settings cannot move success. Harness-Bench's
-methodology has not been independently located, and ARC-AGI-3 is one
-benchmark.
+### Small prompt edits can cost quality and pass every other check
 
-**Rule**: When you compare harnesses, hold the model fixed and record task
-success, dollars, and wall-clock. Before blaming the model for weak
-long-horizon results, check whether your harness retains reasoning state
-between requests and compacts long conversations. Before believing any
-harness-self-improvement number, ask whether the eval it improved on was the
-same signal it optimized against. When you choose a model, compare candidates
-inside your own harness, not on a leaderboard run in someone else's.
-[source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claims 12, 13;
-blog-latentspace-mcateer-attention-interface, Claim 9;
-blog-simonwillison-gpt6-astra-launch, Claim 7;
-blog-latentspace-ainews-jalapeno-hotchips, Claim 7] [emerging]
+Anthropic's April 2026 Claude Code postmortem is the clearest case in the
+corpus. A two-sentence system-prompt instruction limiting response length
+shipped after weeks of internal testing with no regression in the evals then
+in use. Broader ablation later attributed a 3% quality drop to it. Among
+the process changes that followed: "Run broad suite of per-model evals for
+every system prompt change" and "Continue ablations to understand impact of
+each line".
+[source: blog-anthropic-claudecode-quality-postmortem, Claims 11, 14] [settled]
+
+The same suite makes deletion safe. Anthropic reports removing more than
+80% of Claude Code's system prompt for its Claude 5 generation models with
+no measurable loss on internal coding evaluations, which are not public.
+[source: blog-addyosmani-audit-agent-files, Claim 9] [emerging]
+Without an eval an instruction file can only grow, because nobody can show
+that a line is safe to remove. [Harness](harness.md) covers what to keep.
+[editorial]
+
+**Rule**: Treat every change to the instruction file, a skill, a hook or a
+tool description as a code change that must pass the eval suite. Hold the
+model fixed, report success, dollars and wall-clock per task, and confirm
+both arms could reach the same repositories at the same revisions.
+[source: blog-anthropic-claudecode-quality-postmortem, Claims 11, 14;
+blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claims 1, 8;
+blog-anthropic-ai-native-sdlc-playbook, Claim 12] [emerging]
 
 ---
 
-## Online Quality Signals
+## Evaluating an AI Code Reviewer
 
-CI catches regressions against a known spec. It does not catch
-"the agent's outputs got worse this week." For that, you need a signal
-from the developers actually using the agent.
+An AI reviewer is a classifier with a recall and a false-positive rate, and
+you do not know either until you measure them on your own history. No
+figure in the corpus will tell you. How to build and run the review pipeline
+is in [Verification](verification.md); this section is about knowing whether
+it works. [editorial]
 
-Cursor names two such signals from their production harness.
+### What the published numbers do and do not say
 
-**Keep Rate** — the fraction of agent-proposed code changes that remain
-in the codebase after fixed time intervals:
+The corpus holds several reviewer figures. They measure different things and
+cannot be ranked against each other.
 
-> "For a given set of code changes that the agent proposed, we track
-> what fraction of those remain in the user's codebase after fixed
-> intervals of time."
-> [source: blog-cursor-continual-harness-improvement, Claim 1]
+- **Recall on known vulnerabilities.** A December 2025 benchmark run by
+  DeepSource on more than 200 real JS/TS vulnerabilities put Claude Code's
+  security review at 88.89% precision and 48.78% recall: few false alarms,
+  and more than half of the known vulnerabilities missed. The benchmark is
+  vendor-run and the models are several generations old.
+  [source: discussion-hn-autofix-hybrid-review, Claim 2] [stale]
+- **Mixed vendor figures.** Osmani's June 2026 round-up sets side by side
+  CodeRabbit at "around 49% precision" on one benchmark, which he calls
+  independent, Greptile at "around an 82% bug-catch rate against
+  CodeRabbit's 44%" on another, and
+  Anthropic's Code Review with "under 1% of its findings marked incorrect".
+  These are precision, recall and a rejection rate, from different test
+  sets.
+  [source: blog-addyosmani-agentic-code-review, Claim 5] [anecdotal]
+- **Resolution rate.** Cursor reports that "80% of bugs identified are
+  resolved by merge time", and that a high-effort setting "finds 35% more
+  bugs while resolution rate stays constant at 80%."
+  [source: blog-cursor-bugbot-effort-billing, Claims 5, 6] [emerging]
+  Resolution rate counts how often a flagged bug gets fixed. It is silent on
+  bugs never flagged, and the second figure shows the default setting leaves
+  bugs that the same product can find. [editorial]
 
-If developers keep the code, it was probably good. The signal needs no
-annotation and no oracle — the developer's accept-or-revert decision is
-the ground truth. The cost is temporal lag.
+The misses on record say more than the rates. The caching bug behind
+Anthropic's April 2026 quality regression "made it past multiple human and
+automated code reviews, as well as unit tests, end-to-end tests, automated
+verification, and dogfooding."
+[source: blog-anthropic-claudecode-quality-postmortem, Claim 7] [settled]
+CodeRabbit, which sells AI review, reports that on one of its own products
+TLA+ "found race conditions that the code review overlooked."
+[source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 4] [anecdotal]
+
+Noise is the other half. WeTravel "decided to not use AI for code reviews
+because of the amount of noise it generated", and a June 2026 re-evaluation
+"showed lots of improvement, but still not enough to justify adopting AI for
+the task."
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 4] [anecdotal]
+
+The corpus has no current, independent measurement of how many real defects
+AI reviewers catch. The recent figures above are self-reported by a vendor
+or relayed second-hand without a linked source. [editorial]
+
+### Build the reviewer eval from your own incidents and reverts
+
+The most detailed account is the Claude Code team's, across two posts. Both
+are first-party and give no eval size and no scores, so what transfers is
+the design.
+
+Every incident and revert becomes an eval case once an expert confirms it:
+"Any incidents are now an eval." Each change to the reviewer is scored
+against the set daily and kept only if the score rises.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 11] [emerging]
+
+A case recreates the repository as it was at review time and carries a
+one-sentence answer key. The set also holds merged-and-stable changes as
+controls, and a tuning subset is split from a fixed test set. Recall is
+measured at three points: what the bug finders raised, what survived the
+verification step, and what was finally posted. "Any evaluation that treats
+all these as one end-to-end score won't capture this nuance."
+[source: blog-claude-dev-claude-code-team-thinks-about-verification, Claim 15] [emerging]
+The staged view matters because a multi-step reviewer can find a bug and
+then filter it out, and one end-to-end score cannot tell that apart from
+never finding it. [editorial]
+
+```
+# Constructed example: one reviewer-eval case, assembling the fields the two
+# posts describe. Neither post publishes a file format.
+id: 2026-09-payment-retry-double-charge
+kind: incident            # incident | revert | clean-control
+repo_sha: <parent commit of the PR, so the repo is as the reviewer saw it>
+diff: <the PR as originally opened>
+answer_key: "Retry path re-sends the charge when the first response times out."
+split: test               # tune | test; the reviewer is tuned on `tune` only
+stages_scored: [raw_findings, after_verification, posted]
+```
+[editorial]
+
+A missed case gets a diagnosis before a fix. The team replays three bug
+finders on the PR behind a known incident. If two or more find the bug, the
+reviewer could see it and lost it downstream. If not, a rule is missing.
+New rules need evidence as well: the pattern must appear in at least two PRs
+and be identifiable from a diff, after which "Three agents will try to
+disprove them, and they will be reviewed and approved by a human in a PR."
+[source: blog-claude-dev-claude-code-team-thinks-about-verification, Claim 16] [emerging]
+
+The practice is not limited to large teams. A small open-source reviewer
+workflow gates its own releases the same way: "Releases are tagged only when
+an eval run on golden pull requests passes. The fixtures carry planted
+defects and even a prompt injection on purpose."
+[source: blog-ghaw-ecosystem-spotlight-review-council, Claim 6] [anecdotal]
+
+### Measure noise on known-clean changes
+
+The Claude Code team measures noise two ways. It sorts every reviewer
+comment by what the author did with it: fixed, wrong, intentional, or
+doesn't matter. And it runs the reviewer on PRs known to be clean and counts
+suggestions that would have made the code worse. Noise costs more when the
+author is an agent, because each nit triggers another commit and another
+review round.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 12] [anecdotal]
+
+Rounds-to-pass is a third noise measure. Left alone, an agent author and an
+agent reviewer did not converge: one PR went through more than fifty rounds
+overnight, and a blame analysis found about 59% of repeated flags were on
+code present since the first pass. After the team capped review at three
+rounds and re-reviewed only the new diff, among other controls, mean reviews
+to pass fell from 2.08 to 1.32, and the team now tracks rounds-to-pass
+alongside recall. The figures are internal, with no sample size, and the
+effect of the controls on recall is not reported.
+[source: blog-claude-dev-claude-code-team-code-review, Claims 9, 10] [emerging]
+
+### Re-run it when the model or the effort level changes
+
+Reviewer quality depends on the model generation. "When back-testing Code
+Review against the offending pull requests using Opus 4.7, Opus 4.7 found
+the bug, while Opus 4.6 didn't."
+[source: blog-anthropic-claudecode-quality-postmortem, Claim 10] [settled]
+Cursor's 35% figure says the same about effort settings. CodeRabbit stopped
+fine-tuning its own review models because "new frontier models moving faster
+means that it would be tough to maintain their own fine-tuned ones", which
+leaves re-evaluation on each new model as the way to know where a reviewer
+stands.
+[source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 7] [anecdotal]
+
+**Limits.** An eval built from past incidents measures the bug classes you
+have already had. The race conditions that TLA+ found and review missed
+would not be in such a set until they had caused an incident. Other layers
+of the [verification stack](verification.md) have to cover what the
+reviewer has never been tested on. [editorial]
+
+**Rule**: Turn every incident and revert into a reviewer-eval case with the
+repository state at review time and a one-sentence answer key, and add
+known-clean changes as controls. Score recall before and after the
+reviewer's own filtering, score noise on the clean set, and re-run the set
+whenever the reviewer's model, effort level or instructions change. (The
+design is one team's first-party account; no outcome data is published.)
+[source: blog-claude-dev-claude-code-team-code-review, Claims 11, 12;
+blog-claude-dev-claude-code-team-thinks-about-verification, Claims 15, 16;
+blog-anthropic-claudecode-quality-postmortem, Claim 10] [anecdotal]
+
+---
+
+## Signals From Production Use
+
+An offline suite checks the cases you thought of. It does not catch "the
+agent's output got worse this week". For that you need signals from the
+developers using it. Cursor names three from its production harness.
+
+**Keep Rate** is the fraction of agent-proposed code still in the codebase
+after fixed intervals: "For a given set of code changes that the agent
+proposed, we track what fraction of those remain in the user's codebase
+after fixed intervals of time." It needs no annotation, since the
+developer's decision to keep or revert is the ground truth. The cost is
+delay.
 [source: blog-cursor-continual-harness-improvement, Claim 1] [emerging]
 
-**LLM-as-judge satisfaction** — a model classifies the user's follow-up
-behavior:
-
-> "A user moving on to the next feature is a strong signal the agent
-> did its job, while a user pasting a stack trace is a reliable signal
-> that it didn't."
-> [source: blog-cursor-continual-harness-improvement, Claim 2]
-
-LLM-as-judge fires within a session; Keep Rate has a delay. Used
-together they form a leading-and-lagging pair.
+**LLM-as-judge satisfaction** has a model classify what the user did next:
+"A user moving on to the next feature is a strong signal the agent did its
+job, while a user pasting a stack trace is a reliable signal that it
+didn't." The judge fires within a session and Keep Rate arrives later, so
+the two work as a leading and a lagging indicator.
 [source: blog-cursor-continual-harness-improvement, Claim 2] [emerging]
 
-**Rule**: For team-internal harness deployments, track at least one
-in-session quality signal and one retention signal separately. A drop
-in either is a regression worth investigating before it becomes user
-disengagement.
-[source: blog-cursor-continual-harness-improvement, Claims 1, 2] [emerging]
+**Tool-call errors** are cheaper than either. Cursor classifies them, treats
+any unclassified error as a harness bug, and alerts when expected errors
+exceed a baseline computed "per-tool and per-model, because different models
+may mess up tool calls at different rates."
+[source: blog-cursor-continual-harness-improvement, Claims 5, 6] [emerging]
+
+For the reviewer and the pipeline around it, the production signal is what
+escapes: "Revert and incident rates are the guardrail: if they rise, we
+haven't saved human time, we've only moved it."
+[source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
+
+Activity counts are not on this list. Of tokens, acceptance rate and tests
+passed, Thoughtworks says: "They can tell you the system is busy, but not
+whether it’s actually better."
+[source: blog-thoughtworks-geraldo-harness-is-a-product, Claim 5] [emerging]
+Team-level productivity measurement is in [Economics](economics.md).
+
+### Why offline evals are not enough
+
+The April 2026 Claude Code postmortem is a first-party account of internal
+evals and dogfooding missing three regressions at once. One was a change of
+default reasoning effort that internal testing judged a small loss and users
+experienced as a serious one. The three had shipped on different schedules
+to different slices of traffic, so "the aggregate effect looked like broad,
+inconsistent degradation." What located them was user reports: "The people
+who used the `/feedback` command to share their issues with us (or who
+posted specific, reproducible examples online) are the ones who ultimately
+allowed us to identify and fix these problems."
+[source: blog-anthropic-claudecode-quality-postmortem, Claims 1, 12, 13] [settled]
+
+The scheduling detail transfers to any team running its own harness: ship
+one behavior-affecting change at a time, so that a drop has one suspect.
+[editorial]
+
+**Rule**: For a harness your team maintains, track one in-session signal
+and one retention signal, and keep a feedback route that captures
+reproducible examples. Investigate a drop in either signal, or a cluster of
+reports, before changing anything else.
+[source: blog-cursor-continual-harness-improvement, Claims 1, 2;
+blog-anthropic-claudecode-quality-postmortem, Claim 13] [emerging]
 
 ---
 
-## Vendor "Token Savings" Claims Are Marketing Until You A/B Them
+## Attribution When the Agent Fails: Model, Harness, Task or Grader
 
-A tool's advertised efficiency percentage describes the tool author's best
-case, not your workload. JetBrains AI benchmarked the "Caveman"
-prompt-compression skill — advertised at "65% output token saved" — across 82
-paired SkillsBench tasks on `claude-sonnet-5`, and measured an 8.5%
-output-token reduction (592k → 542k), roughly 7.6x smaller than the claim.
-The 65% figure came from the skill's own promotional copy, never from a
-measurement.
-[source: blog-jetbrains-caveman-token-savings-test, Claims 1, 2] [settled]
+When an eval task fails, the default reaction is to edit the prompt. Assign
+the failure to a cause first, because the fix differs by cause and a prompt
+edit addresses only one. Check the causes in this order: the eval itself
+(grader or task), then the harness, then the model. [editorial]
 
-The gap is mechanical and generalizes to any "talk tersely" technique: the
-skill compresses only the agent's narration, but agentic output tokens are
-dominated by code, diffs, and tool calls, which it leaves untouched. The
-advertised figure belongs to chat-style Q&A, not coding agents.
-[source: blog-jetbrains-caveman-token-savings-test, Claim 3] [emerging]
+**Grader or task.** An eval defect is common and cheap to fix. An
+always-failing task is one tell. A second is a task that does not respond to
+obvious fixes: "Tasks that never improved in performance despite addressing
+obvious content gaps are tells that the example or grader is flawed." In
+the example behind that quote, the last phase of improvement on a skill eval
+came from repairing graders and task wording.
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claim 14] [anecdotal]
+A third is a suite on which a stronger model or a higher effort setting does
+not score better: "ambiguous tasks or a miscalibrated grader often are
+hobbling performance."
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claim 2] [emerging]
+Cognition's FrontierCode shows both outcomes of that suspicion. On version
+1.1, scores on scope criteria fell sharply as effort rose. Part of that was
+the grader: "In FrontierCode 2.0, we loosened our scope criteria to
+accommodate surprising but acceptable behavior." Part, by Cognition's own
+unverified account, was real and remains in 2.0 (see the next section).
+[source: blog-cognition-frontiercode-2-0, Claims 9, 10] [emerging]
 
-Two traps make a careless self-test worse than none:
+**Harness.** A model can look weak because of what the harness does to it.
+The ARC-AGI-3 case above is the clearest, and OpenAI says it was not the
+first time a low public score traced back to "a generic harness that dropped
+reasoning messages."
+[source: blog-openai-arc-agi-3-two-settings, Claim 9] [anecdotal]
 
-- **Small samples overstate the effect.** A 10-task pilot "showed" a 30%
-  saving that dissolved to 8.5% at 82 tasks — discount any single-digit-task
-  "we tested it" number.
-  [source: blog-jetbrains-caveman-token-savings-test, Claim 6] [settled]
-- **Token savings ≠ dollar savings.** The full run cost 11.6% *more*
-  ($40.60 vs. $36.39) despite fewer tokens, because one dependency-audit task
-  crossed the 200k long-context pricing tier. Trimming average tokens can
-  still net-lose money if it moves a few expensive tasks across a pricing
-  cliff.
-  [source: blog-jetbrains-caveman-token-savings-test, Claim 7] [settled]
+Within the harness, Carta Healthcare's clinical-extraction team separates
+three causes so that each failure points at a component: "When something
+underperforms, you can trace it back to a specific prompt, a context issue,
+or a retrieval gap rather than staring at an aggregate score wondering what
+went wrong."
+[source: blog-anthropic-carta-healthcare-context-engineering, Claim 5] [stale]
+A prompt failure calls for a prompt revision, a context failure for a change
+to what the agent is shown for that query, and a retrieval failure for a fix
+to which documents are surfaced. The source is an extraction pipeline, not
+a coding agent, and dates from April 2026. [editorial]
 
-**Rule**: Before adopting any prompt-compression or efficiency technique on
-its advertised savings, run a paired A/B on your own task distribution, size
-it past a 10-task pilot, and compare dollars — not just tokens — at the
-pricing-tier level.
-[source: blog-jetbrains-caveman-token-savings-test, Claims 1, 6, 7] [settled]
+**Model.** Some failures are the model at the edge of what it can do, and
+more instructions will not help. In the context-file ablation, "the near
+misses usually came down to implementation judgment, and more repository
+prose wouldn't have solved those problems."
+[source: blog-addyosmani-audit-agent-files, Claim 7] [emerging]
 
----
+Error strings do not identify the cause: "two runs can
+share the same verifier outcome in the error logs on the surface, such as
+timeout or missing artifact, while having different causal mechanisms."
+[source: blog-lilianweng-harness-engineering-rsi, Claim 10] [emerging]
 
-## Three-Axis Attribution When the Agent Gets It Wrong
-
-When a security agent (or any extraction agent) produces a wrong answer,
-practitioners default to "tweak the prompt." Carta Healthcare's clinical
-abstraction team identified a more useful diagnostic structure: attribute
-each failure to one of three root causes — and the fix differs by axis.
-
-> "When something underperforms, you can trace it back to a specific prompt,
-> a context issue, or a retrieval gap rather than staring at an aggregate
-> score wondering what went wrong." — Matthew Mazzanti, Carta Healthcare
-> [source: blog-anthropic-carta-healthcare-context-engineering, Claim 5] [stale]
-
-```
-Three-axis evaluation attribution
-
-  PROMPT failure     → revise the prompt
-  CONTEXT failure    → change context assembly (what the agent sees per query)
-  RETRIEVAL failure  → fix the retrieval pipeline (which documents are surfaced)
-```
-
-Aggregate accuracy metrics conflate all three and cannot drive targeted
-remediation. A three-axis evaluation framework lets you separately tune the
-component that broke.
-
-**Rule**: Build evaluation that attributes each failure to one of prompt,
-context, or retrieval before iterating. Skip this and you will spend more
-time debugging than building.
+**Rule**: Before changing a prompt in response to eval failures, read the
+failing transcripts and label each one grader, task, harness or model. Fix
+the eval defects first, then re-score.
+[source: blog-anthropic-automating-eval-design-hillclimbing, Claims 2, 14] [anecdotal]
 [source: blog-anthropic-carta-healthcare-context-engineering, Claims 5, 6] [stale]
 
 ---
 
+## Re-Run Evals When the Model Changes
+
+A model change is a harness change you did not write. Before switching, run
+the candidate head to head against the model it would replace, on your
+suite, inside your harness. Hebbia does this for every release, "running
+every new model through Hebbia's finance-specific benchmark, head to head
+against the model it would replace".
+[source: blog-anthropic-hebbia-financial-diligence, Claim 1] [emerging]
+JetBrains' 18-wins-2-losses result earlier in this chapter is the output
+such a run should produce.
+
+What to look at, beyond the pass rate:
+
+- **Cost per task.** Near-equal scores can come at very different prices.
+  On JetBrains' Kotlin leaderboard, the twelve configurations below the
+  leader resolved between 54.3% and 73.7% of tasks at between $0.02 and
+  $3.14 per task.
+  [source: blog-jetbrains-kotlin-benchmark-2-closed-source, Claims 6, 7] [emerging]
+- **Effort level.** It is a variable, and more is not uniformly better. On
+  FrontierCode 2.0, most failure types fall as effort rises from low to max
+  (thoroughness failures from 26.0% to 15.3%), but scope failures rise from
+  3.8% to 4.9%: at higher effort, models change more than they were asked
+  to.
+  [source: blog-cognition-frontiercode-2-0, Claims 9, 11] [emerging]
+- **The instruction file.** Instructions written for an older model go
+  stale and can hurt: "Your coding agent's configuration has a half-life."
+  [source: blog-addyosmani-audit-agent-files, Claim 1] [emerging]
+  After its own verbosity regression, Anthropic committed to "add
+  model-specific change gating", recording which models each system-prompt
+  section applies to.
+  [source: blog-anthropic-claudecode-quality-postmortem, Claim 15] [settled]
+- **The reviewer.** Re-run the reviewer eval as well; see
+  [Evaluating an AI Code Reviewer](#evaluating-an-ai-code-reviewer).
+
+Not every model change is announced to you. One vendor's guidance is a
+scheduled run: "A nightly run against a stable regression dataset catches
+drift from model updates." The post reports no incident it caught.
+[source: blog-google-agents-cli-eval-hill-climbing, Claim 5] [anecdotal]
+
+Forced changes are the harder case. [Teams](teams.md), under "Model
+Deprecation Is a Recurring Governance Event", documents models retired on
+weeks of notice and, once, with the notice published after the retirement.
+That section covers policy: treat model identifiers as versioned
+dependencies and keep a successor enabled. The eval suite is the other half.
+It turns a forced migration from a guess into a comparison, provided it
+already runs against the likely successor before the notice arrives.
+[editorial]
+
+Passing the eval is a reason to switch models, not to widen what the agent
+may do. Balyasny's policy: "A more capable model does not receive broader
+authority simply because it can reason or plan more effectively."
+[source: blog-anthropic-balyasny-fable5-governance, Claim 8] [settled]
+Permissions are a separate decision ([Guardrails](guardrails.md)).
+
+**Rule**: On every model upgrade or forced migration, run the new model
+against the incumbent on your own suite and in your own harness, at the
+effort level you will use. Compare task-level wins and losses and cost per
+task, then re-audit the instruction file for the new model.
+[source: blog-anthropic-hebbia-financial-diligence, Claim 1;
+blog-anthropic-jetbrains-fable5-evaluation-deployment, Claim 3;
+blog-addyosmani-audit-agent-files, Claim 1] [emerging]
+
+---
+
+## Self-Improving Harnesses: Keep the Evaluator Outside the Loop
+
+A self-improving harness is a loop in which an agent proposes edits to its
+own prompt, skills or harness code and keeps the ones that score better.
+**Maturity: emerging.** The evidence is vendor announcements, research
+papers summarized second-hand, and one retreat report. The corpus has no
+independent account of such a loop running in production over time.
+[editorial]
+
+What is claimed:
+
+- "Cline reported that Kimi K3 spent 17 hours recursively improving the
+  Cline harness, raising Terminal Bench performance from 77.5% to 88.8%
+  while reducing run cost from $79 to $49.8." This is a vendor figure
+  relayed by a digest; the method behind it has not been checked.
+  [source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claim 13] [emerging]
+- A 2026 practitioner retreat reported that "The best-performing teams do
+  not hand-write their harnesses. They let agents fail, run a 'learn' skill
+  that reflects on each session and proposes harness edits and treat the
+  human's job as periodic pruning and simplification, not authorship."
+  [source: blog-fowler-fragments-2026-07-21, Claim 4] [emerging]
+
+The risk is the one this chapter opened with, pointed inward. "A
+self-improvement loop optimizes whatever signal it is given. If the reward
+comes from unit tests, the agent may overfit to tests; if it comes from a
+judge model, it may learn reward hacking tricks specific to this judge; if
+it comes from benchmark scores, it may exploit benchmark artifacts."
+[source: blog-lilianweng-harness-engineering-rsi, Claim 14] [settled]
+A small measured case: a prompt optimizer run on 20 training questions
+"fixed the exact training failure its feedback showed it (+5 points train),
+but with only 20 training questions it also introduced one regression on the
+held-out set (−10 points test)".
+[source: blog-simonwillison-datasette-agent-dspy-prompt-eval, Claim 2] [emerging]
+
+The guard is a regression test the loop cannot see or edit, and a person
+who approves what ships:
+
+1. **Split the eval.** The loop may read a tuning set; a held-out set
+   decides. Anthropic's hill-climbing tool keeps a patch only if both
+   improve, and reverts if the tuning score rises while the held-out score
+   stays flat, or on any regression. It also keeps failure content out of
+   the prompt: "If the hillclimber reads the failing transcripts, it should
+   never paste the failure content into the prompt."
+   [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 12] [emerging]
+2. **Make the evaluator read-only to the loop.** One research framework
+   lets the loop edit only the harness workspace: "the runs directory,
+   tracer, verifier, and LLM configuration are read-only, which disables a
+   set of reward hacking (e.g disabling the verifier, swapping the model, or
+   raising the reasoning budget)".
+   [source: blog-lilianweng-harness-engineering-rsi, Claim 11] [emerging]
+3. **A person approves each change.** Thoughtworks names three
+   preconditions (an eval harness, provenance for every self-authored
+   change, a rollback path) and one rule: "you should automate the proposal
+   and keep the approval."
+   [source: blog-thoughtworks-geraldo-harness-is-a-product, Claim 10] [emerging]
+   LangChain makes human review a fixed step for a further reason: an
+   instruction can pass both sets and still be brittle or wasteful.
+   [source: blog-langchain-better-harness-evals, Claims 6, 10] [emerging]
+
+**Rule**: Let an agent propose harness changes only if you already have an
+eval with a held-out split that the agent can neither read nor modify, and a
+person who reviews each proposed change as a pull request. Discount any
+self-improvement number that was scored on the set the loop optimized
+against.
+[source: blog-lilianweng-harness-engineering-rsi, Claims 11, 14;
+blog-anthropic-automating-eval-design-hillclimbing, Claim 12;
+blog-thoughtworks-geraldo-harness-is-a-product, Claim 10] [emerging]
+
+---
+
 *Sources for this chapter:
+blog-addyosmani-agentic-code-review,
+blog-addyosmani-audit-agent-files,
+blog-anthropic-ai-native-sdlc-playbook,
+blog-anthropic-automating-eval-design-hillclimbing,
+blog-anthropic-balyasny-fable5-governance,
 blog-anthropic-carta-healthcare-context-engineering,
+blog-anthropic-claudecode-quality-postmortem,
+blog-anthropic-hebbia-financial-diligence,
 blog-anthropic-jetbrains-fable5-evaluation-deployment,
+blog-claude-dev-claude-code-team-code-review,
+blog-claude-dev-claude-code-team-thinks-about-verification,
+blog-cognition-frontiercode-2-0,
+blog-cursor-bugbot-effort-billing,
 blog-cursor-continual-harness-improvement,
 blog-cursor-reward-hacking-benchmarks,
+blog-fowler-fragments-2026-07-21,
+blog-ghaw-ecosystem-spotlight-review-council,
+blog-google-agents-cli-eval-hill-climbing,
 blog-google-anatomy-harness-engineering,
+blog-google-developers-evaluating-agents-vibe-check,
 blog-jetbrains-caveman-token-savings-test,
+blog-jetbrains-kotlin-benchmark-2-closed-source,
+blog-jetbrains-ponytail-token-savings-test,
+blog-jetbrains-rtk-token-savings-test,
+blog-langchain-better-harness-evals,
 blog-latentspace-ainews-finance-vertical-aie-nyc,
 blog-latentspace-ainews-jalapeno-hotchips,
 blog-latentspace-mcateer-attention-interface,
-blog-simonwillison-gpt6-astra-launch*
+blog-lilianweng-harness-engineering-rsi,
+blog-openai-arc-agi-3-two-settings,
+blog-pragmaticengineer-orosz-code-review-approaches,
+blog-pragmaticengineer-orosz-gill-software-factories-code-review,
+blog-simonwillison-datasette-agent-dspy-prompt-eval,
+blog-simonwillison-gpt6-astra-launch,
+blog-sourcegraph-jarmak-evaluate-on-your-codebase,
+blog-thoughtworks-geraldo-harness-is-a-product,
+discussion-hn-autofix-hybrid-review*
 
-*Last updated: 2026-12-06 (restructured from the earlier seven-chapter guide; moved sections keep their original text and dates of evidence)*
+*Last updated: 2026-12-06*

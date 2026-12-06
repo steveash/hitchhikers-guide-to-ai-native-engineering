@@ -29,4 +29,17 @@ default cap; treat that as equally provisional.
 
 ## Entries
 
-_None yet._
+### 2026-12-06 · SWAP
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `blog-addyosmani-code-agent-orchestra`, `research-anthropic-ai-transforming-work`, `blog-bvp-shopify-ai-playbook`
+- **Added**: `blog-addyosmani-software-factories-light-dark`, `blog-addyosmani-agentic-code-review`, `blog-pragmaticengineer-orosz-code-review-approaches`, `blog-claude-dev-claude-code-team-code-review`, `blog-anthropic-getting-started-with-loops`, `blog-addyosmani-practical-loop-engineering`, `blog-addyosmani-audit-agent-files`, `blog-anthropic-context-engineering-claude-5`, `blog-addyosmani-own-the-outer-loop`, `blog-addyosmani-agentic-skill-decay`, `blog-anthropic-human-agent-teams`, `blog-simonwillison-cat-thariq-fireside-chat`
+- **Why**: The March 2026 Osmani roundup (graded stale) carried every principle through second-hand "Linked Source" citations; each point is now cited to a current note from 2026-06 or later that states it directly. The autonomy-ladder evidence from 2025 Anthropic usage data and Shopify's April 2026 no-auto-merge policy was replaced by dated 2026-H2 accounts of risk-tiered review and earned autonomy. Other sources added in the same revision (sandbox, spend cap, failure reports) support new material and replace nothing.
+- **Prior decisions consulted**: none (first entry)
+- **Review**: pending
+
+### 2026-12-06 · PRUNE
+- **By**: maintainer (2026-12 content revision)
+- **Removed**: `practitioner-supabase-supabase-js`, `practitioner-nikolays-postgres-dba`, `practitioner-frankray78-netpace`, `blog-fowler-boeckeler-tdd-in-the-agent-loop`
+- **Why**: Cut to keep the page short. The supabase-versus-postgres_dba length comparison was an editorial judgment rather than a sourced finding, and the postgres_dba example made the same point as the pytest-test-categories example, which stays. The NetPace TDD example and the Thoughtworks TDD-in-the-loop counter-evidence are a debate the Verification page owns, so this page now links there instead of repeating it.
+- **Prior decisions consulted**: the SWAP entry above (same revision); no conflict, these four were not replaced by a newer source.
+- **Review**: pending
