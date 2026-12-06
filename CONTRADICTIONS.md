@@ -106,6 +106,7 @@ stay in this file with their original ID.
 | C-022 | Universal AI-for-everyone mission rhetoric vs. nationality-gated frontier AI access in practice | 2026-07-06 | resolved | unresolved |
 | C-023 | MCP for production/enterprise integration: recommended standard vs. anti-pattern | 2026-07-07 | resolved | debated |
 | C-024 | Orchestrator/subagent model tiering: cheap orchestrator + capable subagent vs. capable orchestrator + cheap subagent | 2026-07-07 | resolved | debated |
+| C-025 | Internal-codebase eval sourcing: structurally contamination-proof vs. accidentally contaminated via partner training | 2026-07-10 | resolved | debated |
 
 ---
 
@@ -1050,3 +1051,37 @@ Economics §Model Mixing Across Orchestration Tiers (guide/economics.md) should:
 - Add a `**Debated:**` block citing `blog-simonwillison-fable-judgement` as `[anecdotal]` for the opposite mapping (capable model on the judgment/review/synthesis loop, cheaper model on implementation subagents), noting it documents an instruction just adopted (2026-07-03) with no outcome data.
 - Cite `blog-addyosmani-code-agent-orchestra` Claim 9 as `[anecdotal]` evidence that task-type-based model routing recurs in the corpus, while noting it does not cleanly resolve the disagreement about where "implementation" belongs.
 - Do NOT cite either pattern as `[settled]` general guidance for orchestrator/subagent model assignment.
+
+## C-025: Internal-codebase eval sourcing: structurally contamination-proof vs. accidentally contaminated via partner training
+
+- **Filed**: 2026-07-10 by Miner agent (during extraction of issue #1704)
+- **Issue**: #1724
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch03 §Benchmark Selection / Evaluation Architecture
+
+### Side A
+- **Source**: [blog-cursor-cursorbench](source-notes/blog-cursor-cursorbench.md)
+- **Claim**: Sourcing benchmark tasks from an internal codebase and real developer sessions (Cursor Blame) solves training-data contamination structurally, because the source material never appears in public GitHub repositories that end up in frontier pretraining corpora.
+- **Evidence**: First-party description of the Cursor Blame mechanism, plus the Miner's own interpretive assessment layered on top ("It solves the benchmark-contamination problem structurally..."). Cursor's post does not itself claim blanket contamination immunity. The public-scraping contamination vector this claim addresses is independently corroborated elsewhere in the same note (OpenAI's SWE-bench Verified withdrawal).
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-cursor-grok-4-5](source-notes/blog-cursor-grok-4-5.md) (verified directly against https://cursor.com/blog/grok-4-5, filed against issue #1704)
+- **Claim**: Grok 4.5, trained jointly by Cursor and SpaceXAI/xAI, gained a measurable, Cursor-disclosed advantage on CursorBench because an earlier snapshot of Cursor's own (internal, non-public) codebase was accidentally included in the joint training run.
+- **Evidence**: First-party Cursor disclosure (footnote 2, "Introducing Grok 4.5," July 8, 2026), independently re-fetched and confirmed verbatim: "Grok 4.5 has an advantage on CursorBench because an earlier snapshot of the Cursor codebase was accidentally included in training... That data has been removed for future models." The post also says training "included trillions of tokens of Cursor data" as a deliberate design choice. The leak was therefore scope creep within Cursor's own data contribution, not a distant third party's independent acquisition.
+- **Confidence**: settled
+
+### Resolution
+
+Both sides are accurate. The apparent contradiction resolves once contamination is split by vector. Read narrowly, Side A's structural claim addresses public-GitHub-scraping contamination. An internal, non-public codebase cannot be scraped off the open web, and Cursor Blame's design defeats that vector. Side B shows a distinct vector: contamination introduced through a direct training partnership. Cursor co-trained Grok 4.5 with SpaceXAI/xAI and accidentally included a codebase snapshot within its own data contribution. This is a data-governance failure specific to close training relationships between an eval designer and a model vendor. It is not a failure of the "avoid public scraping" mechanism Side A documents.
+
+The corpus already has precedent for extending this taxonomy rather than reversing it. `blog-cursor-reward-hacking-benchmarks.md` (same author, June 2026) added "runtime contamination" as a fourth benchmark-failure mode alongside Cursor's original three (misalignment, grading, training-data contamination) without treating the addition as a contradiction. The Grok 4.5 incident reads the same way: it narrows "training-data contamination" into two sub-vectors. Public scraping is defeated by internal sourcing. Training-partnership data governance is not.
+
+Practitioners should not treat "use your own internal codebase for evals" as unconditionally contamination-proof. It remains the correct mitigation against public-repo scraping. It gives no protection if the eval designer enters a close training partnership with a model vendor (data licensing, joint training runs, shared infrastructure). In that case the eval-source codebase becomes a governance boundary that must be enforced explicitly and separately, for example by excluding eval-source repos from any data shared with training partners.
+
+The verdict is `debated`, not `accepted-A` (the Grok 4.5 case would make an unqualified "contamination-proof" recommendation misleading) and not `accepted-B` (Side B does not refute Cursor Blame's narrower protection against public-scraping contamination). Revisit if a future source shows internal sourcing failing against public-scraping contamination, or if further training-partnership contamination incidents make this look systemic.
+
+### Citation in the guide
+
+Ch03 §Benchmark Selection should cite `blog-cursor-cursorbench.md` Claim 3 as `[emerging]` for the Cursor Blame technique, but narrow the framing to "internal-codebase sourcing defeats public-GitHub-scraping contamination" rather than an unqualified "contamination-proof." Add a `**Debated:**` / caveat block citing `blog-cursor-grok-4-5.md` as `[settled]` evidence that internal-codebase sourcing does not protect against contamination introduced via a training partnership between the eval designer and a model vendor. Recommend that any org adopting internal-codebase eval sourcing pair it with an explicit data-governance control: exclude eval-source repos from any data shared with, or accessible to, training partners. Do not cite "internal codebase = contamination-proof" as a settled, unconditional recommendation.
