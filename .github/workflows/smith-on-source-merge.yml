@@ -202,14 +202,14 @@ jobs:
           echo "Affected chapters: ${AFFECTED:-<none — new source, Smith will scan all chapters>}"
 
           # Compute the corresponding sticky-notes files for each affected chapter.
-          # Mapping: guide/NN-slug.md → sticky-notes/chNN-slug.md
+          # Mapping: guide/<slug>.md → sticky-notes/<slug>.md (same name).
+          # sticky-notes/all-chapters.md applies to every chapter and is
+          # always included.
           STICKY=""
+          [ -f sticky-notes/all-chapters.md ] && STICKY="sticky-notes/all-chapters.md"
           if [ -n "$AFFECTED" ]; then
             for ch in $AFFECTED; do
-              base=$(basename "$ch" .md)             # e.g. "02-harness-engineering"
-              num=${base%%-*}                         # e.g. "02"
-              slug=${base#*-}                         # e.g. "harness-engineering"
-              sn="sticky-notes/ch${num}-${slug}.md"
+              sn="sticky-notes/$(basename "$ch")"
               if [ -f "$sn" ]; then
                 STICKY="$STICKY $sn"
               fi
@@ -218,7 +218,7 @@ jobs:
           else
             # Brand-new source — list all sticky-notes files so the Smith can
             # consult them when scanning every chapter.
-            STICKY=$(ls sticky-notes/ch*.md 2>/dev/null | tr '\n' ' ' | sed 's/ $//')
+            STICKY=$(ls sticky-notes/*.md 2>/dev/null | tr '\n' ' ' | sed 's/ $//')
           fi
           echo "Sticky notes: ${STICKY:-<none>}"
 
@@ -373,6 +373,14 @@ jobs:
             `last_checked` bump) must NOT produce chapter edits — exit
             cleanly with no PR in that case.
 
+            **Where things belong.** `docs/GUIDE-STRUCTURE.md` says what
+            each chapter covers and where its boundaries are. Read it
+            before placing any new material, and put the material in the
+            chapter whose scope it matches, even when a different chapter
+            already cites the same source. Facts that depend on one
+            tool's version go in that tool's `guide/ref-*.md` page, with
+            the version and the date checked, not in a chapter.
+
             If the affected-chapters list above is empty, the changed
             sources are not yet cited anywhere — read every chapter
             under `guide/` (excluding `guide/SOURCES.md`, which is an
@@ -452,7 +460,7 @@ jobs:
             7. Update `guide/SOURCES.md` only if a brand-new source row
                is needed; otherwise leave it alone.
             8. **Source cap.** Before adding a citation to a chapter, read
-               its ledger (`chapter-ledgers/chNN-<slug>.md`) in full. If
+               its ledger (`chapter-ledgers/<slug>.md`) in full. If
                the addition would take the chapter past its cap, follow
                agents/SMITH.md → "Source cap and the chapter ledger":
                swap out the weakest citation (logging a SWAP entry with

@@ -141,9 +141,11 @@ jobs:
 
           - `python3 scripts/check_chapter_source_cap.py --json`: each
             chapter's source count, cap, and number of pending reviews.
-          - `chapter-ledgers/chNN-<slug>.md`: one ledger per chapter. READ
+          - `chapter-ledgers/<slug>.md`: one ledger per chapter. READ
             THE WHOLE LEDGER of any chapter before deciding anything about it.
-          - `guide/NN-<slug>.md`: the chapters.
+          - `guide/<slug>.md`: the chapters and tool-notes pages (order,
+            titles and kinds are in `hitchhiker.config.json` → guide.chapters;
+            what each covers is in `docs/GUIDE-STRUCTURE.md`).
           - `source-notes/<slug>.md`: frontmatter `status` / `last_checked`
             and each note's claims, to judge citation strength.
 

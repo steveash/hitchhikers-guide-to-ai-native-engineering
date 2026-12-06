@@ -32,7 +32,7 @@ not substantive guidance. Never headline a SOURCES.md change.
 ## Process
 
 1. **Read the diff, chapter by chapter.** Group hunks by their file
-   (`guide/NN-*.md`). Ignore any hunk touching `guide/SOURCES.md`.
+   (`guide/<slug>.md`). Ignore any hunk touching `guide/SOURCES.md`.
 2. **Classify each chapter's changes as substantive or trivial.** Substantive =
    a new section, a revised or added rule, a changed recommendation, a
    resolved-contradiction update now reflected in the guide, or a brand-new
@@ -43,8 +43,10 @@ not substantive guidance. Never headline a SOURCES.md change.
    changed in a chapter, it does not appear in the report.
 4. **Derive the human chapter title** from the chapter's H1, not the filename.
    Read the `# ` heading at the top of the "after" side of the diff (or the
-   known mapping below). E.g. `03-verification.md` → "Verification",
-   `06-security-threat-model.md` → "Security and Threat Model".
+   mapping in `hitchhiker.config.json` → `guide.chapters`). E.g.
+   `verification.md` → "Verification and Review at Scale". Order the report
+   by the chapter order in that list. Files named `ref-*.md` are tool notes,
+   not chapters: report them under their title, after the chapters.
 5. **Write one headline bullet per substantive change** in the chapter (see
    Style Rules). For a heavily-changed chapter, summarize themes instead of
    enumerating every line — aim for 1–6 bullets.
@@ -53,19 +55,13 @@ not substantive guidance. Never headline a SOURCES.md change.
    later steps. Only a file written to the working tree via a shell heredoc is
    picked up by the commit/release steps that follow.
 
-Chapter title mapping (derive from the H1; this is the current set):
+The current chapters, their titles and their order are listed in
+`hitchhiker.config.json` → `guide.chapters`. A chapter missing from that list
+takes its title from its own H1.
 
-| File | Title |
-|------|-------|
-| `00-principles.md` | Principles |
-| `01-daily-workflows.md` | Daily Workflows |
-| `02-harness-engineering.md` | Harness Engineering |
-| `03-verification.md` | Verification |
-| `04-context-engineering.md` | Context Engineering |
-| `05-team-adoption.md` | Team Adoption |
-| `06-security-threat-model.md` | Security and Threat Model |
-
-A new chapter not in this table takes its title from its own H1.
+A diff in which a file is deleted and its text reappears in other files is a
+restructure, not new guidance. Report it as one line ("the guide was
+reorganized into …") and do not list moved text as changes.
 
 ## Output
 
@@ -95,8 +91,8 @@ generated: ${GENERATED}
 from_commit: ${FROM_COMMIT}
 to_commit: ${TO_COMMIT}
 guide_files_changed:
-  - 03-verification.md
-  - 06-security-threat-model.md
+  - verification.md
+  - security.md
 ---
 
 ## Verification
@@ -140,8 +136,8 @@ generated: 2026-07-05
 from_commit: a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0
 to_commit: 0f1e2d3c4b5a69788796a5b4c3d2e1f00918273a
 guide_files_changed:
-  - 03-verification.md
-  - 06-security-threat-model.md
+  - verification.md
+  - security.md
 ---
 
 ## Verification

@@ -23,9 +23,10 @@ The Smith runs in one of two modes:
 ## Sticky Notes
 
 Before synthesizing any chapter, read the corresponding sticky note file at
-`sticky-notes/chNN-<slug>.md` (e.g. `sticky-notes/ch02-harness-engineering.md`
-for `guide/02-harness-engineering.md`). These files contain editorial directives
-that constrain and guide your output.
+`sticky-notes/<slug>.md` (same file name as the chapter, e.g.
+`sticky-notes/harness.md` for `guide/harness.md`), and always read
+`sticky-notes/all-chapters.md`, which applies to every chapter. These files
+contain editorial directives that constrain and guide your output.
 
 ### Note types
 
@@ -245,7 +246,7 @@ Each chapter has a **source cap**: a limit on the number of unique source
 notes it cites. The cap is back-pressure, not a magic number. Its job is to
 make every chapter keep only its most important evidence. Each chapter's cap
 is movable and lives in that chapter's ledger,
-`chapter-ledgers/chNN-<slug>.md`. The live cap is the newest `CAP` entry.
+`chapter-ledgers/<slug>.md`. The live cap is the newest `CAP` entry.
 Check every chapter's count and cap with:
 
     python3 scripts/check_chapter_source_cap.py
@@ -346,6 +347,22 @@ Diff-aware mode is the right place to bump grades when the new evidence
 crosses a threshold from §7 (anecdotal → emerging → settled). It is NOT
 the right place to re-grade claims whose evidence did not move; leave
 those for the next batch run.
+
+## Where material belongs
+
+The guide's chapters, their order and their scopes are defined in
+`docs/GUIDE-STRUCTURE.md` (the list is also in `hitchhiker.config.json` →
+`guide.chapters`). Read it before placing new material.
+
+- Put material in the chapter whose scope it matches. A chapter already
+  citing the same source is not a reason to put new material there.
+- Facts that depend on one tool's version (settings keys, token counts,
+  thresholds, command names) go in that tool's page, `guide/ref-<tool>.md`,
+  each with the version it was observed on and the date checked. Chapters
+  state the durable advice and link to the tool page for specifics.
+- You may not create, split, merge or rename a chapter. If a topic has
+  several source notes and no chapter whose scope fits, say so in the PR
+  body under "Structure gaps" so a maintainer can decide.
 
 ## Chapter Structure
 

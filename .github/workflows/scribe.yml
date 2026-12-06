@@ -62,8 +62,9 @@ jobs:
 
             Each note is a separate paragraph in the issue body. Parse each note:
 
-            1. **Chapter tag**: Extract the ChNN tag from the bold prefix (e.g. **Ch02** → chapter 02).
-               Map to file: sticky-notes/ch02-harness-engineering.md (use the existing filenames).
+            1. **Chapter tag**: Extract the chapter tag from the bold prefix (e.g. **harness**).
+               The tag is a chapter slug or title. Map to file: sticky-notes/<slug>.md.
+               **all** means the note applies to every chapter: sticky-notes/all-chapters.md.
             2. **Type**: If the note text contains `[conditional]` (case-insensitive) after
                the chapter tag, the type is `conditional`. Otherwise it is `prescriptive`.
             3. **Section reference**: If the note mentions a specific section (e.g. "harness
@@ -74,16 +75,20 @@ jobs:
 
             ## Chapter File Mapping
 
-            Read the filenames in sticky-notes/ to map chapter numbers to files:
-            - Ch00 → sticky-notes/ch00-principles.md
-            - Ch01 → sticky-notes/ch01-daily-workflows.md
-            - Ch02 → sticky-notes/ch02-harness-engineering.md
-            - Ch03 → sticky-notes/ch03-safety-and-verification.md
-            - Ch04 → sticky-notes/ch04-context-engineering.md
-            - Ch05 → sticky-notes/ch05-team-adoption.md
+            The chapters are listed in hitchhiker.config.json under guide.chapters
+            (slug and title). A chapter's sticky-notes file has the same name as its
+            guide file: guide/harness.md → sticky-notes/harness.md. Match the tag to
+            a slug or a title, ignoring case; create the file from the format of an
+            existing one if it does not exist yet.
 
-            If a note references a chapter that has no file, skip it and report it in
-            the summary.
+            Tags from before the December 2026 restructure (Ch00–Ch06) name
+            chapters that were split up. For those, use the table "Where the old
+            chapters went" in docs/GUIDE-STRUCTURE.md and the section the note
+            mentions to pick the new chapter. If you cannot tell, skip the note
+            and report it in the summary.
+
+            If a note references a chapter that does not exist, skip it and report
+            it in the summary.
 
             ## Dedup Check
 
@@ -93,9 +98,11 @@ jobs:
 
             ## SN-ID Assignment
 
-            Each chapter has its own ID sequence: SN-NN-001, SN-NN-002, etc.
-            Read the existing notes in the chapter file to find the highest existing
-            SN-ID. Assign the next sequential number to each new note.
+            New notes use one global sequence across all files in sticky-notes/:
+            SN-1001, SN-1002, etc. Find the highest four-digit SN-NNNN ID in any
+            sticky-notes file (grep for "SN-[0-9]{4}") and assign the next number;
+            if there is none yet, start at SN-1001. Older notes keep their
+            SN-NN-NNN IDs. Never reuse an ID.
 
             ## Appending Notes
 
@@ -105,7 +112,7 @@ jobs:
                the last existing note, or after the Index table if no notes exist yet):
 
             ```
-            ## SN-NN-XXX: <short title derived from note>
+            ## SN-NNNN: <short title derived from note>
             - **Created**: <today's date YYYY-MM-DD>
             - **Type**: prescriptive | conditional
             - **Status**: active
@@ -116,7 +123,7 @@ jobs:
 
             2. Add a row to the Index table:
             ```
-            | SN-NN-XXX | Short title | prescriptive/conditional | active | §section |
+            | SN-NNNN | Short title | prescriptive/conditional | active | §section |
             ```
 
             ## Output

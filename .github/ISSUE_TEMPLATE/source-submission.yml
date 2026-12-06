@@ -46,7 +46,7 @@ body:
         Which part of the guide could this affect? Reference specific
         chapters if you know them, or describe the topic area.
       placeholder: |
-        e.g., "Chapter 02 on harness engineering — they have an unusual
+        e.g., "The harness chapter — they have an unusual
         approach to progressive disclosure that might be worth documenting"
     validations:
       required: false

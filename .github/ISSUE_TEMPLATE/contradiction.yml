@@ -31,7 +31,7 @@ body:
     attributes:
       label: Affected guide sections
       description: Which chapters/sections does this contradiction touch? Use `none yet` if no chapter cites the topic.
-      placeholder: "Ch02 §Harness Engineering"
+      placeholder: "harness §What to Put in CLAUDE.md"
     validations:
       required: true
 

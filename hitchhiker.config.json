@@ -1,7 +1,105 @@
 {
   "_comment": "Project-wide tunables for the hitchhiker-guide automation. Read by scripts/ and .github/workflows/. Keep keys small and namespaced; this file is loaded by Python with json.load (no comments allowed by spec — use _comment fields).",
   "guide": {
-    "_comment": "Knobs for guide-chapter synthesis (see agents/SMITH.md, agents/GARDENER.md). max_sources_per_chapter is only the DEFAULT cap for a chapter whose ledger (chapter-ledgers/chNN-*.md) has no CAP entry; each chapter's live cap is the newest CAP entry in its ledger. max_cap_change_per_decision bounds how far an agent may move a cap in one PR.",
+    "_comment": "Knobs for guide-chapter synthesis (see agents/SMITH.md, agents/GARDENER.md). chapters lists every page under guide/ in reading order; kind is 'chapter' or 'reference' (tool notes: version-specific facts). Each page is guide/<slug>.md with a ledger at chapter-ledgers/<slug>.md and sticky notes at sticky-notes/<slug>.md. What belongs in each page is described in docs/GUIDE-STRUCTURE.md. max_sources_per_chapter is only the DEFAULT cap for a page whose ledger has no CAP entry; each page's live cap is the newest CAP entry in its ledger. max_cap_change_per_decision bounds how far an agent may move a cap in one PR.",
+    "chapters": [
+      {
+        "slug": "principles",
+        "title": "Principles",
+        "part": "Foundations",
+        "kind": "chapter"
+      },
+      {
+        "slug": "harness",
+        "title": "The Harness: Instructions, Commands and Skills",
+        "part": "Foundations",
+        "kind": "chapter"
+      },
+      {
+        "slug": "context",
+        "title": "Context Engineering",
+        "part": "Foundations",
+        "kind": "chapter"
+      },
+      {
+        "slug": "guardrails",
+        "title": "Guardrails: Permissions, Hooks and Sandboxes",
+        "part": "Foundations",
+        "kind": "chapter"
+      },
+      {
+        "slug": "interactive-sessions",
+        "title": "Interactive Sessions",
+        "part": "Ways of working",
+        "kind": "chapter"
+      },
+      {
+        "slug": "delegation",
+        "title": "Delegation: Background and Long-Running Agents",
+        "part": "Ways of working",
+        "kind": "chapter"
+      },
+      {
+        "slug": "multi-agent",
+        "title": "Multi-Agent Work: Subagents, Teams and Swarms",
+        "part": "Ways of working",
+        "kind": "chapter"
+      },
+      {
+        "slug": "software-factories",
+        "title": "Software Factories, Lit and Dark",
+        "part": "Ways of working",
+        "kind": "chapter"
+      },
+      {
+        "slug": "verification",
+        "title": "Verification and Review at Scale",
+        "part": "Assurance",
+        "kind": "chapter"
+      },
+      {
+        "slug": "evals",
+        "title": "Evals: Measuring Agents, Harnesses and Reviewers",
+        "part": "Assurance",
+        "kind": "chapter"
+      },
+      {
+        "slug": "security",
+        "title": "Security: Adversaries and the Supply Chain",
+        "part": "Assurance",
+        "kind": "chapter"
+      },
+      {
+        "slug": "economics",
+        "title": "Economics: Cost and Measured Impact",
+        "part": "In an organisation",
+        "kind": "chapter"
+      },
+      {
+        "slug": "teams",
+        "title": "Teams: Rollout, Roles and Comprehension",
+        "part": "In an organisation",
+        "kind": "chapter"
+      },
+      {
+        "slug": "ref-claude-code",
+        "title": "Tool Notes: Claude Code",
+        "part": "Reference",
+        "kind": "reference"
+      },
+      {
+        "slug": "ref-other-harnesses",
+        "title": "Tool Notes: Other Harnesses",
+        "part": "Reference",
+        "kind": "reference"
+      },
+      {
+        "slug": "ref-github-agentic-workflows",
+        "title": "Tool Notes: GitHub Agentic Workflows",
+        "part": "Reference",
+        "kind": "reference"
+      }
+    ],
     "max_sources_per_chapter": 40,
     "max_cap_change_per_decision": 5
   },

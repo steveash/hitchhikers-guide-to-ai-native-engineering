@@ -17,13 +17,40 @@ level. When the landscape shifts, the guide shifts with it.
 
 The guide lives in [`guide/`](guide/). Read in order, or jump to what you need:
 
-- [Principles](guide/00-principles.md) — The mental models that hold up
-- [Daily Workflows](guide/01-daily-workflows.md) — What a good session looks like
-- [Harness Engineering](guide/02-harness-engineering.md) — CLAUDE.md, rules, commands, hooks
-- [Verification](guide/03-verification.md) — Layered verification, kill criteria, comprehension debt
-- [Context Engineering](guide/04-context-engineering.md) — Context as budget, compaction, plan files, MCP cost
-- [Team Adoption](guide/05-team-adoption.md) — Scaling from one engineer to a team, measurement, rollout
-- [Security and Threat Model](guide/06-security-threat-model.md) — Offensive-AI window, defensive posture, trust rollout, attribution
+**Part I: Foundations**
+
+- [Principles](guide/principles.md) — The mental models that hold up, and the autonomy ladder
+- [The Harness](guide/harness.md) — Instruction files, commands, skills
+- [Context Engineering](guide/context.md) — Context as budget, compaction, caching, memory
+- [Guardrails](guide/guardrails.md) — Permissions, hooks, sandboxes: bounding your own agents
+
+**Part II: Ways of working**
+
+- [Interactive Sessions](guide/interactive-sessions.md) — What a good attended session looks like
+- [Delegation](guide/delegation.md) — Background and long-running agents, stop conditions
+- [Multi-Agent Work](guide/multi-agent.md) — Subagents, teams and swarms
+- [Software Factories](guide/software-factories.md) — The system around the agents, lit and dark
+
+**Part III: Assurance**
+
+- [Verification](guide/verification.md) — Layered verification, CI, code review at scale
+- [Evals](guide/evals.md) — Measuring agents, harnesses and AI reviewers
+- [Security](guide/security.md) — Adversaries, prompt injection, the supply chain
+
+**Part IV: In an organisation**
+
+- [Economics](guide/economics.md) — What it costs, and measuring what you get
+- [Teams](guide/teams.md) — Rollout, roles, comprehension
+
+**Tool notes** (version-specific facts, dated)
+
+- [Claude Code](guide/ref-claude-code.md) · [Other harnesses](guide/ref-other-harnesses.md) · [GitHub Agentic Workflows](guide/ref-github-agentic-workflows.md)
+
+The guide was reorganized on 2026-12-06. Delegation, Multi-Agent Work,
+Software Factories, Evals and Economics are new chapters that are still being
+filled in. [docs/GUIDE-STRUCTURE.md](docs/GUIDE-STRUCTURE.md) says what each
+chapter covers and where the sections of the old numbered chapters went.
+
 - [Sources](guide/SOURCES.md) — Master index of every source the guide cites
 
 ### Trust Model

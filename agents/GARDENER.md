@@ -69,7 +69,7 @@ gardener PR.
 ### Source cap and the chapter ledger
 
 Every chapter has a movable **source cap** recorded in its ledger,
-`chapter-ledgers/chNN-<slug>.md`. The live cap is the newest `CAP` entry.
+`chapter-ledgers/<slug>.md`. The live cap is the newest `CAP` entry.
 The cap is back-pressure that keeps only the most important evidence in
 each chapter. No particular number is correct, so the Gardener owns keeping
 each cap honest. See `agents/SMITH.md` → "Source cap and the chapter

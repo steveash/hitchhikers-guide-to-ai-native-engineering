@@ -45,6 +45,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_NOTES_DIR = REPO_ROOT / "source-notes"
 GUIDE_DIR = REPO_ROOT / "guide"
 STICKY_NOTES_DIR = REPO_ROOT / "sticky-notes"
+# Editorial notes that apply to every chapter; the Smith always reads this file.
+ALL_CHAPTERS_STICKY = "all-chapters.md"
 
 STALENESS_DAYS = 90
 WEEKLY_TAGGING_BUDGET = 20
@@ -186,8 +188,8 @@ def slugify(heading: str) -> str:
 
 
 def sticky_to_guide_path(sticky_path: Path) -> Path:
-    """Map ``sticky-notes/chNN-name.md`` → ``guide/NN-name.md``."""
-    return GUIDE_DIR / sticky_path.name[2:]
+    """Map ``sticky-notes/<slug>.md`` → ``guide/<slug>.md`` (same file name)."""
+    return GUIDE_DIR / sticky_path.name
 
 
 def get_chapter_headings(chapter_path: Path) -> set[str]:
@@ -202,7 +204,9 @@ def get_chapter_headings(chapter_path: Path) -> set[str]:
     return headings
 
 
-_SN_HEADING_RE = re.compile(r"^##\s+(SN-\d{2}-\d{3}):\s+(.+)$")
+# Old per-chapter IDs (SN-02-003) and, since the 2026-12 restructure, one
+# global sequence (SN-1001, SN-1002, ...).
+_SN_HEADING_RE = re.compile(r"^##\s+(SN-(?:\d{2}-\d{3}|\d{4})):\s+(.+)$")
 _SN_META_RE = re.compile(r"^-\s+\*\*(\w[\w\s]*?)\*\*:\s*(.+)$")
 
 
@@ -531,7 +535,11 @@ def gardener_sticky_pass(
     if not STICKY_NOTES_DIR.exists():
         return result
 
-    for sn_path in sorted(STICKY_NOTES_DIR.glob("ch*.md")):
+    for sn_path in sorted(STICKY_NOTES_DIR.glob("*.md")):
+        if sn_path.name == ALL_CHAPTERS_STICKY:
+            # Notes that apply to every chapter have no single chapter to
+            # check section headings against, so they never go stale here.
+            continue
         text = sn_path.read_text()
         notes = parse_sticky_file(text)
         if not notes:
