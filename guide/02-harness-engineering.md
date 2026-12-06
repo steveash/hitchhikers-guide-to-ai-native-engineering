@@ -855,9 +855,11 @@ and may not transfer verbatim to your harness.
 
 The deletion audit has a concrete reference point: "Thariq Shihipar from
 Anthropic said that the team recently deleted 80% of Claude Code's system
-prompt" — a cut that applied to the most frontier models only; older models
-still get the full prompt.
-[source: blog-latentspace-mcateer-attention-interface, Claim 11] [settled]
+prompt"
+[source: blog-latentspace-mcateer-attention-interface, Claim 11] [emerging].
+The cut applied to the most frontier models only; older models still get the
+full prompt
+[source: blog-simonwillison-cat-thariq-fireside-chat, Claims 2, 4] [anecdotal].
 McAteer turns that into a progress metric: "The measure of the pace of agent
 harness evolution is how much of the harness you get to delete, while
 retaining the same capability level."
