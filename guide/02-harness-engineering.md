@@ -851,6 +851,22 @@ by Anthropic and Cursor; the specific multi-repo migration is Cursor's own
 and may not transfer verbatim to your harness.
 [source: blog-cursor-cloud-agent-lessons, Claim 9] [emerging]
 
+### Score the audit by what you deleted
+
+The audit's first output has a public reference point: "Thariq Shihipar from
+Anthropic said that the team recently deleted 80% of Claude Code's system
+prompt."
+[source: blog-latentspace-mcateer-attention-interface, Claim 11] [settled]
+McAteer turns that into a progress metric: "The measure of the pace of agent
+harness evolution is how much of the harness you get to delete, while
+retaining the same capability level."
+[source: blog-latentspace-mcateer-attention-interface, Claim 11] [anecdotal]
+
+**Rule**: Count a harness deletion as progress only when your own eval
+suite shows no regression with the scaffolding gone; a smaller prompt that
+loses tasks is a regression, not a simplification.
+[source: blog-latentspace-mcateer-attention-interface, Claim 11] [anecdotal]
+
 ### What stays behind: the harness owns your memory
 
 The audit above moves logic *out* of the harness, which invites the question:
@@ -1238,6 +1254,56 @@ guide), `notification-platform` (9-step notification system guide), and
 domain-specific knowledge, extract it into a skill rather than keeping it
 in AGENTS.md.
 [source: practitioner-getsentry-sentry] [editorial]
+
+### End a Session by Having the Agent Write the Skill
+
+The cheapest way to keep what an agent learned about an environment is one
+final prompt. Willison ended a multi-turn Blender session in Codex with
+"Create a quick skill that describes how to use the currently installed
+/Application/Blender based on what you learned". Codex read its built-in
+skill-creator skill, wrote a 58-line `SKILL.md`, validated it, and installed
+it into `~/.codex/skills/blender-local`.
+[source: blog-simonwillison-blender-coding-agents-macos, Claim 7] [anecdotal]
+
+The file records things the session's outputs alone would not show: the
+exact invocation, a sandbox crash and its workaround, and a QA check.
+
+```
+## Working workflow
+Write scene-building scripts in the task's `work/` directory. Execute `bpy`
+scripts with Blender's bundled Python, not an ordinary Python interpreter:
+
+    /Applications/Blender.app/Contents/MacOS/Blender --background --python work/scene.py
+
+## Execution and diagnosis
+- The first sandboxed launch in this project exited with code 139 before
+  running the script and wrote `blender.crash.txt` in the system temporary
+  directory. A retry through the approved unsandboxed execution mechanism
+  succeeded. Treat this as an observed environment issue, not proof that
+  every crash needs escalation.
+
+## Modeling and visual lessons
+- Inspect the rendered image after meaningful changes. Check the silhouette,
+  grip and pedal contacts, floating parts, frame cropping, shadows, and
+  whether background details are actually visible. A successfully saved
+  render is not visual QA.
+```
+*Excerpt of the agent-authored skill.*
+[source: blog-simonwillison-blender-coding-agents-macos, Claim 8; Concrete Artifacts] [anecdotal]
+
+Willison has since invoked it by name in later sessions ("Use your Blender
+Local skill to build this scene (attached image)").
+[source: blog-simonwillison-blender-coding-agents-macos, Claim 9] [anecdotal]
+Unlike the Warp loop below, nothing here passes through a PR: the skill
+installs straight into the agent's skills directory, so a human reading the
+file is the only review it gets. [editorial]
+
+**Rule**: When a session taught the agent something non-obvious about a tool
+or environment, end it by asking the agent to write a skill from what it
+learned, then read the file before relying on it. (Documented for Codex's
+built-in skill-creator in one session; no source here shows whether such
+skills stay accurate as they are reused.)
+[source: blog-simonwillison-blender-coding-agents-macos, Claims 7, 9] [anecdotal]
 
 ### Skills That Update Themselves (With a Human in the Merge Path)
 
@@ -1708,11 +1774,46 @@ problem Ch03 documents for coding-agent benchmarks generally. Simultaneous
 quality gain *and* cost reduction is the shape of either a real win or a gamed
 one, and nothing in the reporting distinguishes them. [editorial]
 
-**Rule**: When you compare harnesses, hold the model fixed and measure dollars
-and wall-clock alongside task success — success rate is the column where the
-differences are smallest. Before believing any harness-self-improvement number,
-ask whether the eval it improved on was the same signal it optimized against.
-[source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claims 12, 13] [emerging]
+**Debated: does the harness move task success?**
+
+Other same-model comparisons find large success-rate swings, not small ones.
+"Harness-Bench ran the same model over the same 106 tasks in different
+harnesses, and scores ranged from 52.4 to 76.2: a 23.8-point spread with zero
+change to the model."
+[source: blog-latentspace-mcateer-attention-interface, Claim 8] [emerging]
+"Adding only retained reasoning and compaction, GPT-5.6 Sol's ARC-AGI-3 score
+tripled from 13.3% to 38.3%."
+[source: blog-latentspace-mcateer-attention-interface, Claim 9] [settled]
+On the same benchmark, GPT-6 Astra scored 99.9% for $19K with OpenAI's custom
+harness and 62.7% for $26K with the default one; "The Provider Adapter harness
+preserves opaque reasoning state between requests and uses compaction for
+longer conversations, allowing the model to reuse prior work."
+[source: blog-simonwillison-gpt6-astra-launch, Claim 7] [emerging]
+
+```
+Same model, harness varied           Low      High     Harness difference
+Kimi K3, Composio (28 tasks)         20/28    22/28    three complete products
+One model, Harness-Bench (106)       52.4     76.2     configurations not detailed
+GPT-5.6 Sol, ARC-AGI-3               13.3%    38.3%    + retained reasoning, compaction
+GPT-6 Astra, ARC-AGI-3               62.7%    99.9%    same two mechanisms ($26K -> $19K)
+```
+
+**Our take** [editorial]: The two ARC-AGI-3 jumps share a cause: both turned on
+retained reasoning state and compaction. Composio compared three mature
+products that may all already carry such features, so a small success spread
+there is not evidence that harness settings cannot move success. Harness-Bench's
+methodology has not been independently located, and ARC-AGI-3 is one
+benchmark.
+
+**Rule**: When you compare harnesses, hold the model fixed and record task
+success, dollars, and wall-clock. Before blaming the model for weak
+long-horizon results, check whether your harness retains reasoning state
+between requests and compacts long conversations. Before believing any
+harness-self-improvement number, ask whether the eval it improved on was the
+same signal it optimized against.
+[source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claims 12, 13;
+blog-latentspace-mcateer-attention-interface, Claim 9;
+blog-simonwillison-gpt6-astra-launch, Claim 7] [emerging]
 
 ---
 
@@ -1884,6 +1985,9 @@ blog-fowler-edwards-alexander-accidental-blackboard (Claims 2, 3, 4, 9, 10),
 blog-humanlayer-show-me-skill (Claims 1, 2, 4, 5, 6, 8; Concrete Artifacts),
 blog-langchain-harness-memory (Claims 2, 3, 4),
 blog-latentspace-ainews-finance-vertical-aie-nyc (Claims 6, 12, 13),
+blog-latentspace-mcateer-attention-interface (Claims 8, 9, 11),
+blog-simonwillison-blender-coding-agents-macos (Claims 7, 8, 9; Concrete Artifacts),
+blog-simonwillison-gpt6-astra-launch (Claim 7),
 blog-simonwillison-codex-base-instructions (Claim 6),
 blog-simonwillison-muse-code-spark-12 (Claims 1, 4, 5, 6, 7),
 docs-github-copilot-agent-plugins-1-0 (Claims 1, 2, 4, 6, 7, 10; Concrete Artifacts),
@@ -1903,4 +2007,4 @@ practitioner-supabase-supabase-js,
 practitioner-dadlerj-tin,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-06*

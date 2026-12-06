@@ -304,6 +304,45 @@ docs, and routine refactors. Pay for depth on the codepaths whose failures
 hurt most.
 [source: blog-cursor-bugbot-effort-billing, Claims 4, 6] [emerging]
 
+### Tier human review by blast radius
+
+Effort routing tunes the review agent; blast-radius tiering decides whether a
+human reviews at all. "Low-risk change: only AI, without human review. It can
+ship to production once AI agents are happy" / "High-risk change: mandatory
+human review" — Orosz reports "This is the approach that Anthropic and OpenAI
+follow, which I confirmed by talking with both companies."
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 6] [emerging]
+Anthropic still has a human perform the merge even for low-risk changes.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 7] [anecdotal]
+
+Duckbill Group, facing "60 open PRs for a team of five", published its
+trigger list and enforcement mechanism: "if your change touched the public
+API/MCP, auth, design system, non-additive database schema changes, or agent
+skills, it needed a human review. We then enforced that with a shell script to
+add a GitHub label."
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 9] [emerging]
+They paired it with stricter guardrails (nearly every ruff/prettier/eslint/ty
+rule enabled, an 85% unit-test coverage floor) and self-reported:
+
+```
+PRs merged per week          80 -> 154 (+94%)
+Merged within 1h             28% -> 45%
+Median merge time            26h with human review, 1h without
+```
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 8; Concrete Artifacts] [emerging]
+
+**Counter-evidence**: AI-only review depends on tolerable review noise.
+WeTravel declined AI code review "because of the amount of noise it
+generated", and a June re-evaluation still found it "not enough to justify
+adopting AI for the task."
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 4] [anecdotal]
+
+**Rule**: Write down the paths whose changes always need a human (API
+surface, auth, irreversible schema changes, agent skills), have a script
+label PRs that touch them, and let only unlabeled PRs merge on AI review.
+Raise lint and test floors before you drop human review, not after.
+[source: blog-pragmaticengineer-orosz-code-review-approaches, Claims 6, 8, 9] [emerging]
+
 ---
 
 ## Quality Gates Framework
@@ -1260,6 +1299,57 @@ aggregate delta hides, and they are the two that decide whether you ship the new
 model.
 [source: blog-anthropic-jetbrains-fable5-evaluation-deployment, Claims 1, 3, 4] [emerging]
 
+### Test agent behaviors, not just final scores
+
+A pass rate says whether the agent finished; it does not say which behavior
+changed when a prompt or tool schema did. Google's harness team adds a
+separate layer: "Instead of measuring whether the agent solved an entire
+multi-file refactor, a behavioral eval measures discrete, observable actions"
+— and "Behavioral evals assert on intermediate execution steps, like specific
+tool calls or file modifications, instead of final string equality".
+[source: blog-google-anatomy-harness-engineering, Claims 3, 8] [emerging]
+
+```python
+import pytest
+from google.antigravity import Agent, LocalAgentConfig, types
+
+@pytest.mark.asyncio
+async def test_agent_uses_web_search_for_live_weather():
+    """Assert that the agent consults ground truth rather than guessing."""
+    config = LocalAgentConfig()
+    async with Agent(config) as agent:
+        response = await agent.chat("What's the weather like in Mountain View, California?")
+        tools = [call.name async for call in response.tool_calls]
+
+        # Assert behavior, not output prose
+        assert types.BuiltinTools.SEARCH_WEB in tools, (
+            "Agent answered from memory without consulting live search."
+        )
+```
+*Google's example, written for the Antigravity SDK.*
+[source: blog-google-anatomy-harness-engineering, Concrete Artifacts]
+
+Their recipe for building the suite has three steps
+[source: blog-google-anatomy-harness-engineering, Claims 10, 11, 12] [emerging]:
+
+1. **One failure, one test.** "Find a recent mistake your agent made, like
+   forgetting to run unit tests before marking a task as done."
+2. **Strictness follows task shape.** Assert an exact tool call where there is
+   one right path; where "the model may take an unexpected but entirely correct
+   path", use an outcome check such as an LLM-as-a-judge.
+3. **Batch, don't gate on one run.** "Rather than blocking PRs on single eval
+   runs that can be noisy due to nondeterminism of AI models, automate batch
+   evaluations to pull a larger volume of data."
+
+The post publishes no before/after results from applying the framework.
+[source: blog-google-anatomy-harness-engineering, Source Context]
+
+**Rule**: For each recurring agent mistake, write one fast local test that
+asserts on the tool call or file edit the agent should have made, and track
+its pass rate across batched runs whenever the prompt, tool schemas, or model
+change.
+[source: blog-google-anatomy-harness-engineering, Claims 8, 10, 12] [emerging]
+
 ## Vendor "Token Savings" Claims Are Marketing Until You A/B Them
 
 A tool's advertised efficiency percentage describes the tool author's best
@@ -1310,7 +1400,9 @@ blog-cursor-reward-hacking-benchmarks (Claims 1, 2, 3, 4, 5, 6, 8, 9, 10, 11),
 blog-fowler-boeckeler-tdd-in-the-agent-loop (Claims 1, 3, 6, 9, 10, 11; Source Context),
 blog-fowler-fragments-2026-09-01 (Claims 8, 9, 10, 11),
 blog-fowler-malykhin-archaeologist-copilot (Claims 3, 8),
+blog-google-anatomy-harness-engineering (Claims 3, 8, 10, 11, 12; Source Context; Concrete Artifacts),
 blog-jetbrains-caveman-token-savings-test (Claims 1, 2, 3, 6, 7),
+blog-pragmaticengineer-orosz-code-review-approaches (Claims 4, 6, 7, 8, 9; Concrete Artifacts),
 blog-simonwillison-condense-json-1-1 (Claim 10; Concrete Artifacts),
 blog-simonwillison-gruhn-meat-proxy (Claims 2, 4, 5),
 blog-thebatch-gpt55-hallucination-kimi-k26 (Claim 3),
@@ -1330,4 +1422,4 @@ practitioner-supabase-supabase-js,
 practitioner-mikelane-pytest-test-categories,
 practitioner-dadlerj-tin*
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-06*
