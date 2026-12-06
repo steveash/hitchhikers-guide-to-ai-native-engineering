@@ -16,6 +16,13 @@ show natively:
 4. **Weekly line-count delta** — chapter line count today vs. the most recent
    commit from at least 7 days ago. Cheap proxy for "is this chapter
    actively churning."
+5. **Newest source and aging sections** — the newest ``date_published`` a
+   chapter cites, how many of its sources are recent, and how many of its
+   ``##`` sections are aging. Then two sections from
+   ``scripts/coverage_report.py``: *Section freshness* (which sections are
+   aging) and *Coverage candidates* (phrases common in recent source notes
+   that the guide barely uses). They exist because page-level numbers stayed
+   healthy through 2026 while whole topics went uncovered.
 
 It also renders a **Pipeline health** section from the GitHub API (via the
 ``gh`` CLI) and git: alerts, how long since the guide last changed and was
@@ -41,6 +48,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import check_chapter_source_cap as capcheck
+import coverage_report
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GUIDE_DIR = REPO_ROOT / "guide"
@@ -154,6 +162,8 @@ def render(chapters: list[Path], today: date) -> str:
     notes = collect_source_notes()
     known = set(notes)
     week_ref = commit_a_week_ago()
+    coverage = coverage_report.build(today)
+    fresh_by_page = {p["page"]: p for p in coverage["freshness"]["pages"]}
 
     rows = []
     for chapter in chapters:
@@ -175,6 +185,7 @@ def render(chapters: list[Path], today: date) -> str:
             "oldest_date": oldest_date,
             "oldest_slug": oldest_slug,
             "stale_pct": stale_pct,
+            "fresh": fresh_by_page.get(rel, {}),
             "lines": cur_lines,
             "delta": delta,
         })
@@ -188,8 +199,8 @@ def render(chapters: list[Path], today: date) -> str:
         "[Pipeline health](#pipeline-health) below). Refreshed daily by",
         "`.github/workflows/daily-scan.yml`.",
         "",
-        "| Chapter | Sources / cap | Ledger reviews pending | Oldest source | Stale % | Lines (Δ7d) |",
-        "|---|---|---|---|---|---|",
+        "| Chapter | Sources / cap | Ledger reviews pending | Oldest source | Newest source | Recent sources | Aging sections | Stale % | Lines (Δ7d) |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         cap = r["cap"]
@@ -202,8 +213,14 @@ def render(chapters: list[Path], today: date) -> str:
             delta_cell = f"{r['lines']} (n/a)"
         else:
             delta_cell = f"{r['lines']} ({r['delta']:+d})"
+        fresh = r["fresh"]
+        if fresh.get("sections_judged"):
+            aging_cell = f"{fresh['sections_aging']} of {fresh['sections_judged']}"
+        else:
+            aging_cell = "—"
         out.append(
             f"| `{r['rel']}` | {r['count']}/{cap}{sat_marker} | {r['pending'] or '—'} | {oldest} | "
+            f"{fresh.get('newest') or '—'} | {fresh.get('recent_sources', 0)} | {aging_cell} | "
             f"{r['stale_pct']}% | {delta_cell} |"
         )
     out += [
@@ -221,7 +238,13 @@ def render(chapters: list[Path], today: date) -> str:
         f"**Δ7d**: line-count delta vs. the most recent commit from at least 7 ",
         "days ago. `n/a` means the repo (or this chapter) is younger than a week.",
         "",
+        f"**Recent sources**: cited source notes published in the last "
+        f"{coverage['freshness']['inflow_days']} days. **Aging sections**: see ",
+        "[Section freshness](#section-freshness).",
+        "",
     ]
+    out += coverage_report.render_freshness(coverage["freshness"])
+    out += coverage_report.render_topics(coverage["topics"])
     out += render_pipeline(today, rows)
     return "\n".join(out)
 

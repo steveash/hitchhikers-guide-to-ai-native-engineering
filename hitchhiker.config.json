@@ -107,7 +107,45 @@
       }
     ],
     "max_sources_per_chapter": 50,
-    "max_cap_change_per_decision": 5
+    "max_cap_change_per_decision": 5,
+    "coverage": {
+      "_comment": "Knobs for scripts/coverage_report.py (DASHBOARD.md sections 'Section freshness' and 'Coverage candidates', and the Gardener's weekly coverage review). A phrase is a coverage candidate when it recurs in the titles/claim headings of at least min_notes source notes published in the last window_days (at least min_titles of them in the title) and the guide uses it fewer than max(3, notes / mention_ratio) times. ignore_terms silences phrases that are not topics (model and vendor names, generic phrases); plural and singular are treated alike. A section is 'aging' when it has at least section_min_citations citations and either its newest cited source is older than section_max_age_days or at least section_stale_share of its citations are graded [stale].",
+      "window_days": 180,
+      "min_notes": 8,
+      "min_titles": 2,
+      "mention_ratio": 4,
+      "max_candidates": 40,
+      "ignore_terms": [
+        "frontier models",
+        "frontier labs",
+        "claude fable",
+        "claude opus",
+        "claude model",
+        "claude agent",
+        "gpt-5.6 sol",
+        "gemini flash",
+        "kimi k3",
+        "hugging face",
+        "software engineering",
+        "software development",
+        "ai model",
+        "ai systems",
+        "ai coding",
+        "ai coding agents",
+        "ai engineering",
+        "ai infrastructure",
+        "ai usage",
+        "ai-generated code",
+        "enterprise ai",
+        "best model",
+        "lines of code",
+        "operating system"
+      ],
+      "section_min_citations": 3,
+      "section_max_age_days": 180,
+      "section_stale_share": 0.6,
+      "inflow_days": 90
+    }
   },
   "smith": {
     "_comment": "max_notes_per_run chunks the Smith's input: each run synthesizes at most this many changed source notes (rounded up to a commit boundary) and advances smith-last-run only to the end of that chunk, so a backlog drains in reviewable batches instead of one giant PR.",
