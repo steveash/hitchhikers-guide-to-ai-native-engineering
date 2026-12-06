@@ -121,6 +121,15 @@ Every recommendation or claim in the diff must have:
 
 Reject any uncited prescriptive statement ("you should X") without exception.
 
+### Recommendation check
+
+For a changed recommendation, compare the headline, rule, checklist and withdrawal
+entry. Name the decision a reader would take and the population, comparison and
+outcome that support it. When evidence establishes that a team uses a practice,
+ask what supports requiring other teams to adopt it. For a reversal, identify
+what makes the earlier advice inadequate for someone already succeeding with it.
+When spot-checking primary evidence, prioritize notes used across several pages. Trace a disputed quotation in a Miner's assessment back to the original passage.
+
 ### Example Check
 
 Every recommendation should have a concrete example nearby:

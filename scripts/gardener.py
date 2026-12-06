@@ -41,6 +41,8 @@ import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+from check_chapter_source_cap import CITATION_RE, cited_slugs
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_NOTES_DIR = REPO_ROOT / "source-notes"
 GUIDE_DIR = REPO_ROOT / "guide"
@@ -64,13 +66,6 @@ DEMOTE: dict[str, str] = {
     "stale": "stale",
 }
 
-GRADES = ("settled", "emerging", "anecdotal", "editorial", "stale")
-
-# `[source: foo, bar] [grade]` -- captures the source list and the grade
-# separately so we can rewrite the grade in place.
-CITATION_RE = re.compile(
-    r"\[source:\s*([^\]]+?)\]\s*\[(" + "|".join(GRADES) + r")\]"
-)
 
 
 # ---------------------------------------------------------------------------
@@ -403,24 +398,6 @@ def collect_source_note_names() -> set[str]:
     }
 
 
-def extract_source_names(citation_body: str, known_notes: set[str]) -> list[str]:
-    """From the inside of ``[source: ...]``, return note names that exist.
-
-    A citation body looks like ``foo-note, bar-note, Claim 5`` or
-    ``foo-note, Linked Source 6 (Comprehension Debt)``. We split on commas,
-    strip trailing parenthetical qualifiers, and keep only the tokens that
-    match a real source-note filename. Qualifiers like "Claim 5" or
-    "Linked Source 6" naturally fall away because they aren't files.
-    """
-    parts = [p.strip() for p in re.split(r"[,;]", citation_body)]
-    names: list[str] = []
-    for p in parts:
-        p = re.sub(r"\s*\(.*\)\s*$", "", p)
-        if p in known_notes:
-            names.append(p)
-    return names
-
-
 def demote_guide_claims(
     stale_notes: set[str], dry_run: bool
 ) -> list[dict]:
@@ -434,43 +411,23 @@ def demote_guide_claims(
 
     for guide_path in sorted(GUIDE_DIR.glob("*.md")):
         original = guide_path.read_text()
-        new_lines: list[str] = []
-        changed = False
+        def replace_grade(match: re.Match) -> str:
+            slugs = cited_slugs(match.group(1), known_notes)
+            old = match.group(2)
+            new = DEMOTE.get(old, old)
+            if old == new or stale_notes.isdisjoint(slugs):
+                return match.group()
+            demotions.append({
+                "file": str(guide_path.relative_to(REPO_ROOT)),
+                "line": original.count("\n", 0, match.start()) + 1,
+                "sources": slugs, "from": old, "to": new,
+            })
+            offset = match.start(2) - match.start()
+            return match.group()[:offset] + new + match.group()[offset + len(old):]
 
-        for line_no, line in enumerate(original.splitlines(), start=1):
-            new_line = line
-            # Track how much earlier rewrites on the same line have shifted
-            # subsequent match positions.
-            offset = 0
-            for m in CITATION_RE.finditer(line):
-                cited = extract_source_names(m.group(1), known_notes)
-                if not any(name in stale_notes for name in cited):
-                    continue
-                old_grade = m.group(2)
-                new_grade = DEMOTE.get(old_grade, old_grade)
-                if new_grade == old_grade:
-                    continue  # already at floor or off-ladder
-                start = m.start(2) + offset
-                end = m.end(2) + offset
-                new_line = new_line[:start] + new_grade + new_line[end:]
-                offset += len(new_grade) - len(old_grade)
-                changed = True
-                demotions.append(
-                    {
-                        "file": str(guide_path.relative_to(REPO_ROOT)),
-                        "line": line_no,
-                        "sources": cited,
-                        "from": old_grade,
-                        "to": new_grade,
-                    }
-                )
-            new_lines.append(new_line)
-
-        if changed and not dry_run:
-            new_text = "\n".join(new_lines)
-            if original.endswith("\n"):
-                new_text += "\n"
-            guide_path.write_text(new_text)
+        updated = CITATION_RE.sub(replace_grade, original)
+        if updated != original and not dry_run:
+            guide_path.write_text(updated)
 
     return demotions
 

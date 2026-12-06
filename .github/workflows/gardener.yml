@@ -301,6 +301,12 @@ jobs:
           Write the issue body to /tmp/coverage-issue.md with these
           sections, in this order. Leave a section out if it is empty.
 
+          For each proposed gap, link the closest existing section and name
+          the practitioner question it leaves unanswered. Record dismissed
+          synonyms with their matching section in the review issue. Consult
+          those matches on later runs, including the last closed review if
+          there is no open one. Revisit them when the evidence changes.
+
           1. **Topics with no home.** A subject several recent notes are
              about that no page's scope covers. For each: what it is in one
              sentence, how many recent notes bear on it, three to five of
@@ -318,14 +324,16 @@ jobs:
           4. **Suggested ignore terms.** Candidates that are not topics, as
              a JSON array a maintainer can paste into
              `guide.coverage.ignore_terms`.
-          5. **Carried over.** Items from the previous version of the issue
+          5. **Covered under another name.** Keep a compact phrase-to-section
+             list, including earlier matches that still apply.
+          6. **Carried over.** Items from the previous version of the issue
              that still stand and that nobody has acted on, with the date
              they were first raised. Drop items a maintainer answered.
 
           Start the body with one line: the date, the commit you reviewed
           (`git rev-parse --short HEAD`), and how many candidates and aging
           sections the report contained. If nothing needs a maintainer this
-          week, say so in that line and write nothing else.
+          week, say so and retain any previously recorded section matches.
 
           A short, well-evidenced list is worth more than a long one. Five
           real gaps in a year is a plausible rate; do not manufacture them.
@@ -338,8 +346,10 @@ jobs:
               gh issue edit <number> --repo "$REPO" --body-file /tmp/coverage-issue.md
               gh issue comment <number> --repo "$REPO" --body "<two or three lines>"
 
-          Otherwise, and only if at least one of sections 1 to 3 has an
-          item, create it:
+          Otherwise, create an issue only when one of sections 1 to 3 has an
+          actionable item. If there are only section matches, record them
+          in the Actions step summary instead and finish without opening an issue.
+          To create an actionable issue:
 
               gh issue create --repo "$REPO" \
                 --title "[gardener] Guide coverage review" \

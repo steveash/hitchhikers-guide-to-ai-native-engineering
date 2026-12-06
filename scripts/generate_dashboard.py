@@ -56,12 +56,6 @@ SOURCE_NOTES_DIR = REPO_ROOT / "source-notes"
 CONFIG_PATH = REPO_ROOT / "hitchhiker.config.json"
 DASHBOARD_PATH = REPO_ROOT / "DASHBOARD.md"
 
-# Citation regex matches ``[source: foo, bar (Claim 5)] [grade]``. Kept in
-# sync with scripts/check_chapter_source_cap.py and scripts/gardener.py.
-GRADES = ("settled", "emerging", "anecdotal", "editorial", "stale")
-CITATION_RE = re.compile(
-    r"\[source:\s*([^\]]+?)\]\s*\[(" + "|".join(GRADES) + r")\]"
-)
 DATE_PUBLISHED_RE = re.compile(r"^date_published:\s*(\d{4}-\d{2}-\d{2})", re.M)
 LAST_CHECKED_RE = re.compile(r"^last_checked:\s*(\d{4}-\d{2}-\d{2})", re.M)
 
@@ -110,20 +104,7 @@ def collect_source_notes() -> dict[str, tuple[date | None, date | None]]:
 
 
 def chapter_sources(chapter: Path, known: set[str]) -> set[str]:
-    """Return the set of source-note slugs cited in ``chapter``.
-
-    Splits on commas inside ``[source: ...]`` and strips trailing
-    parenthetical qualifiers like ``(Claim 5)`` so the leftover token can be
-    matched against actual filenames on disk. Identical extraction logic to
-    check_chapter_source_cap.py.
-    """
-    found: set[str] = set()
-    for match in CITATION_RE.finditer(chapter.read_text()):
-        for part in re.split(r"[,;]", match.group(1)):
-            cleaned = re.sub(r"\s*\(.*\)\s*$", "", part.strip())
-            if cleaned in known:
-                found.add(cleaned)
-    return found
+    return capcheck.extract_unique_sources(chapter.read_text(), known)
 
 
 def commit_a_week_ago() -> str | None:
@@ -218,6 +199,8 @@ def render(chapters: list[Path], today: date) -> str:
             aging_cell = f"{fresh['sections_aging']} of {fresh['sections_judged']}"
         else:
             aging_cell = "—"
+        if fresh.get("sections_undated"):
+            aging_cell += f" ({fresh['sections_undated']} lack publication dates)"
         out.append(
             f"| `{r['rel']}` | {r['count']}/{cap}{sat_marker} | {r['pending'] or '—'} | {oldest} | "
             f"{fresh.get('newest') or '—'} | {fresh.get('recent_sources', 0)} | {aging_cell} | "

@@ -136,7 +136,7 @@ you tell the maintainer when it has stopped fitting, with evidence.
   - *Under-covered*: an existing page's scope fits, the page says little,
     the notes say a lot. Name the page and the notes.
   - *Covered*: the guide treats the subject under other words. Search for
-    the idea, not the phrase, before deciding. Say nothing about these.
+    the idea, then retain the phrase and matching section in the weekly review so future triage can reuse the decision.
   - *Not a topic*: a model, product, vendor or generic phrase. List these
     as suggested `guide.coverage.ignore_terms` so they stop recurring.
 - **Aging sections**: `##` sections whose newest cited source is old or

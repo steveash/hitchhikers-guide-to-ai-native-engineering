@@ -63,8 +63,7 @@ SOURCE_NOTES_DIR = REPO_ROOT / "source-notes"
 GUIDE_DIR = REPO_ROOT / "guide"
 LEDGER_DIR = REPO_ROOT / "chapter-ledgers"
 
-# Match the gardener.py grade list so the scripts agree on what counts as a
-# citation. Keep these in sync if either ever changes.
+# Shared by the guide audit, Gardener, Smith and dashboard.
 GRADES = ("settled", "emerging", "anecdotal", "editorial", "stale")
 CITATION_RE = re.compile(
     r"\[source:\s*([^\]]+?)\]\s*\[(" + "|".join(GRADES) + r")\]"
@@ -135,6 +134,15 @@ def collect_source_note_names() -> set[str]:
     return {p.stem for p in SOURCE_NOTES_DIR.glob("*.md") if not p.name.startswith(".")}
 
 
+def cited_slugs(body: str, known_notes: set[str]) -> list[str]:
+    slugs = []
+    for part in re.split(r"[,;]", body):
+        slug = re.sub(r"\s*\(.*\)\s*$", "", part.strip())
+        if slug in known_notes:
+            slugs.append(slug)
+    return slugs
+
+
 def extract_unique_sources(text: str, known_notes: set[str]) -> set[str]:
     """Return the set of source-note slugs cited anywhere in ``text``.
 
@@ -145,10 +153,7 @@ def extract_unique_sources(text: str, known_notes: set[str]) -> set[str]:
     """
     sources: set[str] = set()
     for match in CITATION_RE.finditer(text):
-        for part in re.split(r"[,;]", match.group(1)):
-            cleaned = re.sub(r"\s*\(.*\)\s*$", "", part.strip())
-            if cleaned in known_notes:
-                sources.add(cleaned)
+        sources.update(cited_slugs(match.group(1), known_notes))
     return sources
 
 

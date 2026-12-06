@@ -364,6 +364,11 @@ The guide's chapters, their order and their scopes are defined in
   several source notes and no chapter whose scope fits, say so in the PR
   body under "Structure gaps" so a maintainer can decide.
 
+Before publishing a statement that the corpus lacks evidence, search the current
+source notes for the behavior, its synonyms and the vendor documentation. If a
+newly merged note answers the question outside this batch, flag it for the next
+synthesis and omit the unsupported absence claim.
+
 ### Log withdrawn advice
 
 `guide/no-longer-recommended.md` records advice the guide used to give and

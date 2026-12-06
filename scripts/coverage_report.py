@@ -66,8 +66,7 @@ DEFAULTS = {
     "inflow_days": 90,           # "recent" for the per-page inflow count
 }
 
-GRADES = ("settled", "emerging", "anecdotal", "editorial", "stale")
-CITATION_RE = re.compile(r"\[source:\s*([^\]]+?)\]\s*\[(" + "|".join(GRADES) + r")\]")
+CITATION_RE = capcheck.CITATION_RE
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 CLAIM_HEADING_RE = re.compile(r"^### (?:Claim|Lesson|Pattern) \d+[a-z]?: (.*)$", re.M)
 
@@ -128,6 +127,7 @@ def load_notes() -> dict[str, dict]:
                     fm[key.strip()] = value.strip().strip("\"'")
         notes[path.stem] = {
             "published": _parse_date(fm.get("date_published")),
+            "checked": _parse_date(fm.get("last_checked")),
             "title": fm.get("title", ""),
             "headings": CLAIM_HEADING_RE.findall(text),
         }
@@ -143,15 +143,6 @@ def guide_pages() -> list[tuple[Path, str]]:
     except (OSError, json.JSONDecodeError, KeyError):
         pass
     return [(p, kinds.get(p.stem, "chapter")) for p in capcheck.all_chapters()]
-
-
-def _cited_slugs(body: str, known: set[str]) -> list[str]:
-    out = []
-    for part in re.split(r"[,;]", body):
-        cleaned = re.sub(r"\s*\(.*\)\s*$", "", part.strip())
-        if cleaned in known:
-            out.append(cleaned)
-    return out
 
 
 # ---------------------------------------------------------------------------
@@ -188,7 +179,7 @@ def topic_candidates(notes: dict[str, dict], today: date, cfg: dict) -> dict:
     known = set(notes)
     cited: set[str] = set()
     for m in CITATION_RE.finditer(guide_text):
-        cited.update(_cited_slugs(m.group(1), known))
+        cited.update(capcheck.cited_slugs(m.group(1), known))
 
     since = today - timedelta(days=cfg["window_days"])
     in_notes: dict[str, list[str]] = collections.defaultdict(list)
@@ -264,12 +255,12 @@ def section_freshness(notes: dict[str, dict], today: date, cfg: dict) -> dict:
     for path, kind in guide_pages():
         rel = path.relative_to(REPO_ROOT).as_posix()
         page_slugs: set[str] = set()
-        judged = aging_count = 0
+        judged = aging_count = undated = 0
         for heading, body in _sections(path.read_text()):
             graded = stale = 0
             slugs: set[str] = set()
             for m in CITATION_RE.finditer(body):
-                found = _cited_slugs(m.group(1), known)
+                found = capcheck.cited_slugs(m.group(1), known)
                 if not found:
                     continue
                 slugs.update(found)
@@ -278,22 +269,26 @@ def section_freshness(notes: dict[str, dict], today: date, cfg: dict) -> dict:
             page_slugs |= slugs
             dates = sorted(notes[s]["published"] for s in slugs if notes[s]["published"])
             # The withdrawn-advice log cites old sources on purpose.
-            if kind == "log" or graded < cfg["section_min_citations"] or not dates:
+            if kind == "log" or graded < cfg["section_min_citations"]:
                 continue
-            newest = dates[-1]
-            median = date.fromordinal(int(statistics.median(d.toordinal() for d in dates)))
+            newest = dates[-1] if dates else None
+            checked = [notes[s]["checked"] for s in slugs if notes[s]["checked"]]
+            undated += newest is None
             stale_share = stale / graded
             reasons = []
-            if (today - newest).days > cfg["section_max_age_days"]:
+            if newest and (today - newest).days > cfg["section_max_age_days"]:
                 reasons.append(f"newest source is {(today - newest).days} days old")
             if stale_share >= cfg["section_stale_share"]:
                 reasons.append(f"{round(stale_share * 100)}% of citations are [stale]")
             judged += 1
             aging_count += bool(reasons)
+            median = date.fromordinal(int(statistics.median(d.toordinal() for d in dates))) if dates else None
             sections.append({
                 "page": rel, "heading": heading, "citations": graded, "notes": len(slugs),
-                "newest": newest.isoformat(), "newest_age_days": (today - newest).days,
-                "median": median.isoformat(), "stale_share": round(stale_share, 2),
+                "newest": newest.isoformat() if newest else None,
+                "newest_age_days": (today - newest).days if newest else None,
+                "last_checked": max(checked).isoformat() if checked else None,
+                "median": median.isoformat() if median else None, "stale_share": round(stale_share, 2),
                 "aging": bool(reasons), "reasons": reasons,
             })
         page_dates = [notes[s]["published"] for s in page_slugs if notes[s]["published"]]
@@ -301,16 +296,17 @@ def section_freshness(notes: dict[str, dict], today: date, cfg: dict) -> dict:
             "page": rel, "kind": kind, "sources": len(page_slugs),
             "newest": max(page_dates).isoformat() if page_dates else None,
             "recent_sources": sum(1 for d in page_dates if d > inflow_since),
-            "sections_judged": judged, "sections_aging": aging_count,
+            "sections_undated": undated, "sections_judged": judged, "sections_aging": aging_count,
         })
     aging = sorted((s for s in sections if s["aging"]),
-                   key=lambda s: (-s["stale_share"], -s["newest_age_days"]))
+                   key=lambda s: (-s["stale_share"], -(s["newest_age_days"] or 0)))
     return {
         "max_age_days": cfg["section_max_age_days"],
         "stale_share": cfg["section_stale_share"],
         "inflow_days": cfg["inflow_days"],
         "pages": pages, "aging": aging,
         "sections_judged": len(sections),
+        "undated": [s for s in sections if s["newest"] is None],
     }
 
 
@@ -340,13 +336,22 @@ def render_freshness(fresh: dict, limit: int = 20) -> list[str]:
         "prompt to look for newer evidence, not proof that its advice is wrong.",
         "",
     ]
+    if fresh["undated"]:
+        out.append(f"{len(fresh['undated'])} assessed sections lack publication dates. "
+                   "Only their stale-citation share could be evaluated.")
+        out.append("")
+        for section in fresh["undated"]:
+            out.append(f"- `{section['page']}` — {section['heading']} "
+                       f"(newest source check: {section['last_checked'] or 'unknown'})")
+        out.append("")
     if not aging:
         return out + ["_No aging sections._", ""]
     out += ["| Page | Section | Citations | Newest source | Stale citations |", "|---|---|---|---|---|"]
     for s in aging[:limit]:
+        published = f"{s['newest']} ({s['newest_age_days']}d)" if s["newest"] else "unknown"
         out.append(
-            f"| `{s['page']}` | {s['heading']} | {s['citations']} | {s['newest']} "
-            f"({s['newest_age_days']}d) | {round(s['stale_share'] * 100)}% |")
+            f"| `{s['page']}` | {s['heading']} | {s['citations']} | {published} | "
+            f"{round(s['stale_share'] * 100)}% |")
     if len(aging) > limit:
         out.append("")
         out.append(f"_{len(aging) - limit} more; run `python3 scripts/coverage_report.py` for all._")
