@@ -102,6 +102,7 @@ stay in this file with their original ID.
 | C-018 | Cross-vendor flagship pricing trend: labs raising prices (May 2026) vs. OpenAI GPT-5.6 holding flat/cutting (June 2026) | 2026-07-02 | resolved | debated |
 | C-019 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | unresolved |
 | C-020 | CI/CD rigor under AI-generated code: rising verification investment (predicted) vs. falling human review (observed) | 2026-07-04 | resolved | unresolved |
+| C-021 | GitHub changelog "Retired" tag: retroactive-notice signal vs. uniform deprecation category | 2026-07-06 | resolved | accepted-B |
 
 ---
 
@@ -907,3 +908,35 @@ To resolve, re-run the Assayer assessment against the merged Side B note and the
 - Ch03 §Verification and Ch05 §Systems & Operations should not assert either that verification rigor is rising or that human review is falling as settled. Flag it with: _[Predicted rise in verification rigor vs. reported fall in human review is unresolved; see contradiction #1510]_.
 - When citing `failure-meta-ai-instagram-account-takeover.md`, describe the support-bot mechanism only. Do not attribute code-review-governance claims to it.
 - Flag for re-assessment, as described in Resolution.
+
+## C-021: GitHub changelog "Retired" tag: retroactive-notice signal vs. uniform deprecation category
+
+- **Filed**: 2026-07-06 by Miner agent (during extraction of issue #1578)
+- **Issue**: #1595
+- **Resolved**: 2026-12-06
+- **Verdict**: accepted-B
+- **Affected guide sections**: Ch05 §Team Adoption / Enterprise Governance (Copilot model deprecation monitoring practice); Ch02 §Harness Engineering (model lifecycle tracking)
+
+### Side A
+- **Source**: [docs-github-copilot-claude-sonnet4-deprecation](source-notes/docs-github-copilot-claude-sonnet4-deprecation.md)
+- **Claim**: The "Retired" category tag on a GitHub Copilot changelog post distinguishes a retroactive (zero/negative advance notice) deprecation announcement from an advance-notice ("upcoming") one.
+- **Evidence**: The May 7, 2026 Claude Sonnet 4 page carries the "Retired" tag; the note inferred, by contrast (without inspecting the pages), that the GPT-5.2 and GPT-4.1 notices were "labeled as upcoming" instead.
+- **Confidence**: settled (as originally stated; not defensible for the tag-comparison portion — see Resolution)
+
+### Side B
+- **Source**: [docs-github-copilot-gemini25pro-gemini3flash-deprecation](source-notes/docs-github-copilot-gemini25pro-gemini3flash-deprecation.md)
+- **Claim**: The "Retired" tag is a uniform GitHub changelog category label applied to all Copilot model deprecation/retirement posts, regardless of notice timing. It is not a timing signal.
+- **Evidence**: Direct HTML inspection of the Claude Sonnet 4, GPT-4.1, and GPT-5.2 changelog pages (all three tagged `<span class="Tag Tag--type">Retired</span>`), independently reproduced by the Assayer, which also confirmed the same tag on the Gemini 2.5 Pro / Gemini 3 Flash page itself (all four pages: identical tag).
+- **Confidence**: settled (verified directly against live HTML of four pages)
+
+### Resolution
+
+Side B is correct: the "Retired" tag is GitHub's standing category label for the deprecation/retirement post type and is applied identically whether the notice is retroactive or given weeks of advance warning. The Assayer independently re-fetched all three original comparison pages plus the Gemini page and confirmed the identical tag on all four, regardless of notice timing (one retroactive, three with 25–31 days advance notice). Side A's Claim 2 was built on an unverified assumption about pages the Miner never actually opened — both the GPT-4.1 and GPT-5.2 source notes' own Extraction Notes confirm their Miners worked from WebFetch summaries that never surfaced or discussed a category tag.
+
+This does not invalidate Side A's broader, independently-supported conclusions: the Claude Sonnet 4 notice genuinely was retroactive (published May 7, effective May 6 — a fact from the dated deprecation table, not the tag), and Copilot deprecation notice length genuinely is not a uniform platform-wide policy (a fact derived from comparing dated timelines across three notices, not from tag comparison). Only the specific "Retired tag = retroactive" detection heuristic is wrong and must not be carried into guide text or cited as a way to identify retroactive notices.
+
+A real (if weaker) distinguishing signal does exist in the data: the page H1/title wording differs — "X deprecated" (past tense) for the retroactive Sonnet 4 notice vs. "Upcoming deprecation of X" (future framing) for the three advance-notice pages. This held across all four pages checked, but it is free-text authored by GitHub's changelog team rather than a structured field, so it should be cited only as a weak, unverified-at-scale pattern, not a reliable detection mechanism.
+
+### Citation in the guide
+
+Do not cite the changelog category tag ("Retired") as a signal for detecting retroactive vs. advance-notice Copilot model deprecations — cite `docs-github-copilot-claude-sonnet4-deprecation` Claim 2's tag-comparison as superseded/incorrect on this specific point. Retain and cite as `[settled]` the claim that Claude Sonnet 4's deprecation was genuinely retroactive (published one day after its effective date) — that rests on the dated deprecation table, unaffected by this correction. Retain and cite as `[settled]` the broader claim that Copilot deprecation notice length is not a uniform platform-wide policy — that rests on cross-referencing dated timelines (25/31 days advance vs. -1 day retroactive), not on tag inspection. If the guide documents how practitioners should monitor Copilot changelog posts for retroactive/zero-notice deprecations, instruct them to check the dated deprecation table (deprecation date vs. publish date) — not the category tag, which is uniform across all deprecation/retirement post types. The H1 title-wording pattern ("deprecated" vs. "upcoming deprecation of") may be mentioned as a weak, anecdotal-confidence secondary signal, explicitly caveated as unverified at scale and not a structured/reliable field. Cite `docs-github-copilot-gemini25pro-gemini3flash-deprecation` at `[settled]` for the tag-uniformity finding, noting that it corrects a specific inference in the Sonnet 4 note rather than discarding that note's other claims.
