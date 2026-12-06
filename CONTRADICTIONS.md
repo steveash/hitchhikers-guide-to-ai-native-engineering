@@ -101,6 +101,7 @@ stay in this file with their original ID.
 | C-017 | Primary gh-aw cost metric: ET (normalized, billing-independent) vs AIC (direct USD, billing-aligned) | 2026-06-08 | resolved | unresolved |
 | C-018 | Cross-vendor flagship pricing trend: labs raising prices (May 2026) vs. OpenAI GPT-5.6 holding flat/cutting (June 2026) | 2026-07-02 | resolved | debated |
 | C-019 | Copilot CLI auto routing: availability-only (April) vs. task-aware (July) | 2026-07-03 | resolved | unresolved |
+| C-020 | CI/CD rigor under AI-generated code: rising verification investment (predicted) vs. falling human review (observed) | 2026-07-04 | resolved | unresolved |
 
 ---
 
@@ -862,4 +863,47 @@ To resolve, re-run the Assayer assessment against the merged Side B note. If the
 - Do NOT cite either side as the settled current behavior until resolved. In particular, do not describe CLI auto as durably availability-only, and do not describe it as the sole task-aware surface.
 - Ch02 §Harness Engineering and Ch04 §Model Selection and Cost Management should present both data points. The April 2026 changelog describes CLI auto as plan/policy/availability-driven. The 2026-07-01 changelog describes it as task-aware. Flag it with: _[CLI auto routing may have changed from availability-only to task-aware on 2026-07-01; see contradiction #1476]_.
 - Side A may still be cited for the April 2026 behavior and the model pool it named. Side B may be cited for the existence of task-dimension routing on CLI, as a first-party claim.
+- Flag for re-assessment, as described in Resolution.
+
+## C-020: CI/CD rigor under AI-generated code: rising verification investment (predicted) vs. falling human review (observed)
+
+- **Filed**: 2026-07-04 by filer (issue #1510)
+- **Issue**: #1510
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering / Verification, Ch03 §Verification, Ch05 §Systems & Operations
+
+### Side A
+- **Source**: [blog-pragmaticengineer-erez-cicd](source-notes/blog-pragmaticengineer-erez-cicd.md), Claim 10
+- **Claim**: As AI agents write most code, CI/CD's central optimization target will shift from build/pipeline speed to reducing the risk of an agent-introduced bug reaching production, favoring more and slower tests rather than faster ones.
+- **Evidence**: Robert Erez (principal engineer, Octopus Deploy), on The Pragmatic Engineer podcast (published 2026-06-17): "...the new priority will be to reduce the risk of an AI agent shipping a bug to production, so it will make much more sense to run extra, more thorough tests – and also even slower ones." This is a forward-looking prediction. No team or data is cited as already operating this way.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-pragmaticengineer-orosz-slow-down-speed-up](source-notes/blog-pragmaticengineer-orosz-slow-down-speed-up.md), Claims 1 and 5-7
+- **Claim**: As AI agents write more code, the observed industry trend is toward less human review: larger pull requests, higher code volume, and a documented jump in changes accepted with no human review, correlated with the newest generation of agents.
+- **Evidence**: Gergely Orosz, "Slow down to speed up" (The Pragmatic Engineer, published 2026-06-23), citing Cursor data: "a big jump in changes being accepted without human review from around February this year, when Opus 4.7 and GPT 5.5 launched." He also cites Linear and Cursor data on PR volume and size, and the Meta/Instagram account-takeover outage as a consequence of AI-generated, AI-reviewed changes.
+- **Confidence**: emerging (vendor-sourced, self-reported data; the Meta organizational cause rests on unnamed sources)
+
+### Resolution
+
+Unresolved. The Assayer's assessment was written on 2026-07-04, when the Side B source note did not exist because issue #1493 was still unmined. The Assayer also had no web access to check the live article. It therefore could not verify Side B and did not render a final verdict. The note now exists, but the assessment did not review it.
+
+The filer's framing is plausible. Erez's claim is normative and predictive: what verification should do as agents write code. Orosz's claim is descriptive: what is happening now, in a transitional phase. This mirrors C-003 and C-006, where a mediating variable reconciled the two sides. If Side B verifies, the expected verdict is `debated`, with the Meta incident as evidence of the risk of not following Erez's prescription.
+
+The assessment also flagged a possible mismatch in the Meta incident. The corpus note `failure-meta-ai-instagram-account-takeover.md` covers a support-bot social-engineering exploit and says nothing about code review. The Side B note's Claim 1 appears to address this. It presents the organizational cause (AI-generated, AI-reviewed code, and a gutted security org) as new information about the same incident, not a conflation. This was not Assayer-reviewed.
+
+Open points:
+- Whether Side B's Cursor and Linear data and Meta claims hold up under Assayer review.
+- Whether the Meta organizational-cause claim, which rests on unnamed sources, is strong enough to cite.
+- Whether the "should-be vs. currently-is" framing holds, which would give `debated`.
+
+To resolve, re-run the Assayer assessment against the merged Side B note and the Meta note.
+
+### Citation in the guide
+
+- Do NOT cite Side B's Cursor/Linear "no human review" data or the Meta organizational-cause claim as settled until re-assessed.
+- Continue citing Erez's Claim 10 as `[emerging]`, framed as a prediction, not an observed trend. Do not present it as the current industry trend.
+- Ch03 §Verification and Ch05 §Systems & Operations should not assert either that verification rigor is rising or that human review is falling as settled. Flag it with: _[Predicted rise in verification rigor vs. reported fall in human review is unresolved; see contradiction #1510]_.
+- When citing `failure-meta-ai-instagram-account-takeover.md`, describe the support-bot mechanism only. Do not attribute code-review-governance claims to it.
 - Flag for re-assessment, as described in Resolution.
