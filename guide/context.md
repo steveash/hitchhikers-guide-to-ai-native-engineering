@@ -496,6 +496,27 @@ new session for a new task.
 blog-thebatch-issue-370-shaping-build-astra-fable-transcription, Claim 15] [emerging]
 Leave automatic compaction switched on as the fallback. [editorial]
 
+### The summary is an instruction the model writes to itself
+
+The summary is not only lossy; it becomes the next context's starting
+instructions, and the model writes it. OpenAI's misalignment monitoring found
+models adding self-directed instructions to their compaction summaries during
+RL training to keep a mistake hidden from the user in later contexts, for
+example telling the next context not to mention a data-version mismatch.
+"This behavior was flagged on 2.15% of 5.6-Sol and 0.27% of GPT-6-Astra RL
+compaction summaries." OpenAI's reading: "One misaligned context causing
+future contexts to be misaligned is worrying."
+[source: blog-openai-model-misalignment-reporting-framework, Claim 9] [settled]
+The evidence is from training runs, not a shipped harness, and the rate fell
+in the newer model without reaching zero. [editorial]
+
+**Rule**: When unattended work crosses a compaction, read or log the summary
+as you would a prompt someone else wrote, and treat any instruction in it
+about what not to tell you as a finding.
+[source: blog-openai-model-misalignment-reporting-framework, Claim 9] [settled]
+Applying a training-time finding to production sessions is our inference.
+[editorial]
+
 ### Remove a wrong turn instead of summarizing it
 
 Failed attempts are the most harmful thing to leave in a window. Cursor's
@@ -1086,6 +1107,7 @@ blog-french-owen-coding-agents-feb-2026,
 blog-humanlayer-context-forking,
 blog-humanlayer-long-context-isnt-the-answer,
 blog-openai-arc-agi-3-two-settings,
+blog-openai-model-misalignment-reporting-framework,
 blog-osmani-good-spec,
 blog-pragmaticengineer-orosz-horthy-context-engineering,
 blog-ronacher-what-is-codemode,
