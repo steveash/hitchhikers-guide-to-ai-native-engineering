@@ -200,6 +200,7 @@ jobs:
       issues: write
       pull-requests: write
       id-token: write        # required by anthropics/claude-code-action OIDC auth
+      actions: write         # dispatch the Assayer (PR webhooks are unreliable)
     steps:
       - uses: actions/checkout@v5
         with:
@@ -221,6 +222,23 @@ jobs:
             --jq '[.[] | select(.headRefName | startswith("assayer/contradiction-"))
                        | select([.labels[].name] | index("needs-human") | not)] | length')
           if [ "$INFLIGHT" -gt 0 ]; then
+            # Self-heal: GitHub sometimes drops the pull_request event, so the
+            # Assayer never reviews the PR and the queue stalls (#5127 sat
+            # unreviewed for 7h). If the in-flight PR is >20 min old with no
+            # Assayer review, dispatch the Assayer for it explicitly.
+            gh pr list --repo "$REPO" --state open --limit 100 --json number,headRefName,labels,createdAt \
+              --jq '.[] | select(.headRefName | startswith("assayer/contradiction-"))
+                        | select([.labels[].name] | index("needs-human") | not)
+                        | "\(.number) \(.createdAt)"' |
+            while read -r PR CREATED; do
+              AGE=$(( $(date +%s) - $(date -d "$CREATED" +%s) ))
+              REVIEWED=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+                --jq '[.[] | select(.body | startswith("## Assayer Review"))] | length')
+              if [ "$AGE" -gt 1200 ] && [ "$REVIEWED" -eq 0 ]; then
+                echo "PR #$PR is ${AGE}s old with no Assayer review; dispatching the Assayer."
+                gh workflow run assayer.yml --repo "$REPO" --field pr_number="$PR" || true
+              fi
+            done
             echo "A contradiction-resolution PR is in flight; deferring to the drain."
             echo "issue=" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -375,5 +393,9 @@ jobs:
             --label guide-update
 
           PR_URL=$(gh pr view "$BRANCH" --repo ${{ github.repository }} --json url -q .url)
+          # Dispatch the Assayer explicitly: the pull_request event from
+          # gh pr create is silently dropped often enough to stall the queue.
+          gh workflow run assayer.yml --repo ${{ github.repository }} \
+            --field pr_number="$(gh pr view "$BRANCH" --repo ${{ github.repository }} --json number -q .number)" || true
           gh issue comment ${{ steps.pick.outputs.issue }} --repo ${{ github.repository }} \
             --body "Resolution PR opened: $PR_URL ($CID). The entry lands in CONTRADICTIONS.md and this issue closes when the PR merges."
