@@ -137,6 +137,7 @@ stay in this file with their original ID.
 | C-053 | Restored Fable 5 capability: unchanged model, only classifiers updated (Vercel) vs. "much dumber" for cyber defense (Stamos) | 2026-08-19 | resolved | unresolved |
 | C-054 | workflow_run:completed chaining: "standard" event-chaining primitive vs. 3-12% empirical success rate | 2026-08-19 | resolved | debated |
 | C-055 | managed-settings.json `telemetry` key: does it support JetBrains IDEs? | 2026-08-19 | resolved | unresolved |
+| C-056 | Speculative decoding: custom traffic-specific draft training (Baseten) vs. custom EAGLE-3 matched-but-didn't-exceed built-in decoder (Thoughtworks/Nemotron) | 2026-08-21 | resolved | unresolved |
 
 ---
 
@@ -2196,3 +2197,39 @@ What would change this: re-fetch the live "Enterprise managed settings reference
 - Do not state flatly that the `telemetry` key does or does not support JetBrains IDEs in any chapter yet.
 - If JetBrains OpenTelemetry governance is mentioned, cite the changelog's "Managed OpenTelemetry" claim (Claim 4 of the note) as the vendor's announced capability, and flag that the reference page's own prose for `telemetry` still names only Copilot CLI and VS Code. Expect a `**Debated:**` or resolved block once the live page is re-checked.
 - Cite the 2026-07-31 table snapshot in `docs-github-copilot-cli-remote-control-managed-devices.md` only as historical context for when a JetBrains column appeared.
+
+## C-056: Speculative decoding: custom traffic-specific draft training (Baseten) vs. custom EAGLE-3 matched-but-didn't-exceed built-in decoder (Thoughtworks/Nemotron)
+
+- **Filed**: 2026-08-21 by Miner agent (during extraction of issue #2839, alongside `blog-latentspace-baseten-inference-engineering-masterclass.md` Claim 2)
+- **Issue**: #2851
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: none yet (candidate: inference optimization / speculative decoding subsection, Ch04 or Ch07-08 per Prospector triage on #2839)
+
+### Side A
+- **Source**: [blog-latentspace-baseten-inference-engineering-masterclass](source-notes/blog-latentspace-baseten-inference-engineering-masterclass.md)
+- **Claim**: Speculative decoding draft models are traffic-specific, so a customer with a narrow, predictable workload can train a dedicated draft model and get near-perfect draft-token acceptance — a benefit only available with a dedicated deployment, not a shared endpoint.
+- **Evidence**: Direct practitioner explanation from Ali Taha (Baseten), who trains these speculators for customers. The "Harry Potter books" example is an illustrative hypothetical, not a measured benchmark, and it contrasts against a shared-endpoint speculator rather than a vendor-shipped built-in decoder.
+- **Confidence**: settled (per that note's own grading, for the narrow mechanistic claim)
+
+### Side B
+- **Source**: [blog-thoughtworks-lujan-roush-nolan-nemotron-3-5-lightning-eval](source-notes/blog-thoughtworks-lujan-roush-nolan-nemotron-3-5-lightning-eval.md) (Claim 10)
+- **Claim**: Thoughtworks trained a custom EAGLE-3 speculative-decoding draft head for their own post-trained Nemotron 3.5 Lightning checkpoint and found it matched but did not exceed the throughput of the model's built-in native multi-token-prediction speculative decoder.
+- **Evidence**: A single-organization, dedicated-deployment comparison of a custom-trained EAGLE-3 draft head against the vendor-shipped built-in decoder. The assessment was written before this note existed in the corpus, so the claim was not checked against it at that time.
+- **Confidence**: emerging (single practitioner test, one model, not independently reproduced)
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. The assessment was written when Side B's source note was not yet in the corpus (issue #2839 was still `mining-queued`), so Side B could not be verified. The note has since been merged, but the verdict was not revised.
+
+Side A is verified: the claim and quote are accurately extracted, and the `settled` grade is defensible for what it actually asserts (a mechanistic explanation of why narrow traffic raises draft acceptance versus a generic or shared-endpoint speculator).
+
+The two claims may not be in direct conflict, because they use different baselines. Side A contrasts a traffic-specific draft model with a generic or shared-endpoint speculator. Side B contrasts a custom EAGLE-3 head with the model vendor's own native, model-specific built-in decoder, which is likely a stronger baseline. A well-engineered built-in decoder may already capture most of the benefit Side A describes. A second open question is whether Thoughtworks' head was trained on narrow, homogeneous traffic in Side A's sense, or only for their domain-adapted checkpoint in general. The Assayer expected, as a prediction and not a verdict, that this would land on `debated` once both notes were reviewed.
+
+What would change this: a re-assessment of the now-merged Side B note, checking decoder provenance and the homogeneity of the training traffic. Independent measurements of custom versus built-in drafts on models with weaker or no built-in speculators would also help.
+
+### Citation in the guide
+
+- Cite Side A only for its narrow claim: traffic-specific speculators trained for narrow, predictable workloads outperform generic, shared-endpoint speculators, at `[settled]`, citing `blog-latentspace-baseten-inference-engineering-masterclass` Claim 2.
+- Do not generalize this into "custom draft training always beats built-in or vendor decoders"; that broader claim is the unresolved part of this contradiction.
+- Side B (`blog-thoughtworks-lujan-roush-nolan-nemotron-3-5-lightning-eval`, Claim 10) may be cited only as `[emerging]` single-practitioner evidence, and only alongside a note that it tests a vendor built-in decoder baseline. Expect a `**Debated:**` or resolved block after re-assessment.
