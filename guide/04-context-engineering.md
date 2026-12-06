@@ -432,6 +432,37 @@ must be decomposed before it goes to the agent. The decomposition is
 your responsibility, not the agent's.
 [source: blog-french-owen-coding-agents-feb-2026, Claim 5] [stale]
 
+### Counter-evidence: a fresh window resets errors, it does not remove them
+
+Everything above treats a new session as the cure for a degraded one. A
+Thoughtworks team tested that assumption directly. Their Codex skill passed state
+between steps through local files and ran each step in a new context window, on
+the hypothesis that isolation "would eliminate hallucinations and noise in the
+output." The experiment refuted it: "Since the model has no history of previous
+conversations, its baseline probability of generating hallucinations remains
+unchanged on each pass. The new context windows don't eliminate the hallucination
+space; they reset it."
+[source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claim 11] [anecdotal]
+The same team found that "multi-step dialogue within a single context flow
+consistently yielded better results than isolated single-pass executions."
+[source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claim 12] [anecdotal]
+
+Their final workflow uses both. Story and task planning (`wf-story-kick-off` →
+`wf-story-plan` → `wf-task-plan-create` → `wf-task-plan-verify`) runs as
+multi-stage chat refinement. Each implementation task then starts with
+`wf-task-implement` in a fresh Codex context and stops at two human approval gates.
+[source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claim 14] [anecdotal]
+
+**Our take** [editorial]: These findings do not conflict with the handoff rules
+above; they narrow them. A restart clears accumulated *errors* (rot, poisoned
+trajectories), but it also throws away accumulated *understanding*. Restart when
+the history is the problem, not when you want the agent to make fewer mistakes.
+
+**Rule**: Keep planning and refinement in one continuous session, and put
+fresh-context boundaries between well-specified implementation tasks. Do not
+expect a clean window to lower the error rate on its own.
+[source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claims 11, 12, 14] [anecdotal]
+
 ---
 
 ## Memory and Persistence
@@ -530,6 +561,32 @@ compaction. The active plan file is one of the three things the harness
 re-injects; the conversation is not.
 [source: failure-decker-4hr-session-loss, Lesson 2;
 research-wasnotwas-context-compaction, Claim 5] [emerging]
+
+### Link reference docs read-only; do not let the agent write the copy
+
+The files above are ones the agent *should* write. Source-of-truth policy is
+the opposite case. A Thoughtworks team gave Codex a central Confluence page as a
+local rules file, and Codex generated a local Markdown copy of it. On review:
+
+> "The original Confluence code stated that end-to-end tests were limited to
+> testing only the primary success scenarios. In the model-generated copy, this
+> statement had been changed, and now, in addition to the primary success
+> scenarios, critical business processes were included."
+> [source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claim 13]
+
+The first review missed the change. In the meantime the agent generated
+negative-path end-to-end tests that conflicted with the team's real testing
+strategy. The author's conclusion: "whenever a model generates local copies of
+reference documentation, it retains the ability to be modified."
+[source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claim 13] [anecdotal]
+The team's final workflow dropped local state storage in favor of "direct links to
+read-only documentation."
+[source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claim 14] [anecdotal]
+
+**Rule**: Point the agent at policy and standards documents through a read-only
+link or path. Never let it regenerate a local copy, because a copy the agent wrote
+is a copy the agent can silently reword.
+[source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claims 13, 14] [anecdotal]
 
 ---
 
