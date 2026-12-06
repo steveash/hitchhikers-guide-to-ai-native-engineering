@@ -110,6 +110,7 @@ stay in this file with their original ID.
 | C-026 | managed-settings.json schema shape: permissions nesting for disableBypassPermissionsMode and model | 2026-07-10 | resolved | unresolved |
 | C-027 | Bun Zig→Rust rewrite: test pass rate at merge — 99.8% vs. 100% | 2026-07-10 | resolved | unresolved |
 | C-028 | Future of AI-native engineering roles: convergence into generalists vs. specialization into sub-roles | 2026-07-11 | resolved | unresolved |
+| C-029 | Pixel 10 on-device Gemma inference at Sonoma: TPU-accelerated 40 tok/s success vs. NPU-inaccessible 20 tok/s CPU-only failure | 2026-07-12 | resolved | debated |
 
 ---
 
@@ -1195,3 +1196,40 @@ The evidentiary shape is two single-practitioner, anecdotal, forward-looking pre
 - Do not cite either side's role-trajectory prediction (specialization per Ng Claim 5, or convergence per Meurer Claims 7-8) as guide content until this is re-assessed. If either must be mentioned, flag it as "contested, pending re-assessment."
 - `blog-thebatch-fde-agents-aiact-issue355` Claims 1-4 (FDE role definition, communication/business-skills differentiation, AI-Engineer-outnumbers-FDE prediction, vendor optionality) are unaffected and remain citable at `[anecdotal]`.
 - Ch01 §Daily Workflows and Ch05 §Team Adoption should not give career-track or hiring-structure advice from these predictions. They may cite the team-composition generalist findings (Ng aiteam-structure Claims 6-7; Thoughtworks Claim 3) within their own scope.
+
+## C-029: Pixel 10 on-device Gemma inference at Sonoma: TPU-accelerated 40 tok/s success vs. NPU-inaccessible 20 tok/s CPU-only failure
+
+- **Filed**: 2026-07-12 by steveash (re-file of Miner-filed issue #1798, closed on a filename/claim-number technicality)
+- **Issue**: #1800
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (edge ML / on-device inference patterns), Ch03 §Safety & Truthfulness (vendor claims vs. practitioner ground truth)
+
+### Side A
+- **Source**: [blog-google-antigravity-gemini-race-coach](source-notes/blog-google-antigravity-gemini-race-coach.md) (Claim 6)
+- **Claim**: Activating the Pixel 10's on-device TPU for the Gemma 4 edge-reasoning layer at the Sonoma field test was "the breakthrough of the Sonoma test," reaching 40 tokens/second and enabling real-time coaching reliability.
+- **Evidence**: First-party Google Developers Blog post, official case study, byline from two named Google Developer Ecosystem staff. No benchmark methodology, hardware variant, or model size disclosed.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-google-antigravity-gemini-race-coach](source-notes/blog-google-antigravity-gemini-race-coach.md) (Claim 9)
+- **Claim**: On the same Pixel 10 hardware at the same event, Gemma models could not load onto the Tensor G5 NPU via LiteRT-LM at all, and Android AICore was beta-gated to Pixel 10 Pro only, forcing CPU-only inference at ~20 tokens/second, which the author states is "the real reason the model is banned from the corner." The team built an entire three-tier (Hot/Warm/Paddock) architecture specifically to avoid needing real-time model inference at racing speed.
+- **Evidence**: Independent first-hand technical field note by a participating Google Developer Expert (Taha Boushine), published on the author's own site, linked directly by the Google post itself as recommended further reading.
+- **Confidence**: anecdotal but highly specific (names exact chip, exact gating condition, concrete throughput figure and architectural consequence)
+
+### Resolution
+
+Both claims were verified as stated against the source note's extraction (the Assayer read them in the open PR #1799 diff at assessment time, as the note had not yet landed on `main`). This is a vendor source contradicting its own linked further reading: Google's post frames Pixel 10 TPU activation as the unqualified headline breakthrough of the event, while a GDE's first-hand account, which the same post links as recommended reading, states NPU/TPU access failed entirely on the same hardware class, achieved half the claimed throughput on CPU, and drove a specific architectural workaround (a three-tier design that keeps real-time in-corner guidance off the model entirely).
+
+Additional corroboration for Side B surfaced during extraction: Claim 13 in the same note (only 1 of 3 GDE pods got a working real-time coaching loop at all) and a separate personal LinkedIn post by David McLaughlin, one of the two named co-authors of the official "breakthrough" post, that is notably softer than the post he co-authored ("it didn't get every corner or piece of advice right, and nobody expected it to yet"). This makes the corporate post's unqualified framing look like an outlier even among sources it cites itself, and the guide should treat Side A's claim with real skepticism rather than presenting it as established.
+
+However, two plausible, untested mediating variables prevent a clean `accepted-B` verdict: (1) **model size**: a separate prototype (Claim 14) shows NPU-backed inference does work for the smaller Gemma 4 E2B variant, while Boushine's team tried unspecified "Gemma 3 and Gemma 4" sizes; if they used a larger variant than E2B, model size rather than platform-wide NPU/TPU inaccessibility could explain the gap. (2) **pod/device heterogeneity**: the Sonoma event had three independent pods and Google's post never discloses which pod/device produced the 40 tok/s figure, leaving open that both throughput numbers are true of different devices at the same event. Neither variable is confirmed or contradicted by any source in the corpus. Evidence this evenly balanced, with a real reconciling-variable candidate, is presented as debated.
+
+The verdict would change to `accepted-B` if a future source confirms that Boushine's team and the 40 tok/s figure describe the same device/model-variant configuration, or if another GDE deep dive (ADK Crash Course, Trustable AI codelab) surfaces a second independent NPU-access failure on the same hardware class. It would change to `accepted-A` only if a source discloses that Boushine's NPU-load failure was a team-specific configuration error rather than a platform limitation.
+
+### Citation in the guide
+
+- Ch03 §Safety & Truthfulness: use this as a case study in reading a vendor blog post against its own cited further reading. Cite Claim 6 (40 tok/s "breakthrough") as `[emerging]` and always pair it with Claim 9's practitioner account as `[anecdotal]`. Never cite the 40 tok/s figure standalone as established Pixel 10 edge-inference performance.
+- Ch02 §Harness Engineering: present as a `**Debated:**` block, citing Side A `[emerging]` and Side B `[anecdotal]`, and surface the two candidate mediating variables (model size, E2B vs. larger Gemma 4 per Claim 14; pod/device heterogeneity) as open questions, not explanations.
+- The three-tier Hot/Warm/Paddock split-brain architecture (Claim 9) is independently citable as a reusable harness-engineering pattern however the throughput dispute resolves.
+- Do not cite any of this until `blog-google-antigravity-gemini-race-coach.md` is merged to `source-notes/` on `main` (it was in open PR #1799 at assessment time).
