@@ -127,6 +127,7 @@ stay in this file with their original ID.
 | C-043 | Open-weights model sandbox-escape/network-attack capability: no frontier model needed (Ptacek) vs. only top-tier frontier models clear the comparable AISI benchmark | 2026-07-28 | resolved | unresolved |
 | C-044 | Shopify PR autonomy: "not yet" autonomous commits vs. 60-70% auto-merged | 2026-07-30 | resolved | accepted-A |
 | C-045 | Loss of developer flow state under AI agent orchestration: unaddressed burnout cost vs. embraced role evolution | 2026-08-01 | resolved | debated |
+| C-046 | Enterprise semantic layer/ontology: build and maintain as core infrastructure vs. inherently illusory, replace with federated layered-context pull model | 2026-08-03 | resolved | debated |
 
 ---
 
@@ -1825,3 +1826,44 @@ Caveat: Side B's source note is absent from the corpus (PR #2402 closed unmerged
 - Frame the two as complementary where the guide has room: both describe the displacement of solo flow by fragmented, decision-heavy orchestration work, and both agree organizations have not yet built support for it; they differ in whether the gap is a cost needing DevEx tooling or a skill needing coaching investment.
 - Do NOT cite either side as `[settled]` or as the guide's singular position on whether losing solo flow is net-positive or net-negative.
 - Revisit this entry if a source with actual measurement enters the corpus.
+
+## C-046: Enterprise semantic layer/ontology: build and maintain as core infrastructure vs. inherently illusory, replace with federated layered-context pull model
+
+- **Filed**: 2026-08-03 by Miner agent (during extraction of issue #2450)
+- **Issue**: #2458
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Data & Infrastructure, Ch04 §Context Engineering
+
+### Side A
+- **Source**: [blog-thoughtworks-asthagiri-ontology-failure-modes](source-notes/blog-thoughtworks-asthagiri-ontology-failure-modes.md), Claims 7-9 (reinforced by [blog-thoughtworks-xiong-ontology-llm-data-modernization](source-notes/blog-thoughtworks-xiong-ontology-llm-data-modernization.md) and [blog-thoughtworks-xiong-asthagiri-kulkarni-ai-ready-data](source-notes/blog-thoughtworks-xiong-asthagiri-kulkarni-ai-ready-data.md))
+- **Claim**: Ontology programs that treat the ontology as a product — owned, scoped via a competency-questions funding gate, curated with LLM-assisted agent proposals confirmed by SMEs, and kept current through versioning and reconciliation cycles — are the correct way to build durable semantic infrastructure for agentic AI.
+- **Evidence**: Practitioner essay by Thoughtworks' Head of Advanced Analytics & AI, North America, diagnosing three named ontology-program failure modes and prescribing five product-building practices. Reinforced by two companion Thoughtworks pieces on overlapping territory (a six-step ontology+LLM agentic loop; a joint "AI-ready data" essay prescribing "data products" bound to a continuously-updated, version-controlled semantic asset). Largely same-institution, overlapping-author reinforcement rather than independent replication.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-thoughtworks-gall-layered-context-enterprise-data](source-notes/blog-thoughtworks-gall-layered-context-enterprise-data.md)
+- **Claim**: Attempting to manually curate a complete, unified enterprise semantic layer or monolithic knowledge graph is "ultimately illusory" because enterprise data decay outpaces human curation ("the graph will unfortunately be dead on arrival"). The correct architecture is a thin, three-layer model (metadata/discovery layer, common-reference-primitives layer, pull-based access to unstructured/transactional data), with federated, domain-owned sub-graphs discovered by passively harvesting existing digital trails (emails, Slack threads, commit references) rather than intentional, upfront relationship-mapping.
+- **Evidence**: Conceptual/argumentative Thoughtworks Insights essay (Richard Gall, 2026-07-29), no named client engagement, no metrics, no worked example. Author is an established repeat Thoughtworks contributor but has no stated domain-specific credential for this claim, and the essay does not cite or engage the Xiong/Asthagiri companion pieces published six days earlier at the same outlet.
+- **Confidence**: emerging
+
+### Resolution
+
+Both sides are Thoughtworks Insights conceptual/prescriptive essays published within about six weeks of each other, both rated `emerging`, neither backed by a named client engagement, metric, or before/after comparison, and neither explicitly engaging the other's position. Side A has somewhat more specific mechanism detail (three named failure modes, a worked six-step procedure, a churn-forecasting example) and a more directly on-topic named author credential; Side B has no comparable evidence that its proposed harness/passive-harvesting architecture works at scale — it is a should-be architecture, not a documented one.
+
+There is a partial reconciling reading on scope: Asthagiri's own article warns against enterprise-wide "scope creep," and Gall's critique of monolithic graphs plus his federated-sub-graph prescription is compatible with "scope to one owned use case." But the disagreement does not fully collapse into a scope question — even at matched scope, the two sides prescribe different target artifacts and mechanisms: Side A's agent-drafted, SME-confirmed, versioned ontology/knowledge-graph vs. Side B's deliberately un-curated, passively-harvested, pull-based graph. This is a genuine architectural fork about how the semantic layer comes into being and stays current.
+
+One adjacent data point, not decisive for either side: `blog-anthropic-selfservice-data-analytics` documents a curated, actively-maintained semantic layer + knowledge graph in production at a single company, showing Side A's general approach can work, but it is not an enterprise-wide cross-system graph and so does not directly refute Gall's claim.
+
+What would change this: a source with a named production deployment or a benchmark comparing curated-ontology and passive-harvesting approaches on the same problem.
+
+Note: The Assayer's original assessment verified Side B against the live article because the source note did not yet exist; the note has since been merged and is linked above.
+
+### Citation in the guide
+
+Ch02 §Data & Infrastructure and Ch04 §Context Engineering should present this as a `**Debated:**` block:
+- Cite `blog-thoughtworks-asthagiri-ontology-failure-modes` Claims 7-9 (and the companion Xiong/AI-ready-data notes) as `[emerging]` for the ontology-as-product, agent-drafted/SME-confirmed curation model.
+- Cite `blog-thoughtworks-gall-layered-context-enterprise-data` as `[emerging]` for the thin-layer, federated, passive-harvesting alternative.
+- Anchor the presentation on the mediating variable: both sides converge on "don't build a monolithic, enterprise-wide graph"; they diverge on whether even a properly scoped semantic asset should be intentionally curated (agent-drafted + human-confirmed, versioned) or left un-curated and discovered dynamically via passive signal harvesting.
+- Do NOT present either mechanism as settled guidance for how to populate a scoped semantic layer.
+- Revisit this entry if a source with production outcomes or a head-to-head comparison enters the corpus.
