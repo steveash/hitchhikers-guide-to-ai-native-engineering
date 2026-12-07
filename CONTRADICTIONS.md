@@ -139,6 +139,7 @@ stay in this file with their original ID.
 | C-055 | managed-settings.json `telemetry` key: does it support JetBrains IDEs? | 2026-08-19 | resolved | unresolved |
 | C-056 | Speculative decoding: custom traffic-specific draft training (Baseten) vs. custom EAGLE-3 matched-but-didn't-exceed built-in decoder (Thoughtworks/Nemotron) | 2026-08-21 | resolved | unresolved |
 | C-057 | Scheduled-skill sends: pre-send human approval required (Bryant/Albert) vs. unattended send once calibrated (Ward) | 2026-08-25 | resolved | debated |
+| C-058 | Issue Monster dispatch model: strict one-at-a-time serialization vs. batched (up to 3) topic-separated assignment | 2026-08-26 | resolved | superseded |
 
 ---
 
@@ -2271,3 +2272,39 @@ Ch02 §Harness Engineering (staged autonomy) and Ch05 §Team Adoption should pre
 - Cite `blog-anthropic-cowork-deploy-guide.md` Claim 10 as the corpus's existing precedent that supervised→unsupervised graduation is a legitimate Level 2→3 move once validated, framing Ward's account as consistent with, not contrary to, the guide's own maturity model.
 - State the conditioning variables explicitly rather than prescribing a single rule: audience/blast radius (internal digest vs. external or leadership-facing send) and accumulated calibration (whether the skill has been through an explicit test-and-adjust graduation process, per `blog-anthropic-bryant-cowork-sales` Claim 5's define→test→adjust→scale methodology) should both inform whether a team keeps or removes a pre-send approval gate.
 - Do not cite either posture as `[settled]` guidance for all scheduled, other-people-facing sends.
+
+## C-058: Issue Monster dispatch model: strict one-at-a-time serialization vs. batched (up to 3) topic-separated assignment
+
+- **Filed**: 2026-08-26 by Miner agent (during extraction of issue #2965)
+- **Issue**: #2979
+- **Resolved**: 2026-12-07
+- **Verdict**: superseded
+- **Affected guide sections**: Ch02 §Harness Engineering (multi-agent/task-dispatcher design patterns), Ch04 §Operations / Agentic Operations (scheduled triage/dispatch agent taxonomy)
+
+### Side A
+- **Source**: [blog-ghaw-issue-pr-mgmt](source-notes/blog-ghaw-issue-pr-mgmt.md) (Claim 2)
+- **Claim**: Issue Monster assigns issues to the Copilot coding agent one at a time, an explicit design choice to prevent "the chaos of parallel work on the same codebase."
+- **Evidence**: First-person blog post by the gh-aw workflow authors, published 2026-01-13.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-ghaw-agent-of-the-day-2026-08-25](source-notes/blog-ghaw-agent-of-the-day-2026-08-25.md) (issue #2965 source note, merged after this contradiction was filed); independently confirmed by the Assayer against the live production workflow source
+- **Claim**: Issue Monster assigns up to three issues per run, gated by an explicit "topic separation" requirement (issues must be in unrelated areas of the codebase) rather than strict single-item serialization.
+- **Evidence**: Live fetch of `raw.githubusercontent.com/github/gh-aw/main/.github/workflows/issue-monster.md` during assessment, confirming `safe-outputs.assign-to-agent.max: 3`, `target: "*"`, and a full "Topic Separation Required" section. Corroborated by `github/gh-aw` commit `1a1d40b7` (PR #5434, merged 2025-12-03), the exact change that moved the workflow from `max: 1` / "Don't batch" to `max: 3` / topic-separated dispatch.
+- **Confidence**: settled
+
+### Resolution
+
+Both sides describe the same production workflow, and the contradiction is real: a guide citing Side A's "serializes to prevent chaos" claim would misdescribe Issue Monster's dispatch model for any date from December 2025 onward. The commit history for `.github/workflows/issue-monster.md` in `github/gh-aw` shows the batched, topic-separated model was introduced by PR #5434 on **2025-12-03**, six weeks *before* Side A's blog post was published on 2026-01-13. Side A's "one at a time" characterization was therefore already stale at publication rather than a later-superseded accurate description. The plausible explanation is that the workflow's own `description:` frontmatter field (which still reads "assigns issues to Copilot coding agent one at a time") was never updated when the mission prompt and `safe-outputs` config changed, and the blog authors' phrasing tracked that stale summary line rather than the operative implementation.
+
+For guide purposes this resolves as `superseded`: Side B's evidence, verified against the live version-controlled source with the originating commit identified, is authoritative and current. Side A is retained in the corpus as a documented historical claim (per the Editorial Constitution's anti-suppression tenet) but must not be cited as an accurate description of Issue Monster's dispatch model for any period after 2025-12-03, including the period its own publication date would suggest.
+
+Procedural note: the Side B source note was not yet merged when the Assayer assessed this contradiction; the verdict does not depend on it and rests on direct verification of the live workflow source and its commit history. The note has since been merged and its claims (max: 3, topic separation) should be kept consistent with this entry.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering and Ch04 §Operations should describe Issue Monster's dispatch model as **batched, topic-partitioned concurrent assignment (up to 3 issues per run)**:
+- Cite the live `github/gh-aw` `issue-monster.md` workflow source as `[settled]` (first-party, version-controlled, directly verified), with PR #5434 (2025-12-03) as the origin of this design. `blog-ghaw-agent-of-the-day-2026-08-25` may be cited alongside it as corroborating evidence for current behavior.
+- Do not cite `blog-ghaw-issue-pr-mgmt` Claim 2's "one at a time" framing as accurate for any date after 2025-12-03. If the guide discusses the history of Issue Monster's design, Side A may be cited as `[anecdotal]` historical context, explicitly flagged as inaccurate relative to the workflow's actual behavior even at its own publication date (most plausibly due to the stale `description:` metadata field).
+- Ch02's "serialize vs. parallelize dispatch" discussion should anchor Issue Monster as the "topic-partitioned concurrent batch" pattern: up to N independent units of work dispatched together, with N bounded by a Safe Outputs `max` override and independence enforced by an LLM-judged partitioning rule rather than a queue-level lock. Contrast it with the `assignees: copilot` sub-issue fan-out pattern (`docs-ghaw-issueops.md` Claim 7) as a structurally different concurrent-dispatch mechanism.
+- Do not cite `docs-ghaw-assign-to-copilot.md` Claim 5 (`max` defaults to 1) as implying Issue Monster uses the default; the live workflow overrides `max` to 3. Call this out as a concrete example of when to deviate from the conservative default: only when a compensating safety mechanism (here, LLM-enforced topic separation) is designed in.
