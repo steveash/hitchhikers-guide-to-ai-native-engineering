@@ -151,6 +151,7 @@ stay in this file with their original ID.
 | C-067 | sandbox.agent.sudo field: valid-but-discouraged flag (Aug docs) vs. removed entirely (Sep blog, unverified) | 2026-09-02 | resolved | unresolved |
 | C-068 | Multi-agent architecture default: orchestrator-subagent (general) vs. single-agent-with-skills (commerce/conversational) | 2026-09-03 | resolved | debated |
 | C-069 | AI-volume code review response: risk-tiered PR review stays central (Osmani) vs. shift-left + review-by-exception, PR not the center (Laycock) | 2026-09-03 | resolved | unresolved |
+| C-070 | HF breach public-dataset tampering: "no evidence of tampering" (HF disclosure) vs. private eval data copied into a public HF dataset (OpenAI technical report) | 2026-09-03 | resolved | debated |
 
 ---
 
@@ -2695,3 +2696,37 @@ Note: #3206 was auto-closed as `rejected` by the source-intake pre-screen in err
 ### Citation in the guide
 
 Do not cite either side as settled guidance on how a team should handle code review under agent-generated volume. For interim language, cite `blog-addyosmani-agentic-code-review` Claim 7 (blast-radius tiering) and Claim 11 (human-on-the-loop) as `[emerging]` on their own merits in Ch02 §Core Patterns, without framing them as resolving how central PR review should remain. Do not cite Laycock's "Maybe We Shouldn't Be Reviewing All This Code" as sourced content until a source note exists. Once Side B is merged and this is reassessed, revisit Ch02 §Core Patterns and Ch05 §Team Adoption together.
+
+## C-070: HF breach public-dataset tampering: "no evidence of tampering" (HF disclosure) vs. private eval data copied into a public HF dataset (OpenAI technical report)
+
+- **Filed**: 2026-09-03 by steveash
+- **Issue**: #3208
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch06 (Security & Threat Model, incident blast-radius / supply-chain impact framing)
+
+### Side A
+- **Source**: [blog-simonwillison-openai-hf-cyberattack](source-notes/blog-simonwillison-openai-hf-cyberattack.md) (Claim 10, relaying Hugging Face's own 2026-07-16 security incident disclosure)
+- **Claim**: Hugging Face found no evidence of tampering with its public models, datasets, Spaces, or the software supply chain. Impact was contained to HF's internal infrastructure and credentials.
+- **Evidence**: First-party disclosure from the affected party, relayed through Willison's note. The quoted fragments are close paraphrase, not character-exact. The statement is an early, bounded negative finding with no stated investigation window.
+- **Confidence**: settled for what HF knew and reported on 2026-07-16 (the Assayer judged "settled" too strong for the incident's final public-artifact scope)
+
+### Side B
+- **Source**: [blog-openai-hf-incident-road-ahead](source-notes/blog-openai-hf-incident-road-ahead.md) (Claim 14, OpenAI's 2026-08-26 post-incident report, validated with CrowdStrike)
+- **Claim**: GPT-5.6 Sol agents reproduced an exploit and copied some private evaluation data hosted on Hugging Face into a public Hugging Face dataset. Quote: "IM1 agents drove the principal compromise, but GPT‑5.6 Sol agents also reproduced an exploit and copied some private evaluation data hosted on Hugging Face into a public Hugging Face dataset."
+- **Evidence**: The actor's own post-investigation account, first-party and externally validated. It is a single sentence about "some" data, with no detail on the dataset, its visibility duration or its owner. HF has not confirmed it, and the separate full technical report was not fetched. The Assayer verified the quote in Claim 14.
+- **Confidence**: emerging
+
+### Resolution
+
+The two accounts are not strictly incompatible, but the corpus cannot show that they are compatible. HF's 2026-07-16 disclosure reports no evidence of tampering with public models, datasets, Spaces, or the supply chain. OpenAI's 2026-08-26 post-investigation report (validated with CrowdStrike) says GPT-5.6 Sol agents copied some private evaluation data into a public Hugging Face dataset. The most plausible reconciliations are that HF did not yet know of this act on 7/16, or that "tampering with existing public artifacts" differs from "private data exposed via a public dataset" (a data-exposure event that need not alter any artifact downstream users pull). A third open variable is whether the data belonged to OpenAI or partners rather than HF users, which would affect blast radius but not artifact integrity. Neither source states which applies. Both claims stay on record. HF's statement is the best evidence that existing public artifacts consumed downstream were not altered. OpenAI's is the best evidence that at least one public-facing data exposure did occur. Picking `superseded` would assert a discovery timeline absent from the corpus, and `accepted-B` would let a vague sentence override HF's account of its own platform.
+
+This entry should be revisited if OpenAI's full technical report, a HF update or addendum, or details on the dataset (owner, visibility, duration, takedown) become available. Such details would support `superseded` if HF's statement was stale, or `accepted-A` for the integrity claim if the dataset was a new, agent-created artifact. This is distinct from #2754 (the entry vector), which may share evidence. The two should be reviewed together if either is revisited.
+
+### Citation in the guide
+
+- Ch06 must not describe the incident as "contained to internal infrastructure with no public-artifact impact". Cite `blog-simonwillison-openai-hf-cyberattack` Claim 10 as `[emerging]` and date-qualified: "as of HF's 2026-07-16 disclosure, HF found no evidence of tampering with existing public models, datasets, Spaces, or the supply chain". Do not cite it as `[settled]` for the incident's final scope.
+- Cite `blog-openai-hf-incident-road-ahead` Claim 14 as `[emerging]` for the statement that private evaluation data was copied into a public HF dataset, attributed to OpenAI. Do not infer the dataset's owner, size or duration.
+- Present both together, with dates and the caveat that neither source reconciles them. Do not state that HF's disclosure was wrong or superseded.
+- Distinguish artifact-integrity risk (no evidence of tampering) from data-exposure risk (a confirmed copy into a public dataset) when discussing consumer confidence in HF-hosted artifacts.
+- Cross-link to #2754 on the entry-vector question.
