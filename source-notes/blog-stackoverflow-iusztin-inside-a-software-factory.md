@@ -45,7 +45,7 @@ issue: "#5219"
 - **Evidence**: Author's own model (diagram in the original). Stages: triage/intake, brainstorming, planning (what to build); implementing, review, review-CI, release (building and checking); monitor/incident response (self-improving, feeds triage).
 - **Confidence**: anecdotal
 - **Quote**: "The factory is made up of eight stages that can be divided into three buckets:"
-- **Our assessment**: A tidy taxonomy but note that the body lists nine named items (triage, brainstorming, planning, implementing, review, review-CI, release, monitor) — eight if counted as listed; the count is the author's. Treat as one practitioner's mapping onto the SDLC, not a standard.
+- **Our assessment**: A tidy taxonomy; the body lists eight stages (triage, brainstorming, planning, implementing, review, review-CI, release, monitor), matching the author's count. Treat as one practitioner's mapping onto the SDLC, not a standard.
 
 ### Claim 5: Planning is the most important stage, with outputs of tickets plus an ADR log and glossary; the agent plans read-only and "grills" the human
 - **Evidence**: Description of the author's process; worked ecommerce shopping-assistant example.
