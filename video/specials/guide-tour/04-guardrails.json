@@ -19,7 +19,7 @@
     },
     {
       "id": "ladder",
-      "narration": "Picture a ladder of controls. A chat correction lasts one turn. An instruction file is advice. A hook or a permission rule refuses the call. A sandbox caps what any command can do.",
+      "narration": "Picture a ladder of controls. A chat correction lasts one turn. An instruction file is advice. A hook or a permission rule refuses the call. A sandbox, a fence the operating system enforces, caps what any command can do.",
       "visual": {
         "type": "flow_diagram",
         "title": "Weakest to strongest",
@@ -38,7 +38,7 @@
     },
     {
       "id": "move-up",
-      "narration": "So push every must-never rule up the ladder. In Anthropic's words, when something absolutely must not happen, an instruction is the wrong tool. Never force-push? That's a deny rule.",
+      "narration": "So push every must-never rule up the ladder. In Anthropic's words, when something absolutely must not happen, an instruction is the wrong tool. Never force-push? That's a deny rule, a setting that blocks the command outright.",
       "visual": {
         "type": "before_after",
         "chapter": "Guardrails",
@@ -51,7 +51,7 @@
     },
     {
       "id": "sandbox-prompts",
-      "narration": "[excited] And sandboxes save you clicks. After adding them, Anthropic reported an eighty-four percent drop in permission prompts.",
+      "narration": "And sandboxes save you clicks. After adding them, Anthropic reported an eighty-four percent drop in permission prompts.",
       "visual": {
         "type": "big_number",
         "value": 84,

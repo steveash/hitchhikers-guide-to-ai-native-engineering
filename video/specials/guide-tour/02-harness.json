@@ -9,7 +9,7 @@
   "scenes": [
     {
       "id": "harness-title",
-      "narration": "Next stop: the Harness, meaning everything around the model that you control.",
+      "narration": "Next stop: the Harness. That's everything around the model that you control: its instructions, tools, permissions and checks.",
       "visual": {
         "type": "title_card",
         "kicker": "Foundations",
@@ -32,7 +32,7 @@
     },
     {
       "id": "harness-what-goes-where",
-      "narration": "Where does the rest go? Multi-step procedures become skills, which load only when invoked. Deep docs live in linked files. And anything that must always happen? [short pause] That's a hook or a CI check, because prose is advisory.",
+      "narration": "Where does the rest go? Multi-step procedures become skills: packaged instructions that load only when invoked. Deep docs live in linked files. And anything that must always happen? [short pause] That's a hook, a script the harness runs automatically, or a CI check, because prose is advisory.",
       "visual": {
         "type": "flow_diagram",
         "title": "What goes where",
@@ -51,7 +51,7 @@
     },
     {
       "id": "harness-monday",
-      "narration": "[cheerfully] Try this Monday: delete the lint rules from your file, move one runbook into a skill, and turn the rule your agent keeps ignoring into a check.",
+      "narration": "Try this Monday: delete the lint rules from your file, move one runbook into a skill, and turn the rule your agent keeps ignoring into a check.",
       "visual": {
         "type": "bullets",
         "heading": "Try this Monday",

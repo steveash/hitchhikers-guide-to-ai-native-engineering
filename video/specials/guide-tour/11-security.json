@@ -61,7 +61,7 @@
     },
     {
       "id": "monday",
-      "narration": "[cheerfully] Your Monday list: hunt the trifecta, cooldown your dependencies, scan every PR.",
+      "narration": "Your Monday list: hunt the trifecta, cooldown your dependencies, scan every PR.",
       "visual": {
         "type": "bullets",
         "heading": "Try this Monday",
