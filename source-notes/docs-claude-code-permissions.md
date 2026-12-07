@@ -111,7 +111,7 @@ issue: "#5198"
 ### Claim 15: Managed settings cannot be overridden by users or projects, apart from a few security-sensitive keys
 - **Evidence**: "Managed settings" section; `allowManagedPermissionRulesOnly` makes managed settings the only source of permission rules.
 - **Confidence**: settled
-- **Quote**: "administrators deploy managed settings that user and project settings can't override, apart from a few [security-sensitive keys]"
+- **Quote**: "administrators deploy managed settings that user and project settings can't override, apart from a few security-sensitive keys"
 - **Our assessment**: Managed settings do sit above project settings, but the mechanism for permission rules is merge plus deny-wins, not an override. Details on delivery and exceptions live on other pages that were not read.
 
 ### Claim 16: Installed "mods" can approve calls after PreToolUse hooks, and whether deny rules hold depends on whether managed settings or a Team/Enterprise login is present
