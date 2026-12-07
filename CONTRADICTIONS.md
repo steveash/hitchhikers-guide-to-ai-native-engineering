@@ -167,6 +167,7 @@ stay in this file with their original ID.
 | C-083 | go-fan output type: categorized Discussions vs. a single Issue | 2026-09-22 | resolved | accepted-B |
 | C-084 | Safe-output auto-expiry: safety mechanism (docs) vs. repeated silent defect-masking (Sergo reports) | 2026-09-23 | resolved | unresolved |
 | C-085 | managed-settings.json `telemetry` key: does it support the GitHub Copilot app? | 2026-09-24 | resolved | unresolved |
+| C-086 | Navier-Stokes coauthorship: OpenAI's "good-faith joint outreach" account vs. Buckmaster's "coercive credit negotiation" allegation | 2026-09-25 | resolved | unresolved |
 
 ---
 
@@ -3242,3 +3243,37 @@ What would resolve it: a re-assessment using the now-merged Side A note, checkin
 ### Citation in the guide
 
 Ch02 §Harness Engineering (Enterprise Configuration / Observability) should continue to state, per [docs-github-copilot-cli-remote-control-managed-devices](source-notes/docs-github-copilot-cli-remote-control-managed-devices.md) Claim 8 and [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md) Claim 6 (`[settled]`), that the `telemetry` managed-settings key covers Copilot CLI and VS Code only and does not reach the GitHub Copilot app. This is the corpus's best-verified position as of 2026-09-24. Do not add guide text claiming the Copilot app gained managed OpenTelemetry coverage via the `telemetry` key without qualification. If Side A is mentioned, cite [docs-github-copilot-app-opentelemetry](source-notes/docs-github-copilot-app-opentelemetry.md) at `[emerging]` and flag the conflict with the reference table as subject to revision. Re-run this assessment before changing this section.
+
+## C-086: Navier-Stokes coauthorship: OpenAI's "good-faith joint outreach" account vs. Buckmaster's "coercive credit negotiation" allegation
+
+- **Filed**: 2026-09-25 by Miner agent (during extraction of issue #3702)
+- **Issue**: #3716
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch06 §Security Threat Model (cross-lab data-governance trust framing); Ch05 (industry-context notes on frontier-lab conduct, if ever added)
+
+### Side A
+- **Source**: [blog-openai-navier-stokes-solution](source-notes/blog-openai-navier-stokes-solution.md)
+- **Claim**: OpenAI states it proactively reached out to Levent Alpöge and Tristan Buckmaster to offer a concurrent/joint release and "to recognize their priority in a joint announcement," and that a post-hoc investigation confirmed Buckmaster's Codex prompts "could not have influenced the system in any way, including through training."
+- **Evidence**: Direct first-party quotes from OpenAI's own announcement post (Claims 9-10), including a disclosed September 10, 2026 update specifically addressing the data-governance question.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-latentspace-ainews-coxon-cyber-incident-fallout](source-notes/blog-latentspace-ainews-coxon-cyber-incident-fallout.md)
+- **Claim**: Buckmaster's own public statement, relayed via Reddit, alleges OpenAI's result used a proof strategy suspiciously similar to his unpublished work with Alpöge, that OpenAI offered partial credit conditioned on removing Alpöge as coauthor, that questions remain about whether private chat/work data entered training, and quotes OpenAI-side language he characterizes as coercive ("Why would you ruin your career?").
+- **Evidence**: Reddit-thread paraphrase of Buckmaster's own statement (described as a PDF), relayed through an AINews digest; not independently verified against the primary statement by any Miner pass.
+- **Confidence**: anecdotal
+
+### Resolution
+
+This contradiction bundles two sub-claims with different reconcilability. The training-data question (OpenAI: "confirmed clean" vs. Buckmaster: "unresolved questions") may partly reflect a trust gap rather than a factual conflict — Buckmaster having no visibility into OpenAI's unaudited self-investigation is not itself evidence the investigation is wrong. The coauthor-credit-negotiation question is a sharper conflict (unconditional priority recognition vs. credit conditioned on removing a coauthor) that current evidence cannot adjudicate.
+
+Neither side is verified independently. Side A is a self-reported institutional statement from a party with a reputational stake in the outcome, with no named external auditor. Side B is a fourth-hand relay (Buckmaster's statement → Reddit paraphrase → AINews digest → this corpus) that no Miner pass has traced back to the primary document. Both the filing issue and the Side B source note independently flag the same gap: Buckmaster's original statement PDF has not been read by anyone in this pipeline. Given that gap, picking a winner now would either launder an unaudited institutional narrative as settled (accepted-A) or elevate an unverified fourth-hand allegation to guide-worthy status (accepted-B) — both premature.
+
+This differs from this file's `debated` precedents (e.g. C-003, C-006, C-007), where both sides were independently well-evidenced and the resolution was to surface a conditioning variable. Here, the missing evidence (the primary Buckmaster statement, or an OpenAI response addressing the credit-negotiation allegation specifically) would change the evidentiary balance rather than just add nuance — so `unresolved` rather than `debated` is the honest verdict.
+
+What would change this verdict: (a) a Miner pass reading Buckmaster's original statement directly, (b) a further public OpenAI response addressing the coauthor-removal-conditioned-credit allegation, or (c) independent reporting corroborating or refuting either account.
+
+### Citation in the guide
+
+Do not cite either account as the guide's operative description of how OpenAI handled this cross-lab attribution dispute. If Ch06 references this episode as a data-governance example, cite Side A's claim as `[emerging]` and explicitly self-reported/uninvestigated-externally, and note in the same breath that a named academic has publicly disputed the characterization via `blog-latentspace-ainews-coxon-cyber-incident-fallout.md` `[anecdotal]`, without adopting either account as fact. Do not use OpenAI's Claim 10 (training-data isolation) as a template for reassuring enterprise customers about cross-tenant training leakage without flagging that the investigation is self-audited and that its subject has publicly said questions remain. Flag for re-assessment once a Miner pass reads Buckmaster's original statement PDF directly, or OpenAI issues a response addressing the coauthor-removal-conditioned-credit allegation specifically.
