@@ -720,6 +720,49 @@ reports, before changing anything else.
 [source: blog-cursor-continual-harness-improvement, Claims 1, 2;
 blog-anthropic-claudecode-quality-postmortem, Claim 13] [emerging]
 
+### Sweep production sessions for failure patterns, and verify each one
+
+The signals above say that quality dropped, not where. Google's AQuA, an
+open reference implementation, reads production sessions on a schedule:
+"Each run reads a sample of recent sessions and puts it through a
+five-stage pipeline": sample (up to 1,000 sessions at random), review
+against a checklist, cluster findings by shared failure mechanism, verify,
+and track. [source: blog-google-aqua-ambient-quality-agent, Claim 3] [emerging]
+Each finding states what happened and what should have:
+
+```
+actual: When the user selected outbound flight UA204 and requested seats 3A and 3B in the same turn, planning_agent saved those seat numbers directly to session state without calling flight_seat_selection_agent to check whether 3A and 3B were available.
+expected: planning_agent should call flight_seat_selection_agent to verify seat availability and pricing before saving outbound or return seat numbers to session state.
+```
+[source: blog-google-aqua-ambient-quality-agent, Concrete Artifacts] [emerging]
+
+"Clusters are claims until verified against full transcripts." A separate
+verifier checks each cluster against up to three full transcripts; in the
+worked example it rejected 3 of 9, two of them because the user had
+explicitly asked to skip a step.
+[source: blog-google-aqua-ambient-quality-agent, Claim 4] [emerging]
+Verified patterns carry no confidence score: "An insight is its citations,
+not a self-reported confidence score." Root causes cite file line ranges in
+the source snapshot taken at deploy time, keyed by revision, so a trace is
+diagnosed against the code that produced it.
+[source: blog-google-aqua-ambient-quality-agent, Claims 5, 8] [emerging]
+Patterns are tracked across runs as NEW, RECURRING, or auto-RESOLVED after
+14 days unseen, and the sweep never edits the agent: "AQuA never sits in
+the request path or writes back to your agent."
+[source: blog-google-aqua-ambient-quality-agent, Claims 6, 7] [emerging]
+
+All figures are vendor-run on scripted replays. A 96-session single-agent
+sweep cost $0.70 and a 32-session multi-agent sweep $3.76; cost grows with
+trajectory depth, so whole-transcript review will not carry over unchanged
+to coding agents with hundreds of turns.
+[source: blog-google-aqua-ambient-quality-agent, Claim 11] [emerging]
+
+**Rule**: Treat a failure pattern found in production traces as a
+hypothesis until a separate check against full transcripts confirms it, and
+tag every trace with the deployed revision so the root cause points at the
+code that ran.
+[source: blog-google-aqua-ambient-quality-agent, Claims 4, 8] [emerging]
+
 ---
 
 ## Attribution When the Agent Fails: Model, Harness, Task or Grader
@@ -936,6 +979,7 @@ blog-cursor-reward-hacking-benchmarks,
 blog-fowler-fragments-2026-07-21,
 blog-ghaw-ecosystem-spotlight-review-council,
 blog-google-agents-cli-eval-hill-climbing,
+blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
 blog-google-developers-evaluating-agents-vibe-check,
 blog-hamel-claude-auto-evals,
@@ -957,4 +1001,4 @@ blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product,
 discussion-hn-autofix-hybrid-review*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

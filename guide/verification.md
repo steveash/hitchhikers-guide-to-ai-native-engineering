@@ -277,6 +277,38 @@ valid tests, they can self-verify and iterate more effectively."
 and give agents a selected set of relevant tests rather than the whole suite.
 [source: blog-anthropic-ci-test-impact-analysis-scaling, Claims 9, 11] [emerging]
 
+#### Gate performance on deterministic counts that only ratchet down
+
+Tests catch broken behavior, not a hot path that got slower. During a
+two-week sprint in which the team merged more than 3,000 changes to
+claude.ai, Anthropic's team turned each benchmark into "a guardrail in CI
+with a number that could only ratchet down": a PR that raises the count
+fails CI, and a daily job lowers the ceiling when counts drop.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 1, 4] [emerging]
+
+The gates count work instead of timing it, because "Wall-clock time is what
+users feel, but it’s noisy, and milliseconds are too flaky to use as a CI
+gate." The counts were instruction counts, V8 call counts, React commits,
+style recalculations and DOM mutations, and each had to show that it moves
+with wall-clock time before it was kept. On one hot path, a 48% cut in
+instructions gave a 78% cut in wall-clock time.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 3] [emerging]
+The team asked the agent for that proof directly:
+
+```
+@Claude please prove that hill climbing against each of these can result in measurable wall clock perf wins. we’ll unship the benches for any candidates that cannot prove that
+```
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Concrete Artifacts] [emerging]
+
+This is one first-party account, run with an internal model, and it does
+not say how a ceiling handles feature work that legitimately costs more.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 4] [emerging]
+
+**Rule**: Gate performance-sensitive paths in CI on a deterministic count
+with a ceiling that only moves down, and keep a count only after showing
+that it tracks wall-clock time.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 3, 4] [emerging]
+
 #### What green CI does not tell you
 
 CI checks a change against the tests that exist. It says nothing about
@@ -1215,6 +1247,7 @@ tests themselves could fail.
 blog-addyosmani-agentic-code-quality,
 blog-addyosmani-agentic-code-review,
 blog-anthropic-ai-native-engineering-org,
+blog-anthropic-claude-ai-3x-faster-hill-climbing,
 blog-anthropic-ci-test-impact-analysis-scaling,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-introducing-claude-ship,
@@ -1251,4 +1284,4 @@ practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
