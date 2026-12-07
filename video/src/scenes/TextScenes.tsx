@@ -191,7 +191,7 @@ export const Quote: React.FC<{v: QuoteVisual}> = ({v}) => {
             top: -150,
             fontFamily: fonts.display,
             fontSize: 300,
-            color: colors.violet,
+            color: colors.orange,
             opacity: 0.5 * pop(frame, 2),
           }}
         >
