@@ -166,6 +166,7 @@ stay in this file with their original ID.
 | C-082 | Anthropic's 400,000-session study: task/domain expertise predicts success (Osmani) vs. transmissibility, not expertise, predicts success (Kamelman) | 2026-09-21 | resolved | unresolved |
 | C-083 | go-fan output type: categorized Discussions vs. a single Issue | 2026-09-22 | resolved | accepted-B |
 | C-084 | Safe-output auto-expiry: safety mechanism (docs) vs. repeated silent defect-masking (Sergo reports) | 2026-09-23 | resolved | unresolved |
+| C-085 | managed-settings.json `telemetry` key: does it support the GitHub Copilot app? | 2026-09-24 | resolved | unresolved |
 
 ---
 
@@ -3209,3 +3210,35 @@ What would resolve it: a merged, reviewed source note for the Sergo 2026-09-22 m
 ### Citation in the guide
 
 Do not cite Side B in the guide until a source note for it is merged and reviewed. Until then, Ch02/Ch03 may cite [docs-ghaw-ephemerals](source-notes/docs-ghaw-ephemerals.md) Claim 3 at `[settled]` for the `expires:` mechanism and schema, but should not repeat the "auto-expiry is a safety mechanism with no downside" framing without qualification. After re-assessment, the likely guidance is a `**Debated:**` block: auto-expiry is safe for periodic/status safe outputs; for defect-finding issues, either extend the `expires:` window substantially or add a verification gate before the issue closes, with the Sergo evidence cited at `[emerging]`.
+
+## C-085: managed-settings.json `telemetry` key: does it support the GitHub Copilot app?
+
+- **Filed**: 2026-09-24 by steveash
+- **Issue**: #3682
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (Enterprise Configuration / Observability)
+
+### Side A
+- **Source**: [docs-github-copilot-app-opentelemetry](source-notes/docs-github-copilot-app-opentelemetry.md) (did not exist in the corpus when the contradiction was filed and assessed; issue #3656 has since been mined, and the note carries `confidence_overall: emerging`)
+- **Claim**: The GitHub Copilot app now supports OpenTelemetry export configured via the `telemetry` property in enterprise `managed-settings.json`.
+- **Evidence**: GitHub's Sept 22, 2026 changelog "OpenTelemetry in the GitHub Copilot app" states that the app "now supports OpenTelemetry (OTel) configuration through enterprise-managed settings" and directs admins to configure the `telemetry` property in `managed-settings.json`. At assessment time this was quoted only in the issue body and was not verified at corpus standard. The later source note should be consulted for the verified quotes.
+- **Confidence**: settled for the announcement as quoted. The note grades its overall confidence `emerging` because rollout/preview status and the `telemetry` sub-property schema for the app are not stated.
+
+### Side B
+- **Source**: `docs.github.com/copilot/reference/enterprise-managed-settings-reference` (live page; no dedicated corpus note, but the specific claim is corroborated by [docs-github-copilot-cli-remote-control-managed-devices](source-notes/docs-github-copilot-cli-remote-control-managed-devices.md) Claim 8, [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md) Claim 6/Concrete Artifacts, and [docs-github-copilot-mcp-allowlists-enterprise](source-notes/docs-github-copilot-mcp-allowlists-enterprise.md))
+- **Claim**: The `telemetry` managed-settings key is NOT supported for the GitHub Copilot app. It covers only Copilot CLI and VS Code.
+- **Evidence**: Three independent, settled, raw-HTML/structurally-parsed corpus source notes (fetched 2026-07-31, 2026-08-06, 2026-08-19) all agree the Copilot app column for `telemetry` is "Not supported." The issue's own Sept 24, 2026 re-fetch (two days after the Side A changelog) reconfirms this, with table and prose in agreement (no internal self-contradiction, unlike the JetBrains/`telemetry` case in issue #2802).
+- **Confidence**: settled
+
+### Resolution
+
+At assessment time this could not be resolved on the merits. Side A cited a source note that had never been mined: issue #3656 was an unread, auto-filed submission in the mining queue, not a corpus extraction. A claim cannot be weighed against a verified, well-corroborated position (Side B) until it has been read, quote-checked, and confidence-graded through the normal Miner process.
+
+Unlike the two prior unresolved contradictions on this same reference page (issue #3334, JetBrains `sandbox` key; issue #2802, JetBrains `telemetry` key), Side B here is unusually well-supported. Three independently fetched, settled corpus notes spanning nearly two months, plus the filer's own re-fetch, all agree the Copilot app lacks `telemetry` support, with table and prose consistent. The corpus's best current understanding favors Side B. But this reference page has a documented history of lagging behind changelog announcements (see #3334, #2802), so this may resolve as `superseded` (per the C-008 precedent) once a fresh table fetch shows the Copilot app column has flipped to "Supported." It is equally possible the Sept 22 changelog describes a distinct, not-yet-schematized mechanism rather than an extension of the shared `telemetry` key, which would dissolve the contradiction rather than resolve it in either side's favor.
+
+What would resolve it: a re-assessment using the now-merged Side A note, checking the exact `telemetry`-key language, preview/plan-tier gating, and a fresh raw-HTML table parse of the live reference page. If the table shows the Copilot app column flipped, the verdict becomes `superseded` in Side A's favor. If it still shows "Not supported," Side B stands and this could close as `accepted-B`. If the changelog describes a different mechanism, the contradiction dissolves as a scope mismatch.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering (Enterprise Configuration / Observability) should continue to state, per [docs-github-copilot-cli-remote-control-managed-devices](source-notes/docs-github-copilot-cli-remote-control-managed-devices.md) Claim 8 and [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md) Claim 6 (`[settled]`), that the `telemetry` managed-settings key covers Copilot CLI and VS Code only and does not reach the GitHub Copilot app. This is the corpus's best-verified position as of 2026-09-24. Do not add guide text claiming the Copilot app gained managed OpenTelemetry coverage via the `telemetry` key without qualification. If Side A is mentioned, cite [docs-github-copilot-app-opentelemetry](source-notes/docs-github-copilot-app-opentelemetry.md) at `[emerging]` and flag the conflict with the reference table as subject to revision. Re-run this assessment before changing this section.
