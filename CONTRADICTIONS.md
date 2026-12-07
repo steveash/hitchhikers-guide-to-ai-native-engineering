@@ -161,6 +161,7 @@ stay in this file with their original ID.
 | C-077 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | unresolved |
 | C-078 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | debated |
 | C-079 | AI productivity ceiling: 10-30% synthesized range (guide Ch05) vs. sustained ~80% story-throughput gain still climbing at month 8 (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
+| C-080 | AI productivity ceiling: 10-30% org-level synthesis vs. ~80% team-pilot story-throughput gain (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
 
 ---
 
@@ -3046,3 +3047,35 @@ Mediating variables: metric unit (lines added vs. stories per iteration vs. self
 ### Citation in the guide
 
 In Ch05 §Measuring Impact, "The realistic ceiling" should: (1) scope the 10-30% range to organization-wide gains and keep its `[editorial]` tag; (2) add a `**Debated:**` block citing [blog-thoughtworks-malykhin-quantifying-ai-adoption](source-notes/blog-thoughtworks-malykhin-quantifying-ai-adoption.md) Claims 1, 2 and 8 at `[anecdotal]` as a team-level counterexample, alongside Miller Claims 1 and 4 at `[settled]`; (3) state that stories-per-iteration, LOC velocity, and self-reported percentages are not comparable, and that a long window alone does not validate a claim; (4) not describe the Malykhin curve (dip, then climb) as the same shape as Miller's (spike, then decay). Reference C-079. Do not cite Malykhin as refuting the ceiling, and do not cite the ceiling as foreclosing Malykhin-type results.
+
+## C-080: AI productivity ceiling: 10-30% org-level synthesis vs. ~80% team-pilot story-throughput gain (Malykhin/Thoughtworks)
+
+- **Filed**: 2026-09-17 by steveash
+- **Issue**: #3522 (refiling of #3520, which was auto-closed by the intake pre-screen for a missing source URL; the same contradiction is already recorded in C-079, and this entry is a duplicate record of that verdict)
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch05 §Measuring Impact → "The realistic ceiling is much lower than the vendor pitch" (`guide/05-team-adoption.md`)
+
+### Side A
+- **Source**: `guide/05-team-adoption.md` editorial synthesis of [blog-bvp-shopify-ai-playbook](source-notes/blog-bvp-shopify-ai-playbook.md) (Claim 5), [research-anthropic-ai-transforming-work](source-notes/research-anthropic-ai-transforming-work.md) (Claim 2), and [paper-miller-speed-cost-quality](source-notes/paper-miller-speed-cost-quality.md) (Claims 1 and 4)
+- **Claim**: The realistic ceiling for organizational productivity gains in a large company is 10-30%; gains above that, or measured over windows under 6 months, should be discounted, per Miller et al.'s finding that a 281% OSS velocity spike decays to zero by month 3.
+- **Evidence**: Three independently sourced data points: Shopify's self-described "humble" 20% estimate, Anthropic's 50% self-report (flagged by its own authors as low-reliability), and Miller et al.'s matched difference-in-differences study of 806 Cursor-adopting OSS repos (decay to zero by month 3, plus a persistent complexity increase), synthesized editorially.
+- **Confidence**: editorial (synthesis); the Miller et al. anchor claim is `settled`; the two self-report claims are `anecdotal`
+
+### Side B
+- **Source**: [blog-thoughtworks-malykhin-quantifying-ai-adoption](source-notes/blog-thoughtworks-malykhin-quantifying-ai-adoption.md) (Claim 1, with Claim 8; Nik Malykhin, Thoughtworks, "Quantifying AI adoption: From initial challenges to doubling speed", 2026-09-16)
+- **Claim**: Over an 8-month, single-team (6 developer) rollout, stories per iteration went from a ~15 baseline, dipped to ~12 during early workflow experimentation, then reached ~27 after the workflow was refined (~80% over baseline), with no reported decay through month 8.
+- **Evidence**: First-person, single-team account by the team's self-described "AI champion," using an internally tracked, unaudited task-completion count. The same author's controlled single-story experiment (Claim 8) found about one story point removed from a 3-point story (about one third), which the note says does not reconcile with +80%.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Side A is the stronger claim in aggregate: three converging sources anchored by the corpus's only settled, peer-reviewed, large-sample causal study, with the guide hedging the ceiling as `[editorial]`. Side B does not overturn it, but it is not simply wrong either: it passes the guide's own stated test (an 8-month window, still climbing rather than decaying), and it measures a narrower population (one champion-led team pilot) in an incompatible unit (task-completion count vs. self-reported percentages vs. OSS LOC velocity).
+
+Mediating factors: (1) team-level champion-driven pilots are not the same population as org-wide averages; (2) the figures in play are not commensurable units; (3) unlike Miller et al., Malykhin's team reports no quality-decay instrumentation, so the failure mechanism Side A documents cannot be checked against Side B, and its absence is not evidence against it; (4) the same author's own controlled single-story measurement (about one-third reduction, diminishing on larger stories) lands inside the 10-30% range, an internal tension neither the source nor this resolution can close. The story-count metric is also open to story-splitting inflation, the same gaming risk the chapter flags for raw PR counts.
+
+The corpus lacks comparably instrumented team-level pilots, so it cannot tell whether Malykhin's team is a reproducible upper tail or an artifact of a gameable metric plus champion bias. This is a corpus gap, hence `debated`. Revisit if a comparably rigorous team-level pilot study becomes available.
+
+### Citation in the guide
+
+Ch05 §Measuring Impact, "The realistic ceiling": keep the 10-30% framing as `[editorial]` guidance, scoped to organization-wide gains. Add a `**Debated:**` block citing [blog-thoughtworks-malykhin-quantifying-ai-adoption](source-notes/blog-thoughtworks-malykhin-quantifying-ai-adoption.md) Claim 1 at `[anecdotal]`, conditioned on: (a) team-level pilot scope and an incompatible unit; (b) self-report by the adoption's champion and story-splitting gaming risk; (c) no quality-decay data; (d) the same author's Claim 8 (~33% reduction on a medium story) sitting far closer to the ceiling than the 80% headline. Do not cite Claim 1 without surfacing that internal tension. Do not cite Claim 1 as evidence the ceiling is wrong, and do not cite the ceiling as foreclosing team-level pilot results. Reference C-079 (same contradiction, filed first as #3520) and C-080.
