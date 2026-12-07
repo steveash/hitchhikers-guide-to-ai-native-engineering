@@ -30,3 +30,11 @@ default cap; treat that as equally provisional.
 ## Entries
 
 _None yet._
+
+### 2026-12-07 · SWAP
+- **By**: guide review, PR #5316
+- **Removed**: `blog-latentspace-ainews-jalapeno-hotchips`, `blog-latentspace-mcateer-attention-interface`
+- **Added**: `paper-zhang-stop-comparing-agents-without-disclosing-harness`, `paper-yao-harness-bench-model-harness-pairs`
+- **Why**: The papers now have notes. They identify the experiment that compared rankings and the model and task subset for the Harness-Bench scores.
+- **Prior decisions consulted**: No earlier swaps or prunes in this ledger.
+- **Review**: pending

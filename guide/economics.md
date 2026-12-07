@@ -805,13 +805,7 @@ blog-anthropic-cost-visibility-control, Claim 1] [emerging]
 
 ## What the Evidence Says About the Size of the Gain
 
-Plan on a team-level gain of 10 to 30%, not a multiple, and expect review
-capacity to decide where in that range you land. That range is this guide's
-planning judgment from three uncontrolled figures
-([A realistic range](#a-realistic-range) gives its basis), not a measured
-result. The evidence is weaker than the confidence with which numbers get
-quoted. The corpus behind this guide holds no randomized trial of agent-era
-productivity. [editorial]
+Budget from the full cost per accepted result and the usable capacity your team would have to gain to break even. Use the comparisons below to choose what to measure in a pilot. [editorial]
 The Pragmatic Engineer, after interviewing 27 companies: "What's the ROI of
 AI? A question that few companies seem able to answer – at least for now."
 [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claim 15] [emerging]
@@ -823,7 +817,7 @@ Listed from most to least controlled:
 | Source | Setting | Result | Main limit |
 |---|---|---|---|
 | Miller et al., difference-in-differences (Nov 2025) | 806 open-source repos that adopted Cursor, Jan 2024 to Aug 2025; 1,380 matched controls | lines added +281% in month one, +48% in month two, no significant gain after | IDE assistant; velocity measured as lines added |
-| METR study, relayed by Osmani (Jun 2026) | experienced developers | "19% slower on some tasks once you count the time spent checking and fixing" | no source note on the study itself (see below) |
+| METR (Feb 2026 update) | experienced developers working in familiar repositories | early-2025 tasks took 19% longer with AI | late-2025 follow-up had participation and task-selection biases (see below) |
 | GitClear, relayed by Osmani (Jun 2026) | daily AI users | about 4x raw output; about 12% gain against their own output a year earlier | second-hand; method not described |
 | Pragmatic Engineer interviews (Oct 2026) | 27 companies | PR counts up at some, flat at others; velocity little changed at three that held quality standards; one team closing about 3x the user stories | no control groups; mostly PR counts |
 | 1Password with Codex (Sep 2026) | a "core user cohort" | 20.9% productivity improvement; median PR cycle time down 10.9% | vendor case study; cohort and method undefined |
@@ -843,19 +837,13 @@ blog-openai-1password-codex-case-study, Claim 1] [anecdotal]
 
 ### The METR result: only what the corpus supports
 
-Osmani sets the METR figure beside the survey figures and declines to pick
-one: "Both are true. The honest summary is that AI turns implementation
-from writing into reviewing."
-[source: blog-addyosmani-new-software-lifecycle, Claim 9] [emerging]
-That is the most this guide can say. The study predates the guide's
-December 2025 cutoff for sources, so the corpus holds only second-hand
-accounts of it, and no source note has a METR productivity study as its
-subject. An earlier version of this page said the study showed developers'
-self-reports diverging widely from measurement. No extracted claim in any
-source note backs that detail, and it has been removed. Do not use the 19%
-as a current estimate of anything. Use it for Osmani's point: the number you
-get depends on whether the time spent checking and fixing is counted.
-[editorial]
+In its February 2026 update, METR reports that early-2025 tasks took 19%
+longer with AI. In the follow-up, estimates favored AI for both returning
+and new participants, but both confidence intervals included zero. Some
+developers declined to participate or withheld tasks they wanted to do
+with AI. METR judged the follow-up unreliable for estimating the size of
+a current productivity gain.
+[source: blog-metr-uplift-update-experiment-redesign, Claims 1, 5, 6] [emerging]
 
 ### IDE-era decay is a baseline, not a forecast for agents
 
@@ -904,15 +892,15 @@ increasingly, in tokens (see
 How to scale review to risk is in [Verification](verification.md).
 [editorial]
 
-### A realistic range
+<a id="a-realistic-range"></a>
+
+### What the comparisons can support
 
 The figures in the table that are neither survey self-reports nor
 single-project multiples sit between about 12% and 21%: GitClear's 12%
 (daily AI users against their own output a year earlier), Shopify's 20%
 (one executive's estimate), 1Password's 20.9% (a vendor case study's
-cohort). None is a controlled team-level measurement. The 10 to 30%
-planning range is this guide's rounding of those three, widened because
-they are so few; it is a judgment, not a finding. [editorial] Larger
+cohort). None is a controlled team-level measurement. Their different populations, measures and comparison periods give us no defensible planning range. [editorial] Larger
 numbers come from particular conditions. A two-person shop on one stack,
 clearing the backlog of systems five to ten years old, reports doing "the
 work that would have taken about 5-7 people before AI".
@@ -926,8 +914,7 @@ reading is that multiples are credible for a specific project or a very
 small team and are not evidence about an organization's average.
 [editorial]
 
-**Rule**: Budget on a 10 to 30% team-level gain until your own cohort data
-says otherwise. Accept a larger claim only when it names its unit of work,
+**Rule**: Before assigning a gain to a rollout, name the unit of work,
 its comparison group, a window of at least a quarter and a quality measure
 reported beside it.
 [source: blog-addyosmani-agentic-code-review, Claims 1, 2;
@@ -959,11 +946,7 @@ set average, the tool bill is under 5% of the $250,000 fully loaded cost
 per developer that 1Password uses in its model.
 [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claims 5, 11;
 blog-openai-1password-codex-case-study, Claim 2] [anecdotal]
-A sustained team-level gain anywhere in the 10 to 30% planning range covers
-the second figure, and anything above the bottom of it covers the first.
-That leaves two questions: is your gain real, which is
-a measurement question, and does cost stay inside the cap, which is a
-governance question. [editorial]
+In a capacity-value model, the required fraction of annual labor capacity freed is the annual incremental cost divided by the annual labor cost and by the fraction of freed capacity the team can put to use. At full realization, the tool bills alone require about 10.9% and 4.8% respectively. At half realization those thresholds double. At zero gain, the team incurs the full incremental cost. Include review and harness costs before using either example for a budget. [editorial]
 
 Be wary of modeled answers. 1Password's published figure, about $784,000 of
 annual capacity value and a 553% return for 50 developers, rests on "40%
@@ -1045,6 +1028,7 @@ blog-jetbrains-central-cli-cost-origin-story,
 blog-latentspace-ainews-fable-mythos-51-launch,
 blog-latentspace-ainews-reality-checks-gas-town-astra-cost,
 blog-mattwood-unit-of-return,
+blog-metr-uplift-update-experiment-redesign,
 blog-openai-1password-codex-case-study,
 blog-pragmaticengineer-orosz-roi-of-ai-spend,
 blog-pragmaticengineer-orosz-ubers-ai-infra-from-the-inside,

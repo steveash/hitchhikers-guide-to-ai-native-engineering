@@ -9,6 +9,8 @@ Much of the withdrawn advice dates from early 2026 and rested on a few
 practitioner reports about one harness with a smaller context window. The
 December 2026 revision checked it against newer sources. [editorial]
 
+Two December 6 entries have since been corrected. See the updated guidance on [team productivity budgets](#a-default-team-productivity-gain) and [reviewer voting](#several-reviewers-and-a-vote-by-default).
+
 Each entry has four parts:
 
 - **We said**: the earlier advice, quoted or closely paraphrased.
@@ -516,6 +518,22 @@ entry under [Permissions and guardrails](#permissions-and-guardrails) has one to
 
 ---
 
+## Corrections to the December 6 withdrawals
+
+### A default team productivity gain
+
+- **We said**: “Budget on a 10 to 30% team-level gain.”
+- **Now**: Calculate the [gain needed to break even](economics.md#start-with-the-break-even) and measure the cost per accepted result in your own cohort.
+- **Why**: *Correction.* The 1Password figure describes a selected cohort. Its capacity model depends on how much of the freed time a team can use. The comparisons in Economics do not establish a transferable team gain. [source: blog-openai-1password-codex-case-study, Claims 1, 2] [anecdotal]
+- **Withdrawn**: 2026-12-06
+
+### Several reviewers and a vote by default
+
+- **We said**: “add several finders, a vote on findings before posting”
+- **Now**: Keep an independent reviewer and a stop condition. [Compare review designs](verification.md#several-finders-then-verify-or-vote) if noise or missed defects warrant the expense.
+- **Why**: *Correction.* The reported change from 16% to 54% measures PRs receiving substantive comments. It does not establish the accuracy gain from adding a vote. [source: blog-claude-dev-claude-code-team-code-review, Claim 5] [emerging]
+- **Withdrawn**: 2026-12-06
+
 *Sources for this chapter:
 blog-addyosmani-agentic-code-quality,
 blog-addyosmani-agentic-code-review,
@@ -535,6 +553,7 @@ blog-bswen-mcp-token-cost,
 blog-claude-dev-claude-code-team-code-review,
 blog-cognition-multi-agents-working,
 blog-cursor-paypal-enterprise-adoption,
+blog-openai-1password-codex-case-study,
 blog-openai-notion-codex-case-study,
 blog-openai-third-moment-research-case-study,
 blog-pragmaticengineer-orosz-code-review-approaches,
