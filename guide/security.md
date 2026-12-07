@@ -689,13 +689,9 @@ thanks to a verify-fix command, which you can think of as an adversarial
 agent against the fix." Removing repeat findings mattered too: "In their
 internal sprint 36% of the discoveries were duplicates. Eliminating these
 saved a lot of developer time." These are vendor figures from a conference
-talk, with no denominator for the rollback rate.
-[source: blog-simonwillison-openai-devday-2026-live-blog, Claim 9] [emerging]
-
-**Rule**: If agents write the security fixes, check each fix with a second
-agent that tries to break it, and deduplicate findings before they reach an
-engineer.
-[source: blog-simonwillison-openai-devday-2026-live-blog, Claim 9] [emerging]
+talk, with no denominator for the rollback rate and no comparison against
+fixes made without the adversarial check.
+[source: blog-simonwillison-openai-devday-2026-live-blog, Claim 9] [anecdotal]
 
 Check how a result was reached, not only that it was reached. In an early
 OpenAI run, a tenth of the exploits reported as successful had reached root
@@ -841,11 +837,13 @@ findings teach the team to ignore the agent. [editorial] Google recommends the
 same order for its tool-call intent check (November 2026): turn it on "in dry
 run mode, review its verdicts in Cloud Logging, then switch to enforcement."
 [source: blog-google-semantic-governance-intent-hijacking-agentdojo, Claim 11] [emerging]
-OpenAI described patch generation in Codex Security the same way: "Over
+A related but different pattern is ramping up autonomy rather than moving
+from observe-only to enforcement. OpenAI described patch generation in Codex
+Security as a gradual ramp: "Over
 time they got to the point where the system could generate patches. This was
 more of a "dial you turn up" as you get more comfortable with the quality of
 the results."
-[source: blog-simonwillison-openai-devday-2026-live-blog, Claim 10] [emerging]
+[source: blog-simonwillison-openai-devday-2026-live-blog, Claim 10] [anecdotal]
 
 **Rule**: Do not deploy a security agent or an agent-blocking control in
 enforcing mode before it has run in shadow mode long enough to show a stable

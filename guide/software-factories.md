@@ -145,8 +145,13 @@ it was shown to move with wall-clock time:
 *Prompt from the team's Slack channel, as published.*
 [source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 3, 4; Concrete Artifacts] [emerging]
 
-**Rule**: Before letting agents optimize a metric, prove it tracks what users
-feel, then gate CI on a ceiling for it that only moves down. The evidence is
+The post does not say how the team handled legitimate feature work that
+raises a count; a ceiling that only moves down can create that friction.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 4] [anecdotal]
+
+**Rule**: If one of your metrics is deterministic and you can show it moves
+with wall-clock time, you can let agents optimize it and gate CI on a
+ceiling that only moves down, with a way to grant exceptions. The evidence is
 one team's account of performance work.
 [source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 3, 4] [emerging]
 
@@ -454,8 +459,10 @@ employees to 1% to everyone.
 [source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 9] [emerging]
 The team reports a 3.1x geometric-mean speedup across 13 field measurements,
 and "we merged more than three thousand changes without a single
-customer-facing incident or rollback".
-[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 1] [emerging]
+customer-facing incident or rollback". That zero-rollback result is the
+team's own report, and it depends on this stack (automated review, human
+approval, flags, staged rollout), not on the model alone.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 1, 9] [emerging]
 The model was "an internal research model roughly comparable to Opus 5.5",
 so the results may not carry over to public models.
 [source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Source Context] [emerging]
