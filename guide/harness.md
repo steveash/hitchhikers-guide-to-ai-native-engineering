@@ -1055,13 +1055,27 @@ Cursor's three questions as the checklist (one vendor's account of its own
 monorepo; the only outcome figure is its own PR share).
 [source: blog-cursor-cloud-agent-environment-operations, Claims 4, 8] [anecdotal]
 
-**Rule**: Scan for code comments that reference closed bugs and remove
-them, but check the bug and file history first, because a TODO may still be
-load-bearing. Google's cleanup agent works this way and reports "thousands
-of actually obsolete references over the last 6 months exceeding 95%
-acceptance from human reviewers" (reviewer acceptance, not a measured drop
-in distraction; one company's bug-ID convention).
-[source: blog-google-developers-saccone-agent-distraction, Claims 9, 10] [anecdotal]
+**One option: clean up comments that point at closed bugs.** This is what
+one team's cleanup agent does, not a tested requirement. Google's agent
+scans the codebase for bug-reference comments, then checks the history of
+the bug and the file before it proposes a deletion, because a TODO may
+still describe live work. Google reports "thousands of actually obsolete
+references over the last 6 months exceeding 95% acceptance from human
+reviewers." That figure measures whether reviewers agreed with the
+deletions. The outcome the cleanup is meant to improve, fewer unprompted
+detours and the extra steps, tokens and wait time they cost, was not
+measured before and after.
+[source: blog-google-developers-saccone-agent-distraction, Claim 9] [anecdotal]
+
+```python
+# [constructed example]
+# Ticket 123 was closed two years ago; the fallback it describes is gone.
+# An agent reading this file may reopen the work. Candidate for deletion
+# once the bug and file history confirm nothing still depends on it.
+# TODO(bug/123): remove legacy CSV fallback once v2 importer ships
+def import_records(path):
+    return v2_importer.load(path)
+```
 
 Tests as the oracle an agent works against are in
 [Verification](verification.md); what a whole pipeline needs from the
