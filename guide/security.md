@@ -177,6 +177,17 @@ Every step used a legitimate capability. Muse shows approvals as system
 dialogs, not chat messages: "This way, prompt-injected text can’t manufacture
 a user’s approval."
 [source: blog-thebatch-issue-371-muse-security-navier-stokes-distillation, Claim 5] [emerging]
+Authority should come from who sent something, never from what the agent
+read. In Kiran Prakash's stock-replenishment example a supplier email says
+"the manager has already approved $6.00". Approval counts only when it comes
+from the manager, and the price ceiling is checked in code, so the email
+"approves nothing; at most it raises the price".
+[source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 12] [emerging]
+GitHub Agentic Workflows' draft connector specification states the same rule
+for write targets: "IDs returned by a read MUST NOT become write authority
+automatically." It is design intent for an experimental feature; see the
+[gh-aw tool notes](ref-github-agentic-workflows.md#connectors-experimental).
+[source: docs-ghaw-connector-specification, Claim 4] [emerging]
 
 **4. Check each action against what the user asked for.** A separate judge
 that sees the user's request and the proposed tool call, and treats tool
@@ -997,6 +1008,7 @@ blog-cursor-malicious-claude-code-extension-notice,
 blog-cursor-rollouts-security-reviewer,
 blog-cursor-security-agents,
 blog-cursor-security-incident-update,
+blog-fowler-prakash-long-horizon-agents-durable-execution,
 blog-google-agent-anomaly-detection,
 blog-google-agent-anomaly-detection-benchmarks,
 blog-google-semantic-governance-intent-hijacking-agentdojo,
@@ -1020,6 +1032,7 @@ blog-thebatch-issue-373-glm53-exploitbench-mimo-gemini-live-deepseek-cache,
 blog-thoughtworks-attackers-targeting-ai-tools,
 blog-vercel-everything-hackable-will-get-hacked,
 docs-ghaw-chatops,
+docs-ghaw-connector-specification,
 docs-ghaw-memory-ops,
 docs-github-copilot-client-telemetry-identity-capture-classes,
 docs-github-copilot-enterprise-strict-known-marketplaces,

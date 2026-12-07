@@ -922,6 +922,55 @@ not what today's model can do — a version upgrade with zero config change can
 widen behavior inside the same permission set.
 [source: blog-anthropic-ciso-guide-agentic-ai, Claims 7, 8] [emerging]
 
+### Gate side-effecting tools in code, and make retries safe
+
+Kiran Prakash's worked example is a stock-replenishment agent that waits
+days for approvals, built on Temporal and Cloudflare Workflows. Each tool
+carries an `allowed(state)` check, and the model is offered only the tools
+that pass it: "This way the business rules that matter are in code, not in
+the prompt."
+[source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 1] [emerging]
+
+```python
+class PlaceOrder(Call):
+    name = "place_order"
+    def allowed(self, state):
+        return (state.po is not None and state.order is None
+                and state.approved_up_to is not None
+                and state.price <= state.approved_up_to)
+```
+*From Prakash's article on martinfowler.com.*
+
+Three more failures that a durable runtime does not fix, each with the
+article's answer:
+
+- **The approval goes stale during the wait.** The manager approves a range
+  ($4.20, up to $4.41), and `place_order` fetches the quote again and checks
+  it against the ceiling at the moment of ordering: "Note that this check is
+  in the tool; it's a deterministic check that runs regardless of what the
+  model decides."
+  [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 9] [emerging]
+- **A retry repeats the side effect.** "What the runtime can't do is make a
+  retry safe." `place_order` passes the purchase-order number as an
+  idempotency key, so the key comes from the business object and stays the
+  same on every attempt.
+  [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 6] [settled]
+- **A call that "failed" succeeded.** "The agent can't tell the difference,
+  so it turns “we don't know” into “it failed” and proceeds as if no order
+  existed." The fix is a compensating tool (`cancel_order`) the agent can
+  choose when the truth turns up. In the article it turned up only because
+  the supplier wrote back: "A persistent log records what the agent saw, not
+  what actually happened."
+  [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 8] [emerging]
+
+The example is a business-process agent, not a coding agent. [editorial]
+
+**Rule**: For a tool that changes something outside the sandbox, decide in
+code whether the model may call it, re-check any approval inside the tool at
+the moment it acts, and pass an idempotency key taken from the business
+object rather than the attempt.
+[source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claims 1, 6, 9] [emerging]
+
 ### Audit what the agent did, not whether it succeeded
 
 The fourth question, observability, needs a different signal from task success.
@@ -1069,6 +1118,7 @@ blog-anthropic-llms-secure-source-code,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-claude-dev-claude-code-in-the-cloud,
 blog-cursor-agent-autonomy-auto-review,
+blog-fowler-prakash-long-horizon-agents-durable-execution,
 blog-ghuntley-answer-to-ai-is-engineering,
 blog-google-agent-anomaly-detection,
 blog-latentspace-ainews-coxon-cyber-incident-fallout,
