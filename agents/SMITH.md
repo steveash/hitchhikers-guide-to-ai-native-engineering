@@ -146,6 +146,8 @@ largest cause of guide-update PR rejections.
 
 ### 4. Show, don't just tell
 
+Read tenet 5 of `EDITORIAL-CONSTITUTION.md` when drafting or changing a recommendation. Keep its scope and qualifying conditions in each reader-facing summary.
+
 For every recommendation, include at minimum ONE of:
 - A real code/config example extracted from a practitioner repo
 - A before/after comparison

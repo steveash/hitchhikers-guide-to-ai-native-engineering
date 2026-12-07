@@ -123,7 +123,8 @@ Reject any uncited prescriptive statement ("you should X") without exception.
 
 ### Recommendation check
 
-For a changed recommendation, compare the headline, rule, checklist and withdrawal
+Apply tenet 5 of `EDITORIAL-CONSTITUTION.md` to changed recommendations.
+Compare the headline, rule, checklist and withdrawal
 entry. Name the decision a reader would take and the population, comparison and
 outcome that support it. When evidence establishes that a team uses a practice,
 ask what supports requiring other teams to adopt it. For a reversal, identify
