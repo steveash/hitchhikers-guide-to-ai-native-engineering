@@ -362,6 +362,38 @@ that were fixed before merge, and "35% more" compares high effort with
 default effort; the post reports no set of known bugs to measure either
 against. [editorial]
 
+## GitHub Copilot Code Review: Adaptive Effort and Secret Detection
+
+Why review depth should follow risk is in
+[Verification](verification.md). From GitHub's changelog of 2026-11-17; all
+three features are in public preview on Copilot Pro, Pro+, Max, Business
+and Enterprise, and the entry gives no measurements.
+[source: docs-github-copilot-code-review-adaptive-secret-detection, Claim 10] [emerging]
+
+- **Adaptive effort.** "Copilot looks at each pull request’s complexity and
+  risk, then reviews it with Lite, Balanced, or Max." The entry does not
+  say which signals it uses. "Each review shows which effort level Adaptive
+  picked."
+  [source: docs-github-copilot-code-review-adaptive-secret-detection, Claims 1, 3] [emerging]
+- **It is opt-in, and capped.** "Balanced remains the default review
+  effort level." Adaptive can be chosen per PR or set as a default at
+  personal, repository, organization or enterprise level, and "Adaptive
+  never picks a level above the maximum review effort level set for your
+  enterprise, organization, or repository."
+  [source: docs-github-copilot-code-review-adaptive-secret-detection, Claims 4, 5] [emerging]
+- **Secret detection in review.** Known formats (500+ types) are found with
+  deterministic methods such as regex; unformatted secrets with "LLMs and
+  GitHub’s purpose-built model". Findings appear as review comments. No
+  recall or false-positive figures are given for either part.
+  [source: docs-github-copilot-code-review-adaptive-secret-detection, Claim 8] [emerging]
+  [source: docs-github-copilot-code-review-adaptive-secret-detection, Claims 7, 9] [anecdotal]
+
+A maximum effort set below Max also stops Adaptive from choosing Max for a
+risky PR. Check the label Adaptive leaves on authentication and permission
+changes before relying on it for them. A review comment arrives after the
+secret has been pushed to a branch, so it does not replace push-time
+scanning. [editorial]
+
 ---
 
 ## GitHub Copilot Usage Metrics Fields
@@ -568,6 +600,32 @@ configuration.
 
 [source: docs-github-copilot-strict-plugin-only-customization, Claims 2, 3, 5, 6, 9] [emerging]
 
+### GitHub Copilot: team default plugins
+
+From GitHub's changelog of 2026-11-18, for Copilot Business and
+Enterprise. A layer between each person's choices and organization policy:
+"Team maintainers and organization owners can select approved Agent
+Plugins as team defaults."
+[source: docs-github-copilot-team-default-plugins, Claims 1, 2, 7] [settled]
+
+- **Where they apply.** "Selected plugins are enabled by default for the
+  team’s direct members in VS Code, the GitHub Copilot app, and Copilot
+  CLI." The cloud agent is not in that list.
+  [source: docs-github-copilot-team-default-plugins, Claim 4] [settled]
+- **Not inherited, not enforced.** "Members of child teams don’t inherit
+  them. Team defaults are optional. Members can turn a team plugin off in
+  their Copilot client where policy permits."
+  [source: docs-github-copilot-team-default-plugins, Claim 5] [settled]
+- **Policy wins.** Team maintainers can add a marketplace from a GitHub
+  repository, but enterprise and organization policy, including
+  marketplace allowlists and required or blocked plugins, takes precedence:
+  "Team defaults don’t override those controls."
+  [source: docs-github-copilot-team-default-plugins, Claims 3, 6] [settled]
+
+A plugin every member must run belongs in organization policy as a
+required plugin; a team default can be switched off, and a nested team
+must be configured separately. [editorial]
+
 ### Visual Studio: MCP server trust and `RegistryOnly`
 
 As of 2026-07-14 (Visual Studio's June 2026 update; documentation retrieved
@@ -694,6 +752,7 @@ blog-thebatch-issue-370-shaping-build-astra-fable-transcription,
 blog-vercel-ai-gateway-api-key-budgets,
 docs-github-copilot-cli-agentic-customization-metrics,
 docs-github-copilot-cli-sdk-session-credit-limits,
+docs-github-copilot-code-review-adaptive-secret-detection,
 docs-github-copilot-client-telemetry-identity-capture-classes,
 docs-github-copilot-enterprise-managed-settings-enforcement-oct2026,
 docs-github-copilot-enterprise-strict-known-marketplaces,
@@ -701,6 +760,7 @@ docs-github-copilot-features-default-enablement,
 docs-github-copilot-impact-dashboard-feature-engagement,
 docs-github-copilot-pr-review-metrics,
 docs-github-copilot-strict-plugin-only-customization,
+docs-github-copilot-team-default-plugins,
 docs-github-copilot-usage-metrics-ai-credits-per-user,
 docs-github-copilot-usage-metrics-server-side-telemetry,
 docs-github-copilot-vs-june-2026,

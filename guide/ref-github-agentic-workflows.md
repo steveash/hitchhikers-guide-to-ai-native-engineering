@@ -615,6 +615,19 @@ gh aw audit <run-id>            # token usage and tool calls for one run
    examples are `gpt-4.1-mini` for the Copilot engine and `claude-haiku-4-5`
    for the Claude engine; both names date from when the page was read.
    [source: docs-ghaw-cost-management, Claim 6] [settled]
+
+   Release v1.2.3 (a pre-release of 2026-11-13, listed as a breaking
+   change) moved the default on Copilot: "Eligible workflows that set
+   neither a model nor routing now use goal: cost, mode: auto on GitHub
+   Copilot." The same release added `model: router`, `router/economy`,
+   `router/balanced` and `router/robust`; the weekly post does not define
+   the tiers or say which workflows are eligible. The note records
+   `engine.model-routing: false` as the opt-out.
+   [source: blog-ghaw-weekly-2026-11-16, Claims 1, 2, Concrete Artifacts] [emerging]
+   A workflow that names no model can therefore change model when it is
+   recompiled on v1.2.3, with no edit to the workflow. Pin a model or set
+   the opt-out on any workflow whose results you compare over time.
+   [editorial]
 3. *Limit context.* Focused prompts and fewer tool results per call.
    [source: docs-ghaw-cost-management, Claim 7] [settled]
 4. *Rate-limit per user.*
@@ -666,17 +679,59 @@ agentic workflows automatically", proposing a cheaper model, a tighter
 describes the pattern and reports no results from it.
 [source: docs-ghaw-cost-management, Claim 11] [emerging]
 
+The gh-aw repository now runs two such agents on weekdays. The blog gives
+three runs of each, and neither post reports a saving that followed:
+
+- **A fleet audit** (2026-11-18). `agentic-token-audit` reads recent runs
+  and files a report issue ranking workflows by AI credits (AIC), for 3.10
+  to 3.56 AIC per run. The report states its own limit: "The window covers
+  about five and a half hours, not 24, and the run cap means the totals
+  describe only the most recent runs."
+  [source: blog-ghaw-agent-of-the-day-2026-11-18, Claims 1, 3, 6] [anecdotal]
+- **A per-workflow optimizer** (2026-11-20). `agentic-token-optimizer`
+  picks one high-AIC workflow, audits its runs and files one issue, closing
+  older issues with the same prefix. Its own three runs cost 18 to 71 AIC.
+  The workflow it chose to optimize cost about 4.8 AIC per run.
+  [source: blog-ghaw-agent-of-the-day-2026-11-20, Claims 1, 2, 3, 6] [anecdotal]
+
+The optimizer post's triage advice: "Start with the most expensive row,
+read its last few runs, and ask what the agent did that a script could have
+done in one step."
+[source: blog-ghaw-agent-of-the-day-2026-11-20, Claim 10] [anecdotal]
+On another workflow the audit classed 77% to 91% of turns, across three
+runs, as data gathering a script could do. That is the audit's estimate;
+nobody ran the scripted version.
+[source: blog-ghaw-agent-of-the-day-2026-11-17, Claim 5] [emerging]
+In the one published example, the optimizer cost more per run than the
+workflow it was asked to optimize. Record an optimizer's own spend next to
+any saving it finds, and run it no more often than its findings get acted
+on. [editorial]
+
 A per-run AI-credit budget also exists: the telemetry reference above
 exposes `gh-aw.max_ai_credits` and `gh-aw.max_ai_credits_exceeded`. No
 source note here documents the frontmatter key that sets it. [editorial]
+
+**Turn and time limits do not travel in imports.** A community catalog
+spotlighted on 2026-11-14 (its manifest requires gh-aw v0.93.4 or later)
+keeps `max-turns` and `timeout-minutes` in every workflow file. Per the
+post, they "stay in each workflow’s own frontmatter because the compiler
+ignores them in imports", while credit limits fall back from the main
+workflow to the first usable imported value. A shared fragment that sets a
+turn or time limit therefore limits nothing.
+[source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claim 7, Concrete Artifacts] [emerging]
 
 ---
 
 *Sources for this chapter:
 blog-ghaw-agent-of-the-day-2026-08-25,
+blog-ghaw-agent-of-the-day-2026-11-17,
+blog-ghaw-agent-of-the-day-2026-11-18,
+blog-ghaw-agent-of-the-day-2026-11-20,
 blog-ghaw-connectors-integration-point,
 blog-ghaw-ecosystem-spotlight-factory,
 blog-ghaw-ecosystem-spotlight-oblt-aw,
+blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows,
+blog-ghaw-weekly-2026-11-16,
 docs-ghaw-chatops,
 docs-ghaw-connector-specification,
 docs-ghaw-cost-management,

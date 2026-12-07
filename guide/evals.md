@@ -282,12 +282,39 @@ much rather see the code or the judge prompt so I can understand whats
 being created."
 [source: blog-hamel-claude-auto-evals, Claim 7] [anecdotal]
 
+Anthropic's safety-eval team publishes the checks it runs on an LLM grader.
+They were written for multi-turn safety evals, and the post reports no
+measured effect for any of them:
+
+- **Atomic, binary criteria.** "Make criteria atomic and binary. Opt for a
+  set of yes/no questions over a single overall score."
+  [source: blog-anthropic-building-strong-safety-evaluations, Claim 9] [emerging]
+- **Stress-test the grader.** Grade with a different model from the one
+  under test, check whether scores track response length, flip the option
+  order in pairwise comparisons, and re-grade a sample with another model
+  or a reworded rubric: "If the conclusions change when the grader does,
+  you’ve likely measured the grader, not the model, and need to update it."
+  A grader that breaks on a transcript should flag it and exclude it, not
+  score it silently or drop it.
+  [source: blog-anthropic-building-strong-safety-evaluations, Claim 10] [emerging]
+- **Compare with how well people agree.** People label a sample without
+  seeing the grader's verdicts, agreement is reported corrected for chance
+  (Cohen's kappa), and "Benchmark the agreement between humans and the
+  grader against how well the human labelers agree with each other". If the
+  human labelers disagree, there is no right answer to score; if they agree
+  and the grader does not, revise the rubric. The post gives no kappa
+  threshold.
+  [source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
+
 **Rule**: Before using a score to make any decision, grade a sample of
 transcripts by hand and compare your verdicts with the grader's, whether the
 grader is a script or an LLM judge. Fix the grader until they agree.
 [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 8;
 blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
 blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
+Where two people can label the sample, report the grader's chance-corrected
+agreement with them next to their agreement with each other.
+[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
 
 ### If the grader is a classifier, tune its threshold and check calibration
 
@@ -1090,6 +1117,7 @@ blog-addyosmani-audit-agent-files,
 blog-anthropic-ai-native-sdlc-playbook,
 blog-anthropic-automating-eval-design-hillclimbing,
 blog-anthropic-balyasny-fable5-governance,
+blog-anthropic-building-strong-safety-evaluations,
 blog-anthropic-carta-healthcare-context-engineering,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-hebbia-financial-diligence,
