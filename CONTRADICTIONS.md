@@ -163,6 +163,7 @@ stay in this file with their original ID.
 | C-079 | AI productivity ceiling: 10-30% synthesized range (guide Ch05) vs. sustained ~80% story-throughput gain still climbing at month 8 (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
 | C-080 | AI productivity ceiling: 10-30% org-level synthesis vs. ~80% team-pilot story-throughput gain (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
 | C-081 | Code search architecture for agents: agentic filesystem traversal (no index) vs. production RAG/embedding index | 2026-09-18 | resolved | unresolved |
+| C-082 | Anthropic's 400,000-session study: task/domain expertise predicts success (Osmani) vs. transmissibility, not expertise, predicts success (Kamelman) | 2026-09-21 | resolved | unresolved |
 
 ---
 
@@ -3112,3 +3113,35 @@ What would resolve it: JetBrains Part 3 (evaluation) or another source with meas
 ### Citation in the guide
 
 Present "does an agent need a semantic index, or does filesystem traversal + grep suffice?" as an open question, not a two-sided `**Debated:**` block. Cite [blog-anthropic-large-codebase-best-practices](source-notes/blog-anthropic-large-codebase-best-practices.md) Claims 2-4 as `[settled]` for what Claude Code's harness does today and why Anthropic chose it, but not the "agentic search is the correct approach" framing as a universal recommendation; flag it as Anthropic's own product-architecture rationale. Cite [blog-cursor-fast-regex-search](source-notes/blog-cursor-fast-regex-search.md) Claim 10 for the complementary-tools framing. Cite the JetBrains notes at `[emerging]` as a design description only, with no measured benefit. Do NOT state or imply that a production RAG/embedding index is "necessary" for agentic code search, and do NOT state that grep-only agentic search is categorically sufficient. Revisit when JetBrains Part 3 or comparable measured evidence is mined.
+
+## C-082: Anthropic's 400,000-session study: task/domain expertise predicts success (Osmani) vs. transmissibility, not expertise, predicts success (Kamelman)
+
+- **Filed**: 2026-09-21 by Miner agent
+- **Issue**: #3601
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch00 (Principles — what to cultivate as AI leverage grows), Ch04 (measuring & verifying outcomes), Ch05 (Team Adoption — hiring/promotion criteria)
+
+### Side A
+- **Source**: [blog-addyosmani-agentic-skill-decay](source-notes/blog-addyosmani-agentic-skill-decay.md) (Claim 5)
+- **Claim**: An Anthropic study of ~400,000 Claude Code sessions found that task-specific expertise, even at an intermediate level, increased the chance of reaching verified success versus a more novice user. Practitioners need to understand the problem domain well enough to recognize what "good" means.
+- **Evidence**: Osmani's secondhand, unlinked summary of the Anthropic study in one paragraph, with no methodology or effect size. The note's Claim 5 quote confirms the characterization.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-thoughtworks-kamelman-unbundling-expertise](source-notes/blog-thoughtworks-kamelman-unbundling-expertise.md) (Claims 2 and 6)
+- **Claim**: The same study measured instruction precision, verification behavior, error detection, and the ability to redirect the agent, not domain-knowledge depth. "Expertise isn't the multiplier; transmissibility is."
+- **Evidence**: Kamelman's own characterization of the Anthropic study, which he did not quote directly or link with methodological detail. The note flags this as a secondhand characterization.
+- **Confidence**: anecdotal (Claim 2); emerging (Claim 6)
+
+### Resolution
+
+This contradiction is `unresolved`. When it was assessed, Side A's source note did not yet exist, so the Osmani quote could not be verified. The note now exists and its Claim 5 confirms the quoted characterization, so the two sides are real. They are competing secondhand readings of what the same Anthropic ~400,000-session study measured and found. Neither author links the primary study or gives methodology, so the guide cannot decide which reading is right.
+
+The two readings may be partly reconcilable if the study's "expertise" variable was operationalized as behavioral skills (instruction precision, verification, redirection) that correlate with task familiarity. Nothing in the corpus confirms this. The other Anthropic study in Osmani's post (junior engineers learning Python/Trio, 50% vs. 67% quiz scores) is a different study and does not bear on this question.
+
+What would resolve it: mining the primary Anthropic study directly (flagged as a high-priority follow-up in both source notes) to see how "expertise" was defined and measured. Reassess once that source note exists.
+
+### Citation in the guide
+
+Present "what predicts success with agents: task/domain expertise or transmissibility (instruction, verification, redirection skill)?" as an open question, not a two-sided `**Debated:**` block. Cite [blog-addyosmani-agentic-skill-decay](source-notes/blog-addyosmani-agentic-skill-decay.md) Claim 5 at `[emerging]` and [blog-thoughtworks-kamelman-unbundling-expertise](source-notes/blog-thoughtworks-kamelman-unbundling-expertise.md) Claims 2 and 6 at their own grades (`anecdotal` / `emerging`). Attribute each as one author's secondhand reading of an unverified Anthropic study. Do NOT state that the study found domain expertise predicts success, and do NOT state that it found transmissibility rather than expertise does. Do NOT use the 400,000-session figure as settled evidence for hiring or promotion criteria. Revisit when the primary Anthropic study is mined.
