@@ -1229,6 +1229,37 @@ Huntley and Allen both work for Antithesis, which sells this kind of
 testing, and neither source measures it on agent-written code. Allen's interview does not discuss
 agents at all. [editorial]
 
+Unmesh Joshi of Thoughtworks explains how to make a failure
+found under injected faults repeatable. The whole cluster runs on one thread
+against a simulated clock, network and disk, and moves forward only when the
+test calls `tick()`. A seeded run then records the history that clients saw
+and checks it for consistency violations:
+
+```java
+long seed = 123L;
+long runForTicks = 500;
+var runner = new FaultInjectingQuorumKVScenarioRunner(seed);
+History history = runner.runAndGetHistory(runForTicks);
+assertTrue(ConsistencyChecker.check(history, LINEARIZABILITY, REGISTER));
+```
+*From Joshi's Tickloom teaching library, on martinfowler.com.*
+[source: blog-fowler-joshi-deterministic-simulation-testing, Claims 4, 8, Concrete Artifacts] [settled]
+
+"If a bug shows up for seed 42, running seed 42 again reproduces it."
+[source: blog-fowler-joshi-deterministic-simulation-testing, Claim 6] [emerging]
+The core has to be designed for this: "Deterministic simulation testing
+cannot be added as an afterthought; it requires upfront architectural
+investment." Joshi says its six coding rules (no system clock, no unseeded
+randomness, no threads, no direct I/O, no iteration over unordered
+collections, no callbacks across threads) must be checked by automated
+architecture tests, because "relying on developer discipline or code reviews
+to enforce these rules does not scale."
+[source: blog-fowler-joshi-deterministic-simulation-testing, Claims 9, 10] [emerging]
+He does not apply the rules to agent-written code. One stray iteration over
+an unordered map is the kind of change an agent could make that would
+silently break replay, so the rules would need to run as an automated check
+on agent changes too. [editorial]
+
 A fuzz harness can also miss a whole class of bug because of how it feeds
 inputs. Go checks a slice expression "against the slice's
 capacity, not its length, and Go's fuzzer rarely passes a slice without spare
@@ -1375,6 +1406,7 @@ blog-cursor-bugbot-effort-billing,
 blog-fowler-boeckeler-tdd-in-the-agent-loop,
 blog-fowler-fragments-2026-08-24,
 blog-fowler-fragments-2026-09-01,
+blog-fowler-joshi-deterministic-simulation-testing,
 blog-fowler-malykhin-archaeologist-copilot,
 blog-fowler-vaccari-tests-as-data,
 blog-ghaw-agent-of-the-day-2026-08-25,

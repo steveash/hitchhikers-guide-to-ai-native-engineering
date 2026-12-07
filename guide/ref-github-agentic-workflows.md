@@ -22,6 +22,7 @@ On this page:
 - **Measurement and cost:**
   [outcome and cost telemetry](#outcome-and-cost-telemetry),
   [cost management](#cost-management)
+- **Upgrades:** [defaults changed in v1.2.3](#defaults-changed-in-v123)
 
 ---
 
@@ -670,13 +671,58 @@ A per-run AI-credit budget also exists: the telemetry reference above
 exposes `gh-aw.max_ai_credits` and `gh-aw.max_ai_credits_exceeded`. No
 source note here documents the frontmatter key that sets it. [editorial]
 
+**Turns spent fetching data.** gh-aw's run audit can classify an agent's
+turns as data gathering that a script could do. For three runs of one daily
+workflow (2026-11-14 to 11-16) it put that share at 77% to 91%; the post's
+reading is "most turns go to retrieval, not judgment." Nobody tried the
+scripted version, and the post does not show how the audit makes the
+estimate.
+[source: blog-ghaw-agent-of-the-day-2026-11-17, Claim 5] [emerging]
+Turns and tokens did not move together in a second workflow: a 3-turn run
+used about 547k audit tokens and a 60-turn run about 3.25M, and the author
+leaves open whether the 60-turn run was a one-off.
+[source: blog-ghaw-agent-of-the-day-2026-11-16, Claims 2, 9] [anecdotal]
+Compare audit token figures only with other audit figures: "The log summary
+counts tokens differently".
+[source: blog-ghaw-agent-of-the-day-2026-11-16, Claim 10] [anecdotal]
+
+---
+
+## Defaults Changed in v1.2.3
+
+From the gh-aw weekly update of 2026-11-16, covering the v1.2.3
+pre-release (2026-11-13). These are changelog statements; the
+reference pages they link to were not read for the source note. A shared
+workflow picks up each change when it is recompiled, with no edit to the
+workflow itself. [editorial]
+
+| Change | As stated | Opt-out or migration |
+|--------|-----------|----------------------|
+| Model routing default (v1.2.3, breaking) | "Eligible workflows that set neither a model nor routing now use goal: cost, mode: auto on GitHub Copilot." | `engine.model-routing: false`; or set `model: router`, `router/economy`, `router/balanced` or `router/robust` |
+| Fork PRs (v1.2.3, breaking) | "pull_request_target admits same-repository PRs only by default." | List exact `owner/repo` entries under `forks` |
+| Agent merges (v1.2.3, breaking) | "merge-pull-request blocks PRs that change protected files." | Merge by hand, add `protected-files.exclude` entries, or set `protected-files: allowed` |
+| Runtime downloads (v1.2.3, breaking) | Unpinned or `latest` downloads of the firewall and Copilot CLI "now fail closed." | Pin a version |
+| Integrations (v1.2.3, breaking) | Declarative connectors replace the native Jira, Linear and Azure DevOps integrations | Import `.github/workflows/connectors/<provider>.md`, choose read profiles and write effects, recompile |
+| Security advisories (v1.2.3, new) | `create-security-advisory` "creates draft advisories that are never published automatically." | — |
+
+[source: blog-ghaw-weekly-2026-11-16, Claims 1, 2, 3, 4, 5, 6, 7] [emerging]
+
+The post does not define which workflows are "eligible" for the routing
+default or what the three router tiers mean.
+[source: blog-ghaw-weekly-2026-11-16, Claims 1, 2] [emerging]
+Connectors are described above under
+[Connectors (Experimental)](#connectors-experimental).
+
 ---
 
 *Sources for this chapter:
 blog-ghaw-agent-of-the-day-2026-08-25,
+blog-ghaw-agent-of-the-day-2026-11-16,
+blog-ghaw-agent-of-the-day-2026-11-17,
 blog-ghaw-connectors-integration-point,
 blog-ghaw-ecosystem-spotlight-factory,
 blog-ghaw-ecosystem-spotlight-oblt-aw,
+blog-ghaw-weekly-2026-11-16,
 docs-ghaw-chatops,
 docs-ghaw-connector-specification,
 docs-ghaw-cost-management,

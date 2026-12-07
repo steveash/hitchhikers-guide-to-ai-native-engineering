@@ -583,6 +583,24 @@ only, flagging the class of bug, and no repeats. PRs needing five or more
 rounds fell from 8.9% to 1.5%. No sample size is given.
 [source: blog-claude-dev-claude-code-team-code-review, Claim 10] [emerging]
 
+One community builder-and-reviewer catalog on GitHub Agentic Workflows,
+described in a gh-aw blog post, puts the cap where the model cannot reach
+it. The builder runs only for a new build or fix rounds 1 and 2. The
+reviewer runs only for rounds 1 to 3, and that limit sits in each
+workflow's `if:` trigger condition, "so the runner decides whether a run
+starts, not prompt text." The reviewer counts rounds from its own earlier
+reviews, "so a wrong input cannot reset the count." At round 3 with
+findings left, it labels the PR `needs-help`, posts one summary, and "It
+starts nothing further."
+[source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claims 1, 2, 9] [anecdotal]
+The post describes the design and reports no results.
+
+**Rule**: Cap writer-reviewer rounds in the trigger or controller code
+rather than the prompt, derive the round count from a record the agents do
+not supply, and hand the PR to a person when the cap is reached.
+[source: blog-claude-dev-claude-code-team-code-review, Claim 10] [emerging]
+[source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claims 1, 2, 9] [anecdotal]
+
 ### The orchestrator becomes the product
 
 A news digest reports that Steve Yegge shut down his Gas Town orchestrator
@@ -766,6 +784,7 @@ blog-fowler-fragments-2026-08-24,
 blog-fowler-fragments-2026-10-28,
 blog-ghaw-agent-of-the-day-2026-11-13,
 blog-ghaw-ecosystem-spotlight-factory,
+blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows,
 blog-kentbeck-trust-factory,
 blog-latentspace-aiewf-loops-debate-dispatch,
 blog-latentspace-aiewf-loops-software-factories-dispatch,
@@ -786,4 +805,4 @@ blog-simonwillison-spawn-ai-pilled-company,
 blog-thoughtworks-elliott-judgment-checkpoints,
 docs-ghaw-patterns-linter-factory*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

@@ -395,6 +395,18 @@ within hours, which worked only because the alternative already ran:
 that moment."
 [source: blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 4] [anecdotal]
 
+A published deprecation policy is no guarantee either. Thoughtworks reports a
+provider that gave 92 days' notice of shutting down two model families,
+against its own stated minimum of six months. Its conclusion is that a
+fine-tune is lost with its base model, so the assets worth owning are your
+evaluations, behavioral data and routing layer, while models, compute and
+serving can be rented.
+[source: blog-thoughtworks-moore-kramer-squeo-model-sovereignty-not-owning, Claims 4, 7] [emerging]
+A second Thoughtworks article gives the smallest useful step: map each AI
+dependency and who controls it, "Then test one fallback to confirm it works
+when circumstances change."
+[source: blog-thoughtworks-shangqi-sovereign-ai-practical-approach, Claim 8] [emerging]
+
 The standing advice from The Batch, after four flagship launches in about
 three months: "Developers should design their software stacks to swap models
 as easily as bumping a dependency."
@@ -1021,6 +1033,8 @@ blog-simonwillison-schneier-work-vs-gym,
 blog-thebatch-gpt55-hallucination-kimi-k26,
 blog-thoughtworks-kamelman-sovereign-ai-dependency,
 blog-thoughtworks-kamelman-unbundling-expertise,
+blog-thoughtworks-moore-kramer-squeo-model-sovereignty-not-owning,
+blog-thoughtworks-shangqi-sovereign-ai-practical-approach,
 blog-thoughtworks-xu-path-to-ai-first-organization,
 discussion-hn-agentic-coding-jobs,
 docs-github-copilot-claude-sonnet4-deprecation,
@@ -1032,4 +1046,4 @@ practitioner-getsentry-sentry,
 research-anthropic-ai-transforming-work,
 survey-pragmaticengineer-ai-tooling-2026*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

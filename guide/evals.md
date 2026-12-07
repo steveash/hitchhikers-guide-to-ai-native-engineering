@@ -220,6 +220,12 @@ exposing integration failures and direction: "roughly 80 paired tasks was
 the statistical floor, while 200 provided a more defensible basis for a
 deployment claim."
 [source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 11] [emerging]
+Anthropic sets a similar floor for its safety evals: "We treat 100 items as
+the floor for a complex, multi-turn eval and 1,000 as the floor for a
+simpler, single-turn one." On one of its multi-turn evals two models
+scored 98% and 94%, and "the difference between the two models wasn’t
+statistically significant".
+[source: blog-anthropic-building-strong-safety-evaluations, Claims 13, 14] [emerging]
 So a 20-to-50-task suite is a regression guard. It will catch a change that
 breaks several tasks. It cannot resolve a few points between two close
 configurations; a purchase or rollout decision that turns on such a
@@ -282,12 +288,33 @@ much rather see the code or the judge prompt so I can understand whats
 being created."
 [source: blog-hamel-claude-auto-evals, Claim 7] [anecdotal]
 
-**Rule**: Before using a score to make any decision, grade a sample of
-transcripts by hand and compare your verdicts with the grader's, whether the
-grader is a script or an LLM judge. Fix the grader until they agree.
+Anthropic's safety-eval team says when the grader agrees well enough.
+People label a sample without seeing the grader's verdicts, and the team
+reports chance-corrected agreement (Cohen's kappa). It then compares that
+figure with how often the human labelers agree with each other: "Benchmark
+the agreement between humans and the grader against how well the human
+labelers agree with each other". If the experts disagree among themselves,
+the task has no right answer to grade. If they agree and the grader does
+not, the rubric needs revising.
+[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
+The same post adds stress tests: use a different model from the one under
+test, check whether scores track response length, flip the order of options
+in pairwise comparisons, and re-grade a sample with another model or a
+reworded rubric. "If the conclusions change when the grader does, you’ve
+likely measured the grader, not the model, and need to update it."
+[source: blog-anthropic-building-strong-safety-evaluations, Claim 10] [emerging]
+These are one organization's safety-eval practices. The post gives no kappa
+threshold, and nothing in it shows they were tested on coding agents.
+[Source Context](../source-notes/blog-anthropic-building-strong-safety-evaluations.md#source-context)
+
+**Rule**: Before using a score to make any decision, have people grade a
+sample of transcripts without seeing the grader's verdicts, and compare.
+Fix the grader until it agrees with them about as often as they agree with
+each other, whether it is a script or an LLM judge.
 [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 8;
 blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
 blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
+[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
 
 ### If the grader is a classifier, tune its threshold and check calibration
 
@@ -887,6 +914,21 @@ tag every trace with the deployed revision so the root cause points at the
 code that ran.
 [source: blog-google-aqua-ambient-quality-agent, Claims 4, 8] [emerging]
 
+Trace sweeps assume you may read the traces. Legora, a legal-AI vendor, may
+not: its CTO says engineers cannot look at customer traces. It relies on
+product metrics, feature-flag comparisons and online evals run by a cheap
+model, and it groups failures into a small set of types using paraphrased
+examples. For a problem a customer reports, it asks the customer for
+anonymized documents to reproduce it. He notes that removing names may not
+be enough to protect the data.
+[source: discussion-latentspace-lauritzen-legora-legal-agents-no-traces, Claims 5, 6, 7] [anecdotal]
+Offline, the eval work moves to scenarios that experts write: "three
+engineers and three lawyers build test environments modeled on customers'
+work, much like the 'worlds' used in reinforcement learning".
+[source: discussion-latentspace-lauritzen-legora-legal-agents-no-traces, Concrete Artifacts] [anecdotal]
+This is one vendor's own account in a podcast, with no figures on what the
+approach catches. [editorial]
+
 ---
 
 ## Attribution When the Agent Fails: Model, Harness, Task or Grader
@@ -1090,6 +1132,7 @@ blog-addyosmani-audit-agent-files,
 blog-anthropic-ai-native-sdlc-playbook,
 blog-anthropic-automating-eval-design-hillclimbing,
 blog-anthropic-balyasny-fable5-governance,
+blog-anthropic-building-strong-safety-evaluations,
 blog-anthropic-carta-healthcare-context-engineering,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-hebbia-financial-diligence,
@@ -1104,8 +1147,8 @@ blog-fowler-fragments-2026-07-21,
 blog-fowler-jain-are-harnesses-worth-the-cost,
 blog-ghaw-ecosystem-spotlight-review-council,
 blog-google-agents-cli-eval-hill-climbing,
-blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
+blog-google-aqua-ambient-quality-agent,
 blog-google-developers-evaluating-agents-vibe-check,
 blog-hamel-claude-auto-evals,
 blog-hamel-decision-models-for-evals,
@@ -1115,8 +1158,6 @@ blog-jetbrains-ponytail-token-savings-test,
 blog-jetbrains-rtk-token-savings-test,
 blog-langchain-better-harness-evals,
 blog-latentspace-ainews-finance-vertical-aie-nyc,
-paper-zhang-stop-comparing-agents-without-disclosing-harness,
-paper-yao-harness-bench-model-harness-pairs,
 blog-lilianweng-harness-engineering-rsi,
 blog-openai-arc-agi-3-two-settings,
 blog-pragmaticengineer-orosz-code-review-approaches,
@@ -1126,6 +1167,9 @@ blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product,
 blog-thoughtworks-sinha-decision-models-document-categorization,
-discussion-hn-autofix-hybrid-review*
+discussion-hn-autofix-hybrid-review,
+discussion-latentspace-lauritzen-legora-legal-agents-no-traces,
+paper-yao-harness-bench-model-harness-pairs,
+paper-zhang-stop-comparing-agents-without-disclosing-harness*
 
 *Last updated: 2026-12-07*
