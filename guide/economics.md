@@ -409,6 +409,18 @@ article. The measurements that exist point the same way:
   tokens but roughly two-thirds of the cost", and the whole worker fleet
   cost $411, against $9,373 when the workers ran on a frontier model.
   [source: blog-cursor-agent-swarm-model-economics, Claim 15] [emerging]
+- In a ten-run experiment on one Java service, a cost-optimized model with
+  a harness of contracts and contract-test sensors matched the frontier
+  model without one: "a harnessed Luna attempt cost about 33% less than an
+  unharnessed Sol attempt ($0.273 vs $0.406), and both conditions achieved
+  the same 10-for-10 acceptance rate in this sample." The harnessed runs
+  took about 35 minutes against 7.
+  [source: blog-fowler-jain-are-harnesses-worth-the-cost, Claim 3] [anecdotal]
+  The costs "exclude the upfront effort of authoring, reviewing, and
+  maintaining the contracts, examples, assertions, and harness."
+  [source: blog-fowler-jain-are-harnesses-worth-the-cost, Claim 12] [settled]
+  Without the harness the cheaper model passed 3 of 10; the comparison is
+  in [Evals](evals.md#some-harness-changes-move-correctness-a-great-deal).
 
 ### Three ways to split the work
 
@@ -1022,6 +1034,7 @@ blog-cursor-coinbase-agent-first-adoption,
 blog-cursor-nab-legacy-migration,
 blog-faros-claude-code-roi,
 blog-fowler-fragments-2026-11-10,
+blog-fowler-jain-are-harnesses-worth-the-cost,
 blog-google-agent-anomaly-detection-token-misuse,
 blog-google-cost-per-task-classifier-routing,
 blog-jetbrains-central-cli-cost-origin-story,
@@ -1049,4 +1062,4 @@ docs-github-copilot-usage-metrics-server-side-telemetry,
 paper-miller-speed-cost-quality,
 research-anthropic-ai-transforming-work*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

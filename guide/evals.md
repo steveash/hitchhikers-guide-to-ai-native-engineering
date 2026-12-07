@@ -456,6 +456,26 @@ tasks. On the multimodal subset, GLM-5.3-Flash scored 52.9 with Claude Code
 and 76.7 with OpenClaw. Those scores apply to that model and subset.
 [source: paper-yao-harness-bench-model-harness-pairs, Claims 1, 2] [emerging]
 
+One paired experiment also varied the model tier. Naresh Jain built one
+greenfield Java service ten times per condition, with and without a harness
+of API contracts, examples and contract-test sensors, and scored every run
+against 178 acceptance tests the agent never saw. For the frontier model,
+"For GPT-6 Sol, the harness used about 10.5 times as many tokens, took
+nearly 3 times as long, and cost about 7 times more, yet both conditions
+succeeded in all 10 runs." For the cost-optimized model: "Without a harness,
+it succeeded in 3 of 10 runs. With the harness, it succeeded in all 10."
+[source: blog-fowler-jain-are-harnesses-worth-the-cost, Claims 1, 2] [emerging]
+The unharnessed failures were not misreadings of the task. They sat "at
+protocol boundaries, resiliency paths, and integration seams": a 503 where
+the brief required a 202 with a link to poll, a serializer header that
+broke the Kafka message contract, an environment variable read under the
+wrong name.
+[source: blog-fowler-jain-are-harnesses-worth-the-cost, Claim 4] [emerging]
+Jain lists the limits: one task in one language, ten runs,
+low reasoning effort, an unusually detailed brief, and guides and sensors
+added together so their effects cannot be separated.
+[source: blog-fowler-jain-are-harnesses-worth-the-cost, Claims 9, 10] [settled]
+
 ```
 Same model, harness varied          Success            What else moved
 Context-file strategy (17 tasks)    no measurable      fewer wasted test runs
@@ -467,13 +487,23 @@ Three products, Kimi K3 (28 tasks)  20, 21, 22 of 28   speed and cost differ
 GPT-5.6 Sol, ARC-AGI-3              13.3% -> 38.3%     6x fewer output tokens
 GPT-6 Astra, ARC-AGI-3              62.7% -> 99.9%     $26K -> $19K
 GLM-5.3-Flash (26 multimodal tasks) 52.9 to 76.7       harness varied
+GPT-6 Sol, contracts + sensors      10/10 -> 10/10     $0.41 -> $2.68 a run,
+  (one Java service)                                   ~3x wall-clock
+GPT-6 Luna, same harness            3/10 -> 10/10      $0.09 -> $0.27 a run
 ```
 
 **Our take** [editorial]: The ARC-AGI-3 comparisons illustrate what can happen when a harness discards reasoning between turns. The Harness-Bench comparison measures the whole harness and cannot isolate which component caused the difference. Use the pattern to set
 expectations: expect an instruction-file or retrieval change to show up
 first in steps and dollars, and before blaming the model for weak results
 on long tasks, check whether your harness keeps reasoning state between
-requests and compacts long conversations.
+requests and compacts long conversations. The Jain experiment adds a
+variable to the debate: the same harness changed nothing measurable for
+the frontier model and everything for the cheaper one. A harness change
+measured on one model tier says little about another. Jain's own
+hypothesis, not yet tested, is that "Model capability changes when and how
+often sensors run, not whether an independent verification gate is
+needed."
+[source: blog-fowler-jain-are-harnesses-worth-the-cost, Claim 8] [anecdotal]
 
 ### Small prompt edits can cost quality and pass every other check
 
@@ -497,10 +527,12 @@ that a line is safe to remove. [Harness](harness.md) covers what to keep.
 **Rule**: Treat every change to the instruction file, a skill, a hook or a
 tool description as a code change that must pass the eval suite. Hold the
 model fixed, report success, dollars and wall-clock per task, and confirm
-both arms could reach the same repositories at the same revisions.
+both arms could reach the same repositories at the same revisions. Repeat
+the comparison on each model tier you route work to.
 [source: blog-anthropic-claudecode-quality-postmortem, Claims 11, 14;
 blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claims 1, 8;
-blog-anthropic-ai-native-sdlc-playbook, Claim 12] [emerging]
+blog-anthropic-ai-native-sdlc-playbook, Claim 12;
+blog-fowler-jain-are-harnesses-worth-the-cost, Claims 1, 2] [emerging]
 
 ---
 
@@ -977,6 +1009,7 @@ blog-cursor-bugbot-effort-billing,
 blog-cursor-continual-harness-improvement,
 blog-cursor-reward-hacking-benchmarks,
 blog-fowler-fragments-2026-07-21,
+blog-fowler-jain-are-harnesses-worth-the-cost,
 blog-ghaw-ecosystem-spotlight-review-council,
 blog-google-agents-cli-eval-hill-climbing,
 blog-google-aqua-ambient-quality-agent,

@@ -21,7 +21,8 @@ On this page:
 - **Review:** [Cursor Bugbot effort levels](#cursor-bugbot-effort-levels)
 - **Organization:**
   [Copilot usage metrics fields](#github-copilot-usage-metrics-fields),
-  [plugin and MCP governance settings](#plugin-and-mcp-governance-settings)
+  [plugin and MCP governance settings](#plugin-and-mcp-governance-settings),
+  [Copilot policy freshness and telemetry](#github-copilot-managed-settings-policy-freshness-and-telemetry)
 
 ---
 
@@ -564,6 +565,85 @@ it is set. [editorial]
 
 ---
 
+## GitHub Copilot Managed Settings: Policy Freshness and Telemetry
+
+### `forceRemoteSettingsRefresh`: fail closed on stale policy
+
+As of 2026-10-13, in Copilot CLI, VS Code and the GitHub Copilot app
+(JetBrains is not listed).
+[source: docs-github-copilot-enterprise-managed-settings-enforcement-oct2026, Claim 4] [settled]
+By default a client starts from its cached copy of managed settings, "for
+faster startup and resilience during transient service failures". That cache
+is the gap noted above for `strictKnownMarketplaces`. Setting
+`forceRemoteSettingsRefresh` to `true` makes the client confirm current
+policy at startup: "If the client cannot confirm current policy, it fails
+closed rather than running with a stale or unconfirmed policy."
+[source: docs-github-copilot-enterprise-managed-settings-enforcement-oct2026, Claims 1, 2, 5] [settled]
+
+The delivery channel decides when it starts to bind: "MDM-managed and
+file-based delivery can require freshness before the client signs in for
+the first time. A server-managed value begins requiring refreshes on
+subsequent startups after the client has received it once."
+[source: docs-github-copilot-enterprise-managed-settings-enforcement-oct2026, Claim 3] [settled]
+So a server-managed setting alone leaves the first startup after the
+change uncovered. [editorial]
+
+**Rule**: When a policy change must bind before the next session starts,
+deliver `forceRemoteSettingsRefresh` by MDM or file, and tell users that
+Copilot will not start while the settings service is unreachable (Copilot
+CLI, VS Code and the Copilot app as of 2026-10-13; JetBrains not listed).
+[source: docs-github-copilot-enterprise-managed-settings-enforcement-oct2026, Claims 2, 3, 4] [settled]
+
+### A minimum client version on the `sandbox` key
+
+Also as of 2026-10-13: "When this key is included in managed settings,
+users who pin to older versions of Copilot clients will now be forced to
+update in order to resume using Copilot." The changelog does not give the
+minimum versions.
+[source: docs-github-copilot-enterprise-managed-settings-enforcement-oct2026, Claim 6] [settled]
+GitHub says it is "adding minimum client version requirements to
+governance-focused managed settings keys over time, starting with the
+sandbox key."
+[source: docs-github-copilot-enterprise-managed-settings-enforcement-oct2026, Claim 7] [anecdotal]
+A fleet that pins client versions should upgrade before adding the key.
+[editorial]
+
+### GitHub Copilot: telemetry capture classes
+
+As of 2026-10-12. The `telemetry` managed setting now separates who did
+something from what was said:
+
+- **Identity.** `telemetry.capture.identity` lets an admin "attribute
+  GitHub Copilot activity to a user without collecting their prompts,
+  responses, or tool content." It adds `user.name` (the GitHub login),
+  `process.user.name` and `host.name`, and is off by default.
+  [source: docs-github-copilot-client-telemetry-identity-capture-classes, Claims 1, 2, 3] [emerging]
+- **Content, in five classes.** `prompts`, `responses`, `toolArguments`,
+  `toolOutput` and `policyDetail` are switched independently. "Every
+  capture class is off by default." The older `captureContent` setting
+  remains as shorthand for all five and never turns on identity.
+  [source: docs-github-copilot-client-telemetry-identity-capture-classes, Claims 4, 6] [emerging]
+- **Precedence.** "Explicit managed values take precedence over local
+  settings, SDK configuration, and environment variables."
+  [source: docs-github-copilot-client-telemetry-identity-capture-classes, Claim 5] [emerging]
+- **Where it applies.** Copilot CLI, the GitHub Copilot app and VS Code
+  sessions using Agent Host. VS Code's local agent harness applies
+  `capture.identity` and the legacy shorthand only, not the five classes.
+  [source: docs-github-copilot-client-telemetry-identity-capture-classes, Claim 8] [emerging]
+
+Identity-only attribution, from GitHub's reference page as the note
+recorded it:
+
+```json
+{ "telemetry" : { "capture" : { "identity" : true } } }
+```
+
+[source: docs-github-copilot-client-telemetry-identity-capture-classes, Concrete Artifacts]
+What content capture can expose is in
+[Security](security.md#secrets-in-agent-configuration-memory-stores-and-session-logs).
+
+---
+
 *Sources for this chapter:
 blog-anthropic-harnessing-claude-intelligence,
 blog-cognition-devin-fusion,
@@ -580,6 +660,8 @@ blog-thebatch-issue-370-shaping-build-astra-fable-transcription,
 blog-vercel-ai-gateway-api-key-budgets,
 docs-github-copilot-cli-agentic-customization-metrics,
 docs-github-copilot-cli-sdk-session-credit-limits,
+docs-github-copilot-client-telemetry-identity-capture-classes,
+docs-github-copilot-enterprise-managed-settings-enforcement-oct2026,
 docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-features-default-enablement,
 docs-github-copilot-impact-dashboard-feature-engagement,
@@ -590,4 +672,4 @@ docs-github-copilot-usage-metrics-server-side-telemetry,
 docs-github-copilot-vs-june-2026,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
