@@ -164,6 +164,7 @@ stay in this file with their original ID.
 | C-080 | AI productivity ceiling: 10-30% org-level synthesis vs. ~80% team-pilot story-throughput gain (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
 | C-081 | Code search architecture for agents: agentic filesystem traversal (no index) vs. production RAG/embedding index | 2026-09-18 | resolved | unresolved |
 | C-082 | Anthropic's 400,000-session study: task/domain expertise predicts success (Osmani) vs. transmissibility, not expertise, predicts success (Kamelman) | 2026-09-21 | resolved | unresolved |
+| C-083 | go-fan output type: categorized Discussions vs. a single Issue | 2026-09-22 | resolved | accepted-B |
 
 ---
 
@@ -3145,3 +3146,33 @@ What would resolve it: mining the primary Anthropic study directly (flagged as a
 ### Citation in the guide
 
 Present "what predicts success with agents: task/domain expertise or transmissibility (instruction, verification, redirection skill)?" as an open question, not a two-sided `**Debated:**` block. Cite [blog-addyosmani-agentic-skill-decay](source-notes/blog-addyosmani-agentic-skill-decay.md) Claim 5 at `[emerging]` and [blog-thoughtworks-kamelman-unbundling-expertise](source-notes/blog-thoughtworks-kamelman-unbundling-expertise.md) Claims 2 and 6 at their own grades (`anecdotal` / `emerging`). Attribute each as one author's secondhand reading of an unverified Anthropic study. Do NOT state that the study found domain expertise predicts success, and do NOT state that it found transmissibility rather than expertise does. Do NOT use the 400,000-session figure as settled evidence for hiring or promotion criteria. Revisit when the primary Anthropic study is mined.
+
+## C-083: go-fan output type: categorized Discussions vs. a single Issue
+
+- **Filed**: 2026-09-22 by Miner agent
+- **Issue**: #3620
+- **Resolved**: 2026-12-07
+- **Verdict**: accepted-B
+- **Affected guide sections**: Ch02 (Harness Engineering — Research phase pattern), Ch04 (Applied Patterns)
+
+### Side A
+- **Source**: [docs-ghaw-research-plan-assign-ops](source-notes/docs-ghaw-research-plan-assign-ops.md) (Claim 11; context in Claims 1-2)
+- **Claim**: go-fan is the reference implementation of the ResearchPlanAssignOps Research phase and "creates categorized discussions with improvement suggestions." The Research phase in general publishes findings as a GitHub Discussion.
+- **Evidence**: A description on the `patterns/research-plan-assign-ops` pattern page, extracted via WebFetch. There is no verbatim quote for Claim 11, and the note's Extraction Note 4 says go-fan was never independently fetched.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [docs-ghaw-gallery-dependency-analysis](source-notes/docs-ghaw-gallery-dependency-analysis.md)
+- **Claim**: go-fan creates a single GitHub Issue per run, not a Discussion. The gallery page says it "creates a single issue containing actionable recommendations." The shipped `go-fan.md` imports `shared/daily-issue-base.md` with `title-prefix: "[go-fan] "`. That bundle is documented as being for workflows that "create GitHub issues" and configures `safe-outputs: create-issue: ... max: 1`. go-fan's permissions declare only `discussions: read`, with no discussion write permission or `create-discussion` safe-output.
+- **Evidence**: The live gallery page, the `go-fan.md` workflow source, and the `shared/daily-issue-base.md` bundle, all fetched directly. The Assayer independently re-fetched all three and reproduced the quotes exactly. Two other corpus notes (`blog-ghaw-agent-of-the-day-2026-09-10` Claim 9 and `blog-ghaw-agent-of-the-day-2026-05-25` Claim 5) describe `daily-issue-base.md` as issue-creation tooling.
+- **Confidence**: settled
+
+### Resolution
+
+Side A's Claim 11 was already graded `anecdotal` in its own source note, which discloses that go-fan was never independently fetched. The claim is a second-hand paraphrase of the pattern page's general Phase 1 description, not a reading of the go-fan workflow. Side B comes from primary, first-party sources: the live `gallery/dependency-analysis` page, the shipped `go-fan.md` source (`discussions: read` only, imports `shared/daily-issue-base.md`, mission step to "create an issue with your findings"), and the `shared/daily-issue-base.md` bundle (`safe-outputs: create-issue: ... max: 1`). Two unrelated corpus notes corroborate that the bundle is issue-only tooling used by other daily gh-aw workflows (spec-librarian, Architecture Guardian).
+
+Side A's Claim 11 is corrected: go-fan creates a single GitHub Issue per run, not a GitHub Discussion. There is no evidence of a temporal change in go-fan that would justify `superseded`. This verdict does not touch Side A's Claims 1-2, which describe the ResearchPlanAssignOps Research phase in general terms ("publishes its findings as a GitHub discussion"). Side B does not address that pattern-level claim, so it stands pending verification against other reference implementations.
+
+### Citation in the guide
+
+Cite go-fan's output as a single GitHub Issue (via `shared/daily-issue-base.md`, `max: 1`) at `[settled]`, sourced to [docs-ghaw-gallery-dependency-analysis](source-notes/docs-ghaw-gallery-dependency-analysis.md). Keep the general ResearchPlanAssignOps Phase 1 claim ("Research phase publishes findings to a GitHub Discussion") from [docs-ghaw-research-plan-assign-ops](source-notes/docs-ghaw-research-plan-assign-ops.md) Claims 1-2 as the pattern's documented design intent. Do NOT use go-fan as the example of Discussion-output behavior. Use it instead as the worked example of an Issue-based, Research-phase-equivalent (DailyOps/IssueOps-style) workflow. Do NOT cite Claim 11 of the research-plan-assign-ops note as accurate for go-fan.
