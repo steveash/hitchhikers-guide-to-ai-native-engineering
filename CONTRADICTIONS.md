@@ -148,6 +148,7 @@ stay in this file with their original ID.
 | C-064 | Playwright CLI command syntax: verb-only (`goto`) vs. MCP-style prefixed (`browser_navigate`) | 2026-09-01 | resolved | accepted-A |
 | C-065 | Auto Mode deny-and-continue: graceful safe-alternative reattempt vs. blocking of compromise-cleanup commands | 2026-09-02 | resolved | unresolved |
 | C-066 | GitHub Copilot deprecation successor models: Gemini 3.6 Flash / MAI-Code-1-Flash (Jul 31) vs. Gemini 3.7 Flash / MAI-Code-1.1-Flash (Aug 31) | 2026-09-02 | resolved | unresolved |
+| C-067 | sandbox.agent.sudo field: valid-but-discouraged flag (Aug docs) vs. removed entirely (Sep blog, unverified) | 2026-09-02 | resolved | unresolved |
 
 ---
 
@@ -2591,3 +2592,34 @@ If Side B's note verifies against its quoted table, the expected verdict on re-a
 - Do NOT cite a specific successor for Gemini 3.1 Pro or Raptor Mini as `[settled]`. Flag both rows as in flux.
 - Cite the undisputed parts of Side A as `[settled]`: the affected surfaces, the September 1, 2026 effective date, the Sonnet 4.6 annual-plan carve-out, and the unchanged Opus/Sonnet successor mappings.
 - Do not name a specific successor for either row in durable prose. Point to GitHub's live supported-models documentation instead.
+
+## C-067: sandbox.agent.sudo field: valid-but-discouraged flag (Aug docs) vs. removed entirely (Sep blog, unverified)
+
+- **Filed**: 2026-09-02 by steveash
+- **Issue**: #3173
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (agent runtime/sandbox selection); Ch03 §Safety and Verification (sandbox security configuration)
+
+### Side A
+- **Source**: [docs-ghaw-agent-runtimes-reference](source-notes/docs-ghaw-agent-runtimes-reference.md)
+- **Claim**: `sandbox.agent.sudo` is a real, currently-valid frontmatter field. Setting it to `true` is not required for gVisor provisioning and changes the agent security mode. It is rejected only in strict mode.
+- **Evidence**: First-party gh-aw reference documentation, extracted 2026-08-09. The Assayer verified the quote and the working Docker-sbx YAML example (`sudo: true`) verbatim in the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: blog-ghaw-sandbox-runtime-profiles.md (not in the corpus). The companion source-submission issue (#3159) was still open and unmined at assessment time (2026-09-02), with no Miner PR or source note.
+- **Claim**: `sandbox.agent.sudo` and `sandbox.agent.legacy-security` have been removed from gh-aw. They are replaced by `sandbox.agent.runtime: docker-sudo-iptables`, with a `gh aw fix --write` migration codemod.
+- **Evidence**: Cited only through the contradiction issue's own paraphrase of the blog post (`https://github.github.com/gh-aw/blog/2026-09-01-sandbox-runtime-profiles/`). There is no Miner extraction, verbatim quote, or confidence grading.
+- **Confidence**: unverifiable pending extraction
+
+### Resolution
+
+Side B's cited source note does not exist in the corpus. Issue #3159 was still queued for mining, with only Prospector-style triage comments and no extracted claims or verbatim quotes. A contradiction cannot be resolved by treating an un-mined issue's paraphrase as equivalent to a checked source note. Circumstantial corpus evidence corroborates that the runtime-profile taxonomy was evolving in August 2026. `blog-ghaw-weekly-2026-08-17.md` documents a new `cloud-hypervisor` runtime value added in v0.87.0. `docs-ghaw-enclaves.md` refers to "every supported `sandbox.agent.runtime` profile". None of these notes verifies the `sandbox.agent.sudo` removal, the `legacy-security` removal, or the codemod. The filer's proposed `superseded` verdict is plausible, but it is not verified. Re-assess once `blog-ghaw-sandbox-runtime-profiles.md` is extracted and merged with verbatim-quote support. If the real post differs from the paraphrase (for example, deprecation with a warning rather than hard removal), the framing of this contradiction would need correcting first.
+
+### Citation in the guide
+
+- Do not cite Side B's removal claim in the guide at any confidence level, since it is not yet a corpus-verified claim.
+- Continue citing Side A (`sandbox.agent.sudo` as a valid-but-discouraged field, rejected in strict mode) as `[settled]` per the current corpus state.
+- Ch02 and Ch03 authors should not add new prose asserting long-term stability of the field until this is re-assessed. A first-party breaking-change announcement is pending verification.
+- Do not update `docs-ghaw-agent-runtimes-reference.md`'s `status:` frontmatter to `superseded` or `partially-superseded` yet. Wait until Side B is verified.
