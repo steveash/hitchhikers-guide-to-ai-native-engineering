@@ -172,6 +172,7 @@ stay in this file with their original ID.
 | C-088 | Workflow structure representation: code control-flow is the DAG (Vercel) vs. explicit node/edge graph (Google ADK) | 2026-09-26 | resolved | debated |
 | C-089 | Codex outcome tracking: lines-of-code share as a legitimate metric (OpenAI) vs. named vanity metric (Faros) | 2026-09-26 | resolved | unresolved |
 | C-090 | Pacing AI regulation: cross-lab "Pace" letter vs. Socher's "regulating intelligence is like regulating thought" | 2026-09-28 | resolved | debated |
+| C-091 | AI coding velocity gain: decays to zero by month 3 (Miller et al., Cursor) vs. persists across four months (Murphy-Hill et al., Claude Code/Copilot CLI) | 2026-12-06 | resolved | unresolved |
 
 ---
 
@@ -3423,3 +3424,35 @@ Ch05 §Safety & Constraints / Responsible Scaling should present this as a `**De
 - Cite `blog-openai-ai-policy-window.md` Claim 2 as `[settled]` supporting context: OpenAI's own elaborated ask is narrower than "regulate intelligence broadly" (targeted at large frontier labs only, explicitly not open-weights policy), which tempers but does not resolve Socher's framing of the letter as maximalist.
 - Cite `blog-openai-pacing-model-development-cyber-capabilities.md` Claim 1 as `[settled]` supporting context on the other side: OpenAI's own unilateral, incident-triggered pause shows a lab pacing itself without external governance tooling, which weakens (without disproving) the letter's stated premise that unilateral slowdown is competitively impossible.
 - Do NOT present the Pace letter as an uncontested industry consensus on the need for government pacing tools, and do NOT present Socher's "no regulation of pace, only applications" position as the settled counter-view — both should carry their respective confidence tags and interested-party caveats.
+
+## C-091: AI coding velocity gain: decays to zero by month 3 (Miller et al., Cursor) vs. persists across four months (Murphy-Hill et al., Claude Code/Copilot CLI)
+
+- **Filed**: 2026-12-06 by Miner agent
+- **Issue**: #5278
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: guide/teams.md (velocity-decay discussion), guide/economics.md (measurement window), Ch05 §Measuring AI ROI, Ch05 §Team Adoption
+
+### Side A
+- **Source**: [paper-miller-speed-cost-quality](source-notes/paper-miller-speed-cost-quality.md)
+- **Claim**: Cursor adoption in open-source repos produces a velocity spike (about +281% in month 1, +48% in month 2) that disappears to roughly zero by month 3.
+- **Evidence**: Matched difference-in-differences, n=806 adopters plus 1,380 matched controls (arXiv:2511.04427, MSR '26). The metrics are lines added and commits. The population is OSS repos in JS/TS/Python, and adoption is detected from a `.cursor/` config file, so usage intensity is unknown. The source note is marked `status: stale` (last checked 2026-04-08).
+- **Confidence**: settled (within its scope: IDE tool, OSS, volume metrics)
+
+### Side B
+- **Source**: [paper-murphy-hill-microsoft-cli-agents-adoption-impact](source-notes/paper-murphy-hill-microsoft-cli-agents-adoption-impact.md)
+- **Claim**: Microsoft's rollout of Claude Code and GitHub Copilot CLI produced about +24% merged PRs per engineer per day, with no statistically detectable fade over a roughly four-month window. The authors explicitly contrast this with the Cursor fade.
+- **Evidence**: CausalImpact synthetic control (+24.0%, 95% CI +14.5% to +33.7%, placebo -1.1%) and a within-person fixed-effects Poisson model (arXiv:2607.01418). The point estimate does fall from about +29% (February) to about +20% (March-April), though the later buckets are not statistically distinguishable. Single company, Microsoft-authored, merged-PR proxy, 16 weeks.
+- **Confidence**: emerging
+
+### Resolution
+
+Unresolved. The Assayer did not choose a winner. Side A is verified in its source note: Cursor adoption in OSS repos produces a velocity spike that returns to roughly zero by month 3. Side B reports about +24% merged PRs persisting over about four months for agentic CLI tools at Microsoft. Both sides are credible within their own scope, but they differ in tool, population, metric, and unit of analysis, so they do not directly measure the same thing.
+
+Several mediating variables could reconcile the two. None has been tested. (1) Tool generation: IDE-integrated Cursor in 2024-25 vs. agentic CLI tools in 2026. (2) Unit and metric: repo-level averages of lines and commits, which are sensitive to novelty-driven bulk generation and to adopter-mix drift, vs. within-person merged PRs, which are gated by review. (3) Organizational context: Miller's own limitations note that enterprise review gates may cap the spike, so a mature enterprise could show a small steady lift instead of spike-then-fade. (4) Window length: Murphy-Hill's roughly four months overlaps only partly with the period where Miller's effect reaches zero, and says nothing about month 6 and later. (5) Quality: Miller finds persistent increases in cognitive complexity (+41.6%) that Murphy-Hill does not measure, so the two do not conflict on quality.
+
+Note on the Assayer's assessment: it was written when Side B's source note was not yet in the corpus and proposed `unresolved` for that reason. The note has since been merged and its headline figures (+24.0%, CI +14.5% to +33.7%, placebo -1.1%, authors' Cursor contrast) match the issue. The `unresolved` verdict stands because the conditioning variables are untested and Side B is a single-company study. `debated` is the likely eventual outcome. What would change this verdict: a longer-horizon Murphy-Hill follow-up showing fade (toward A), or a Cursor or other IDE study using within-person merged-PR metrics, which would separate tool generation from metric (toward `debated` or `accepted-B`).
+
+### Citation in the guide
+
+Do not state either "velocity gains decay to zero" or "velocity gains persist" as a general claim. Scope each: cite Miller Claim 4 to Cursor in OSS repos, volume metrics, as `[settled]` within that scope; cite Murphy-Hill to agentic CLI tools at one enterprise, merged PRs, as `[emerging]`. Ch05 §Measuring AI ROI may keep the recommendation of a measurement window of at least 3-6 months, citing Miller Claims 1 and 4, as an evidence-based precaution and not as proof that gains always fade. Ch05 §Team Adoption should not predict decay or persistence for agentic CLI tools; if it is mentioned, flag it as "contested, pending re-assessment" and cite #5278. Miller's persistent-complexity findings (Claims 2-3) are unaffected and remain citable.
