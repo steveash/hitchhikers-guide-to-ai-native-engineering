@@ -141,6 +141,7 @@ stay in this file with their original ID.
 | C-057 | Scheduled-skill sends: pre-send human approval required (Bryant/Albert) vs. unattended send once calibrated (Ward) | 2026-08-25 | resolved | debated |
 | C-058 | Issue Monster dispatch model: strict one-at-a-time serialization vs. batched (up to 3) topic-separated assignment | 2026-08-26 | resolved | superseded |
 | C-059 | Weekday-cron scheduling syntax: raw cron only (May) vs. natural-language "friendly format" (August) | 2026-08-29 | resolved | accepted-B |
+| C-060 | CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026) | 2026-08-29 | resolved | superseded |
 
 ---
 
@@ -2345,3 +2346,35 @@ Ch02 §Harness Engineering (DailyOps scheduling pattern, cron configuration guid
 - Retain `docs-ghaw-dailyops.md`'s raw-cron `0 2 * * 1-5` as a documented, still-valid fallback, but drop or caveat its "no short syntax available" framing; cite it only as historical, possibly incomplete documentation, not as a statement of current platform capability.
 - Flag `docs-ghaw-fuzzy-schedule-specification.md`'s ABNF grammar (Claim 1) as needing re-verification before citing it as an exhaustive list of supported fuzzy-schedule forms, since it omits `on weekdays`, which has production usage predating its extraction.
 - Do not cite the weekday-only fuzzy syntax as `[settled]` platform-wide until its live-URL evidence has been independently re-verified.
+
+## C-060: CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026)
+
+- **Filed**: 2026-08-29 by steveash
+- **Issue**: #3082
+- **Resolved**: 2026-12-07
+- **Verdict**: superseded
+- **Affected guide sections**: Ch04 §Multi-Agent Orchestration (engine-assignment / complexity-routing heuristic) — not yet cited in the current guide draft (`guide/04-context-engineering.md` did not reference this heuristic at the time of the assessment); note for whichever chapter ultimately covers engine-assignment routing
+
+### Side A
+- **Source**: [docs-ghaw-agent-factory-status](source-notes/docs-ghaw-agent-factory-status.md) (Claim 2)
+- **Claim**: "CI Failure Doctor" runs on the Claude engine, per the factory's workflow-to-engine catalog (extracted 2026-04-21).
+- **Evidence**: First-party GitHub Next catalog table listing CI Failure Doctor under the Claude column.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: cited in the issue as source-notes/docs-ghaw-gallery-ci-failure-investigation.md (this note does not exist in the corpus as of this resolution; see Resolution). The underlying artifact is github/gh-aw#14295.
+- **Claim**: A production CI Failure Doctor run (github/gh-aw#14295, created 2026-02-07) executed on Copilot with model `gpt-5.1-codex-mini`.
+- **Evidence**: Machine-generated provenance footer on issue #14295, independently re-verified by the Assayer via `gh issue view 14295 --repo github/gh-aw`.
+- **Confidence**: settled (for the 2026-02-07 point-in-time fact only)
+
+### Resolution
+
+Both claims are accurate for their respective points in time; this is not a genuine disagreement but an artifact of observing the same workflow at different points on its engine-assignment timeline. Inspection of the commit history of `github/gh-aw/.github/workflows/ci-doctor.md` shows CI Failure Doctor ran on Copilot/gpt-5.1-codex-mini from at least mid-January 2026 through issue #14295 (2026-02-07), was switched to `engine: codex` on 2026-03-26 (commit 4cf9de0e), and was switched again to `engine: claude` by 2026-04-06 (verified via commit diff between 320bcb95 and 17f01e1a), two weeks before the agent-factory-status catalog snapshot (Side A, extracted 2026-04-21). The Claude assignment held through the most recent commit touching the file (2026-08-22) and was re-confirmed live on 2026-08-29. Side A reflects the current, several-months-stable state; Side B reflects a since-superseded assignment from a roughly seven-week window in Jan–Feb 2026. The filer's alternate hypothesis (per-run engine selection) is not supported.
+
+Separately: the Side B source note cited in the issue (`docs-ghaw-gallery-ci-failure-investigation.md`) does not exist anywhere in `source-notes/`. The underlying artifact (issue #14295's footer) is real and was independently verified directly against GitHub, so the resolution stands, but the missing note is a filing defect: either a real source note for the issue #14295 artifact and the engine-migration commit history should be written and merged, or the reference to the nonexistent path should be struck.
+
+The guide should not cite either engine assignment as permanent. The underlying pattern (engines get reassigned on this platform, sometimes more than once within months) is itself worth noting alongside the current Claude assignment. Revisit this verdict if the live `ci-doctor.md` engine flips away from Claude again.
+
+### Citation in the guide
+
+Cite `docs-ghaw-agent-factory-status.md` Claim 2 as `[emerging]` for CI Failure Doctor's *current* engine (Claude), explicitly dated to the 2026-04-21 catalog extraction and re-confirmed live as of 2026-08-29. Do not cite the Copilot/gpt-5.1-codex-mini assignment as current fact, and do not use the issue #14295 data point as a counter-example to the Claude-for-investigation heuristic. If the guide wants to use CI Failure Doctor as a worked example of engine reassignment over time (Copilot → Codex → Claude across Jan–Apr 2026), that pattern may be cited as `[anecdotal]` evidence that engine assignments on this platform are not fixed at workflow-creation time, but only once a proper source note exists for the underlying GitHub issue and commit-history evidence; until then, do not attribute this timeline to a named corpus source note.
