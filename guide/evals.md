@@ -382,6 +382,26 @@ Those figures come from an undisclosed private suite, published on the model
 vendor's blog, with no task count and no independent reproduction. Copy the
 method; do not quote the percentages. [editorial]
 
+Google's Agents CLI walkthrough shows two changes with the same mean and
+different causes. Pasting in a system prompt written for another codebase
+and swapping to a cheaper model each moved the LLM judge's mean on four
+cases from 4.0 to 2.75 (scores 1 to 5):
+
+| Case | Baseline | Other codebase's prompt | Cheaper model |
+|---|---|---|---|
+| greeting | 5.0 | 4.0 | 5.0 |
+| sf_weather | 4.0 | 2.0 | 3.0 |
+| rome_weather | 2.0 | 2.0 | 2.0 |
+| off_topic | 5.0 | 3.0 | 1.0 |
+
+With the wrong prompt the agent "ignored the weather tool, hallucinated
+conditions". The cheaper model's loss sat mostly in the off-topic case,
+where it "refused with a hedge".
+[source: blog-google-agents-cli-eval-hill-climbing, Claims 3, 4] [anecdotal]
+This is a staged demo from the tool's vendor. With four cases, one case
+moves the mean by up to a full point, so it shows the method and gives no
+rate. [editorial]
+
 Freeze the task set while you tune: "Every time you add or remove a test,
 though, you invalidate your baseline: you cannot tell if a score changed
 because the agent got better or because the test suite moved."
