@@ -522,6 +522,15 @@ provisions that sandbox for you, ask for their incident history with other
 clients and treat it as your own exposure.
 [source: blog-simonwillison-meta-muse-spark-cyberattack, Claims 3, 4] [anecdotal]
 
+Even a correctly provisioned "no network" setting leaves channels open by
+design. Anthropic's field guide to Claude Code cloud sessions says of the
+most restrictive level: "Even at None, Claude Code still sends requests to
+the Anthropic API, so data can leave the VM that way, and the session can
+still push to its own branch."
+[source: blog-claude-dev-claude-code-in-the-cloud, Claim 10] [emerging]
+When you list what a sandbox blocks, list what it deliberately allows next
+to it: the model API and the push credential. [editorial]
+
 ### What the sandbox has to actually enforce
 
 Probing egress tells you the sandbox is real. It does not tell you how to
@@ -1034,6 +1043,7 @@ blog-anthropic-getting-started-claude-code-mods,
 blog-anthropic-how-contain-claude,
 blog-anthropic-llms-secure-source-code,
 blog-anthropic-steering-claude-code-mechanisms,
+blog-claude-dev-claude-code-in-the-cloud,
 blog-cursor-agent-autonomy-auto-review,
 blog-ghuntley-answer-to-ai-is-engineering,
 blog-google-agent-anomaly-detection,

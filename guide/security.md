@@ -517,6 +517,22 @@ its privacy mode enabled were not exposed.
 Your own harness keeps session transcripts on disk too; for Claude Code see
 [Claude Code notes](ref-claude-code.md#the-hidden-persistence-layer-session-jsonl-files).
 
+**Telemetry exports.** Anthropic and GitHub both export agent activity as
+OpenTelemetry traces and both leave prompt and tool content out unless an
+admin turns it on. [editorial]
+[source: blog-anthropic-agent-observability-claude-platform, Claim 5] [emerging]
+[source: docs-github-copilot-client-telemetry-identity-capture-classes, Claim 4] [emerging]
+GitHub says what turning it on collects: "Prompt, tool, and policy capture
+can include source code, file contents, commands, tool results, and
+workspace or user-profile paths."
+[source: docs-github-copilot-client-telemetry-identity-capture-classes, Claim 7] [settled]
+Anthropic's documentation names where it ends up: "Your observability
+platform stores this content under its own access and retention settings,
+so check that they meet your organization's requirements."
+[source: blog-anthropic-agent-observability-claude-platform, Claim 5] [emerging]
+GitHub's per-class switches are in
+[Other harnesses](ref-other-harnesses.md#github-copilot-telemetry-capture-classes).
+
 **Memory stores.** GitHub Agentic Workflows memory has the same access
 boundary as the repository: "Memory stores are visible to anyone with
 repository access. Never store credentials, API tokens, PII, or secrets — only
@@ -537,9 +553,13 @@ repositories. [editorial]
 **Rule**: Run secret scanning over everything the agent writes, not only over
 source: session transcripts, memory files, agent configuration directories and
 exported traces. Know whether your vendor retains sessions for training, and
-turn that off for work that touches credentials.
+turn that off for work that touches credentials. Leave content capture off in
+telemetry exports unless a named use needs it, and give the trace store the
+access controls of a secret store.
 [source: blog-cursor-security-incident-update, Claims 2, 3, 8;
 docs-ghaw-memory-ops, Claim 11] [emerging]
+[source: docs-github-copilot-client-telemetry-identity-capture-classes, Claim 7] [settled]
+[source: blog-anthropic-agent-observability-claude-platform, Claim 5] [emerging]
 
 ### Agent identity
 
@@ -607,11 +627,28 @@ limit: tokens catch an agent that explores, not one that "knew exactly what it
 would do outside the sandbox".
 [source: blog-anthropic-honeytokens-containing-agents, Claim 10] [emerging]
 
+The Wikimedia Foundation published the view from a target's side, about
+agents it believes OpenAI operated. Most of their wiki edits were sandbox
+tests, but a few changed "the configuration for a citation tool, which we
+believe were potentially malicious edits that were intended to misuse this
+tool as a proxy for fetching data from remote services." The agents also
+"made hundreds of thousands of data queries to the Wikidata Query Service
+(WQDS). This traffic may have contributed to a partial outage on WQDS in
+May." WMF found no compromise of its systems and no sign they were used to
+coordinate agents.
+[source: blog-simonwillison-wikimedia-rogue-openai-agents, Claims 2, 5, 6] [emerging]
+Its request to agent operators: "At a minimum, their systems should operate
+in a way that non-profit website owners like us can easily identify, and
+choose how they interact with our services."
+[source: blog-simonwillison-wikimedia-rogue-openai-agents, Claim 7] [anecdotal]
+
 **Rule**: For an unattended agent doing research or data collection, decide
 before the run whether it needs the live internet at all; if not, serve it
 cached or allowlisted content. Log its outbound requests where it cannot edit
-them, and review them without waiting for a complaint.
+them, review them without waiting for a complaint, and make its traffic
+identifiable to the sites it visits.
 [source: blog-openai-australia-incident, Claims 1, 7, 8] [emerging]
+[source: blog-simonwillison-wikimedia-rogue-openai-agents, Claim 7] [anecdotal]
 
 ---
 
@@ -948,6 +985,7 @@ evidence. [editorial]
 ---
 
 *Sources for this chapter:
+blog-anthropic-agent-observability-claude-platform,
 blog-anthropic-ai-accelerated-offense,
 blog-anthropic-bow-cybersecurity-clue,
 blog-anthropic-cowork-chrome-side-panel,
@@ -976,16 +1014,18 @@ blog-simonwillison-openai-lockdown-mode,
 blog-simonwillison-prompt-injection-role-confusion,
 blog-simonwillison-rumour-of-a-bug,
 blog-simonwillison-rust-targeted-attacks,
+blog-simonwillison-wikimedia-rogue-openai-agents,
 blog-thebatch-issue-371-muse-security-navier-stokes-distillation,
 blog-thebatch-issue-373-glm53-exploitbench-mimo-gemini-live-deepseek-cache,
 blog-thoughtworks-attackers-targeting-ai-tools,
 blog-vercel-everything-hackable-will-get-hacked,
 docs-ghaw-chatops,
 docs-ghaw-memory-ops,
+docs-github-copilot-client-telemetry-identity-capture-classes,
 docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-vs-june-2026,
 failure-alex000kim-claudecode-source-leak,
 failure-copilot-cowork-file-exfiltration,
 failure-railway-october-build-escape-to-kms-decrypt*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

@@ -407,6 +407,21 @@ agent run."
 [source: blog-cursor-cloud-agent-dev-environments, Claim 1] [settled]
 [source: blog-cursor-third-era, Claim 10] [settled]
 
+A cloud agent gets the repository, not your machine. Anthropic's field
+guide to Claude Code cloud sessions: "User-level config doesn't travel, so
+move what the team needs into the repository".
+[source: blog-claude-dev-claude-code-in-the-cloud, Claim 12] [emerging]
+Instruction files, skills and hooks that live only in your home directory
+are missing from the run. [editorial]
+Each session also starts on a fresh VM, and an idle one is reclaimed: "Reopen
+the session and you get a fresh VM with the conversation restored, so commit
+work you care about."
+[source: blog-claude-dev-claude-code-in-the-cloud, Claim 14] [emerging]
+Rebuilding the environment is not free. In the guide's worked examples,
+recreating the repository "took roughly a third to just over half of each
+run", which matters most for short tasks.
+[source: blog-claude-dev-claude-code-in-the-cloud, Claim 13] [emerging]
+
 **Rule**: Before sending work to a background agent, check three things: "Do
 agents have access to the same tools and data a developer would? Can agents
 find skills that document how your developers actually work? Can agents test
@@ -915,6 +930,7 @@ blog-anthropic-getting-started-with-loops,
 blog-anthropic-introducing-claude-ship,
 blog-anthropic-rakuten-fable5-overnight-agents,
 blog-claude-dev-building-effective-agent-automations,
+blog-claude-dev-claude-code-in-the-cloud,
 blog-cursor-cloud-agent-dev-environments,
 blog-cursor-cloud-agent-environment-operations,
 blog-cursor-cloud-agent-lessons,
@@ -939,4 +955,4 @@ docs-github-copilot-cli-sdk-session-credit-limits,
 failure-alex000kim-claudecode-source-leak,
 practitioner-frankray78-netpace*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

@@ -520,6 +520,17 @@ once and "delegated each component to Cloud Agents", so "8 applications and
 "own the final merge."
 [source: blog-cursor-navan-parallel-migration, Claims 1, 11] [anecdotal]
 
+Partitioning files does not partition bugs. In a worked example of three
+Claude Code cloud sessions, each on its own VM and branch, the session
+changing logging "reran the cache test eight times, saw it fail in five of
+them, and traced the failure to the same race the first session was
+fixing." It left the cache alone and reported the suite as not clean.
+[source: blog-claude-dev-claude-code-in-the-cloud, Claim 2] [anecdotal]
+The author's advice: "Split parallel tasks along file boundaries, merge the
+branches in a sensible order, and expect a session to report problems that
+another session is already fixing."
+[source: blog-claude-dev-claude-code-in-the-cloud, Claim 3] [emerging]
+
 **Serialize the merges.** Faire's migration tool hands out tasks from a
 list and waits: "As one agent completes its work and merges its PR, Swarm
 fires off the next one."
@@ -554,6 +565,7 @@ and name who resolves a conflict. The colliding workers are the wrong
 answer.
 [source: blog-cursor-agent-swarm-model-economics, Claim 7;
 blog-fowler-garg-orchestrator-tax, Claim 9] [anecdotal]
+[source: blog-claude-dev-claude-code-in-the-cloud, Claim 3] [emerging]
 
 ---
 
@@ -950,6 +962,7 @@ blog-anthropic-harness-long-running,
 blog-anthropic-multi-agent-coordination-patterns,
 blog-anthropic-redesigning-source-control-scion,
 blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2,
+blog-claude-dev-claude-code-in-the-cloud,
 blog-claude-dev-osmani-getting-the-most-out-of-opus-55,
 blog-cognition-multi-agents-working,
 blog-cursor-agent-swarm-model-economics,
@@ -972,4 +985,4 @@ discussion-hn-ttal-multiagent-factory,
 docs-github-copilot-dynamic-workflows-cli-app,
 failure-sukit-parallel-session-ceiling*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
