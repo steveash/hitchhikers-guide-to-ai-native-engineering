@@ -153,6 +153,7 @@ stay in this file with their original ID.
 | C-069 | AI-volume code review response: risk-tiered PR review stays central (Osmani) vs. shift-left + review-by-exception, PR not the center (Laycock) | 2026-09-03 | resolved | unresolved |
 | C-070 | HF breach public-dataset tampering: "no evidence of tampering" (HF disclosure) vs. private eval data copied into a public HF dataset (OpenAI technical report) | 2026-09-03 | resolved | debated |
 | C-071 | Agent runtime isolation tiers: docker-sbx/gvisor recommended (Aug docs) vs. deprecated (Sep blog) | 2026-09-06 | resolved | superseded |
+| C-072 | Simulating users/humans as a substitute for real behavior signal: not faithfully possible (Cursor) vs. validated at 85% accuracy (Simile) | 2026-09-08 | resolved | unresolved |
 
 ---
 
@@ -2766,3 +2767,37 @@ An open gap: `docs-ghaw-agent-runtimes-reference.md`'s `status:` frontmatter sti
 - Cite Claim 5 as `[emerging]` for `cloud-hypervisor`'s own eligibility gate (preview, GitHub-hosted Ubuntu x86_64 + `/dev/kvm` only). Do not present it as a like-for-like settled replacement for `docker-sbx`.
 - Retain `docs-ghaw-agent-runtimes-reference.md`'s mutual-exclusion rules (Claims 3-4), generated-installer detail, and ARC DinD framing (Claim 12) as `[settled]` legacy/troubleshooting reference for teams still operating existing `gvisor`/`docker-sbx` workflows during the transition. Do not cite Claim 2's priority-ordered selection procedure as current guidance for new configuration; flag it explicitly as superseded by the September 2026 consolidation.
 - Ch02's "choosing an agent runtime" subsection should lead with the two-choice post-consolidation surface (default Docker vs. preview `cloud-hypervisor`) and demote the `docker-sbx`/`gvisor` tiers to a "legacy / migration" callout.
+
+## C-072: Simulating users/humans as a substitute for real behavior signal: not faithfully possible (Cursor) vs. validated at 85% accuracy (Simile)
+
+- **Filed**: 2026-09-08 by Miner agent (during extraction of issue #3307)
+- **Issue**: #3310
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch00 (principles), Ch03 (Verification / Evaluation Architecture)
+
+### Side A
+- **Source**: [blog-cursor-real-time-rl](source-notes/blog-cursor-real-time-rl.md)
+- **Claim**: Real users cannot be faithfully simulated, which is why Cursor built its real-time RL pipeline on actual production inference/user interactions rather than simulated user environments for training its Composer coding agent.
+- **Evidence**: First-party engineering account from four named Cursor Research authors; explicit architectural statement that production reward signal cannot be replaced by synthetic user modeling. The claim is design rationale, not measured against a simulated-user ablation.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: source-notes/blog-latentspace-simile-scaling-law.md (**not yet in corpus**: issue #3307 was still open and no Miner PR existed at assessment time)
+- **Claim**: Human behavior, including individual idiosyncrasy and bias, can be modeled with high fidelity via "digital twins," validated at 85% accuracy against 1,000 real people's own repeated responses, well enough to substitute for querying real humans in bounded decision contexts (concept testing, RCT-style analysis).
+- **Evidence**: Per the filing issue only (unverified against a merged source note or the primary article): a described validation study and commercial deployment at Fortune-100 scale.
+- **Confidence**: unknown (no corpus artifact to grade yet)
+
+### Resolution
+
+This contradiction cannot be resolved yet because Side B is not an admissible corpus artifact. The source note it depends on (`blog-latentspace-simile-scaling-law.md`) has not been extracted and merged. Marking it `unresolved` rather than guessing a verdict, or a "debated" framing, from the filer's issue-body paraphrase.
+
+A plausible mediating variable is granularity and stakes. Side A concerns real-time, moment-to-moment interactive judgment inside a live coding session. Side B concerns bounded-stimulus response prediction (surveys, RCTs, concept tests). This is structurally similar to how C-003 and C-006 were reconciled. However, Simile's claim to reproduce individual-level bias and idiosyncrasy overlaps the territory Side A calls unreachable. Whether that overlap is real or rhetorical can only be judged once the primary source is confirmed.
+
+On re-assessment after the Simile note is merged, check: (1) whether the 85% figure and methodology match the issue's summary, (2) whether the note's confidence grade is defensible, and (3) whether the granularity/stakes variable holds up against the individual-level bias claim. Adjacent note: `blog-openai-deployment-simulation` replays real de-identified conversations rather than synthesizing users, which is directionally aligned with Side A but simulates the model's response, not user behavior.
+
+Note: #3310 was auto-closed as `rejected` by the source-intake pre-screen in error (a rule meant for source submissions) and was reopened by the maintainer on 2026-12-05.
+
+### Citation in the guide
+
+Do not cite the Simile 85%-accuracy claim anywhere in the guide, at any confidence level, until its source note is merged. Cursor's Claim 1 (`blog-cursor-real-time-rl`) may continue to be cited as `[emerging]` in Ch00 for "production reward signal beats synthetic user modeling for training a live interactive coding agent." Scope it explicitly to live, interactive, moment-to-moment agent behavior. Do not generalize it to "human behavior cannot be simulated for any purpose," and do not describe it as the uncontested or "strongest available" statement on human-simulation feasibility while this contradiction is open. Re-assess once issue #3307's note merges.
