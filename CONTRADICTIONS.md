@@ -142,6 +142,7 @@ stay in this file with their original ID.
 | C-058 | Issue Monster dispatch model: strict one-at-a-time serialization vs. batched (up to 3) topic-separated assignment | 2026-08-26 | resolved | superseded |
 | C-059 | Weekday-cron scheduling syntax: raw cron only (May) vs. natural-language "friendly format" (August) | 2026-08-29 | resolved | accepted-B |
 | C-060 | CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026) | 2026-08-29 | resolved | superseded |
+| C-061 | Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data | 2026-08-29 | resolved | debated |
 
 ---
 
@@ -2378,3 +2379,40 @@ The guide should not cite either engine assignment as permanent. The underlying 
 ### Citation in the guide
 
 Cite `docs-ghaw-agent-factory-status.md` Claim 2 as `[emerging]` for CI Failure Doctor's *current* engine (Claude), explicitly dated to the 2026-04-21 catalog extraction and re-confirmed live as of 2026-08-29. Do not cite the Copilot/gpt-5.1-codex-mini assignment as current fact, and do not use the issue #14295 data point as a counter-example to the Claude-for-investigation heuristic. If the guide wants to use CI Failure Doctor as a worked example of engine reassignment over time (Copilot → Codex → Claude across Jan–Apr 2026), that pattern may be cited as `[anecdotal]` evidence that engine assignments on this platform are not fixed at workflow-creation time, but only once a proper source note exists for the underlying GitHub issue and commit-history evidence; until then, do not attribute this timeline to a named corpus source note.
+
+## C-061: Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data
+
+- **Filed**: 2026-08-29 by Miner agent (during extraction of issue #3032)
+- **Issue**: #3084
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (code-authoring agent prompts), Ch03 §Safety and Verification (worked examples the guide endorses)
+
+### Side A
+- **Source**: [docs-ghaw-gallery-code-improvement](source-notes/docs-ghaw-gallery-code-improvement.md)
+- **Claim**: The "Code Simplifier" daily-schedule workflow is GitHub Agentic Workflows' official worked example for automated, behavior-preserving code improvement, combining draft-PR-only output, a mandatory formatter/tests/linter/build validation gate, and explicit anti-over-simplification prompt guardrails, with no success-rate caveat on the gallery page or its linked source workflow.
+- **Evidence**: First-party gh-aw Gallery documentation plus the full linked source workflow (`githubnext/agentics/workflows/code-simplifier.md`), both from GitHub Next.
+- **Confidence**: emerging (individual descriptive claims are settled; overall confidence is capped at emerging by this contradiction)
+
+### Side B
+- **Source**: [docs-ghaw-wizard](source-notes/docs-ghaw-wizard.md)
+- **Claim**: The gh-aw Workflow Generator Wizard's own empirical corpus (518 repos / 819 workflows) measures the "code-improvement" archetype at a 0.37 success rate (n=76) and names `code-simplifier` by filename in that archetype's anti-pattern list, alongside `ci-doctor`, `autofix-ci`, and `pr-fix`.
+- **Evidence**: Verbatim JSON from `patterns/archetypes/code-improvement.json` and `patterns/manifest.json` (`githubnext/gh-aw-wizard`, MIT-licensed, same organization as the gallery page).
+- **Confidence**: emerging (methodology and corpus-selection undisclosed)
+
+### Resolution
+
+Both sides are credible, first-party GitHub Next material bearing on the same workflow, but they measure different populations. Side B's 0.37/n=76 figure is an aggregate across the entire `code-improvement` archetype — which bundles `ci-doctor`, `autofix-ci`, `pr-fix`, and `code-simplifier`-named workflows together — and the note itself flags that individual named anti-pattern attributions in the wizard's data can be as thin as a single observed repo. Nothing in the corpus isolates what fraction of the 76-workflow sample specifically ran `code-simplifier`-derived workflows, or how those instances were configured.
+
+A third corpus source not cited by either side, [blog-ghaw-agent-of-the-day-2026-08-21](source-notes/blog-ghaw-agent-of-the-day-2026-08-21.md) ("The Tidy-Upper"), documents the platform team's own fully-configured Code Simplifier instance running daily against `github/gh-aw` itself: run #268, two consecutive days of successfully shipped PRs, and zero errors across its last three runs. This is real, primary evidence that a fully-configured instance of the exact pattern (validation gate, draft-only, risk-to-value restraint, the additional safety fields documented in Side A's Claim 6 — PR expiry, protected-files fallback-to-issue, dedup skip-if-match, a restricted network allowlist) performs reliably in production.
+
+The most plausible reconciliation is population heterogeneity, not a factual error on either side: the wizard's own data (Claim 10) shows ~32% of real-world gh-aw workflows are unmodified template clones, and clones underperform customized workflows. A naive clone of the gallery page's thin, three-field YAML snippet — missing the expiry, protected-files fallback, and prompt-level over-simplification guardrails that live only in the linked source workflow — is a plausible candidate for the low-success population Side B's anti-pattern list is picking up, while the fully-configured reference implementation (Side A, corroborated in production by the Tidy-Upper post) is a different, better-outcome-track-record artifact sharing the same name. Neither source disentangles this on its own, and the corpus lacks the per-repo configuration detail to confirm it definitively — so this remains debated rather than a clean win for either side. Caveat: `github/gh-aw` is the platform team's own repo, so the dogfooding evidence carries its own survivorship bias.
+
+### Citation in the guide
+
+Ch03 §Safety and Verification should present this as a `**Debated:**` block:
+- Cite `docs-ghaw-gallery-code-improvement.md` Claims 1–3, 6–8 as `[settled]` for what the reference implementation's actual configuration is (validation gate, draft-only, PR expiry, protected-files fallback, anti-over-simplification prompt rules) — and always cite the *linked source workflow's* fuller configuration (Claim 6), not just the gallery page's thin three-field snippet, since the safety-relevant fields live only in the former.
+- Cite `docs-ghaw-wizard.md` Claims 3–4 as `[emerging]` for the archetype-wide 0.37/n=76 success rate and the `code-simplifier` anti-pattern naming, explicitly noting the aggregate blends multiple distinct workflow types and that the methodology is undisclosed.
+- Cite `blog-ghaw-agent-of-the-day-2026-08-21.md` Claims 1, 3, 7–9 as `[emerging]` corroborating evidence that a fully-configured instance of this pattern has a clean operational track record in production (run #268, consecutive shipped PRs, zero errors).
+- State the conditioning variable explicitly: recommend the fully-configured reference implementation (with expiry, protected-files fallback, and prompt guardrails intact) rather than a bare clone of the gallery snippet, and flag that thin/uncustomized clones of this pattern are empirically associated with lower success in the wild.
+- Do NOT cite the Code Simplifier pattern as an unqualified, caveat-free recommended example (Side A's original framing) or as a settled anti-pattern to avoid entirely (a literal reading of Side B) — both overstate what the corpus currently supports.
