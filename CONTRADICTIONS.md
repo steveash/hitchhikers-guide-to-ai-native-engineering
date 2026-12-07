@@ -149,6 +149,7 @@ stay in this file with their original ID.
 | C-065 | Auto Mode deny-and-continue: graceful safe-alternative reattempt vs. blocking of compromise-cleanup commands | 2026-09-02 | resolved | unresolved |
 | C-066 | GitHub Copilot deprecation successor models: Gemini 3.6 Flash / MAI-Code-1-Flash (Jul 31) vs. Gemini 3.7 Flash / MAI-Code-1.1-Flash (Aug 31) | 2026-09-02 | resolved | unresolved |
 | C-067 | sandbox.agent.sudo field: valid-but-discouraged flag (Aug docs) vs. removed entirely (Sep blog, unverified) | 2026-09-02 | resolved | unresolved |
+| C-068 | Multi-agent architecture default: orchestrator-subagent (general) vs. single-agent-with-skills (commerce/conversational) | 2026-09-03 | resolved | debated |
 
 ---
 
@@ -2623,3 +2624,39 @@ Side B's cited source note does not exist in the corpus. Issue #3159 was still q
 - Continue citing Side A (`sandbox.agent.sudo` as a valid-but-discouraged field, rejected in strict mode) as `[settled]` per the current corpus state.
 - Ch02 and Ch03 authors should not add new prose asserting long-term stability of the field until this is re-assessed. A first-party breaking-change announcement is pending verification.
 - Do not update `docs-ghaw-agent-runtimes-reference.md`'s `status:` frontmatter to `superseded` or `partially-superseded` yet. Wait until Side B is verified.
+
+## C-068: Multi-agent architecture default: orchestrator-subagent (general) vs. single-agent-with-skills (commerce/conversational)
+
+- **Filed**: 2026-09-03 by steveash
+- **Issue**: #3203
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02/Ch03 (agent patterns, multi-agent coordination, tool/skill design); Ch01 §Multi-Agent Orchestration
+
+### Side A
+- **Source**: [blog-anthropic-multi-agent-coordination-patterns](source-notes/blog-anthropic-multi-agent-coordination-patterns.md)
+- **Claim**: Claim 7: the recommended default multi-agent pattern is orchestrator-subagent ("For most use cases, we recommend starting with orchestrator-subagent. It handles the widest range of problems with the least coordination overhead."). Subagents are the standard building block, and teams evolve away from them only when a specific failure mode is observed.
+- **Evidence**: First-party Anthropic taxonomy post (April 10, 2026) presenting five coordination patterns with decision criteria and a stated default. It is design guidance, not controlled experiment results. The Assayer verified the quote in the source note.
+- **Confidence**: settled (as "Anthropic's stated recommendation"; not settled as "the best default", since no eval data backs it)
+
+### Side B
+- **Source**: [blog-anthropic-commerce-agents-blueprint](source-notes/blog-anthropic-commerce-agents-blueprint.md) (Claims 6-7), extended by [blog-anthropic-fold-subagents-into-main-agent-loop](source-notes/blog-anthropic-fold-subagents-into-main-agent-loop.md) (Claims 1-2, 7, 11)
+- **Claim**: A single agent with skills "consistently has outperformed" the subagent design on quality for commerce/conversational agents, because "every handoff to a subagent is a state-lossy operation". The October 2026 article generalizes this to enterprise agents ("frequently outperformed… and often at a lower cost and latency") and gives three conditions for keeping subagents: measurable context-bloat degradation, parallel work needing fresh disposable contexts, and tool-selection or instruction conflicts.
+- **Evidence**: First-party Anthropic posts from different teams (September 2 and October 22, 2026) reporting internal comparisons of real deployments. Neither publishes eval numbers, sample sizes or customer names. The commerce note records only short quote fragments.
+- **Confidence**: emerging (commerce claims); anecdotal (the fold article's comparison claim); emerging (its three keep-conditions)
+
+### Resolution
+
+This is a debated, context-dependent tension, with a mild temporal lean toward Side B. The April 2026 coordination-patterns post recommends starting with orchestrator-subagent as the default. The September 2026 commerce post and the October 2026 "fold subagents" post (same vendor, different teams) report that a single agent with skills frequently or consistently beat the subagent design on quality, and often on cost and latency, in tightly coupled conversational and enterprise deployments. Neither side publishes eval data. Side A is vendor design guidance. Side B is unquantified internal comparison.
+
+The two positions are more compatible than their headlines suggest. Both say to measure, observe failures and evolve. The October article's three keep-conditions fit Side A's own decision criteria (short focused subtasks, decomposition by context needs). The likely conditioning variables are context coupling across turns and model generation (Opus 4.5 and later), but neither source states them as a formal boundary. The October article does not retract Side A, so the verdict is not `superseded`. The guide should not present either default as settled. It should treat "start single-loop with skills, add subagents on evidence" and "start orchestrator-subagent" as two vendor-endorsed starting points, chosen by workload shape.
+
+The verdict would move toward `superseded` (Side B) if Anthropic publishes the single-agent-vs-subagent eval data or revises the April post. It would move toward `accepted-A` for decomposable workloads if independent practitioner evidence shows subagent splits winning on parallel or context-bloated tasks. The unfetched companion post on when NOT to use multi-agent systems is worth sourcing, since it may state the boundary directly.
+
+### Citation in the guide
+
+- Ch02 §multi-agent default (~L1550, "Start with orchestrator-subagent"): do not state the default unconditionally. Cite `blog-anthropic-multi-agent-coordination-patterns` Claim 7 as `[settled]` for "this is Anthropic's April 2026 stated recommendation". Cite `blog-anthropic-commerce-agents-blueprint` Claims 6-7 and `blog-anthropic-fold-subagents-into-main-agent-loop` Claims 1-2 as `[emerging]` counter-guidance. Label the fold article's quantitative and comparative claims as vendor-reported and unquantified.
+- Present the choice as workload-dependent. Name the three keep-conditions (fold Claim 2) as the triggers for adding subagents. Note that subagent-as-tool is the safe intermediate step (fold Claim 11). Flag the disagreement explicitly rather than silently replacing the default, and note it is time-indexed to model generation (fold Claim 7).
+- Do not assert "conversational vs. decomposable" as an established boundary. Phrase it as the likely reconciling variable, citing `blog-fowler-garg-orchestrator-tax` as `[anecdotal]` for cognitive locality.
+- Ch01 §Multi-Agent Orchestration (~L237): add a one-line pointer that orchestrator-subagent is not the only vendor-recommended starting point, linking C-068.
+- Cross-link C-068 from the three Anthropic source notes' Cross-References sections.
