@@ -1488,9 +1488,21 @@
         "screened_at": "2026-12-03T06:10:25.388205+00:00",
         "issue": 5073,
         "filed_at": "2026-12-03T06:10:30.500043+00:00"
+      },
+      "https://github.github.com/gh-aw/specs/acs-agbom-implementation-specification": {
+        "status": "filed",
+        "screened_at": "2026-12-07T06:18:27.380951+00:00",
+        "issue": 5384,
+        "filed_at": "2026-12-07T06:18:32.131307+00:00"
+      },
+      "https://github.github.com/gh-aw/specs/lsp-integration-specification": {
+        "status": "filed",
+        "screened_at": "2026-12-07T06:18:27.380971+00:00",
+        "issue": 5385,
+        "filed_at": "2026-12-07T06:19:19.267405+00:00"
       }
     },
-    "last_scan": "2026-12-05T06:08:22.271585+00:00"
+    "last_scan": "2026-12-07T06:18:27.380973+00:00"
   },
   "humanlayer": {
     "urls": {
@@ -1637,7 +1649,7 @@
         "screened_at": "2026-11-05T06:08:22.420631+00:00"
       }
     },
-    "last_scan": "2026-12-05T06:08:23.737980+00:00"
+    "last_scan": "2026-12-07T06:18:29.032991+00:00"
   },
   "cognition": {
     "urls": {
@@ -2438,6 +2450,6 @@
         "filed_at": "2026-12-05T06:08:27.866059+00:00"
       }
     },
-    "last_scan": "2026-12-05T06:08:25.757675+00:00"
+    "last_scan": "2026-12-07T06:18:30.213894+00:00"
   }
 }
