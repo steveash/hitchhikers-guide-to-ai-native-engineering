@@ -155,6 +155,7 @@ stay in this file with their original ID.
 | C-071 | Agent runtime isolation tiers: docker-sbx/gvisor recommended (Aug docs) vs. deprecated (Sep blog) | 2026-09-06 | resolved | superseded |
 | C-072 | Simulating users/humans as a substitute for real behavior signal: not faithfully possible (Cursor) vs. validated at 85% accuracy (Simile) | 2026-09-08 | resolved | unresolved |
 | C-073 | GPT-5.6 Sol per-token pricing: $5/$30 (prose, launch/July list) vs. $4/$20 (grid caption and later Willison tables) | 2026-09-09 | resolved | debated |
+| C-074 | JetBrains sandbox managed settings: changelog says supported (Sep 8) vs. reference table says not supported | 2026-09-09 | resolved | unresolved |
 
 ---
 
@@ -2833,3 +2834,35 @@ Always date-label GPT-5.6 Sol prices. Cite $5/$30 as the launch/list price "as o
 - Ch04 §Context Engineering (reasoning-effort cost): cite the grid for the token-count comparison only. Where a dollar figure is needed, show the calculation at a stated price, e.g. "at $4/$20, Sol low = 5.55¢; at $5/$30 it would be 8.33¢". State the price assumption beside any directional conclusion.
 - Prefer cached-input price for agent-session cost comparisons (per `blog-simonwillison-opus55-gpt6-sol-luna-price-war` Claim 7), and add "as of" dates to any price table.
 - Follow-up for the Prospector/Miner: ingest an OpenAI pricing-page snapshot (Wayback) for Sep 2026 and any OpenAI changelog on GPT-5.6 promotional pricing or the November increase.
+
+## C-074: JetBrains sandbox managed settings: changelog says supported (Sep 8) vs. reference table says not supported
+
+- **Filed**: 2026-09-09 by steveash
+- **Issue**: #3334
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 (Harness Engineering: Enterprise Configuration / Sandbox & Isolation)
+
+### Side A
+- **Source**: [docs-github-copilot-jetbrains-enterprise-managed-sandbox-sept2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-sandbox-sept2026.md) (Claim 1; the note was not yet in the corpus at assessment time, when only the unread auto-filed source issue #3320 existed)
+- **Claim**: Enterprise administrators can now centrally configure sandbox behavior (enablement, filesystem/network access, proxy, dev-tool access, macOS Keychain access) for GitHub Copilot in JetBrains IDEs via managed policies, in public preview, as of the Sep 8, 2026 changelog.
+- **Evidence**: Per the filing issue, an official GitHub changelog ("Enterprise-managed sandbox in Copilot for JetBrains"). At assessment time this was unverifiable at corpus standard. The quoted "or configures a managed setting to enable or disable the sandbox" language does not name the `sandbox` key explicitly.
+- **Confidence**: emerging (as asserted in the issue; labeled public preview)
+
+### Side B
+- **Source**: [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md) (Claim 6), corroborated by a same-day (2026-09-09) independent re-fetch of the live "Enterprise managed settings reference" page cited in the issue
+- **Claim**: The `sandbox` managed-settings key is supported only for Copilot CLI; it is "Not supported" for JetBrains IDEs, VS Code, the GitHub Copilot app, and Copilot cloud agent, per the reference page's "Supported keys" table.
+- **Evidence**: Official reference page's "Supported keys" table, parsed programmatically from `<svg aria-label="Supported"|"Not supported">` markup (not eyeballed or AI-summarized), fetched 2026-08-19 and independently reconfirmed via the issue's own fetch dated 2026-09-09.
+- **Confidence**: settled
+
+### Resolution
+
+This could not be resolved on the merits at assessment time because Side A cited a source note that had not been mined. Issue #3320 (the Sep 8, 2026 changelog) was an unread, auto-filed submission in the mining queue. A claim cannot be weighed against a verified source (Side B) until it has itself been verified: quotes checked, confidence grade assigned through the normal process, and cross-references run. Side B is a fully verified, `settled`-grade extraction with strong provenance (programmatic table parsing, independently reconfirmed by the filer's own fetch).
+
+This is not a case where Side A should be assumed wrong. The same "Enterprise managed settings reference" page already has an open self-contradiction on a different key (`telemetry`, issue #2802) between its table and prose, a documented pattern of this page not staying in sync with JetBrains-scoped changelog announcements. That lends plausibility to the hypothesis that the reference table has not yet caught up with the Sep 8 announcement. It is equally possible that the changelog describes a distinct, not-yet-schematized JetBrains sandbox governance surface that is not the `sandbox` key the table documents, in which case there is no real contradiction, only a name overlap.
+
+The entry stays `unresolved`. Re-run the assessment against the now-merged Side A note, checking: (1) whether it names the `sandbox` key explicitly, (2) any preview-flag gating or plugin-version floor, and (3) a fresh fetch of the reference table. If the changelog supersedes the table (JetBrains flipped to "Supported"), this becomes `superseded` in Side A's favor (structurally like C-008). If it describes a separate mechanism, the contradiction dissolves as a scope mismatch. If the table still shows "Not supported" and the changelog hedges, Side B's `settled` grade stands.
+
+### Citation in the guide
+
+Ch02 (Harness Engineering: Enterprise Configuration / Sandbox & Isolation) should continue to state, per `docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026` Claim 6 `[settled]`, that the `sandbox` managed-settings key covers Copilot CLI only and does not reach JetBrains, VS Code, the Copilot app, or Copilot cloud agent, flagged as subject to revision pending re-assessment. Do not add guide text asserting that JetBrains gained managed sandbox-key coverage on Sep 8, 2026 until the re-assessment confirms it.
