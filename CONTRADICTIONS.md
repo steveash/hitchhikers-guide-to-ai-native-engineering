@@ -147,6 +147,7 @@ stay in this file with their original ID.
 | C-063 | gh-aw Metrics Collector: Discussions output vs. silent repo-memory-only collector | 2026-08-30 | resolved | debated |
 | C-064 | Playwright CLI command syntax: verb-only (`goto`) vs. MCP-style prefixed (`browser_navigate`) | 2026-09-01 | resolved | accepted-A |
 | C-065 | Auto Mode deny-and-continue: graceful safe-alternative reattempt vs. blocking of compromise-cleanup commands | 2026-09-02 | resolved | unresolved |
+| C-066 | GitHub Copilot deprecation successor models: Gemini 3.6 Flash / MAI-Code-1-Flash (Jul 31) vs. Gemini 3.7 Flash / MAI-Code-1.1-Flash (Aug 31) | 2026-09-02 | resolved | unresolved |
 
 ---
 
@@ -2556,3 +2557,37 @@ A plausible mediating mechanism exists in the verified Side A note. Claim 3 docu
 - Do NOT state or imply that blocked actions are always safely recoverable. That stronger claim is the one under dispute.
 - Do NOT cite the compromise-cleanup-blocked anecdote, the 60-80% attack success figure, or the Anthropic "Informative" / "working as designed" response in the guide until the Side B source note has had an Assayer review.
 - Flag Ch02 §Harness Engineering and Ch03 §Safety and Verification for a follow-up pass once this contradiction is re-assessed.
+
+## C-066: GitHub Copilot deprecation successor models: Gemini 3.6 Flash / MAI-Code-1-Flash (Jul 31) vs. Gemini 3.7 Flash / MAI-Code-1.1-Flash (Aug 31)
+
+- **Filed**: 2026-09-02 by Miner agent (during extraction of issue #3156)
+- **Issue**: #3170
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (model selection and deprecation tracking); Ch05 §Team Adoption / Enterprise Governance (model policy migration checklists)
+
+### Side A
+- **Source**: [docs-github-copilot-aug2026-model-deprecations](source-notes/docs-github-copilot-aug2026-model-deprecations.md)
+- **Claim**: Claim 1: the July 31, 2026 pre-announcement names Gemini 3.1 Pro's successor as Gemini 3.6 Flash and Raptor Mini's successor as MAI-Code-1-Flash, both effective September 1, 2026.
+- **Evidence**: Verbatim deprecation table extracted from raw HTML on 2026-08-04: "Gemini 3.1 Pro | 9-1-2026 | Gemini 3.6 Flash" and "Raptor Mini | 9-1-2026 | MAI-Code-1-Flash". The Assayer verified the quote against the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [docs-github-copilot-selected-models-deprecated-sept2026](source-notes/docs-github-copilot-selected-models-deprecated-sept2026.md)
+- **Claim**: The August 31, 2026 implementation-day changelog, for the identical September 1 cutover of the same six models, names Gemini 3.7 Flash and MAI-Code-1.1-Flash as the successors, one minor version ahead of Side A on both rows. The four Claude rows are unchanged.
+- **Evidence**: Verbatim table extracted from raw HTML on 2026-09-02: "Gemini 3.1 Pro | 2026-09-01 | Gemini 3.7 Flash" and "Raptor Mini | 2026-09-01 | MAI-Code-1.1-Flash". At assessment time this note had not been merged, so the Assayer could not check the quote against a Miner extraction.
+- **Confidence**: settled (as filed; not yet Assayer-reviewed)
+
+### Resolution
+
+This contradiction is recorded as `unresolved`. Side A is verified. Side B's quote could not be checked at assessment time because its source note had not been merged, and the Assayer had no network access to re-fetch the August 31 page. The note now exists in `source-notes/`, but the Assayer has not reviewed it for this contradiction.
+
+Both notices are official GitHub Copilot changelogs for the same September 1, 2026 six-model deprecation, published 31 days apart. Merged corpus evidence supports a mid-gap point-release supersession rather than an error in either notice. `blog-simonwillison-llm-gemini-033` (corroborated by `blog-ghaw-weekly-2026-08-17` and `blog-latentspace-ainews-gemini37-flash-gdm`) documents Gemini 3.7 Flash's GA on August 13, 2026. `docs-github-copilot-weekly-releases-aug10-2026` documents MAI-Code-1.1-Flash rolling out around the same date. Neither successor existed when Side A was published, and both existed by Side B.
+
+If Side B's note verifies against its quoted table, the expected verdict on re-assessment is `superseded`: Side A was accurate as of July 31 and Side B reflects the updated mapping. This parallels C-008. Re-assess after an Assayer source-note review of Side B.
+
+### Citation in the guide
+
+- Do NOT cite a specific successor for Gemini 3.1 Pro or Raptor Mini as `[settled]`. Flag both rows as in flux.
+- Cite the undisputed parts of Side A as `[settled]`: the affected surfaces, the September 1, 2026 effective date, the Sonnet 4.6 annual-plan carve-out, and the unchanged Opus/Sonnet successor mappings.
+- Do not name a specific successor for either row in durable prose. Point to GitHub's live supported-models documentation instead.
