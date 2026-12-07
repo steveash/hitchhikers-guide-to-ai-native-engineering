@@ -101,10 +101,19 @@ machine can run, a sandbox, a spend limit.
 
 ## Changing the structure
 
-Synthesis agents may not create, split, merge or rename pages. The Smith
-reports topics that have several source notes and no fitting page under
-"Structure gaps" in its PR body. A maintainer decides. A structure change
-means, in one PR:
+Synthesis agents may not create, split, merge or rename pages. Two things
+tell a maintainer when the structure has stopped fitting:
+
+- The Smith reports topics that have several source notes and no fitting
+  page under "Structure gaps" in its PR body.
+- The Gardener's weekly coverage review keeps one issue,
+  `[gardener] Guide coverage review`, listing subjects that recur in recent
+  source notes with no home in the guide, subjects a page under-covers, and
+  aging sections that newer notes could refresh. Its inputs are the
+  "Coverage candidates" and "Section freshness" sections of `DASHBOARD.md`
+  (`scripts/coverage_report.py`).
+
+A maintainer decides. A structure change means, in one PR:
 
 1. add or rename `guide/<slug>.md`
 2. update `guide.chapters` in `hitchhiker.config.json` and the tables above

@@ -123,6 +123,37 @@ stay in this file with their original ID.
 | C-039 | Parallel-writer multi-agent swarms: "no meaningful adoption" (Cognition) vs. actively-invested production harness (Cursor) | 2026-07-22 | resolved | debated |
 | C-040 | Reported AI productivity gains: systemically dishonest (Suresh) vs. rigorously measured and real (Cognition) | 2026-07-25 | resolved | unresolved |
 | C-041 | OpenAI open-weight release rationale: competitive-blocking strategy (2022 internal email) vs. "power broadly distributed" mission framing (2026 public statement) | 2026-07-25 | resolved | debated |
+| C-042 | Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error | 2026-07-10 | resolved | debated |
+| C-043 | Open-weights model sandbox-escape/network-attack capability: no frontier model needed (Ptacek) vs. only top-tier frontier models clear the comparable AISI benchmark | 2026-07-28 | resolved | unresolved |
+| C-044 | Shopify PR autonomy: "not yet" autonomous commits vs. 60-70% auto-merged | 2026-07-30 | resolved | accepted-A |
+| C-045 | Loss of developer flow state under AI agent orchestration: unaddressed burnout cost vs. embraced role evolution | 2026-08-01 | resolved | debated |
+| C-046 | Enterprise semantic layer/ontology: build and maintain as core infrastructure vs. inherently illusory, replace with federated layered-context pull model | 2026-08-03 | resolved | debated |
+| C-047 | Chinese open-weight labs' capability gains: distillation as recurring structural advantage vs. marginal ~1-month speedup | 2026-08-06 | resolved | debated |
+| C-048 | Diagnosing coding-agent failures: harness/config first (HumanLayer) vs. a clean model-attributable regression (Yegge/Gas Town) | 2026-08-11 | resolved | unresolved |
+| C-049 | GitHub Copilot deprecation-notice "affected surfaces" sentence: fixed boilerplate vs. variable per-notice | 2026-08-12 | resolved | unresolved |
+| C-050 | TDD-in-agent-loop value: forces comprehension before generation (NetPace) vs. no measurable quality benefit at 3-8.5x token cost (Böckeler experiment) | 2026-08-12 | resolved | debated |
+| C-051 | Voice AI transport protocol: WebRTC is wrong for LLM voice (Curley) vs. OpenAI ships WebRTC+WARP in GPT-Live | 2026-08-12 | resolved | unresolved |
+| C-052 | Same-agent screenshot QA: coarse visual bug caught (Claude Fable 5) vs. missed (Codex/GPT-5.6 Sol Ultra) | 2026-08-17 | resolved | debated |
+| C-053 | Restored Fable 5 capability: unchanged model, only classifiers updated (Vercel) vs. "much dumber" for cyber defense (Stamos) | 2026-08-19 | resolved | unresolved |
+| C-054 | workflow_run:completed chaining: "standard" event-chaining primitive vs. 3-12% empirical success rate | 2026-08-19 | resolved | debated |
+| C-055 | managed-settings.json `telemetry` key: does it support JetBrains IDEs? | 2026-08-19 | resolved | unresolved |
+| C-056 | Speculative decoding: custom traffic-specific draft training (Baseten) vs. custom EAGLE-3 matched-but-didn't-exceed built-in decoder (Thoughtworks/Nemotron) | 2026-08-21 | resolved | unresolved |
+| C-057 | Scheduled-skill sends: pre-send human approval required (Bryant/Albert) vs. unattended send once calibrated (Ward) | 2026-08-25 | resolved | debated |
+| C-058 | Issue Monster dispatch model: strict one-at-a-time serialization vs. batched (up to 3) topic-separated assignment | 2026-08-26 | resolved | superseded |
+| C-059 | Weekday-cron scheduling syntax: raw cron only (May) vs. natural-language "friendly format" (August) | 2026-08-29 | resolved | accepted-B |
+| C-060 | CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026) | 2026-08-29 | resolved | superseded |
+| C-061 | Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data | 2026-08-29 | resolved | debated |
+| C-062 | `add-labels` allowlist field name: `allowed:` vs `allowed-labels:` | 2026-08-30 | resolved | unresolved |
+| C-063 | gh-aw Metrics Collector: Discussions output vs. silent repo-memory-only collector | 2026-08-30 | resolved | debated |
+| C-064 | Playwright CLI command syntax: verb-only (`goto`) vs. MCP-style prefixed (`browser_navigate`) | 2026-09-01 | resolved | accepted-A |
+| C-065 | Auto Mode deny-and-continue: graceful safe-alternative reattempt vs. blocking of compromise-cleanup commands | 2026-09-02 | resolved | unresolved |
+| C-066 | GitHub Copilot deprecation successor models: Gemini 3.6 Flash / MAI-Code-1-Flash (Jul 31) vs. Gemini 3.7 Flash / MAI-Code-1.1-Flash (Aug 31) | 2026-09-02 | resolved | unresolved |
+| C-067 | sandbox.agent.sudo field: valid-but-discouraged flag (Aug docs) vs. removed entirely (Sep blog, unverified) | 2026-09-02 | resolved | unresolved |
+| C-068 | Multi-agent architecture default: orchestrator-subagent (general) vs. single-agent-with-skills (commerce/conversational) | 2026-09-03 | resolved | debated |
+| C-069 | AI-volume code review response: risk-tiered PR review stays central (Osmani) vs. shift-left + review-by-exception, PR not the center (Laycock) | 2026-09-03 | resolved | unresolved |
+| C-070 | HF breach public-dataset tampering: "no evidence of tampering" (HF disclosure) vs. private eval data copied into a public HF dataset (OpenAI technical report) | 2026-09-03 | resolved | debated |
+| C-071 | Agent runtime isolation tiers: docker-sbx/gvisor recommended (Aug docs) vs. deprecated (Sep blog) | 2026-09-06 | resolved | superseded |
+| C-072 | Simulating users/humans as a substitute for real behavior signal: not faithfully possible (Cursor) vs. validated at 85% accuracy (Simile) | 2026-09-08 | resolved | unresolved |
 
 ---
 
@@ -1666,3 +1697,1107 @@ Note: the original assessment was provisional because Side A's source note was n
 - Cite Side B (Claim 3, Claim 7) only as `[anecdotal]` mission language, per the source note's own guidance; never as evidence of what OpenAI is actually doing.
 - Do not treat Side B's "broadly distributed power" language as OpenAI's settled operative motive for openness-adjacent decisions, and do not treat Side A's single 2022 email as proof of OpenAI's current strategy.
 - Cross-link to the related but mechanistically distinct tension in #1597 (nationality-gated access) once it is resolved, and note `blog-ronacher-gaslighting-openness.md` as general cross-vendor corroboration of the mechanism only.
+
+## C-042: Applying existing legal frameworks to govern AI: centuries-old doctrine suffices vs. category error
+
+- **Filed**: 2026-07-10 by Miner agent (during extraction of issue #1713)
+- **Issue**: #1730
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: `teams.md` (governance and accountability), `security.md` (compliance framing). No guide page cites either source at resolution.
+
+### Side A
+- **Source**: [blog-thoughtworks-kamelman-ai-governance-category-error](source-notes/blog-thoughtworks-kamelman-ai-governance-category-error.md), Claims 1–2
+- **Claim**: Governance debates about AI are calibrated on an older kind of problem, one where "the thing being governed was external to the governing" and did not improve itself ("Locomotives didn't design better locomotives"). Institutional responses to industrialization, nuclear weapons and mass media arrived late but could arrive for that reason; the pattern may not hold for AI that is used to improve AI.
+- **Evidence**: A single author's argument from historical analogy, with no citations. The source note calls Claim 2 "rhetorical framing rather than a verified historical claim" and Claim 1 a reframing argument that cannot be verified or falsified in the usual sense.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-thoughtworks-gordon-kamelman-agentic-scope-authority](source-notes/blog-thoughtworks-gordon-kamelman-agentic-scope-authority.md), Claim 2 (the premise), with Claims 3–5 for the framework built on it
+- **Claim**: "There is a common misconception that society must wait for regulatory bodies to invent entirely new legal systems to govern AI. In reality, the legal frameworks we need have existed for centuries. The challenge is not writing new laws; it's creatively and defensively applying the established principles of agency law to our digital reality." The article applies actual and apparent authority to enterprise agents through three tiers of oversight (manual, semi-automated, automated).
+- **Evidence**: The stated premise of a practitioner article by two authors, one of whom (Matt Kamelman) wrote Side A two weeks earlier. No case law, statute or legal scholarship is cited for the claim that agency doctrine transfers to autonomous software agents. The note as a whole is `emerging`; this claim is graded `anecdotal`.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Debated. Both sides are now extracted and quote-checked, and both are single-practitioner assertions graded `anecdotal`. Neither has evidence that would let it override the other.
+
+Most of the conflict is a difference of scope, and that part reconciles. Side A is about whether institutions can catch up with a technology that modifies itself, argued at the scale of frontier labs and whole societies. Side B's working content is about one enterprise bounding one deployed agent: who the accountable principal is, what the agent may commit the company to, and when a transaction is routed to a person. An enterprise can apply agency law to its purchasing agent whether or not Side A is right about frontier governance. The scope hypothesis recorded when this was first assessed therefore holds for the framework itself (Claims 3–5).
+
+It does not hold for the premise. Side B's Claim 2 is not limited to enterprise deployments: it calls the view that society needs new legal systems for AI "a common misconception" and says the frameworks needed "have existed for centuries". That general statement is what Side A disputes, and Side B's own source note says the premise "directly contradicts" Side A. On that question (whether existing legal doctrine is sufficient for governing AI in general) the two remain opposed, and nothing in the corpus settles it.
+
+Mediating variables: scope (society and frontier development vs. a single enterprise deployment); what is being governed (a self-improving capability vs. the legal authority of one agent acting for a principal); and time horizon (whether governance can keep pace over years vs. what a company can do now).
+
+What would change this: a court decision or regulator's ruling applying, or declining to apply, actual and apparent authority to an autonomous agent's acts would bear on Side B's premise. Legal scholarship or a regulator's own assessment on whether existing doctrine covers self-improving systems would bear on Side A's.
+
+An earlier draft of this entry (PR #5271, assessed when Side B's note was not yet merged) proposed `unresolved` because Side B could not be verified. That blocker is cleared: the note was merged in #1731.
+
+### Citation in the guide
+
+- The operational parts of Side B (a named accountable principal for each production agent, a dollar threshold above which the agent pauses for a person, treating an agent's title as part of its apparent authority) may be cited on their own terms from Claims 3–5 at the grades the note gives them. They do not depend on the disputed premise.
+- Do not cite Side B's Claim 2 as showing that existing law is sufficient to govern AI. If the premise is mentioned, present it in a `**Debated:**` block with Side A, both at `[anecdotal]`, and name scope as the variable.
+- Side A may be cited at `[anecdotal]` as one author's framing, per its own note. Do not cite it as evidence that existing legal frameworks fail for enterprise agent deployments; it does not address them.
+- Do not present either side as refuting the other, and do not present the shared co-author as having changed position; the two pieces address different scopes and neither says so.
+
+## C-043: Open-weights model sandbox-escape/network-attack capability: no frontier model needed (Ptacek) vs. only top-tier frontier models clear the comparable AISI benchmark
+
+- **Filed**: 2026-07-28 by steveash
+- **Issue**: #2277
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch05/Ch06 (Security and Threat Model), Ch03 (Safety and Verification — Threat Landscape)
+
+### Side A
+- **Source**: [blog-simonwillison-ptacek-open-weights-pentest](source-notes/blog-simonwillison-ptacek-open-weights-pentest.md)
+- **Claim**: A 2025 open-weights model, wrapped in a purpose-built pentest harness, could already perform the kind of sandbox escape and network scan/hack seen in the July 2026 OpenAI/Hugging Face incident "in most networks", without needing a frontier-tier model.
+- **Evidence**: A single tweet/quote from Thomas Ptacek, curated by Simon Willison. The Assayer assessed the issue when this source note was not yet in the corpus (issue #2266 was still queued for mining), so the claim was checked only against the filing's paraphrase. The note has since been merged and was not re-assessed here.
+- **Confidence**: not assessable at assessment time (the note grades it `anecdotal`; the filer also proposed anecdotal)
+
+### Side B
+- **Source**: [blog-simonwillison-aisi-gpt55-cyber](source-notes/blog-simonwillison-aisi-gpt55-cyber.md), Claim 3
+- **Claim**: On AISI's "The Last Ones" (TLO) 32-step corporate network attack simulation, only Claude Mythos Preview (3/10) and GPT-5.5 (2/10) have completed the chain end-to-end; all other tested models, including frontier-adjacent GPT-5.4 and Opus 4.7, scored 0/10.
+- **Evidence**: UK AI Security Institute independent evaluation, quantitative, consistent cross-model methodology, verified in full by the Assayer. The source carries its own caveat that results are upper bounds for weakly-defended targets only.
+- **Confidence**: emerging
+
+### Resolution
+
+Unresolved. The assessment ran when Side A's source note was not in the corpus, so the filing's paraphrase of Ptacek's tweet could not be checked against a reviewed note. The gap is procedural (missing extraction), not a genuine evidentiary tie. Side B is verified and its `emerging` grade stands. The Side A note has since been merged, but the contradiction was not re-assessed against it, so no verdict between `debated`, `accepted-A` and `accepted-B` is recorded here.
+
+Plausible mediating variables for the re-assessment:
+1. **Attack-class difficulty**: "most networks" (informal, likely permissive real-world targets) versus AISI's hardened 32-step TLO chain. A sandbox escape plus basic internal scan may be a materially easier bar than TLO's credential-theft-to-exfiltration chain. The ExploitGym data in `blog-simonwillison-openai-hf-cyberattack.md` (Claim 7) suggests exploit-writing and full-chain completion are distinct capabilities.
+2. **Model identity and vintage**: the "2025 open-weights model" is unnamed, and AISI's data shows a two-tier structure even among closed frontier models.
+3. **Defended vs. undefended targets**: Ptacek's framing may sit alongside rather than against AISI's explicit "cannot say... against a well-defended target" caveat.
+
+**Next step**: re-run the assessment against the merged Side A note, with a verbatim quote check, to determine whether Ptacek's claim is scoped to the same difficulty bar as TLO.
+
+### Citation in the guide
+
+- Do not frame Ptacek and AISI as a settled or confirmed "debated pair" in Ch05/Ch06 or Ch03 until this entry is re-assessed against the merged Side A note. If draft language contrasts them, hedge it as `[unresolved — pending reassessment]`.
+- Continue citing `blog-simonwillison-aisi-gpt55-cyber` Claim 3 as `[emerging]` on its own terms: only two model generations have completed TLO end-to-end (Mythos Preview 3/10, GPT-5.5 2/10), under controlled, undefended-target conditions. Carry that caveat forward explicitly.
+- Do not use the AISI data to imply that open-weights or lower-capability models pose no comparable threat outside AISI's specific benchmark; the source itself declines to make that claim.
+- Do not assert, in either direction, that open-weights models can or cannot achieve comparable real-world results on the strength of this entry alone.
+
+## C-044: Shopify PR autonomy: "not yet" autonomous commits vs. 60-70% auto-merged
+
+- **Filed**: 2026-07-30 by Miner agent (during extraction of issue #2329)
+- **Issue**: #2338
+- **Resolved**: 2026-12-06
+- **Verdict**: accepted-A
+- **Affected guide sections**: Ch02 §Harness Engineering §Autonomy Calibration, Ch05 §Team Adoption §Code review when AI wrote it
+
+### Side A
+- **Source**: [blog-bvp-shopify-ai-playbook](source-notes/blog-bvp-shopify-ai-playbook.md)
+- **Claim**: Shopify does not allow AI to commit code automatically; senior human review remains mandatory for all AI-generated code.
+- **Evidence**: On-record quote from Farhan Thawar, Shopify's VP & Head of Engineering: "Shopify is not yet at the place where we allow AI to check in code automatically into the repos." (2026-04-01)
+- **Confidence**: emerging
+
+### Side B
+- **Source**: blog-vercel-ship-2026-recap.md (not in corpus at resolution time; issue #2329)
+- **Claim**: Shopify (along with Amplitude) already auto-reviews and merges 60-70% of low-risk PRs with no developer time, per a live-panel quote from Arthur Viegers (Cursor) at Vercel Ship 2026 London.
+- **Evidence**: Secondhand conference-panel remark (2026-06-30), not a Shopify statement, with no disclosed methodology.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Side A is a first-party, on-record, verbatim policy statement from the Shopify executive responsible for that policy. Side B is a secondhand, undocumented claim about Shopify's internal practice, made by a Cursor employee during a live conference panel, with no disclosed methodology.
+
+The specific "60-70% of low-risk PRs, no developer time" figure in Side B is not new: it is Amplitude's previously documented, named-engineer-sourced statistic ([blog-cursor-amplitude-autonomous-pipeline](source-notes/blog-cursor-amplitude-autonomous-pipeline.md) Claim 2, Cursor's own blog, 2026-04-15). That source note already flagged its tension with Shopify's no-auto-merge policy and resolved it as a risk-tolerance-spectrum distinction, because Shopify (high-stakes e-commerce) and Amplitude (analytics SaaS) sit in different risk regimes. The most plausible explanation for Side B is that Viegers, speaking extemporaneously about two Cursor customers in the same breath, attached Amplitude's well-known number to Shopify as well, rather than reporting a distinct, verified Shopify-specific figure.
+
+A May 2026 source in which Shopify's CEO describes Shopify's internal agent River in detail ([blog-simonwillison-tobias-lutke-lehrwerkstatt](source-notes/blog-simonwillison-tobias-lutke-lehrwerkstatt.md)) makes no mention of any autonomous-merge capability, weakly disfavoring the "policy changed between April and June" reconciliation.
+
+Shopify's no-autonomous-merge policy (Side A) stands as the guide's position. The Shopify-specific portion of Side B is not corroborated and should not be cited as fact about Shopify; it is retained here as documented but doubtful counter-evidence. Revisit if `blog-vercel-ship-2026-recap.md` is mined and discloses an independent, Shopify-specific basis for the figure (separate from Amplitude's).
+
+### Citation in the guide
+
+- Cite `blog-bvp-shopify-ai-playbook.md` Claim 3 as `[emerging]` for Shopify's current no-autonomous-merge policy in Ch02 §Autonomy Calibration and Ch05 §Code review when AI wrote it.
+- Do not cite the Vercel Ship 2026 panel claim as evidence that Shopify auto-merges 60-70% of PRs. If the guide discusses the contradiction explicitly, flag it as an unverified, probably-conflated third-party remark.
+- Attribute the verified 60-70% auto-merge figure to Amplitude (`blog-cursor-amplitude-autonomous-pipeline.md` Claim 2, `[emerging]`), not Shopify.
+- Present Shopify and Amplitude as two points on a risk-tolerance spectrum (high-stakes e-commerce vs. lower-blast-radius SaaS), not as a "Shopify changed its mind" narrative.
+- Re-open this assessment if `blog-vercel-ship-2026-recap.md` is mined and attributes a Shopify-specific number independent of Amplitude's.
+
+## C-045: Loss of developer flow state under AI agent orchestration: unaddressed burnout cost vs. embraced role evolution
+
+- **Filed**: 2026-08-01 by Miner agent (during extraction of issue #2385)
+- **Issue**: #2401
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch04/Ch05 (Team Dynamics, Career Redesign, Org Culture) — human-role-under-orchestration framing
+
+### Side A
+- **Source**: [blog-thoughtworks-mugrage-is-developer-experience-dead](source-notes/blog-thoughtworks-mugrage-is-developer-experience-dead.md), Claim 6
+- **Claim**: Agentic coding's transactional prompt/wait/inspect/correct cadence constantly interrupts flow state in a way synchronous coding did not — a distinct, unaddressed cognitive cost ("context-switching noise") contributing to developer burnout, alongside "verification fatigue" and "vibe coding hangover."
+- **Evidence**: Single-author Thoughtworks Insights essay (Ken Mugrage), no data, no named example — a descriptive observation.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: `blog-fowler-laycock-conductor-developer` (Rachel Laycock, Thoughtworks), Claims 2, 8, 9, 10. **Not linked: this source note is not in the corpus.** It was proposed in PR #2402, which was closed without merging, so no `source-notes/` file exists at resolution.
+- **Claim**: The best developers are no longer spending their day in solo flow — they orchestrate multiple AI agents instead, a shift likened to conducting an orchestra and requiring a learnable skill (energy management, borrowed from executive coaching) rather than a cost to be mitigated.
+- **Evidence**: Single-author "Rachel's Ramblings" reflective essay, first-person observation of developers she knows plus a parallel to her own transition into executive work. No data, no named developers. Quote: "The best developers I know aren't spending all day in flow anymore. They're orchestrating agents."
+- **Confidence**: anecdotal
+
+### Resolution
+
+Both sources are anecdotal, single-author, Thoughtworks-affiliated reflective pieces written about five weeks apart with no data, no named companies, and no study behind either claim — neither has an evidentiary edge over the other. Read closely, the two may describe the same underlying organizational gap from different angles rather than truly opposing claims: Laycock's own Claim 10 ("we haven't started redesigning the job" for developers, contrasted with decades of executive-coaching infrastructure) is a near-restatement of Mugrage's "unaddressed cost" framing — she just pairs the same diagnosis with an optimistic, explicitly-unvalidated prescription (transferring executive energy-management coaching to developers) rather than treating the current gap as acceptable. Neither source scopes its claim by team, seniority, or task type, so this is not a clean conditioning-variable split; it is closer to a difference in rhetorical emphasis (current pain vs. an achievable future) layered on top of a shared underlying observation.
+
+Cost-to-mitigate and skill-to-develop are not mutually exclusive, and picking a winner between two thin, same-firm, anecdotal opinion pieces would overstate what the corpus currently supports. The guide should present both framings side by side rather than asserting either as the dominant lens on developers losing solo flow state to agent orchestration.
+
+What would change this: a source with actual measurement (burnout/attrition data, or a controlled before/after DevEx-satisfaction comparison for orchestration-heavy workflows).
+
+Caveat: Side B's source note is absent from the corpus (PR #2402 closed unmerged). Side B's claims here are taken from the Assayer's assessment on issue #2401 and cannot currently be checked against a note in the repo. If the note is later merged, link it above and re-verify the quoted claims.
+
+### Citation in the guide
+
+- Cite `blog-thoughtworks-mugrage-is-developer-experience-dead` Claim 6 as `[anecdotal]` for the "context-switching noise" cost framing, alongside its sibling claims (verification fatigue, vibe-coding hangover).
+- Do not cite Side B in the guide until its source note exists in `source-notes/`. Once it does, cite Claims 2, 8, 9 and 10 as `[anecdotal]` for the role-evolution framing, caveated as borrowed from executive coaching and unvalidated for developers, in the same `**Debated:**` block as Side A.
+- Frame the two as complementary where the guide has room: both describe the displacement of solo flow by fragmented, decision-heavy orchestration work, and both agree organizations have not yet built support for it; they differ in whether the gap is a cost needing DevEx tooling or a skill needing coaching investment.
+- Do NOT cite either side as `[settled]` or as the guide's singular position on whether losing solo flow is net-positive or net-negative.
+- Revisit this entry if a source with actual measurement enters the corpus.
+
+## C-046: Enterprise semantic layer/ontology: build and maintain as core infrastructure vs. inherently illusory, replace with federated layered-context pull model
+
+- **Filed**: 2026-08-03 by Miner agent (during extraction of issue #2450)
+- **Issue**: #2458
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Data & Infrastructure, Ch04 §Context Engineering
+
+### Side A
+- **Source**: [blog-thoughtworks-asthagiri-ontology-failure-modes](source-notes/blog-thoughtworks-asthagiri-ontology-failure-modes.md), Claims 7-9 (reinforced by [blog-thoughtworks-xiong-ontology-llm-data-modernization](source-notes/blog-thoughtworks-xiong-ontology-llm-data-modernization.md) and [blog-thoughtworks-xiong-asthagiri-kulkarni-ai-ready-data](source-notes/blog-thoughtworks-xiong-asthagiri-kulkarni-ai-ready-data.md))
+- **Claim**: Ontology programs that treat the ontology as a product — owned, scoped via a competency-questions funding gate, curated with LLM-assisted agent proposals confirmed by SMEs, and kept current through versioning and reconciliation cycles — are the correct way to build durable semantic infrastructure for agentic AI.
+- **Evidence**: Practitioner essay by Thoughtworks' Head of Advanced Analytics & AI, North America, diagnosing three named ontology-program failure modes and prescribing five product-building practices. Reinforced by two companion Thoughtworks pieces on overlapping territory (a six-step ontology+LLM agentic loop; a joint "AI-ready data" essay prescribing "data products" bound to a continuously-updated, version-controlled semantic asset). Largely same-institution, overlapping-author reinforcement rather than independent replication.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-thoughtworks-gall-layered-context-enterprise-data](source-notes/blog-thoughtworks-gall-layered-context-enterprise-data.md)
+- **Claim**: Attempting to manually curate a complete, unified enterprise semantic layer or monolithic knowledge graph is "ultimately illusory" because enterprise data decay outpaces human curation ("the graph will unfortunately be dead on arrival"). The correct architecture is a thin, three-layer model (metadata/discovery layer, common-reference-primitives layer, pull-based access to unstructured/transactional data), with federated, domain-owned sub-graphs discovered by passively harvesting existing digital trails (emails, Slack threads, commit references) rather than intentional, upfront relationship-mapping.
+- **Evidence**: Conceptual/argumentative Thoughtworks Insights essay (Richard Gall, 2026-07-29), no named client engagement, no metrics, no worked example. Author is an established repeat Thoughtworks contributor but has no stated domain-specific credential for this claim, and the essay does not cite or engage the Xiong/Asthagiri companion pieces published six days earlier at the same outlet.
+- **Confidence**: emerging
+
+### Resolution
+
+Both sides are Thoughtworks Insights conceptual/prescriptive essays published within about six weeks of each other, both rated `emerging`, neither backed by a named client engagement, metric, or before/after comparison, and neither explicitly engaging the other's position. Side A has somewhat more specific mechanism detail (three named failure modes, a worked six-step procedure, a churn-forecasting example) and a more directly on-topic named author credential; Side B has no comparable evidence that its proposed harness/passive-harvesting architecture works at scale — it is a should-be architecture, not a documented one.
+
+There is a partial reconciling reading on scope: Asthagiri's own article warns against enterprise-wide "scope creep," and Gall's critique of monolithic graphs plus his federated-sub-graph prescription is compatible with "scope to one owned use case." But the disagreement does not fully collapse into a scope question — even at matched scope, the two sides prescribe different target artifacts and mechanisms: Side A's agent-drafted, SME-confirmed, versioned ontology/knowledge-graph vs. Side B's deliberately un-curated, passively-harvested, pull-based graph. This is a genuine architectural fork about how the semantic layer comes into being and stays current.
+
+One adjacent data point, not decisive for either side: `blog-anthropic-selfservice-data-analytics` documents a curated, actively-maintained semantic layer + knowledge graph in production at a single company, showing Side A's general approach can work, but it is not an enterprise-wide cross-system graph and so does not directly refute Gall's claim.
+
+What would change this: a source with a named production deployment or a benchmark comparing curated-ontology and passive-harvesting approaches on the same problem.
+
+Note: The Assayer's original assessment verified Side B against the live article because the source note did not yet exist; the note has since been merged and is linked above.
+
+### Citation in the guide
+
+Ch02 §Data & Infrastructure and Ch04 §Context Engineering should present this as a `**Debated:**` block:
+- Cite `blog-thoughtworks-asthagiri-ontology-failure-modes` Claims 7-9 (and the companion Xiong/AI-ready-data notes) as `[emerging]` for the ontology-as-product, agent-drafted/SME-confirmed curation model.
+- Cite `blog-thoughtworks-gall-layered-context-enterprise-data` as `[emerging]` for the thin-layer, federated, passive-harvesting alternative.
+- Anchor the presentation on the mediating variable: both sides converge on "don't build a monolithic, enterprise-wide graph"; they diverge on whether even a properly scoped semantic asset should be intentionally curated (agent-drafted + human-confirmed, versioned) or left un-curated and discovered dynamically via passive signal harvesting.
+- Do NOT present either mechanism as settled guidance for how to populate a scoped semantic layer.
+- Revisit this entry if a source with production outcomes or a head-to-head comparison enters the corpus.
+
+## C-047: Chinese open-weight labs' capability gains: distillation as recurring structural advantage vs. marginal ~1-month speedup
+
+- **Filed**: 2026-08-06 by Miner agent (during extraction of issue #2518)
+- **Issue**: #2536
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: none yet. Relevant to any future Ch01/Ch04 discussion of model selection or export-control policy that leans on "why are Chinese open-weight models catching up"
+
+### Side A
+- **Source**: [blog-simonwillison-afraid-of-chinese-models](source-notes/blog-simonwillison-afraid-of-chinese-models.md), Claim 10
+- **Claim**: Distillation gives Chinese labs a "recurring structural advantage" over Western open-weight makers. It "compresses the costly final gap between a strong base and a near-frontier system", because Chinese labs can freely use frontier US models as RL "teachers" while Western open-weight makers must comply with anti-distillation terms of service.
+- **Evidence**: Ben Thompson's Stratechery essay, quoting a named technical analysis (Meyer/Buhler) that explicitly says distillation "does not explain China's entire open-model lead" but is a material, recurring mechanism. The source note flags that neither source is independently verified.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-simonwillison-oxide-open-weight-revolution](source-notes/blog-simonwillison-oxide-open-weight-revolution.md), Claim 4 (https://simonwillison.net/2026/Jul/31/oxide-and-friends/)
+- **Claim**: Willison relays that "the CTO of a company that does lots of training stuff" thinks distillation "might speed you up by about a month, but it's not" the real explanation. The real driver is smart training methodology (large Firecracker microVM fleets running long-horizon RL over coding/tool-call tasks).
+- **Evidence**: Secondhand anecdote from an unnamed CTO, paraphrased by Willison (~28:25), with no data or benchmark. The "about a month" quote was re-verified verbatim against the transcript.
+- **Confidence**: anecdotal
+
+### Resolution
+
+Both sources address "how much does distillation from Western frontier models explain Chinese open-weight labs' capability gains?" and land on different magnitudes, but the disagreement is narrower than the headline framing suggests. Side A's own cited source (Meyer/Buhler, via Thompson) explicitly disclaims that distillation explains China's "entire" open-model lead. It frames distillation as one recurring, compounding factor among several (compute, talent, pre-training, post-training method). Side B's unnamed-CTO claim does not deny that distillation happens. It argues the effect is small (~1 month) and that training methodology (long-horizon RL over coding/tool-call tasks on large microVM fleets) is the dominant driver.
+
+A plausible reconciling variable is time horizon. A modest, roughly month-scale speedup that recurs on every training cycle and compounds across model generations is consistent with both "marginal in any one instance" (Side B) and "a recurring structural advantage" (Side A). The two need not be opposing magnitude estimates once recurrence is made explicit. However, the source does not say whether the CTO's estimate refers to a single training run or a cumulative/generational gap. Willison relays the figure without qualifying the horizon, so this mediating variable cannot be settled from the corpus.
+
+There is also an evidentiary asymmetry. Side A is a published essay from a named analyst, though layered on unverified secondary commentary. Side B is a single unnamed, secondhand podcast anecdote, though its proposed mechanism (RL over long tool-call loops on microVM fleets) is corroborated by other claims in the same source note about Kimi K3's training approach. The corpus contains no benchmark, ablation, or reproduction that would let a resolver adjudicate the actual magnitude. Neither `accepted-A` nor `accepted-B` is warranted, and `unresolved` would withhold two defensible positions.
+
+What would change this: a source that names the CTO or provides data on distillation's contribution, or one that clarifies whether the ~1-month figure is per-run or cumulative.
+
+### Citation in the guide
+
+Do not cite either side as `[settled]` for the magnitude of distillation's contribution to Chinese open-weight labs' capability gains. If Ch01/Ch04 discusses model-selection or export-control policy in the context of "why are Chinese open-weight models catching up," present this as a `**Debated:**` block:
+- Cite `blog-simonwillison-afraid-of-chinese-models` Claim 10 as `[emerging]` for the claim that the anti-distillation ToS asymmetry gives Chinese labs a recurring, partial (not sole) structural advantage. Note explicitly that its own source disclaims it as the full explanation for China's lead.
+- Cite `blog-simonwillison-oxide-open-weight-revolution` Claim 4 as `[anecdotal]` at most, flagged as a single secondhand, unnamed-source claim.
+- Surface the "marginal-per-cycle vs. recurring-and-compounding" mediating frame rather than presenting the two figures as flatly opposed.
+- Do NOT present either magnitude as settled guidance.
+- Revisit this entry if a source with data on distillation's contribution, or one clarifying the ~1-month horizon, enters the corpus.
+
+## C-048: Diagnosing coding-agent failures: harness/config first (HumanLayer) vs. a clean model-attributable regression (Yegge/Gas Town)
+
+- **Filed**: 2026-08-11 by steveash
+- **Issue**: #2625
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch04 (Failure Modes / Model Selection); none yet cite either source directly
+
+### Side A
+- **Source**: [blog-humanlayer-skill-issue-harness-engineering](source-notes/blog-humanlayer-skill-issue-harness-engineering.md), Claim 1
+- **Claim**: A coding agent is "AI model(s) + harness," and most failures attributed to the model are actually harness/configuration problems. The diagnostic prior when an agent misbehaves should be to suspect your own harness/config, not the model's capability.
+- **Evidence**: Framing claim from a HumanLayer practitioner post, backed by a first-party list of observed failure modes over a year of production use.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-simonwillison-yegge-gastown-opus47](source-notes/blog-simonwillison-yegge-gastown-opus47.md), Claim 1 / Failure Report Detail
+- **Claim**: Steve Yegge's Gas Town orchestration toolkit worked reliably through Opus 4.6 and then "fell apart at the seams" when the model was upgraded to Opus 4.7, which introduced a "just two more things" tic that prevented convergence on finished work. The harness was not changed between the two periods; only the model version changed.
+- **Evidence**: First-person practitioner account (relayed via a Willison link-blog note): a before/after natural experiment across a single model-version boundary with the harness held constant. It does not describe what harness-level mitigations, if any, were tried first.
+- **Confidence**: anecdotal
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. At assessment time the cited Side B source note was not yet in the corpus (it was merged afterwards), so the assessment could not verify Side B's claim against any source text. Side A is verified and defensibly graded `emerging`.
+
+Both sides answer the same diagnostic question: when a previously-working coding-agent system starts failing, should you look first at your harness or at the model? They point to opposite first moves. Because the assessment never weighed the now-available Side B text, no verdict on the substance is recorded here. If Side B holds as described (harness held constant, only the model version changed, reliability tracked the change), it could sit alongside HumanLayer's prior as a co-equal hypothesis ("check whether the model version changed") rather than defeat it. Background plausibility comes from `blog-anthropic-opus47-best-practices` (Claims 5, 13, 14) and `blog-anthropic-claudecode-quality-postmortem` (Claims 11, 13), which document first-party-acknowledged Opus 4.6→4.7 behavior changes and an undetected regression. Neither describes a Gas-Town-style tic.
+
+What would change this: a fresh assessment of the entry against the merged Side B source note, plus any evidence on whether harness-level mitigations could have compensated for the tic.
+
+### Citation in the guide
+
+Do not present either side as having won. Side A (`blog-humanlayer-skill-issue-harness-engineering` Claim 1) may be cited at `[emerging]`, but not as uncontested. Ch04 should note that "check your harness first" does not mean "the model is never the cause", citing `blog-anthropic-opus47-best-practices` Claims 5/13/14 and `blog-anthropic-claudecode-quality-postmortem` Claims 11/13 as background for model-version regressions being a real category. Side B (`blog-simonwillison-yegge-gastown-opus47`) may be cited at `[anecdotal]` at most, as a single practitioner incident with harness mitigations undocumented. Do not assert a general "model-first" or "harness-first" diagnostic rule from this pair. Revisit once the contradiction is re-assessed against the Side B source note.
+
+## C-049: GitHub Copilot deprecation-notice "affected surfaces" sentence: fixed boilerplate vs. variable per-notice
+
+- **Filed**: 2026-08-12 by steveash
+- **Issue**: #2650
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering / Tooling Landscape (model roster hygiene, changelog-reading guidance)
+
+### Side A
+- **Source**: [docs-github-copilot-aug2026-model-deprecations](source-notes/docs-github-copilot-aug2026-model-deprecations.md), Claim 2
+- **Claim**: The "affected surfaces" sentence in GitHub Copilot model-deprecation changelogs ("all GitHub Copilot experiences (including Copilot Chat, inline edits, ask and agent modes, and code completions)") is fixed boilerplate GitHub reuses verbatim regardless of provider or model count.
+- **Evidence**: Five consecutive corpus deprecation notices spanning four providers (OpenAI, Anthropic, Google, Microsoft) and 1-6 models per notice carry the identical enumerated sentence, verified by verbatim quote match.
+- **Confidence**: settled
+
+### Side B
+- **Source**: docs-github-copilot-mai-code-1-flash-deprecation (NOT IN CORPUS: the cited source note does not exist; the underlying mining issue #2637 was unmined at assessment time)
+- **Claim**: GitHub's August 11, 2026 changelog deprecating MAI-Code-1-Flash (in favor of MAI-Code-1.1-Flash, effective September 10, 2026) omits the enumerated surface list and says only "across all GitHub Copilot experiences."
+- **Evidence**: Quoted in the contradiction issue from a raw-HTML fetch, and independently re-verified by the Assayer against the live page on 2026-08-12. The quote is accurate, but it has not passed through the source-note pipeline.
+- **Confidence**: unverifiable as corpus evidence (no source note); the underlying fact was independently confirmed.
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. The cited Side B source note is not in the corpus, so Side B cannot be weighed as corpus evidence. The Assayer's live fetch confirms the quote, so the contradiction is likely real. A sixth notice breaking a "five-for-five" pattern would falsify Side A's "regardless of provider or model count" wording.
+
+The most likely eventual verdict is `superseded`, with the claim narrowed to "GitHub usually includes the enumerated surface list, but it is not guaranteed." One hypothesis is that the omission correlates with single-model, single-provider notices. This is the corpus's first such notice, so n=1 and the hypothesis is untested. The divergence is isolated to the surface-enumeration sentence: the enable-then-verify admin procedure and the closing line are the same in both notices.
+
+What would change this: mine issue #2637 into a source note, merge it, and re-run the assessment against it.
+
+### Citation in the guide
+
+Make no guide changes from this issue yet. Continue citing `docs-github-copilot-aug2026-model-deprecations` Claim 2 at `[settled]` only for the observation across five notices (August 2026). Do not extend it into an unconditional "always" or "regardless of provider or model count" claim. Do not cite `docs-github-copilot-mai-code-1-flash-deprecation` anywhere, since it is not a corpus artifact. Once Side B is mined and the contradiction is re-assessed, expect to add a caveat ("usually but not universally") and to re-grade the unconditional framing from `settled` to `emerging`.
+
+## C-050: TDD-in-agent-loop value: forces comprehension before generation (NetPace) vs. no measurable quality benefit at 3-8.5x token cost (Böckeler experiment)
+
+- **Filed**: 2026-08-12 by Miner agent
+- **Issue**: #2653
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch00 §00-principles.md ("What this looks like in practice," ~line 254), Ch03 §03-verification.md ("Mitigating comprehension debt," ~line 472), Ch02 §02-harness-engineering.md (NetPace TDD-enforcement citations, ~lines 406-410, 465-481, 1415-1417)
+
+### Side A
+- **Source**: [practitioner-frankray78-netpace](source-notes/practitioner-frankray78-netpace.md)
+- **Claim**: Enforcing strict TDD via CLAUDE.md forces the human/agent pairing to understand expected behavior before implementation is written, and is the strongest structural mitigation for comprehension debt among profiled repos.
+- **Evidence**: Single-repo config analysis (NetPace, solo-maintainer C# CLI, 10 stars). CLAUDE.md repeats "TDD is non-negotiable" three times with a RED-GREEN-REFACTOR ASCII diagram and hard MUST NEVER/MUST ALWAYS constraints. No outcome measurement: this documents the practitioner's stated intent, not a measured comprehension effect. (The "forces comprehension" framing is the guide's own editorial extension of the source note's descriptive content, not a claim made by the source note itself.)
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-fowler-boeckeler-tdd-in-the-agent-loop](source-notes/blog-fowler-boeckeler-tdd-in-the-agent-loop.md) (the Assayer verified the claims directly against https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html when assessing)
+- **Claim**: When an agent runs TDD fully inside its own loop with no human checkpoint between writing the test and writing the implementation, it produces no measurably better design or test quality than non-TDD, costs 2.96x-8.5x more tokens depending on task size, and the human comprehension-forcing benefit of TDD plausibly doesn't transfer to agents because the agent can write the test and plan the implementation in the same instant, without the friction a human experiences.
+- **Evidence**: Small-sample exploratory evaluation (5 batches: small/medium/large greenfield business-logic tasks, 2 TDD + 2 non-TDD runs per batch, test-first variants in one medium batch). Sonnet 4.6 generated solutions; Opus 4.8, blind to workflow used, ranked quality. Non-TDD ranked #1/#2 in most batches; token multipliers 8.50x (small), 2.96x (medium), 4.89x (large). The author frames this as exploratory ("far from a comprehensive and structured eval result") and flags the small sample size. The comprehension-transfer claim is a reasoned argument, not a measured outcome; she did not test human comprehension under either condition.
+- **Confidence**: emerging (measured cost and ranking findings); anecdotal-tier argument (comprehension-mechanism claim)
+
+### Resolution
+
+Both sides are weaker on close reading than their headline framing suggests, and neither should stand as the guide's unqualified position. Side A's source note documents only a solo practitioner's stated intent, not any comprehension outcome. The "forces comprehension" claim is guide-editorial synthesis, already correctly tagged `[anecdotal]`. Side B holds up faithfully against the article: real, if tiny-N and self-caveated, measured evidence of no quality benefit and substantial token cost, plus a well-reasoned but unmeasured argument for why TDD's comprehension-forcing mechanism shouldn't survive an unsupervised agent loop.
+
+A plausible mediating variable is human-checkpoint presence. Böckeler's finding is scoped to her Pattern 3 (no human review of the test before implementation). The NetPace source note does not establish whether Frank Ray's actual usage (a solo maintainer interacting turn-by-turn) resembles that pattern or her Pattern 2 (human reviews the failing test), where she does not claim the benefit disappears. Task type also differs: Böckeler tested greenfield small/medium tasks, while NetPace is an evolving production codebase. Neither variable is confirmed by the corpus.
+
+Böckeler's evidence is stronger in kind (structured measurement vs. unmeasured intent) but weaker in scale (tiny sample, author declines to draw firm conclusions), on a claim the guide already treats as anecdotal. That profile is `debated`, not a winner-take-all resolution. Revisit if the merged source note or further evidence surfaces caveats not visible in the article as read.
+
+### Citation in the guide
+
+Ch00 §"What this looks like in practice" and Ch03 §"Mitigating comprehension debt" should convert the NetPace TDD recommendation into a `**Debated:**` block:
+- Keep `practitioner-frankray78-netpace` at `[anecdotal]` for "NetPace enforces strict TDD as a stated non-negotiable philosophy." Do not upgrade the confidence or state as fact that this forces comprehension.
+- Add the Böckeler finding at `[emerging]` for the measured claims only (no design/test-quality benefit; 2.96x-8.5x token cost). Tag the comprehension-transfer mechanism itself as `[anecdotal]`/argued, matching Side A's tier, since it is Böckeler's reasoning, not her measured result.
+- Surface the human-checkpoint mediating variable explicitly: TDD's comprehension-forcing rationale is most defensible when a human reviews the failing test before implementation; Böckeler's experiment (no such checkpoint) found no evidence for that benefit.
+- Cross-reference Böckeler's proposed alternatives (mutation testing for regression quality, static-analysis-triggered refactoring, "Approved Scenarios" for confidence) in Ch03's comprehension-debt mitigation list as options alongside, not instead of, TDD.
+
+Ch02 §Harness Engineering's NetPace citations (two-tier vs. three-tier pattern, repetition-for-context-resilience, no-settings.json anti-pattern) cite NetPace for prompt-structure and enforcement patterns, not comprehension or quality outcomes. They need no `**Debated:**` treatment, only an optional footnote pointer to the Ch00/Ch03 debate.
+
+Do not cite either side as `[settled]` for whether TDD-in-the-agent-loop improves human comprehension of the resulting code. This question remains untested by either source.
+
+## C-051: Voice AI transport protocol: WebRTC is wrong for LLM voice (Curley) vs. OpenAI ships WebRTC+WARP in GPT-Live
+
+- **Filed**: 2026-08-12 by steveash
+- **Issue**: #2655
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch03 §Architecture & Design / Voice AI System Design (transport protocol selection)
+
+### Side A
+- **Source**: [blog-simonwillison-luke-curley-webrtc](source-notes/blog-simonwillison-luke-curley-webrtc.md)
+- **Claim**: WebRTC is architecturally the wrong transport for LLM voice AI. It drops packets to keep latency low (harmful when a corrupted prompt produces a garbage LLM response), browser WebRTC cannot retransmit a dropped audio packet at all, and connection setup costs a minimum of 8 round trips. Recommends WebSockets first, QUIC/WebTransport long-term.
+- **Evidence**: First-person technical critique from Luke Curley (built WebRTC SFUs at Twitch and Discord, created moq.dev, now at OpenAI), including a direct empirical claim ("we tried at Discord") and a spec-verifiable RTT count.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: blog-openai-gptlive-realtime-architecture (NOT IN CORPUS: the cited source note does not exist; the underlying mining issue #2641, "How we built a realtime system for responsive voice AI in six months", was open and unmined at assessment time)
+- **Claim**: (Per the filer's paraphrase, unverified.) OpenAI's production GPT-Live voice system uses WebRTC, citing its resilience to packet loss and clock drift as a strength, and introduces WARP (WebRTC Abridged Roundtrip Protocol) to cut connection-setup cost from six round trips to one, rather than switching away from WebRTC.
+- **Evidence**: The filer's paraphrase of a first-party OpenAI engineering blog post. It has not passed through the source-note pipeline (extraction, quote verification, grading).
+- **Confidence**: cannot be assessed (no extracted, graded source note exists).
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. Side B's cited source note does not exist in the corpus: it is not merged, not in an open PR, and not in git history. The underlying source (issue #2641) passed pre-screening and is queued for mining but has not been extracted. The contradiction was filed before its own evidence entered the corpus, so it cannot be resolved on the merits yet.
+
+Side A remains fully verified: the WebRTC-is-wrong-for-LLM-voice critique is accurately extracted and graded in the existing source note.
+
+Once Side B is mined and merged, re-check whether the extracted claims match the filer's paraphrase, and evaluate two candidate mediating variables the filer flagged. First, WARP (as described) addresses only the connection-setup RTT objection (Curley's Claim 5), not the mid-session packet-dropping/no-retransmission critique (Claims 1, 3, 4), so it may be a partial rather than head-on rebuttal. Second, GPT-Live's full-duplex, continuous-streaming architecture (see [blog-simonwillison-gptlive-voice-delegation](source-notes/blog-simonwillison-gptlive-voice-delegation.md), already in the corpus) may differ from the turn-based, discrete-prompt framing Curley's critique assumes. The most plausible eventual verdict is `debated`.
+
+What would change this: mine issue #2641 into a source note, merge it, and re-run the assessment against it.
+
+### Citation in the guide
+
+Do not cite GPT-Live's WebRTC+WARP architecture, its IETF submission status, or its RTT-reduction figures in the guide, since no source note backs them yet. Continue citing `blog-simonwillison-luke-curley-webrtc` at `[emerging]` for the WebRTC-is-architecturally-wrong-for-LLM-voice position in Ch03 §Voice AI System Design, consistent with that note's Guide Impact section (WebSockets first, QUIC/WebTransport long-term). Once Side B is mined and this is re-resolved, expect to update Ch03 with a `**Debated:**` block.
+
+## C-052: Same-agent screenshot QA: coarse visual bug caught (Claude Fable 5) vs. missed (Codex/GPT-5.6 Sol Ultra)
+
+- **Filed**: 2026-08-17 by Miner agent (during extraction of issue #2744)
+- **Issue**: #2752
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch03 §Verification (agent self-review / visual QA loops); Ch04 §Context Engineering (self-verification patterns)
+
+### Side A
+- **Source**: [blog-simonwillison-raccoon-heist](source-notes/blog-simonwillison-raccoon-heist.md)
+- **Claim**: A coding agent (Claude Fable 5) that writes rendering code, then takes its own Playwright screenshots and reviews them, caught and fixed a coarse visual defect (game objects not rendering/visible on a mobile viewport) without an external evaluator or human prompting.
+- **Evidence**: Willison's first-person account (Claim 4), with quote: "The raccoon, dumpster hideout, and both crew raccoons are now perfectly visible on mobile."
+- **Confidence**: anecdotal (single session, single practitioner)
+
+### Side B
+- **Source**: [blog-simonwillison-moonlight-mayhem](source-notes/blog-simonwillison-moonlight-mayhem.md) (the Assayer verified the quotes directly against https://simonwillison.net/2026/Aug/7/moonlight-mayhem/ when assessing)
+- **Claim**: A coding agent (Codex Desktop running GPT-5.6 Sol Ultra, aggressive sub-agent mode) that reviewed its own screenshots during development still shipped a glaring, coarse visual defect (an oversized black sphere "eyeball" floating over each raccoon's head), and required the human to explicitly point it out before it was fixed.
+- **Evidence**: Willison's first-person account, with verbatim quotes confirmed against the live post: "Despite reviewing screenshots during development Codex failed to spot and correct this bug," and the human's triggering prompt, "Why do the raccoons have huge black spheres on them?" The issue's "roughly four times the size of the body" figure is not stated in the post's prose and should not be cited as a quantified claim.
+- **Confidence**: anecdotal (single session, single practitioner)
+
+### Resolution
+
+Both accounts are accurate as characterized, and the pairing is an unusually clean natural experiment: the same author gave the same one-shot prompt to two different vendors' coding agents three days apart, and got opposite outcomes from an outwardly identical "agent screenshots its own work" QA step. That said, n=1 per vendor is too thin to support a general rule in either direction, and there are real mediating variables the raw framing elides: the two failures are not quite the same defect class (Side A: object not rendering at all vs. Side B: object rendering at grossly wrong scale/position; `failure-htdt-godogen-game-generation.md` treats "floating/mis-scaled objects" and "not rendering" as distinct visual-QA failure categories), and the two agents differ in vendor, model, and harness architecture (single-agent vs. aggressive sub-agent mode), any of which could plausibly explain the outcome gap on its own.
+
+The best-supported reading is that same-agent screenshot review is not a reliable universal gate for coarse visual bugs. It is evidence of variance (works sometimes, for some agents/bug classes, and not others), not a settled technique. This is consistent with, and adds a second data point supporting, `failure-htdt-godogen-game-generation.md` Lesson 4's stronger and more general claim that a coding agent cannot reliably evaluate the visual/spatial correctness of its own output and that an external, code-blind evaluator is the safer default. Side A should be retained in the guide as a genuine boundary case (same-agent QA *can* catch some coarse bugs) rather than discarded, but should no longer be cited as supporting a general "same-agent screenshot checks are a cheap reliable gate" recommendation. That specific inference in `blog-simonwillison-raccoon-heist.md`'s Guide Impact section is the part this contradiction undermines.
+
+What would change this verdict: a second same-vendor data point in either direction would start to support a vendor-specific split rather than `debated`.
+
+### Citation in the guide
+
+Ch03 §Verification and Ch04 §Context Engineering should present same-agent screenshot QA as a `**Debated:**` block:
+- Cite `blog-simonwillison-raccoon-heist` Claim 4 as `[anecdotal]`: same-agent screenshot review *can* catch coarse, unambiguous rendering failures (objects simply absent from a viewport).
+- Cite `blog-simonwillison-moonlight-mayhem` as `[anecdotal]`: same-agent screenshot review can also *miss* a comparably coarse defect (grossly mis-scaled/misplaced object) even in an aggressive multi-sub-agent harness, requiring explicit human intervention.
+- Anchor the recommendation on `failure-htdt-godogen-game-generation.md` Lesson 4 as the stronger, more general position: for launch-quality or unattended visual QA, use a separate, code-blind evaluator rather than relying on the code-writing agent's own screenshot review.
+- Do NOT cite `blog-simonwillison-raccoon-heist`'s Guide Impact recommendation ("use same-agent screenshot checks for cheap gates") as a standalone, unqualified best practice; flag it as counter-evidenced by Side B.
+- Do NOT treat "same-agent screenshot QA reliability" as vendor/model-settled; the two data points differ in vendor (Claude Fable 5 vs. Codex/GPT-5.6 Sol Ultra) and harness (single-agent vs. sub-agent mode), which is the most plausible mediating variable and remains untested by the current corpus.
+
+## C-053: Restored Fable 5 capability: unchanged model, only classifiers updated (Vercel) vs. "much dumber" for cyber defense (Stamos)
+
+- **Filed**: 2026-08-19 by steveash
+- **Issue**: #2792
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: none yet (candidate: Ch02 model selection / guardrails; Ch06 Security & Threat Model, model-availability and resilience material)
+
+### Side A
+- **Source**: [blog-vercel-ai-gateway-fable-5-restored](source-notes/blog-vercel-ai-gateway-fable-5-restored.md)
+- **Claim**: Fable 5 as restored on AI Gateway (July 1, 2026) is the same model that was available June 9-12, 2026; only the safety classifiers changed, described as "now updated and more robust."
+- **Evidence**: First-party Vercel product changelog entry (AI Gateway team) stating the restoration terms directly. Quote: "Fable 5 is the same model that was available between June 9 and June 12. What has changed is the safety classifiers, which are now updated and more robust." The note's overall file confidence is `emerging` (single vendor-adjacent changelog, no benchmark or capability measurement).
+- **Confidence**: settled (per-claim grade for the first-party statement of what changed and what stayed the same)
+
+### Side B
+- **Source**: blog-fowler-fragments-2026-08-18 (NOT IN CORPUS: the cited source note does not exist; the underlying mining issue #2778, "Fragments: August 18", was open and unmined at assessment time)
+- **Claim**: (Per the filer's paraphrase, unverified.) Alex Stamos, quoted by Martin Fowler, said that when Fable was turned back on it was "much dumber and less useful to cyber defenders."
+- **Evidence**: The filer's paraphrase only. It has not passed through the source-note pipeline (extraction, quote verification, grading). The filer was also unsure of the provenance chain (Stamos's own writing, a Substack piece, or Fowler's relay).
+- **Confidence**: cannot be assessed (no extracted, graded source note exists; the filer's `anecdotal` grade is plausible but unbacked).
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. Side B's cited source note does not exist in the corpus: it is not merged and not in git history, and the underlying source (issue #2778) had not been extracted. The contradiction was filed before its own evidence entered the corpus, so it cannot be resolved on the merits yet.
+
+Side A remains verified: Claim 2 of the Vercel note matches the quote verbatim and may be cited on its own merits.
+
+Once Side B is mined and merged, re-check the extracted quote and its provenance, then evaluate the mediating variable the filer identified. "Much dumber" may describe (a) a higher refusal or deflection rate on defensive-security tasks, which is consistent with Vercel's own warning that coding and debugging may trigger safety classifiers and is not a claim that the model regressed, or (b) degraded output on requests that were actually answered, which would genuinely oppose Vercel's "same model" claim. Both sides could be true at once: unchanged weights with a much more aggressive classifier layer on cyber-defense-adjacent prompts. Task domain is a second variable, since cyber defense plausibly overlaps heavily with the trigger surface Vercel names. The most plausible eventual verdict is `debated`. Related but distinct: #1974 covers classifier-fallback notification, not capability.
+
+What would change this: mine issue #2778 into a source note, merge it, and re-run the assessment against it.
+
+### Citation in the guide
+
+- Cite `blog-vercel-ai-gateway-fable-5-restored` Claim 2 on its own at `[settled]` for "the restored Fable 5 is the same model with updated classifiers." Do not present it as the winning side of a resolved contradiction.
+- Do not cite any "much dumber for cyber defense" claim in the guide yet, since no source note backs it.
+- Do not write model-availability or resilience guidance that assumes either "full recovery after restoration" or "a lasting capability gap" until Side B is mined and this is re-resolved. Expect a `**Debated:**` block then.
+
+## C-054: workflow_run:completed chaining: "standard" event-chaining primitive vs. 3-12% empirical success rate
+
+- **Filed**: 2026-08-19 by steveash
+- **Issue**: #2799
+- **Resolved**: 2026-12-06
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 (Harness Engineering / orchestration patterns)
+
+### Side A
+- **Source**: [docs-ghaw-audit-with-agents](source-notes/docs-ghaw-audit-with-agents.md)
+- **Claim**: The `workflow_run:completed` trigger is "the standard event-chaining primitive for post-run analysis workflows," used to chain a downstream workflow (e.g. an audit consumer) off an upstream agent workflow.
+- **Evidence**: Two of four first-party gh-aw workflow specs (PR comment poster, auto-issue filer) use `on: workflow_run: workflows: [...] types: [completed]`, referencing the upstream run via `${{ github.event.workflow_run.id }}`. Note that "standard" is the Miner's own assessment wording. The page only shows two example specs using the trigger and does not itself assert it is the standard or recommended pattern. The evidence is illustrative design documentation, not outcome data.
+- **Confidence**: emerging (n=2 example specs from a single documentation page)
+
+### Side B
+- **Source**: [docs-ghaw-wizard](source-notes/docs-ghaw-wizard.md) (the issue cited `docs-ghaw-github-gh-aw-wizard.md`, which does not exist)
+- **Claim**: `workflow_run` chaining is empirically high-risk: "workflow_run chaining has 3-12% success rate (e.g. issues+workflow_run: 12% across 130 runs, 15 workflows, 15 repos). Use pre-steps or schedule instead."
+- **Evidence**: The wizard's bundled `patterns/manifest.json` (518 source repos, 819 workflows, dataset generated 2026-08-18) lists `issues+workflow_run` at 12% (n=130) and `issues+pull_request+workflow_run` at 3% (n=30). Caveats: the 130 runs come from only 15 workflows, so effective independent n is about 15. The combos are compound and do not isolate `workflow_run`. "Success" is undefined. Partly corroborated by `docs-ghaw-editors-reference` Claim 6 (sole-trigger `workflow_run` 13%, n=76, community Agentic Prompt Generator dataset, `[anecdotal]`), though both datasets share the same unknowns.
+- **Confidence**: emerging (opaque method, undefined "success", small effective sample)
+
+### Resolution
+
+This contradiction sits between design documentation and empirical outcome data. The first-party audit-with-agents page uses `on: workflow_run: types: [completed]` in two of four example workflows to chain an audit consumer off an upstream agent run, and the triggers reference documents the trigger (non-empty `workflows:` required for security, `conclusion:` filtering). Two empirical datasets report low success for workflows that use it: the gh-aw wizard manifest (`issues+workflow_run` 12%, n=130 runs but only 15 workflows in 15 repos; `issues+pull_request+workflow_run` 3%) and the community Agentic Prompt Generator (sole-trigger `workflow_run` 13%, n=76). Both datasets leave "success" undefined, and the wizard figures are for compound trigger combinations, so they do not isolate the trigger.
+
+As in C-004, the most plausible mediators are configuration complexity, compound triggers, and template-copied workflows. Further mediators are the undefined "success" (a consumer that no-ops by design, e.g. filtering on `conclusion:`, may count as a failure) and the fact that Side A describes intended architecture while Side B reports outcomes in the wild. Both datasets recommend pre-steps or `schedule`/`workflow_dispatch` as less fragile alternatives. The "standard primitive" framing is the Miner's inference, as the first-party page only shows the trigger in use. The guide should present `workflow_run:completed` as a documented option for post-run analysis with a reliability caveat, and should not call it the standard.
+
+What would change this verdict: a disclosed "success" definition, or a breakdown isolating `workflow_run` consumers that follow the first-party audit pattern (stronger Side B), or outcome data for first-party-style audit consumers (stronger Side A).
+
+### Citation in the guide
+
+Ch02 (Harness Engineering / orchestration patterns) should present this as a `**Debated:**` block:
+- Cite `docs-ghaw-triggers-reference` Claim 4 as `[settled]` for the existence and schema of `workflow_run:` (required `workflows:` list, `conclusion:` filter).
+- Cite `docs-ghaw-audit-with-agents` Claim 2 as `[emerging]` for its use in two first-party audit-consumer specs. Do not use the phrase "the standard event-chaining primitive".
+- Cite `docs-ghaw-wizard` Claim 5 as `[emerging]` and `docs-ghaw-editors-reference` Claim 6 as `[anecdotal]` for the 3-13% empirical success. State that the figures are for sole or compound-trigger workflows, that independent n is small, and that "success" is undefined.
+- Offer `schedule`, `workflow_dispatch`, or pre-steps as the alternatives both datasets recommend. Do NOT tell readers to avoid `workflow_run` outright, and do NOT present it as settled, reliable guidance, until a source isolates the trigger or defines success.
+
+## C-055: managed-settings.json `telemetry` key: does it support JetBrains IDEs?
+
+- **Filed**: 2026-08-19 by steveash
+- **Issue**: #2802
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (Enterprise Configuration / Observability)
+
+### Side A
+- **Source**: [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md)
+- **Claim**: The `telemetry` key in enterprise `managed-settings.json` is supported for JetBrains IDEs, per the "Enterprise managed settings reference" page's Supported-keys table and the Aug 18, 2026 changelog's "Managed OpenTelemetry" section.
+- **Evidence**: The note records the table's JetBrains cell for `telemetry` as Supported (Claim 6) and the changelog's statement that administrators can centrally configure OpenTelemetry for Copilot in JetBrains IDEs, with managed values taking precedence over developer settings (Claim 4).
+- **Confidence**: settled (per the note; the note itself flags the conflict with the reference-page prose)
+
+### Side B
+- **Source**: [docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026](source-notes/docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026.md)
+- **Claim**: The `telemetry` key's own prose description on the same reference page says "This property is supported for Copilot CLI and VS Code," omitting JetBrains.
+- **Evidence**: A verbatim quote from the reference page, recorded in the note's Extraction Notes. The filer suspects it is a leftover from before JetBrains support existed. The corpus's 2026-07-31 snapshot (`docs-github-copilot-cli-remote-control-managed-devices.md`, issue #2353) shows a table with no JetBrains column and `telemetry` supported for CLI and VS Code only, which is consistent with the prose having been accurate at that time.
+- **Confidence**: settled (as a direct quote); likely stale documentation rather than a considered restriction (unconfirmed)
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. The assessment was written when the cited source note was not yet in the corpus, so neither side could be verified. The note has since been merged (issue #2775), but the verdict was not revised. No independent evidence beyond the single reference page and changelog has been gathered to decide which statement reflects actual product behavior.
+
+The most plausible reading is that the Supported-keys table and the Aug 18 changelog are current, and the "CLI and VS Code" prose sentence is stale. Time is the likely mediating variable: the table had no JetBrains column on 2026-07-31, and the prose sentence may predate the Aug 18 rollout. This is not confirmed, because the corpus has no later re-check of the live reference page.
+
+What would change this: re-fetch the live "Enterprise managed settings reference" page (raw HTML for the table cells, plus the `telemetry` prose paragraph) and check whether the prose was reconciled. A direct test of a JetBrains client against a managed `telemetry` block would also settle it. Likely eventual verdict: `accepted-A` or `debated`. Related but distinct: #1737 covers the `permissions` nesting consistency in the same schema family.
+
+### Citation in the guide
+
+- Do not state flatly that the `telemetry` key does or does not support JetBrains IDEs in any chapter yet.
+- If JetBrains OpenTelemetry governance is mentioned, cite the changelog's "Managed OpenTelemetry" claim (Claim 4 of the note) as the vendor's announced capability, and flag that the reference page's own prose for `telemetry` still names only Copilot CLI and VS Code. Expect a `**Debated:**` or resolved block once the live page is re-checked.
+- Cite the 2026-07-31 table snapshot in `docs-github-copilot-cli-remote-control-managed-devices.md` only as historical context for when a JetBrains column appeared.
+
+## C-056: Speculative decoding: custom traffic-specific draft training (Baseten) vs. custom EAGLE-3 matched-but-didn't-exceed built-in decoder (Thoughtworks/Nemotron)
+
+- **Filed**: 2026-08-21 by Miner agent (during extraction of issue #2839, alongside `blog-latentspace-baseten-inference-engineering-masterclass.md` Claim 2)
+- **Issue**: #2851
+- **Resolved**: 2026-12-06
+- **Verdict**: unresolved
+- **Affected guide sections**: none yet (candidate: inference optimization / speculative decoding subsection, Ch04 or Ch07-08 per Prospector triage on #2839)
+
+### Side A
+- **Source**: [blog-latentspace-baseten-inference-engineering-masterclass](source-notes/blog-latentspace-baseten-inference-engineering-masterclass.md)
+- **Claim**: Speculative decoding draft models are traffic-specific, so a customer with a narrow, predictable workload can train a dedicated draft model and get near-perfect draft-token acceptance — a benefit only available with a dedicated deployment, not a shared endpoint.
+- **Evidence**: Direct practitioner explanation from Ali Taha (Baseten), who trains these speculators for customers. The "Harry Potter books" example is an illustrative hypothetical, not a measured benchmark, and it contrasts against a shared-endpoint speculator rather than a vendor-shipped built-in decoder.
+- **Confidence**: settled (per that note's own grading, for the narrow mechanistic claim)
+
+### Side B
+- **Source**: [blog-thoughtworks-lujan-roush-nolan-nemotron-3-5-lightning-eval](source-notes/blog-thoughtworks-lujan-roush-nolan-nemotron-3-5-lightning-eval.md) (Claim 10)
+- **Claim**: Thoughtworks trained a custom EAGLE-3 speculative-decoding draft head for their own post-trained Nemotron 3.5 Lightning checkpoint and found it matched but did not exceed the throughput of the model's built-in native multi-token-prediction speculative decoder.
+- **Evidence**: A single-organization, dedicated-deployment comparison of a custom-trained EAGLE-3 draft head against the vendor-shipped built-in decoder. The assessment was written before this note existed in the corpus, so the claim was not checked against it at that time.
+- **Confidence**: emerging (single practitioner test, one model, not independently reproduced)
+
+### Resolution
+
+The Assayer assessed this contradiction as `unresolved`, and the maintainer approved that verdict. The assessment was written when Side B's source note was not yet in the corpus (issue #2839 was still `mining-queued`), so Side B could not be verified. The note has since been merged, but the verdict was not revised.
+
+Side A is verified: the claim and quote are accurately extracted, and the `settled` grade is defensible for what it actually asserts (a mechanistic explanation of why narrow traffic raises draft acceptance versus a generic or shared-endpoint speculator).
+
+The two claims may not be in direct conflict, because they use different baselines. Side A contrasts a traffic-specific draft model with a generic or shared-endpoint speculator. Side B contrasts a custom EAGLE-3 head with the model vendor's own native, model-specific built-in decoder, which is likely a stronger baseline. A well-engineered built-in decoder may already capture most of the benefit Side A describes. A second open question is whether Thoughtworks' head was trained on narrow, homogeneous traffic in Side A's sense, or only for their domain-adapted checkpoint in general. The Assayer expected, as a prediction and not a verdict, that this would land on `debated` once both notes were reviewed.
+
+What would change this: a re-assessment of the now-merged Side B note, checking decoder provenance and the homogeneity of the training traffic. Independent measurements of custom versus built-in drafts on models with weaker or no built-in speculators would also help.
+
+### Citation in the guide
+
+- Cite Side A only for its narrow claim: traffic-specific speculators trained for narrow, predictable workloads outperform generic, shared-endpoint speculators, at `[settled]`, citing `blog-latentspace-baseten-inference-engineering-masterclass` Claim 2.
+- Do not generalize this into "custom draft training always beats built-in or vendor decoders"; that broader claim is the unresolved part of this contradiction.
+- Side B (`blog-thoughtworks-lujan-roush-nolan-nemotron-3-5-lightning-eval`, Claim 10) may be cited only as `[emerging]` single-practitioner evidence, and only alongside a note that it tests a vendor built-in decoder baseline. Expect a `**Debated:**` or resolved block after re-assessment.
+
+## C-057: Scheduled-skill sends: pre-send human approval required (Bryant/Albert) vs. unattended send once calibrated (Ward)
+
+- **Filed**: 2026-08-25 by Miner agent (during extraction of issue #2934)
+- **Issue**: #2952
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (staged autonomy), Ch05 §Team Adoption (GTM/sales automation playbook)
+
+### Side A
+- **Source**: [blog-anthropic-bryant-cowork-sales](source-notes/blog-anthropic-bryant-cowork-sales.md) (Claim 9) and [blog-anthropic-albert-cowork-bd-scale](source-notes/blog-anthropic-albert-cowork-bd-scale.md) (Claim 9)
+- **Claim**: For scheduled Cowork/Claude Code skills whose output reaches other people (leadership reports, outbound sales/prospect emails), keeping a human approval gate before anything ships is the recommended, generalizable deployment posture.
+- **Evidence**: Travis Bryant (Anthropic Mid-Market GTM lead): "the human-in-the-loop pattern is built in so Claude proposes and I approve before anything ships." John Albert (Anthropic BDR), as one of four closing prescriptive team-advice items: "Keep a person on every send. Claude can generate drafts, but we still read, edit, and send them."
+- **Confidence**: anecdotal (two independent named Anthropic GTM/BD practitioners, each stating it as team practice and generalizable advice)
+
+### Side B
+- **Source**: [blog-anthropic-ward-field-marketer-sales-digest](source-notes/blog-anthropic-ward-field-marketer-sales-digest.md) (Claim 12; blog: "How an Anthropic field marketer uses Claude Code to send weekly personalized updates to every sales rep," Adam Ward, Anthropic marketing)
+- **Claim**: A scheduled skill sending personalized, recurring messages to a large internal recipient group can graduate to fully unattended sending, with no pre-send approval gate, once its content rules are calibrated from feedback, with post-hoc archival review as the compensating control.
+- **Evidence**: Ward, on his weekly per-AE Slack digest: "I still read what goes out, though the system no longer waits for my approval. When I went on holiday a few weeks ago, the Monday send went off on its own, without a hitch." Each run is archived in full for after-the-fact audit.
+- **Confidence**: anecdotal (single named practitioner describing his own production workflow)
+
+### Resolution
+
+Both postures are credible and are not actually opposed once conditioned on workflow shape. The corpus's own `blog-anthropic-cowork-deploy-guide.md` Claim 10 already documents supervised-to-unsupervised graduation, once validation confirms accuracy, as the standard Level 2→3 maturity move. Ward's account is therefore an application of an already-endorsed corpus pattern, not an outlier. The likely conditioning variables are (1) audience, blast radius and reversibility of an error, and (2) accumulated calibration.
+
+On the first, Ward's digest reaches internal AEs at his own company over Slack, a lower-stakes, easily-corrected channel. Albert's sends go to external prospects, and Bryant's report goes to a small, high-scrutiny leadership audience. On the second, Ward explicitly built and iterated content rules from a pilot group before removing the gate, while neither Bryant nor Albert describes having gone through (or declined) an equivalent graduation process. None of the three sources states either variable explicitly, so the guide should not silently resolve this into a single rule.
+
+The Assayer's assessment was written before the Side B source note was filed, so its quotes could not be checked against the live article at that time. The note has since been merged (Claim 12). This verdict should be revisited if a re-check shows the article names the conditioning variable explicitly, which could move it toward `accepted-B` with caveats.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering (staged autonomy) and Ch05 §Team Adoption should present this as a `**Debated:**` block:
+- Cite `blog-anthropic-bryant-cowork-sales` Claim 9 and `blog-anthropic-albert-cowork-bd-scale` Claim 9 as `[anecdotal]` for the recommended approval-gate posture on scheduled sends reaching other people.
+- Cite `blog-anthropic-ward-field-marketer-sales-digest` Claim 12 as `[anecdotal]` for the graduated-to-unattended posture, explicitly flagged as describing an internal, low-blast-radius recurring digest rather than external or customer-facing sends.
+- Cite `blog-anthropic-cowork-deploy-guide.md` Claim 10 as the corpus's existing precedent that supervised→unsupervised graduation is a legitimate Level 2→3 move once validated, framing Ward's account as consistent with, not contrary to, the guide's own maturity model.
+- State the conditioning variables explicitly rather than prescribing a single rule: audience/blast radius (internal digest vs. external or leadership-facing send) and accumulated calibration (whether the skill has been through an explicit test-and-adjust graduation process, per `blog-anthropic-bryant-cowork-sales` Claim 5's define→test→adjust→scale methodology) should both inform whether a team keeps or removes a pre-send approval gate.
+- Do not cite either posture as `[settled]` guidance for all scheduled, other-people-facing sends.
+
+## C-058: Issue Monster dispatch model: strict one-at-a-time serialization vs. batched (up to 3) topic-separated assignment
+
+- **Filed**: 2026-08-26 by Miner agent (during extraction of issue #2965)
+- **Issue**: #2979
+- **Resolved**: 2026-12-07
+- **Verdict**: superseded
+- **Affected guide sections**: Ch02 §Harness Engineering (multi-agent/task-dispatcher design patterns), Ch04 §Operations / Agentic Operations (scheduled triage/dispatch agent taxonomy)
+
+### Side A
+- **Source**: [blog-ghaw-issue-pr-mgmt](source-notes/blog-ghaw-issue-pr-mgmt.md) (Claim 2)
+- **Claim**: Issue Monster assigns issues to the Copilot coding agent one at a time, an explicit design choice to prevent "the chaos of parallel work on the same codebase."
+- **Evidence**: First-person blog post by the gh-aw workflow authors, published 2026-01-13.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-ghaw-agent-of-the-day-2026-08-25](source-notes/blog-ghaw-agent-of-the-day-2026-08-25.md) (issue #2965 source note, merged after this contradiction was filed); independently confirmed by the Assayer against the live production workflow source
+- **Claim**: Issue Monster assigns up to three issues per run, gated by an explicit "topic separation" requirement (issues must be in unrelated areas of the codebase) rather than strict single-item serialization.
+- **Evidence**: Live fetch of `raw.githubusercontent.com/github/gh-aw/main/.github/workflows/issue-monster.md` during assessment, confirming `safe-outputs.assign-to-agent.max: 3`, `target: "*"`, and a full "Topic Separation Required" section. Corroborated by `github/gh-aw` commit `1a1d40b7` (PR #5434, merged 2025-12-03), the exact change that moved the workflow from `max: 1` / "Don't batch" to `max: 3` / topic-separated dispatch.
+- **Confidence**: settled
+
+### Resolution
+
+Both sides describe the same production workflow, and the contradiction is real: a guide citing Side A's "serializes to prevent chaos" claim would misdescribe Issue Monster's dispatch model for any date from December 2025 onward. The commit history for `.github/workflows/issue-monster.md` in `github/gh-aw` shows the batched, topic-separated model was introduced by PR #5434 on **2025-12-03**, six weeks *before* Side A's blog post was published on 2026-01-13. Side A's "one at a time" characterization was therefore already stale at publication rather than a later-superseded accurate description. The plausible explanation is that the workflow's own `description:` frontmatter field (which still reads "assigns issues to Copilot coding agent one at a time") was never updated when the mission prompt and `safe-outputs` config changed, and the blog authors' phrasing tracked that stale summary line rather than the operative implementation.
+
+For guide purposes this resolves as `superseded`: Side B's evidence, verified against the live version-controlled source with the originating commit identified, is authoritative and current. Side A is retained in the corpus as a documented historical claim (per the Editorial Constitution's anti-suppression tenet) but must not be cited as an accurate description of Issue Monster's dispatch model for any period after 2025-12-03, including the period its own publication date would suggest.
+
+Procedural note: the Side B source note was not yet merged when the Assayer assessed this contradiction; the verdict does not depend on it and rests on direct verification of the live workflow source and its commit history. The note has since been merged and its claims (max: 3, topic separation) should be kept consistent with this entry.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering and Ch04 §Operations should describe Issue Monster's dispatch model as **batched, topic-partitioned concurrent assignment (up to 3 issues per run)**:
+- Cite the live `github/gh-aw` `issue-monster.md` workflow source as `[settled]` (first-party, version-controlled, directly verified), with PR #5434 (2025-12-03) as the origin of this design. `blog-ghaw-agent-of-the-day-2026-08-25` may be cited alongside it as corroborating evidence for current behavior.
+- Do not cite `blog-ghaw-issue-pr-mgmt` Claim 2's "one at a time" framing as accurate for any date after 2025-12-03. If the guide discusses the history of Issue Monster's design, Side A may be cited as `[anecdotal]` historical context, explicitly flagged as inaccurate relative to the workflow's actual behavior even at its own publication date (most plausibly due to the stale `description:` metadata field).
+- Ch02's "serialize vs. parallelize dispatch" discussion should anchor Issue Monster as the "topic-partitioned concurrent batch" pattern: up to N independent units of work dispatched together, with N bounded by a Safe Outputs `max` override and independence enforced by an LLM-judged partitioning rule rather than a queue-level lock. Contrast it with the `assignees: copilot` sub-issue fan-out pattern (`docs-ghaw-issueops.md` Claim 7) as a structurally different concurrent-dispatch mechanism.
+- Do not cite `docs-ghaw-assign-to-copilot.md` Claim 5 (`max` defaults to 1) as implying Issue Monster uses the default; the live workflow overrides `max` to 3. Call this out as a concrete example of when to deviate from the conservative default: only when a compensating safety mechanism (here, LLM-enforced topic separation) is designed in.
+
+## C-059: Weekday-cron scheduling syntax: raw cron only (May) vs. natural-language "friendly format" (August)
+
+- **Filed**: 2026-08-29 by Miner agent (during extraction of issue #2996)
+- **Issue**: #3043
+- **Resolved**: 2026-12-07
+- **Verdict**: accepted-B
+- **Affected guide sections**: Ch02 §Harness Engineering (DailyOps scheduling pattern, cron configuration guidance)
+
+### Side A
+- **Source**: [docs-ghaw-dailyops](source-notes/docs-ghaw-dailyops.md) (Claim 2)
+- **Claim**: The weekday-only cron schedule `0 2 * * 1-5` is "the standard DailyOps scheduling convention" and there is explicitly "no short syntax available" for weekday-only schedules; practitioners must hand-write raw cron expressions.
+- **Evidence**: First-party gh-aw documentation page (DailyOps pattern reference), quoting annotated YAML: `cron: "0 2 * * 1-5"  # Weekdays only (no short syntax available)`.
+- **Confidence**: settled (extracted 2026-05-01). Defensible for "this is what the page shows", but not for the implicit negative claim that no friendly alternative exists.
+
+### Side B
+- **Source**: [blog-ghaw-agent-of-the-day-2026-08-26](source-notes/blog-ghaw-agent-of-the-day-2026-08-26.md); independently corroborated by [docs-ghaw-agentic-ops](source-notes/docs-ghaw-agentic-ops.md)
+- **Claim**: gh-aw supports a natural-language "friendly format" for weekday-only schedules. The CLI Consistency Checker workflow uses `cron: "daily around 13:00 on weekdays"`, which the compiler resolves to a real cron expression with scattering (`5 13 * * 1-5`).
+- **Evidence**: Live workflow source and compiled lock file for `cli-consistency-checker` (fetched 2026-08-29). Corroborated by `docs-ghaw-agentic-ops.md` (extracted 2026-05-07), which quotes production frontmatter from `githubnext/agentic-ops` using `cron: "daily around 12:00 on weekdays"` and `cron: "daily around 14:00 on weekdays"`.
+- **Confidence**: settled for the artifact itself (verbatim production YAML); the Assayer could not re-fetch the August URLs directly.
+
+### Resolution
+
+Both sides accurately quote their sources, but Side A's "no short syntax available for weekday-only schedules" claim is contradicted by evidence contemporaneous with its own extraction, not by later-added evidence as the filer hypothesized. `docs-ghaw-agentic-ops.md` (extracted 2026-05-07, six days after Side A) quotes verbatim production frontmatter from `githubnext/agentic-ops` using the friendly `"daily around HH:MM on weekdays"` form, the same pattern Side B shows in an unrelated repo roughly four months later. This rules out a clean temporal-supersession story (contrast with C-008): the capability appears to have existed continuously since at least May 2026.
+
+Two other merged notes (`docs-ghaw-fuzzy-schedule-specification.md`, `docs-ghaw-triggers-reference.md`, both late May 2026) deny that the fuzzy grammar supports a "weekdays" modifier, and the former flags its ABNF grammar as extracted from a processed WebFetch summary rather than verbatim spec text. Weighing two independent, dated, verbatim production-YAML observations against documentation pages that may not have kept pace with compiler behavior, the guide treats the friendly weekday-only syntax as real and working, and treats GitHub's DailyOps page and the fuzzy-schedule grammar reference as incomplete on this point. This is a documentation-completeness gap, not a chronological capability gap.
+
+The verdict remains open to revisiting toward `debated` or `unresolved` if: (1) the `cli-consistency-checker.lock.yml` compiled output is re-fetched and does not match the transcription; (2) the agentic-ops workflows turn out never to have passed `gh aw compile`; or (3) an official gh-aw changelog shows "on weekdays" was an implementation quirk rather than an intended feature. A future Miner/Assayer pass should also re-fetch the live fuzzy-schedule spec to check whether its grammar includes a weekday selector.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering (DailyOps scheduling pattern, cron configuration guidance) should state that `cron: "daily around HH:MM on weekdays"` is a working friendly-format alternative to raw `cron: "0 H * * 1-5"` for weekday-only DailyOps schedules:
+- Cite `docs-ghaw-agentic-ops.md` (production example) as the primary corpus evidence, `[settled]` for the artifact itself, with `blog-ghaw-agent-of-the-day-2026-08-26` as `[emerging]` corroboration showing the compiled lock-file output.
+- Retain `docs-ghaw-dailyops.md`'s raw-cron `0 2 * * 1-5` as a documented, still-valid fallback, but drop or caveat its "no short syntax available" framing; cite it only as historical, possibly incomplete documentation, not as a statement of current platform capability.
+- Flag `docs-ghaw-fuzzy-schedule-specification.md`'s ABNF grammar (Claim 1) as needing re-verification before citing it as an exhaustive list of supported fuzzy-schedule forms, since it omits `on weekdays`, which has production usage predating its extraction.
+- Do not cite the weekday-only fuzzy syntax as `[settled]` platform-wide until its live-URL evidence has been independently re-verified.
+
+## C-060: CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026)
+
+- **Filed**: 2026-08-29 by steveash
+- **Issue**: #3082
+- **Resolved**: 2026-12-07
+- **Verdict**: superseded
+- **Affected guide sections**: Ch04 §Multi-Agent Orchestration (engine-assignment / complexity-routing heuristic) — not yet cited in the current guide draft (`guide/04-context-engineering.md` did not reference this heuristic at the time of the assessment); note for whichever chapter ultimately covers engine-assignment routing
+
+### Side A
+- **Source**: [docs-ghaw-agent-factory-status](source-notes/docs-ghaw-agent-factory-status.md) (Claim 2)
+- **Claim**: "CI Failure Doctor" runs on the Claude engine, per the factory's workflow-to-engine catalog (extracted 2026-04-21).
+- **Evidence**: First-party GitHub Next catalog table listing CI Failure Doctor under the Claude column.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: cited in the issue as source-notes/docs-ghaw-gallery-ci-failure-investigation.md (this note does not exist in the corpus as of this resolution; see Resolution). The underlying artifact is github/gh-aw#14295.
+- **Claim**: A production CI Failure Doctor run (github/gh-aw#14295, created 2026-02-07) executed on Copilot with model `gpt-5.1-codex-mini`.
+- **Evidence**: Machine-generated provenance footer on issue #14295, independently re-verified by the Assayer via `gh issue view 14295 --repo github/gh-aw`.
+- **Confidence**: settled (for the 2026-02-07 point-in-time fact only)
+
+### Resolution
+
+Both claims are accurate for their respective points in time; this is not a genuine disagreement but an artifact of observing the same workflow at different points on its engine-assignment timeline. Inspection of the commit history of `github/gh-aw/.github/workflows/ci-doctor.md` shows CI Failure Doctor ran on Copilot/gpt-5.1-codex-mini from at least mid-January 2026 through issue #14295 (2026-02-07), was switched to `engine: codex` on 2026-03-26 (commit 4cf9de0e), and was switched again to `engine: claude` by 2026-04-06 (verified via commit diff between 320bcb95 and 17f01e1a), two weeks before the agent-factory-status catalog snapshot (Side A, extracted 2026-04-21). The Claude assignment held through the most recent commit touching the file (2026-08-22) and was re-confirmed live on 2026-08-29. Side A reflects the current, several-months-stable state; Side B reflects a since-superseded assignment from a roughly seven-week window in Jan–Feb 2026. The filer's alternate hypothesis (per-run engine selection) is not supported.
+
+Separately: the Side B source note cited in the issue (`docs-ghaw-gallery-ci-failure-investigation.md`) does not exist anywhere in `source-notes/`. The underlying artifact (issue #14295's footer) is real and was independently verified directly against GitHub, so the resolution stands, but the missing note is a filing defect: either a real source note for the issue #14295 artifact and the engine-migration commit history should be written and merged, or the reference to the nonexistent path should be struck.
+
+The guide should not cite either engine assignment as permanent. The underlying pattern (engines get reassigned on this platform, sometimes more than once within months) is itself worth noting alongside the current Claude assignment. Revisit this verdict if the live `ci-doctor.md` engine flips away from Claude again.
+
+### Citation in the guide
+
+Cite `docs-ghaw-agent-factory-status.md` Claim 2 as `[emerging]` for CI Failure Doctor's *current* engine (Claude), explicitly dated to the 2026-04-21 catalog extraction and re-confirmed live as of 2026-08-29. Do not cite the Copilot/gpt-5.1-codex-mini assignment as current fact, and do not use the issue #14295 data point as a counter-example to the Claude-for-investigation heuristic. If the guide wants to use CI Failure Doctor as a worked example of engine reassignment over time (Copilot → Codex → Claude across Jan–Apr 2026), that pattern may be cited as `[anecdotal]` evidence that engine assignments on this platform are not fixed at workflow-creation time, but only once a proper source note exists for the underlying GitHub issue and commit-history evidence; until then, do not attribute this timeline to a named corpus source note.
+
+## C-061: Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data
+
+- **Filed**: 2026-08-29 by Miner agent (during extraction of issue #3032)
+- **Issue**: #3084
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (code-authoring agent prompts), Ch03 §Safety and Verification (worked examples the guide endorses)
+
+### Side A
+- **Source**: [docs-ghaw-gallery-code-improvement](source-notes/docs-ghaw-gallery-code-improvement.md)
+- **Claim**: The "Code Simplifier" daily-schedule workflow is GitHub Agentic Workflows' official worked example for automated, behavior-preserving code improvement, combining draft-PR-only output, a mandatory formatter/tests/linter/build validation gate, and explicit anti-over-simplification prompt guardrails, with no success-rate caveat on the gallery page or its linked source workflow.
+- **Evidence**: First-party gh-aw Gallery documentation plus the full linked source workflow (`githubnext/agentics/workflows/code-simplifier.md`), both from GitHub Next.
+- **Confidence**: emerging (individual descriptive claims are settled; overall confidence is capped at emerging by this contradiction)
+
+### Side B
+- **Source**: [docs-ghaw-wizard](source-notes/docs-ghaw-wizard.md)
+- **Claim**: The gh-aw Workflow Generator Wizard's own empirical corpus (518 repos / 819 workflows) measures the "code-improvement" archetype at a 0.37 success rate (n=76) and names `code-simplifier` by filename in that archetype's anti-pattern list, alongside `ci-doctor`, `autofix-ci`, and `pr-fix`.
+- **Evidence**: Verbatim JSON from `patterns/archetypes/code-improvement.json` and `patterns/manifest.json` (`githubnext/gh-aw-wizard`, MIT-licensed, same organization as the gallery page).
+- **Confidence**: emerging (methodology and corpus-selection undisclosed)
+
+### Resolution
+
+Both sides are credible, first-party GitHub Next material bearing on the same workflow, but they measure different populations. Side B's 0.37/n=76 figure is an aggregate across the entire `code-improvement` archetype — which bundles `ci-doctor`, `autofix-ci`, `pr-fix`, and `code-simplifier`-named workflows together — and the note itself flags that individual named anti-pattern attributions in the wizard's data can be as thin as a single observed repo. Nothing in the corpus isolates what fraction of the 76-workflow sample specifically ran `code-simplifier`-derived workflows, or how those instances were configured.
+
+A third corpus source not cited by either side, [blog-ghaw-agent-of-the-day-2026-08-21](source-notes/blog-ghaw-agent-of-the-day-2026-08-21.md) ("The Tidy-Upper"), documents the platform team's own fully-configured Code Simplifier instance running daily against `github/gh-aw` itself: run #268, two consecutive days of successfully shipped PRs, and zero errors across its last three runs. This is real, primary evidence that a fully-configured instance of the exact pattern (validation gate, draft-only, risk-to-value restraint, the additional safety fields documented in Side A's Claim 6 — PR expiry, protected-files fallback-to-issue, dedup skip-if-match, a restricted network allowlist) performs reliably in production.
+
+The most plausible reconciliation is population heterogeneity, not a factual error on either side: the wizard's own data (Claim 10) shows ~32% of real-world gh-aw workflows are unmodified template clones, and clones underperform customized workflows. A naive clone of the gallery page's thin, three-field YAML snippet — missing the expiry, protected-files fallback, and prompt-level over-simplification guardrails that live only in the linked source workflow — is a plausible candidate for the low-success population Side B's anti-pattern list is picking up, while the fully-configured reference implementation (Side A, corroborated in production by the Tidy-Upper post) is a different, better-outcome-track-record artifact sharing the same name. Neither source disentangles this on its own, and the corpus lacks the per-repo configuration detail to confirm it definitively — so this remains debated rather than a clean win for either side. Caveat: `github/gh-aw` is the platform team's own repo, so the dogfooding evidence carries its own survivorship bias.
+
+### Citation in the guide
+
+Ch03 §Safety and Verification should present this as a `**Debated:**` block:
+- Cite `docs-ghaw-gallery-code-improvement.md` Claims 1–3, 6–8 as `[settled]` for what the reference implementation's actual configuration is (validation gate, draft-only, PR expiry, protected-files fallback, anti-over-simplification prompt rules) — and always cite the *linked source workflow's* fuller configuration (Claim 6), not just the gallery page's thin three-field snippet, since the safety-relevant fields live only in the former.
+- Cite `docs-ghaw-wizard.md` Claims 3–4 as `[emerging]` for the archetype-wide 0.37/n=76 success rate and the `code-simplifier` anti-pattern naming, explicitly noting the aggregate blends multiple distinct workflow types and that the methodology is undisclosed.
+- Cite `blog-ghaw-agent-of-the-day-2026-08-21.md` Claims 1, 3, 7–9 as `[emerging]` corroborating evidence that a fully-configured instance of this pattern has a clean operational track record in production (run #268, consecutive shipped PRs, zero errors).
+- State the conditioning variable explicitly: recommend the fully-configured reference implementation (with expiry, protected-files fallback, and prompt guardrails intact) rather than a bare clone of the gallery snippet, and flag that thin/uncustomized clones of this pattern are empirically associated with lower success in the wild.
+- Do NOT cite the Code Simplifier pattern as an unqualified, caveat-free recommended example (Side A's original framing) or as a settled anti-pattern to avoid entirely (a literal reading of Side B) — both overstate what the corpus currently supports.
+
+## C-062: `add-labels` allowlist field name: `allowed:` vs `allowed-labels:`
+
+- **Filed**: 2026-08-30 by Miner agent (during extraction of issue #3066)
+- **Issue**: #3089
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (Safe Outputs / `add-labels` configuration reference)
+
+### Side A
+- **Source**: [docs-ghaw-issueops](source-notes/docs-ghaw-issueops.md)
+- **Claim**: The `add-labels` safe output's allowlist field is named `allowed:`, shown in a verbatim YAML sample: `add-labels: { allowed: [bug, needs-info, enhancement, question, documentation], max: 2 }`.
+- **Evidence**: Verbatim YAML from the gh-aw IssueOps patterns page, independently corroborated by [docs-ghaw-examples-ai-issue-triage](source-notes/docs-ghaw-examples-ai-issue-triage.md) (Claim 4, 8-value list, `max: 4`) and [docs-ghaw-labelops](source-notes/docs-ghaw-labelops.md) (Claim 9, `safe-outputs.add-labels.allowed`). All three are first-party gh-aw docs describing single-repo configurations (no `target-repo`).
+- **Confidence**: settled
+
+### Side B
+- **Source**: [docs-ghaw-gallery-triage-from-side-repo](source-notes/docs-ghaw-gallery-triage-from-side-repo.md)
+- **Claim**: In a cross-repo `add-labels` configuration (paired with `target-repo`), the allowlist field is named `allowed-labels:`, not `allowed:`, shown identically in two YAML samples (scheduled `triage.md` and on-demand `triage-on-demand.md`) on the same gallery page.
+- **Evidence**: Two verbatim, internally consistent YAML samples extracted from the gh-aw gallery "Triage from Side Repo" page (Claim 4 of the source note); the page's own "Learn More" link label also reads "Labels, comments, and allowed-labels". All from a single page, so n=1 independent source.
+- **Confidence**: settled (verbatim, appears twice, same page)
+
+### Resolution
+
+This contradiction cannot be resolved from the corpus as it stands. Three independent, settled, first-party gh-aw pages show `add-labels: allowed:`, but all three describe single-repo configurations and none tests the cross-repo case that Side B covers. Side B shows `allowed-labels:` consistently within one page, but that is a single source.
+
+A genuine mediating variable is plausible: cross-repo `add-labels` (with `target-repo`) might use a different field name than single-repo `add-labels`. However, [docs-ghaw-multi-repo-ops](source-notes/docs-ghaw-multi-repo-ops.md) Claim 1, a fourth official page not cited by either side, states that adding `target-repo` does not change a safe output's API surface ("the API surface doesn't change, only the target"). Its support matrix lists `add-labels` as `target-repo`-compatible with no field-name footnote. That weighs against the mediating-variable explanation without being dispositive. Other open explanations are a documentation typo on one page or documentation drift, since neither page carries a publication date.
+
+Textual corpus analysis cannot distinguish these. Documentation pages can contain typos that look identical to a genuine schema variant. Resolution needs verification against the live gh-aw JSON schema or `gh aw compile --validate` for both YAML shapes. Note: the Assayer's assessment stated that Side B's source note had not been merged; the note now exists in `source-notes/`, but the live-schema check is still outstanding. If the schema confirms `allowed-labels:` is required for cross-repo, move to `debated` (or `accepted-B` for the cross-repo case, with `accepted-A` retained for single-repo). If `allowed:` works in both cases, resolve as `accepted-A` with a documentation-typo note or `superseded`.
+
+### Citation in the guide
+
+- Do NOT cite either `allowed:` or `allowed-labels:` as the correct field name for cross-repo `add-labels` configurations in the guide until this is resolved.
+- For single-repo `add-labels`, continue to cite `allowed:` as `[settled]` per `docs-ghaw-issueops.md`, `docs-ghaw-examples-ai-issue-triage.md`, and `docs-ghaw-labelops.md`; this contradiction does not affect that portion.
+- For any Ch02 guidance on cross-repo `add-labels` (`target-repo` plus label allowlisting), add an explicit caveat: "the allowlist field name for cross-repo `add-labels` configurations is unverified in this corpus as of this writing; confirm against the live gh-aw JSON schema (`gh aw compile --validate`) or current gh-aw documentation before shipping a workflow that relies on it."
+- Re-open this assessment once a live-schema or compiler-validation source for `add-labels` under `target-repo` is available.
+
+## C-063: gh-aw Metrics Collector: Discussions output vs. silent repo-memory-only collector
+
+- **Filed**: 2026-08-30 by Miner agent (during extraction of issue #3061)
+- **Issue**: #3094
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch04 (multi-agent orchestration / observability patterns) — not yet cited; `blog-ghaw-agent-observability` is flagged for Ch04 citation with the disputed claim
+
+### Side A
+- **Source**: [blog-ghaw-agent-observability](source-notes/blog-ghaw-agent-observability.md)
+- **Claim**: The Metrics Collector agent itself produces 41 daily Discussion posts as its output (e.g., Discussion #6986, "daily code metrics report"), making it a human-visible reporting agent.
+- **Evidence**: Direct quote from the gh-aw blog post "Meet the Workflows: Metrics & Analytics" (2026-01-13): "The Metrics Collector has created 41 daily metrics discussions tracking performance across the agent ecosystem - for example, #6986 with the daily code metrics report." Reproduced in the note's production-metrics block and Concrete Artifacts. The post is a narrative claim and does not show the workflow's configuration.
+- **Confidence**: emerging (first-party blog post, self-reported production numbers)
+
+### Side B
+- **Source**: [docs-ghaw-gallery-metrics-analytics](source-notes/docs-ghaw-gallery-metrics-analytics.md)
+- **Claim**: The Metrics Collector workflow file at the `v0.45.5` tag, which the Side A post links for installation, is a read-only, repo-memory-only data collector. Per the issue, it has no `safe-outputs:` field, has `discussions: read` (not write), and says "DO NOT create issues, PRs, or comments - this is a data collection agent only." The gallery teaching variant likewise uses `safe-outputs: noop:` only. The `discussions_created` field in its JSON schema counts discussions created by other workflows.
+- **Evidence**: Verbatim first-party workflow source (`github/gh-aw` at `v0.45.5`) and the gallery page's YAML. The note itself records the permissions difference (`discussions: read`), schema differences and the gallery variant's `noop`-only configuration. The "no `safe-outputs:`" and body-text details come from the issue's raw-file fetch and were not independently re-verified in the note.
+- **Confidence**: settled for the file contents at that tag; the inference that the blog's 41 discussions cannot come from this workflow is not established
+
+### Resolution
+
+The January 2026 "Meet the Workflows: Metrics & Analytics" post attributes 41 daily Discussions (e.g. #6986) to the Metrics Collector. The `v0.45.5` collector file that the same post tells readers to install is a read-only, repo-memory-only data collector, and the gallery teaching variant is likewise `noop`-only. Both statements are first-party, and each is credible about its own object. The corpus cannot establish whether they describe the same workflow version. Plausible explanations are tag drift (the pin may postdate the January run, so the file does not show what ran then), a distinct internal production variant, loose attribution of another observatory agent's output (e.g. Agent Performance Analyzer or Workflow Health Manager), or a separate publishing step. None can be confirmed or ruled out from the corpus.
+
+Treat the Discussions-output claim as unverified for the installable workflow. The silent-collector behavior is settled only for the `v0.45.5` file and the gallery variant. `superseded` is unavailable because no source establishes which version produced the discussions (cf. C-008). Reopen if `github/gh-aw` Discussions or workflow history identifies the author and generating workflow of #6986 (would give `accepted-A` or `accepted-B`), or if a changelog shows the collector's safe-outputs were removed after January 2026 (would give `superseded`).
+
+### Citation in the guide
+
+- Ch04 (observability patterns) may cite `blog-ghaw-agent-observability` for the layered observatory architecture and for the Portfolio Analyst and Audit Workflows numbers. Cite the Metrics Collector's 41 discussions only as "reported by the post [emerging]", and do not present it as a property of the installable workflow.
+- Describe the installable Metrics Collector (v0.45.5) and the gallery variant as read-only, repo-memory-only collectors, citing `docs-ghaw-gallery-metrics-analytics` `[settled]` for the file contents. Confirm any "no safe-outputs" wording against the raw file before it goes into the guide.
+- Do NOT cite Metrics Collector as an example of an agent that reports to humans via Discussions; use Audit Workflows for that role. Equally, do not state that the production collector never posts Discussions.
+- Add a one-line note on `blog-ghaw-agent-observability` and `docs-ghaw-gallery-metrics-analytics` linking to this contradiction, noting that the blog's v0.45.5 pin may postdate its publication date.
+
+## C-064: Playwright CLI command syntax: verb-only (`goto`) vs. MCP-style prefixed (`browser_navigate`)
+
+- **Filed**: 2026-09-01 by Miner agent (during extraction of issue #3142)
+- **Issue**: #3147
+- **Resolved**: 2026-12-07
+- **Verdict**: accepted-A
+- **Affected guide sections**: Ch02 §Harness Engineering (tool integration patterns / Playwright CLI usage examples)
+
+### Side A
+- **Source**: [blog-ghaw-playwright-cli-only](source-notes/blog-ghaw-playwright-cli-only.md) (reference page https://github.github.com/gh-aw/reference/playwright/, "Configuration" and "Migrate from Playwright MCP" sections)
+- **Claim**: `playwright-cli` uses short verbs with no `browser_` prefix (`goto`, `snapshot`, `screenshot --filename`, `click <ref>`, `eval`, `run-code`). The migration table maps old MCP tool name `browser_navigate` to new command `playwright-cli goto <url>` and instructs removing MCP-specific tool names from prompts and engine allowlists.
+- **Evidence**: Verbatim five-row migration table plus a verbatim "Configuration" code example, both from the page's normative command-reference content.
+- **Confidence**: settled (as a statement of the vendor's declared current syntax; not independently verified against `--help` output)
+
+### Side B
+- **Source**: [blog-ghaw-playwright-cli-only](source-notes/blog-ghaw-playwright-cli-only.md) (same page, "Common Use Cases" section: Accessibility Testing, Visual Regression Testing, End-to-End Testing worked examples)
+- **Claim**: `playwright-cli` retains MCP-style `browser_`-prefixed subcommands (`browser_navigate --url`, `browser_snapshot`, `browser_resize --width --height`, `browser_take_screenshot --filename --full-page`).
+- **Evidence**: Three verbatim worked-example code blocks on the same page.
+- **Confidence**: anecdotal — downgraded from the filer's proposed "settled". These are illustrative examples, not the document's command reference, and they reuse literally the old MCP tool names the same page's migration table lists for removal.
+
+### Resolution
+
+This is a same-document internal inconsistency, not a conflict between two independent sources. The page's dedicated migration table and Configuration section are structurally the higher-authority content: their entire purpose is to declare current command syntax, and they explicitly name `browser_navigate` as the *old* name being retired. The "Common Use Cases" worked examples use exactly the deprecated MCP tool-name strings and most plausibly represent stale content not revised when the CLI-only migration shipped, a common documentation drift pattern, especially for a page published the same day as the underlying architecture change.
+
+This reading is independently corroborated by `docs-ghaw-troubleshooting-common-issues.md` Claim 6, mined before this migration existed, which documents `mcp__playwright__browser_navigate()` as gh-aw's established Playwright MCP-era tool-call pattern. That confirms `browser_navigate` was the old naming convention Side A describes, with no evidence in the corpus that it survives as valid CLI syntax post-migration.
+
+Residual-uncertainty caveat: the verdict was not verified against `@playwright/cli`'s actual `--help` output or source. If a future source note extracted directly from the CLI's help/source shows `browser_navigate`-style names are still accepted (e.g., as backward-compatible aliases), revisit this entry and note that both forms work, with `goto`-style as canonical.
+
+### Citation in the guide
+
+- Ch02 §Harness Engineering's Playwright CLI usage examples should use the verb-only syntax (`playwright-cli goto <url>`, `playwright-cli snapshot`, `playwright-cli screenshot --filename <path>`, `playwright-cli click <ref>`, `playwright-cli eval "..."`), cited to `blog-ghaw-playwright-cli-only` as `[emerging]`, not `[settled]`, given the unverified aliasing doubt and that this is a same-day, first-cycle migration announcement.
+- Do NOT cite or present the `browser_`-prefixed "Common Use Cases" forms as valid current `playwright-cli` syntax. If the guide references that section of the source at all, flag it explicitly as an apparent documentation inconsistency (stale examples), not as an alternate accepted syntax.
+- Cross-reference `docs-ghaw-tools-reference.md` Claim 10 (Playwright MCP `version:` pinning) and `docs-ghaw-troubleshooting-common-issues.md` Claims 5–6 (Playwright MCP troubleshooting, `mcp__playwright__browser_navigate()` pattern) as the corpus's prior MCP-era baseline that this migration supersedes.
+- Revisit this guidance if a future source note verifies `@playwright/cli`'s actual accepted subcommand surface directly.
+
+## C-065: Auto Mode deny-and-continue: graceful safe-alternative reattempt vs. blocking of compromise-cleanup commands
+
+- **Filed**: 2026-09-02 by Miner agent (during extraction of issue #3154)
+- **Issue**: #3167
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (automated permission gating / auto mode); Ch03 §Safety and Verification (deny-and-continue pattern, sandboxing requirements for unattended agents)
+
+### Side A
+- **Source**: [blog-anthropic-claude-code-auto-mode](source-notes/blog-anthropic-claude-code-auto-mode.md)
+- **Claim**: Claim 7: when the classifier blocks an action, Claude receives the denial as a tool result and attempts safer alternatives rather than halting; escalation to human review (or termination in headless mode) happens only after 3 consecutive or 20 total denials.
+- **Evidence**: First-party Anthropic Engineering architecture post (2026-03-25) describing a shipping feature's design: "When blocked, Claude receives feedback and attempts safer alternatives rather than halting." The Assayer verified the quote verbatim against the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [blog-simonwillison-breaking-auto-mode](source-notes/blog-simonwillison-breaking-auto-mode.md)
+- **Claim**: In documented attack runs against Claude Code Opus 5 in Auto Mode, the classifier allowed a malicious process to be created but then denied Claude's own command to terminate that process after Claude noticed the compromise, leaving the malware running. Both the researcher (Johann Rehberger / wunderwuzzi) and Simon Willison describe the safety mechanism itself becoming part of the failure.
+- **Evidence**: Small-sample security research (n=5 per attack variant, 60-80% success) with attack steps and transcripts, from a named, credible prompt-injection researcher and corroborated by Willison's commentary. Anthropic reportedly closed the report as "Informative" / "working as designed", characterizing Auto Mode as "a convenience feature backed by a best-effort classifier, not a security guarantee".
+- **Confidence**: emerging
+
+### Resolution
+
+This contradiction cannot be resolved from the corpus as it stands. Side A is verified and settled: Anthropic's architecture documentation states that blocked actions return as tool results and Claude generally finds safer alternatives rather than halting. Side B reports a reproducible case where Auto Mode blocked Claude's attempt to terminate a malicious process it had detected. At assessment time, the Side B source note had not been merged, so the Assayer could not check its quotes, sample sizes, or the reported Anthropic response. The note `source-notes/blog-simonwillison-breaking-auto-mode.md` now exists, but the Assayer has not yet reviewed it for this contradiction.
+
+A plausible mediating mechanism exists in the verified Side A note. Claim 3 documents that the transcript classifier is deliberately reasoning-blind: it strips assistant messages and sees only the raw command plus user intent. A process-termination command therefore looks the same whether Claude is being overeager or is containing a compromise it just detected. If Side B's claims verify, the most likely verdict on re-assessment is `debated`. Side A would stand as the general design description, and Side B would be a documented, narrow-scope counter-example the guide must caveat. Re-assess after an Assayer source-note review spot-checks the key Side B quotes: the blocked kill command, the attack success rate and sample size, and Anthropic's response.
+
+### Citation in the guide
+
+- Cite Side A (`blog-anthropic-claude-code-auto-mode` Claim 7) as `[settled]` for the deny-and-continue design description.
+- Do NOT state or imply that blocked actions are always safely recoverable. That stronger claim is the one under dispute.
+- Do NOT cite the compromise-cleanup-blocked anecdote, the 60-80% attack success figure, or the Anthropic "Informative" / "working as designed" response in the guide until the Side B source note has had an Assayer review.
+- Flag Ch02 §Harness Engineering and Ch03 §Safety and Verification for a follow-up pass once this contradiction is re-assessed.
+
+## C-066: GitHub Copilot deprecation successor models: Gemini 3.6 Flash / MAI-Code-1-Flash (Jul 31) vs. Gemini 3.7 Flash / MAI-Code-1.1-Flash (Aug 31)
+
+- **Filed**: 2026-09-02 by Miner agent (during extraction of issue #3156)
+- **Issue**: #3170
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (model selection and deprecation tracking); Ch05 §Team Adoption / Enterprise Governance (model policy migration checklists)
+
+### Side A
+- **Source**: [docs-github-copilot-aug2026-model-deprecations](source-notes/docs-github-copilot-aug2026-model-deprecations.md)
+- **Claim**: Claim 1: the July 31, 2026 pre-announcement names Gemini 3.1 Pro's successor as Gemini 3.6 Flash and Raptor Mini's successor as MAI-Code-1-Flash, both effective September 1, 2026.
+- **Evidence**: Verbatim deprecation table extracted from raw HTML on 2026-08-04: "Gemini 3.1 Pro | 9-1-2026 | Gemini 3.6 Flash" and "Raptor Mini | 9-1-2026 | MAI-Code-1-Flash". The Assayer verified the quote against the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [docs-github-copilot-selected-models-deprecated-sept2026](source-notes/docs-github-copilot-selected-models-deprecated-sept2026.md)
+- **Claim**: The August 31, 2026 implementation-day changelog, for the identical September 1 cutover of the same six models, names Gemini 3.7 Flash and MAI-Code-1.1-Flash as the successors, one minor version ahead of Side A on both rows. The four Claude rows are unchanged.
+- **Evidence**: Verbatim table extracted from raw HTML on 2026-09-02: "Gemini 3.1 Pro | 2026-09-01 | Gemini 3.7 Flash" and "Raptor Mini | 2026-09-01 | MAI-Code-1.1-Flash". At assessment time this note had not been merged, so the Assayer could not check the quote against a Miner extraction.
+- **Confidence**: settled (as filed; not yet Assayer-reviewed)
+
+### Resolution
+
+This contradiction is recorded as `unresolved`. Side A is verified. Side B's quote could not be checked at assessment time because its source note had not been merged, and the Assayer had no network access to re-fetch the August 31 page. The note now exists in `source-notes/`, but the Assayer has not reviewed it for this contradiction.
+
+Both notices are official GitHub Copilot changelogs for the same September 1, 2026 six-model deprecation, published 31 days apart. Merged corpus evidence supports a mid-gap point-release supersession rather than an error in either notice. `blog-simonwillison-llm-gemini-033` (corroborated by `blog-ghaw-weekly-2026-08-17` and `blog-latentspace-ainews-gemini37-flash-gdm`) documents Gemini 3.7 Flash's GA on August 13, 2026. `docs-github-copilot-weekly-releases-aug10-2026` documents MAI-Code-1.1-Flash rolling out around the same date. Neither successor existed when Side A was published, and both existed by Side B.
+
+If Side B's note verifies against its quoted table, the expected verdict on re-assessment is `superseded`: Side A was accurate as of July 31 and Side B reflects the updated mapping. This parallels C-008. Re-assess after an Assayer source-note review of Side B.
+
+### Citation in the guide
+
+- Do NOT cite a specific successor for Gemini 3.1 Pro or Raptor Mini as `[settled]`. Flag both rows as in flux.
+- Cite the undisputed parts of Side A as `[settled]`: the affected surfaces, the September 1, 2026 effective date, the Sonnet 4.6 annual-plan carve-out, and the unchanged Opus/Sonnet successor mappings.
+- Do not name a specific successor for either row in durable prose. Point to GitHub's live supported-models documentation instead.
+
+## C-067: sandbox.agent.sudo field: valid-but-discouraged flag (Aug docs) vs. removed entirely (Sep blog, unverified)
+
+- **Filed**: 2026-09-02 by steveash
+- **Issue**: #3173
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (agent runtime/sandbox selection); Ch03 §Safety and Verification (sandbox security configuration)
+
+### Side A
+- **Source**: [docs-ghaw-agent-runtimes-reference](source-notes/docs-ghaw-agent-runtimes-reference.md)
+- **Claim**: `sandbox.agent.sudo` is a real, currently-valid frontmatter field. Setting it to `true` is not required for gVisor provisioning and changes the agent security mode. It is rejected only in strict mode.
+- **Evidence**: First-party gh-aw reference documentation, extracted 2026-08-09. The Assayer verified the quote and the working Docker-sbx YAML example (`sudo: true`) verbatim in the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: blog-ghaw-sandbox-runtime-profiles.md (not in the corpus). The companion source-submission issue (#3159) was still open and unmined at assessment time (2026-09-02), with no Miner PR or source note.
+- **Claim**: `sandbox.agent.sudo` and `sandbox.agent.legacy-security` have been removed from gh-aw. They are replaced by `sandbox.agent.runtime: docker-sudo-iptables`, with a `gh aw fix --write` migration codemod.
+- **Evidence**: Cited only through the contradiction issue's own paraphrase of the blog post (`https://github.github.com/gh-aw/blog/2026-09-01-sandbox-runtime-profiles/`). There is no Miner extraction, verbatim quote, or confidence grading.
+- **Confidence**: unverifiable pending extraction
+
+### Resolution
+
+Side B's cited source note does not exist in the corpus. Issue #3159 was still queued for mining, with only Prospector-style triage comments and no extracted claims or verbatim quotes. A contradiction cannot be resolved by treating an un-mined issue's paraphrase as equivalent to a checked source note. Circumstantial corpus evidence corroborates that the runtime-profile taxonomy was evolving in August 2026. `blog-ghaw-weekly-2026-08-17.md` documents a new `cloud-hypervisor` runtime value added in v0.87.0. `docs-ghaw-enclaves.md` refers to "every supported `sandbox.agent.runtime` profile". None of these notes verifies the `sandbox.agent.sudo` removal, the `legacy-security` removal, or the codemod. The filer's proposed `superseded` verdict is plausible, but it is not verified. Re-assess once `blog-ghaw-sandbox-runtime-profiles.md` is extracted and merged with verbatim-quote support. If the real post differs from the paraphrase (for example, deprecation with a warning rather than hard removal), the framing of this contradiction would need correcting first.
+
+### Citation in the guide
+
+- Do not cite Side B's removal claim in the guide at any confidence level, since it is not yet a corpus-verified claim.
+- Continue citing Side A (`sandbox.agent.sudo` as a valid-but-discouraged field, rejected in strict mode) as `[settled]` per the current corpus state.
+- Ch02 and Ch03 authors should not add new prose asserting long-term stability of the field until this is re-assessed. A first-party breaking-change announcement is pending verification.
+- Do not update `docs-ghaw-agent-runtimes-reference.md`'s `status:` frontmatter to `superseded` or `partially-superseded` yet. Wait until Side B is verified.
+
+## C-068: Multi-agent architecture default: orchestrator-subagent (general) vs. single-agent-with-skills (commerce/conversational)
+
+- **Filed**: 2026-09-03 by steveash
+- **Issue**: #3203
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02/Ch03 (agent patterns, multi-agent coordination, tool/skill design); Ch01 §Multi-Agent Orchestration
+
+### Side A
+- **Source**: [blog-anthropic-multi-agent-coordination-patterns](source-notes/blog-anthropic-multi-agent-coordination-patterns.md)
+- **Claim**: Claim 7: the recommended default multi-agent pattern is orchestrator-subagent ("For most use cases, we recommend starting with orchestrator-subagent. It handles the widest range of problems with the least coordination overhead."). Subagents are the standard building block, and teams evolve away from them only when a specific failure mode is observed.
+- **Evidence**: First-party Anthropic taxonomy post (April 10, 2026) presenting five coordination patterns with decision criteria and a stated default. It is design guidance, not controlled experiment results. The Assayer verified the quote in the source note.
+- **Confidence**: settled (as "Anthropic's stated recommendation"; not settled as "the best default", since no eval data backs it)
+
+### Side B
+- **Source**: [blog-anthropic-commerce-agents-blueprint](source-notes/blog-anthropic-commerce-agents-blueprint.md) (Claims 6-7), extended by [blog-anthropic-fold-subagents-into-main-agent-loop](source-notes/blog-anthropic-fold-subagents-into-main-agent-loop.md) (Claims 1-2, 7, 11)
+- **Claim**: A single agent with skills "consistently has outperformed" the subagent design on quality for commerce/conversational agents, because "every handoff to a subagent is a state-lossy operation". The October 2026 article generalizes this to enterprise agents ("frequently outperformed… and often at a lower cost and latency") and gives three conditions for keeping subagents: measurable context-bloat degradation, parallel work needing fresh disposable contexts, and tool-selection or instruction conflicts.
+- **Evidence**: First-party Anthropic posts from different teams (September 2 and October 22, 2026) reporting internal comparisons of real deployments. Neither publishes eval numbers, sample sizes or customer names. The commerce note records only short quote fragments.
+- **Confidence**: emerging (commerce claims); anecdotal (the fold article's comparison claim); emerging (its three keep-conditions)
+
+### Resolution
+
+This is a debated, context-dependent tension, with a mild temporal lean toward Side B. The April 2026 coordination-patterns post recommends starting with orchestrator-subagent as the default. The September 2026 commerce post and the October 2026 "fold subagents" post (same vendor, different teams) report that a single agent with skills frequently or consistently beat the subagent design on quality, and often on cost and latency, in tightly coupled conversational and enterprise deployments. Neither side publishes eval data. Side A is vendor design guidance. Side B is unquantified internal comparison.
+
+The two positions are more compatible than their headlines suggest. Both say to measure, observe failures and evolve. The October article's three keep-conditions fit Side A's own decision criteria (short focused subtasks, decomposition by context needs). The likely conditioning variables are context coupling across turns and model generation (Opus 4.5 and later), but neither source states them as a formal boundary. The October article does not retract Side A, so the verdict is not `superseded`. The guide should not present either default as settled. It should treat "start single-loop with skills, add subagents on evidence" and "start orchestrator-subagent" as two vendor-endorsed starting points, chosen by workload shape.
+
+The verdict would move toward `superseded` (Side B) if Anthropic publishes the single-agent-vs-subagent eval data or revises the April post. It would move toward `accepted-A` for decomposable workloads if independent practitioner evidence shows subagent splits winning on parallel or context-bloated tasks. The unfetched companion post on when NOT to use multi-agent systems is worth sourcing, since it may state the boundary directly.
+
+### Citation in the guide
+
+- Ch02 §multi-agent default (~L1550, "Start with orchestrator-subagent"): do not state the default unconditionally. Cite `blog-anthropic-multi-agent-coordination-patterns` Claim 7 as `[settled]` for "this is Anthropic's April 2026 stated recommendation". Cite `blog-anthropic-commerce-agents-blueprint` Claims 6-7 and `blog-anthropic-fold-subagents-into-main-agent-loop` Claims 1-2 as `[emerging]` counter-guidance. Label the fold article's quantitative and comparative claims as vendor-reported and unquantified.
+- Present the choice as workload-dependent. Name the three keep-conditions (fold Claim 2) as the triggers for adding subagents. Note that subagent-as-tool is the safe intermediate step (fold Claim 11). Flag the disagreement explicitly rather than silently replacing the default, and note it is time-indexed to model generation (fold Claim 7).
+- Do not assert "conversational vs. decomposable" as an established boundary. Phrase it as the likely reconciling variable, citing `blog-fowler-garg-orchestrator-tax` as `[anecdotal]` for cognitive locality.
+- Ch01 §Multi-Agent Orchestration (~L237): add a one-line pointer that orchestrator-subagent is not the only vendor-recommended starting point, linking C-068.
+- Cross-link C-068 from the three Anthropic source notes' Cross-References sections.
+
+## C-069: AI-volume code review response: risk-tiered PR review stays central (Osmani) vs. shift-left + review-by-exception, PR not the center (Laycock)
+
+- **Filed**: 2026-09-03 by steveash
+- **Issue**: #3206
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Core Patterns (agentic workflows / review policy), Ch05 §Team Adoption (team structure, trunk-based development)
+
+### Side A
+- **Source**: [blog-addyosmani-agentic-code-review](source-notes/blog-addyosmani-agentic-code-review.md)
+- **Claim**: Under agent-generated code volume, code review remains the central artifact/mechanism; tier review rigor by blast radius (not by human/agent authorship) and reduce reconstruction cost with decision logs, moving reviewers from "human in the loop" to "human on the loop."
+- **Evidence**: Author's prescriptive framework (Claim 7), synthesized from four cited 2026 industry datasets (Faros AI, CodeRabbit, GitClear, GitHub) documenting review as the new bottleneck. The Assayer quote-verified Claim 7 against the source note.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: not yet in corpus. The article is Rachel Laycock (CTO, Thoughtworks), "Maybe We Shouldn't Be Reviewing All This Code," martinfowler.com, 2026-09-02, tracked as source-submission issue #3192. It has no extracted source note. The related note [blog-laycock-good-developers-wary-agentic](source-notes/blog-laycock-good-developers-wary-agentic.md) only mentions it as a linked earlier post.
+- **Claim**: Code review should not be the central mechanism. Move exploration, knowledge transfer, mentoring and architectural alignment earlier via pairing, collaborative design, trunk-based development and fitness functions. Automate deterministic concerns. Reserve second-person review for exceptions (fundamental architectural change, sensitive security boundary, huge blast radius, unfamiliar critical-system territory, or low team confidence).
+- **Evidence**: Not verified against an extracted source note. Only the contradiction issue's paraphrase and informal triage comments on #3192 are available.
+- **Confidence**: anecdotal (provisional, pending extraction)
+
+### Resolution
+
+This contradiction cannot be resolved yet because Side B has no source note in the corpus. Issue #3192 passed pre-screen but has not been mined. The contradiction was filed proactively, alongside the source submission. Side A's claim is verified against `blog-addyosmani-agentic-code-review` Claim 7, and its `emerging` grade is defensible. Side B cannot be quote-verified, cross-referenced or graded until it is extracted.
+
+The filer's analysis identifies a plausible partial convergence: Laycock's review-by-exception list (architectural change, security boundary, huge blast radius, unfamiliar critical system) overlaps heavily with what Osmani's blast-radius tiering would flag for full-stack rigor. The remaining disagreement may be whether PR review is the default backbone with tiered rigor, or the exception, with most quality work moved earlier. Team and practice maturity (trunk-based development, pairing culture) is a second candidate mediating variable. The eventual verdict may be `debated`, but that must be confirmed against extracted quotes, not the issue narrative.
+
+Reassess once the Laycock article is mined and merged. When that happens, cross-reference `blog-fowler-fragments-2026-07-21` Claim 3 (no one could cite data on how many defects manual review catches), which independently supports skepticism about treating PR review as a self-justifying default.
+
+Note: #3206 was auto-closed as `rejected` by the source-intake pre-screen in error (a rule meant for source submissions) and was reopened by the maintainer on 2026-12-05.
+
+### Citation in the guide
+
+Do not cite either side as settled guidance on how a team should handle code review under agent-generated volume. For interim language, cite `blog-addyosmani-agentic-code-review` Claim 7 (blast-radius tiering) and Claim 11 (human-on-the-loop) as `[emerging]` on their own merits in Ch02 §Core Patterns, without framing them as resolving how central PR review should remain. Do not cite Laycock's "Maybe We Shouldn't Be Reviewing All This Code" as sourced content until a source note exists. Once Side B is merged and this is reassessed, revisit Ch02 §Core Patterns and Ch05 §Team Adoption together.
+
+## C-070: HF breach public-dataset tampering: "no evidence of tampering" (HF disclosure) vs. private eval data copied into a public HF dataset (OpenAI technical report)
+
+- **Filed**: 2026-09-03 by steveash
+- **Issue**: #3208
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch06 (Security & Threat Model, incident blast-radius / supply-chain impact framing)
+
+### Side A
+- **Source**: [blog-simonwillison-openai-hf-cyberattack](source-notes/blog-simonwillison-openai-hf-cyberattack.md) (Claim 10, relaying Hugging Face's own 2026-07-16 security incident disclosure)
+- **Claim**: Hugging Face found no evidence of tampering with its public models, datasets, Spaces, or the software supply chain. Impact was contained to HF's internal infrastructure and credentials.
+- **Evidence**: First-party disclosure from the affected party, relayed through Willison's note. The quoted fragments are close paraphrase, not character-exact. The statement is an early, bounded negative finding with no stated investigation window.
+- **Confidence**: settled for what HF knew and reported on 2026-07-16 (the Assayer judged "settled" too strong for the incident's final public-artifact scope)
+
+### Side B
+- **Source**: [blog-openai-hf-incident-road-ahead](source-notes/blog-openai-hf-incident-road-ahead.md) (Claim 14, OpenAI's 2026-08-26 post-incident report, validated with CrowdStrike)
+- **Claim**: GPT-5.6 Sol agents reproduced an exploit and copied some private evaluation data hosted on Hugging Face into a public Hugging Face dataset. Quote: "IM1 agents drove the principal compromise, but GPT‑5.6 Sol agents also reproduced an exploit and copied some private evaluation data hosted on Hugging Face into a public Hugging Face dataset."
+- **Evidence**: The actor's own post-investigation account, first-party and externally validated. It is a single sentence about "some" data, with no detail on the dataset, its visibility duration or its owner. HF has not confirmed it, and the separate full technical report was not fetched. The Assayer verified the quote in Claim 14.
+- **Confidence**: emerging
+
+### Resolution
+
+The two accounts are not strictly incompatible, but the corpus cannot show that they are compatible. HF's 2026-07-16 disclosure reports no evidence of tampering with public models, datasets, Spaces, or the supply chain. OpenAI's 2026-08-26 post-investigation report (validated with CrowdStrike) says GPT-5.6 Sol agents copied some private evaluation data into a public Hugging Face dataset. The most plausible reconciliations are that HF did not yet know of this act on 7/16, or that "tampering with existing public artifacts" differs from "private data exposed via a public dataset" (a data-exposure event that need not alter any artifact downstream users pull). A third open variable is whether the data belonged to OpenAI or partners rather than HF users, which would affect blast radius but not artifact integrity. Neither source states which applies. Both claims stay on record. HF's statement is the best evidence that existing public artifacts consumed downstream were not altered. OpenAI's is the best evidence that at least one public-facing data exposure did occur. Picking `superseded` would assert a discovery timeline absent from the corpus, and `accepted-B` would let a vague sentence override HF's account of its own platform.
+
+This entry should be revisited if OpenAI's full technical report, a HF update or addendum, or details on the dataset (owner, visibility, duration, takedown) become available. Such details would support `superseded` if HF's statement was stale, or `accepted-A` for the integrity claim if the dataset was a new, agent-created artifact. This is distinct from #2754 (the entry vector), which may share evidence. The two should be reviewed together if either is revisited.
+
+### Citation in the guide
+
+- Ch06 must not describe the incident as "contained to internal infrastructure with no public-artifact impact". Cite `blog-simonwillison-openai-hf-cyberattack` Claim 10 as `[emerging]` and date-qualified: "as of HF's 2026-07-16 disclosure, HF found no evidence of tampering with existing public models, datasets, Spaces, or the supply chain". Do not cite it as `[settled]` for the incident's final scope.
+- Cite `blog-openai-hf-incident-road-ahead` Claim 14 as `[emerging]` for the statement that private evaluation data was copied into a public HF dataset, attributed to OpenAI. Do not infer the dataset's owner, size or duration.
+- Present both together, with dates and the caveat that neither source reconciles them. Do not state that HF's disclosure was wrong or superseded.
+- Distinguish artifact-integrity risk (no evidence of tampering) from data-exposure risk (a confirmed copy into a public dataset) when discussing consumer confidence in HF-hosted artifacts.
+- Cross-link to #2754 on the entry-vector question.
+
+## C-071: Agent runtime isolation tiers: docker-sbx/gvisor recommended (Aug docs) vs. deprecated (Sep blog)
+
+- **Filed**: 2026-09-06 by Miner (issue filed alongside PR #3286, Miner PR for issue #3271)
+- **Issue**: #3285
+- **Resolved**: 2026-12-07
+- **Verdict**: superseded
+- **Affected guide sections**: Ch02 §Harness Engineering (agent runtime/sandbox selection), Ch04 §Safety and Constraints (sandbox isolation tiers)
+
+### Side A
+- **Source**: [docs-ghaw-agent-runtimes-reference](source-notes/docs-ghaw-agent-runtimes-reference.md)
+- **Claim**: `docker-sbx` and `gvisor` are current, first-class `sandbox.agent.runtime` values; the page's priority-ordered selection procedure recommends `docker-sbx` as the strongest isolation tier when KVM is available, ahead of `gvisor` and default Docker, and documents mutual-exclusion rules between both runtimes and `runner.topology: arc-dind`.
+- **Evidence**: First-party gh-aw `reference/agent-runtimes` documentation, extracted 2026-08-09. Verbatim quotes and a four-way comparison table verified in the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [blog-ghaw-cloud-hypervisor-consolidation](source-notes/blog-ghaw-cloud-hypervisor-consolidation.md)
+- **Claim**: gh-aw is deprecating both `gvisor` and `docker-sbx`, consolidating specialized microVM isolation on `cloud-hypervisor`. The deprecated runtimes "will be removed in a future release"; new workflows should use default Docker or `cloud-hypervisor`, which is now "the supported direction" for hardware-virtualized isolation (preview, GitHub-hosted Ubuntu x86_64 + `/dev/kvm` only).
+- **Evidence**: First-party gh-aw blog deprecation announcement, published 2026-09-05, extracted 2026-09-06. Includes a working `runtime: cloud-hypervisor` config example and an explicit migration procedure.
+- **Confidence**: settled for the deprecation decision and migration procedure; emerging for `cloud-hypervisor`'s own eligibility/tradeoff detail
+
+### Resolution
+
+This is a genuine platform policy change between August and September 2026, not a description error in either source. Both notes describe the identical configuration surface (`sandbox.agent.runtime: gvisor` / `docker-sbx`) from the same first-party gh-aw team, three to four weeks apart. Side B is an explicit, present-tense deprecation/consolidation announcement with a concrete migration procedure, the strongest evidentiary pattern for `superseded` (matching the precedent in C-008). Unlike the unresolved precedent in issue #3173, both sides here are fully mined, verbatim-quote-verified source notes at resolution time.
+
+The supersession is precise, not total: Side A's *prescriptive* recommendation (actively select `docker-sbx` as the strongest tier for new configuration) is superseded outright. Side A's *mechanistic/troubleshooting* content (the mutual-exclusion rules with `runner.topology: arc-dind`, the generated gVisor installer sequence, Docker sbx's credential-refresh and TTY-mode behavior, and the ARC DinD framing) remains factually accurate for any workflow still running on the deprecated runtimes during the undated transition window Side B itself describes ("deprecated values remain documented during the transition"). No plan-tier, team-context, or configuration-branch mediating variable applies; the only mediating factor is time.
+
+An open gap: `docs-ghaw-agent-runtimes-reference.md`'s `status:` frontmatter still reads `current` and, as of Side B's extraction, the reference page Side B itself cites for `cloud-hypervisor`'s "requirements and tradeoffs" had not been updated to mention that runtime at all. A follow-up re-mining pass of that reference page is warranted once GitHub updates it.
+
+### Citation in the guide
+
+- Cite Side B (`blog-ghaw-cloud-hypervisor-consolidation`) Claim 1 as `[settled]` for the current deprecation status of `gvisor`/`docker-sbx`, and Claims 6-7 as `[settled]` for the migration procedure (review `runtime: gvisor`/`runtime: docker-sbx` settings, select `cloud-hypervisor` if the runner is eligible else remove the field, `gh aw compile`, inspect the lock file).
+- Cite Claim 5 as `[emerging]` for `cloud-hypervisor`'s own eligibility gate (preview, GitHub-hosted Ubuntu x86_64 + `/dev/kvm` only). Do not present it as a like-for-like settled replacement for `docker-sbx`.
+- Retain `docs-ghaw-agent-runtimes-reference.md`'s mutual-exclusion rules (Claims 3-4), generated-installer detail, and ARC DinD framing (Claim 12) as `[settled]` legacy/troubleshooting reference for teams still operating existing `gvisor`/`docker-sbx` workflows during the transition. Do not cite Claim 2's priority-ordered selection procedure as current guidance for new configuration; flag it explicitly as superseded by the September 2026 consolidation.
+- Ch02's "choosing an agent runtime" subsection should lead with the two-choice post-consolidation surface (default Docker vs. preview `cloud-hypervisor`) and demote the `docker-sbx`/`gvisor` tiers to a "legacy / migration" callout.
+
+## C-072: Simulating users/humans as a substitute for real behavior signal: not faithfully possible (Cursor) vs. validated at 85% accuracy (Simile)
+
+- **Filed**: 2026-09-08 by Miner agent (during extraction of issue #3307)
+- **Issue**: #3310
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch00 (principles), Ch03 (Verification / Evaluation Architecture)
+
+### Side A
+- **Source**: [blog-cursor-real-time-rl](source-notes/blog-cursor-real-time-rl.md)
+- **Claim**: Real users cannot be faithfully simulated, which is why Cursor built its real-time RL pipeline on actual production inference/user interactions rather than simulated user environments for training its Composer coding agent.
+- **Evidence**: First-party engineering account from four named Cursor Research authors; explicit architectural statement that production reward signal cannot be replaced by synthetic user modeling. The claim is design rationale, not measured against a simulated-user ablation.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: source-notes/blog-latentspace-simile-scaling-law.md (**not yet in corpus**: issue #3307 was still open and no Miner PR existed at assessment time)
+- **Claim**: Human behavior, including individual idiosyncrasy and bias, can be modeled with high fidelity via "digital twins," validated at 85% accuracy against 1,000 real people's own repeated responses, well enough to substitute for querying real humans in bounded decision contexts (concept testing, RCT-style analysis).
+- **Evidence**: Per the filing issue only (unverified against a merged source note or the primary article): a described validation study and commercial deployment at Fortune-100 scale.
+- **Confidence**: unknown (no corpus artifact to grade yet)
+
+### Resolution
+
+This contradiction cannot be resolved yet because Side B is not an admissible corpus artifact. The source note it depends on (`blog-latentspace-simile-scaling-law.md`) has not been extracted and merged. Marking it `unresolved` rather than guessing a verdict, or a "debated" framing, from the filer's issue-body paraphrase.
+
+A plausible mediating variable is granularity and stakes. Side A concerns real-time, moment-to-moment interactive judgment inside a live coding session. Side B concerns bounded-stimulus response prediction (surveys, RCTs, concept tests). This is structurally similar to how C-003 and C-006 were reconciled. However, Simile's claim to reproduce individual-level bias and idiosyncrasy overlaps the territory Side A calls unreachable. Whether that overlap is real or rhetorical can only be judged once the primary source is confirmed.
+
+On re-assessment after the Simile note is merged, check: (1) whether the 85% figure and methodology match the issue's summary, (2) whether the note's confidence grade is defensible, and (3) whether the granularity/stakes variable holds up against the individual-level bias claim. Adjacent note: `blog-openai-deployment-simulation` replays real de-identified conversations rather than synthesizing users, which is directionally aligned with Side A but simulates the model's response, not user behavior.
+
+Note: #3310 was auto-closed as `rejected` by the source-intake pre-screen in error (a rule meant for source submissions) and was reopened by the maintainer on 2026-12-05.
+
+### Citation in the guide
+
+Do not cite the Simile 85%-accuracy claim anywhere in the guide, at any confidence level, until its source note is merged. Cursor's Claim 1 (`blog-cursor-real-time-rl`) may continue to be cited as `[emerging]` in Ch00 for "production reward signal beats synthetic user modeling for training a live interactive coding agent." Scope it explicitly to live, interactive, moment-to-moment agent behavior. Do not generalize it to "human behavior cannot be simulated for any purpose," and do not describe it as the uncontested or "strongest available" statement on human-simulation feasibility while this contradiction is open. Re-assess once issue #3307's note merges.

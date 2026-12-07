@@ -1,0 +1,26 @@
+name: Guide checks
+on:
+  pull_request:
+    paths:
+      - 'guide/*.md'
+      - 'scripts/*.py'
+      - '.github/workflows/guide-checks.yml'
+      - '.github/workflows/smith-on-source-merge.yml'
+      - '.github/workflows/gardener.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s scripts -p 'test_uplift_checks.py'
+      - name: Validate citations in changed guide pages
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only --diff-filter=AMR -z "$BASE" HEAD -- 'guide/*.md' |
+            xargs -0 -r python3 scripts/check_guide_citations.py

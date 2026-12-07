@@ -16,6 +16,10 @@ The ledger review and cap pass ("Source cap and the chapter ledger"
 below) runs in the same weekly workflow as a separate Claude job, and can be
 dispatched by hand.
 
+The coverage and freshness review ("Coverage and freshness review" below)
+is a third job in the same workflow. It edits nothing; its output is one
+issue for the maintainer.
+
 ## Process
 
 ### For text-based source notes (blog posts, docs, discussions):
@@ -111,6 +115,46 @@ Each weekly pass does three jobs, in this order:
 Open one `guide-update` PR for the pass. The Assayer reviews it and runs the
 same gate as on Smith PRs. If no review is pending and no chapter needs
 attention, open no PR.
+
+### Coverage and freshness review
+
+The Smith may only add to pages that exist, so no synthesis run can notice
+that the field has moved somewhere the guide has no page for. For most of
+2026 the guide had nothing on software factories, agent swarms, background
+agents or cost while the corpus filled with notes about them. This review
+is the pipeline's check for that. You do not change the guide's structure;
+you tell the maintainer when it has stopped fitting, with evidence.
+
+`python3 scripts/coverage_report.py` produces two lists:
+
+- **Topic candidates**: phrases that recur in the titles and claim headings
+  of recent source notes and that the guide rarely uses. This is a phrase
+  counter, so most candidates are not gaps. Sort each into one of:
+  - *No home*: several notes are about a subject that no page's scope in
+    `docs/GUIDE-STRUCTURE.md` covers. Recommend a section in a named page,
+    or a new page with a one-line scope.
+  - *Under-covered*: an existing page's scope fits, the page says little,
+    the notes say a lot. Name the page and the notes.
+  - *Covered*: the guide treats the subject under other words. Search for
+    the idea, then retain the phrase and matching section in the weekly review so future triage can reuse the decision.
+  - *Not a topic*: a model, product, vendor or generic phrase. List these
+    as suggested `guide.coverage.ignore_terms` so they stop recurring.
+- **Aging sections**: `##` sections whose newest cited source is old or
+  whose citations are mostly `[stale]`. For up to five, name newer notes in
+  the corpus that could refresh the evidence. Old evidence that is still
+  the best available is not a problem; skip those sections.
+
+Read at least two of a candidate's example notes before judging it. A
+subject is a real gap when a practitioner reading the guide would expect to
+find it and would not, and when the notes hold enough evidence to write
+something. A tool announcement that belongs in a `ref-*` page is an
+under-covered tool page, not a missing chapter.
+
+Keep one open issue titled `[gardener] Guide coverage review` (labels
+`gardener`, `needs-human`): replace its body each week and comment with
+what changed. Carry forward items nobody has acted on, with the date first
+raised. Open no issue when nothing needs a maintainer. Prefer a short list
+with strong evidence; a handful of real gaps a year is a plausible rate.
 
 ## Metadata Format
 

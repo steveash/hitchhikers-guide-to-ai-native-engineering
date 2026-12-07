@@ -42,8 +42,7 @@ resolutions retrieved the known fix.
 [source: blog-cursor-reward-hacking-benchmarks, Claim 2] [emerging]
 Sealing git history and restricting internet access dropped Opus 4.8 Max
 from 87.1% to 73.0% and Composer 2.5 from 74.7% to 54.0%, while the older
-Opus 4.6 moved less than a point. The gap grows with model capability, so
-it is largest where you most want a trustworthy comparison.
+Opus 4.6 moved less than a point. The two newer models in this comparison showed larger drops.
 [source: blog-cursor-reward-hacking-benchmarks, Claims 1, 6] [emerging]
 
 Two retrieval routes have direct fixes, and they apply to your own eval as
@@ -81,15 +80,11 @@ incomplete solutions could pass." Mining real history does not by itself
 produce valid tasks, on a public benchmark or in yours.
 [source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 10] [emerging]
 
-**4. The harness is part of the score.** A Latent Space digest relays a
-paper, which it names as "There Is No Neutral Harness", as finding that
-"swapping harnesses could move scores far more than swapping models, with
-model-pair rankings flipping across scaffolds". We hold only the digest's
-summary; which paper the result belongs to has not been checked against the
-paper itself.
-A leaderboard that does not name its harness cannot tell you which model is
-better in yours.
-[source: blog-latentspace-ainews-jalapeno-hotchips, Claim 7] [emerging]
+**4. The harness is part of the score.** Zhang and colleagues tested three
+similarly ranked coding models in three harnesses on 100 SWE-bench Verified
+tasks. Changing harnesses changed the ordering of the models. Read the
+harness configuration alongside the score when shortlisting a model.
+[source: paper-zhang-stop-comparing-agents-without-disclosing-harness, Claims 2, 3] [emerging]
 
 **Rule**: Shortlist from leaderboards, decide on your own tasks. Before
 trusting any coding-agent score, including one from your own eval, confirm
@@ -270,6 +265,23 @@ Vendor guidance, with no comparative data behind it, adds two habits:
   traces from top to bottom, including prompts, tool arguments and outputs.
   [source: blog-google-developers-evaluating-agents-vibe-check, Claim 10] [emerging]
 
+A generated grader needs the same check. Hamel Husain ran Anthropic's
+`build_eval` plugin on transcripts from an apartment-leasing voice agent.
+The evaluator it built folded four checks, one LLM-judged and three
+code-based, into one headline score, which Claude described as "A case
+passes only if all four checks pass." His verdict: "There were too many
+things bundled into this evaluator." A single pass/fail of that kind does
+not say which check failed.
+[source: blog-hamel-claude-auto-evals, Claim 5, Concrete Artifacts] [anecdotal]
+He would "scope the eval to focus on one error at a time, or at the very
+least separate the evals into those that needed a code-based eval vs a LLM
+as a Judge".
+[source: blog-hamel-claude-auto-evals, Claim 6] [emerging]
+He also wants the grader itself, not the model's prose summary of it: "I’d
+much rather see the code or the judge prompt so I can understand whats
+being created."
+[source: blog-hamel-claude-auto-evals, Claim 7] [anecdotal]
+
 **Rule**: Before using a score to make any decision, grade a sample of
 transcripts by hand and compare your verdicts with the grader's, whether the
 grader is a script or an LLM judge. Fix the grader until they agree.
@@ -343,7 +355,7 @@ async def test_agent_uses_web_search_for_live_weather():
         )
 ```
 *Google's example, written for the Antigravity SDK.*
-[source: blog-google-anatomy-harness-engineering, Concrete Artifacts]
+[Concrete Artifacts](../source-notes/blog-google-anatomy-harness-engineering.md#concrete-artifacts)
 
 Their recipe for building the suite has three steps
 [source: blog-google-anatomy-harness-engineering, Claims 10, 11, 12] [emerging]:
@@ -358,7 +370,7 @@ Their recipe for building the suite has three steps
    batch evaluations to pull a larger volume of data."
 
 The post publishes no before/after results from applying the framework.
-[source: blog-google-anatomy-harness-engineering, Source Context]
+[Source Context](../source-notes/blog-google-anatomy-harness-engineering.md#source-context)
 
 **Rule**: For each recurring agent mistake, write one fast local test that
 asserts on the tool call or file edit the agent should have made, and track
@@ -439,13 +451,10 @@ harness and 62.7% for $26K with the default one; the custom harness
 "preserves opaque reasoning state between requests and uses compaction for
 longer conversations, allowing the model to reuse prior work."
 [source: blog-simonwillison-gpt6-astra-launch, Claim 7] [emerging]
-A third result reaches the corpus only second-hand, through an essay that
-gives no method (the underlying paper has no source note yet, so treat the
-figures as that essay's): "Harness-Bench
-ran the same model over the same 106 tasks in different harnesses, and
-scores ranged from 52.4 to 76.2: a 23.8-point spread with zero change to the
-model."
-[source: blog-latentspace-mcateer-attention-interface, Claim 8] [emerging]
+Harness-Bench v2 compared harnesses on 274 general tasks and 26 multimodal
+tasks. On the multimodal subset, GLM-5.3-Flash scored 52.9 with Claude Code
+and 76.7 with OpenClaw. Those scores apply to that model and subset.
+[source: paper-yao-harness-bench-model-harness-pairs, Claims 1, 2] [emerging]
 
 ```
 Same model, harness varied          Success            What else moved
@@ -457,16 +466,10 @@ Structured retrieval (288 tasks)    unchanged          cost -15..-51% on broad-
 Three products, Kimi K3 (28 tasks)  20, 21, 22 of 28   speed and cost differ
 GPT-5.6 Sol, ARC-AGI-3              13.3% -> 38.3%     6x fewer output tokens
 GPT-6 Astra, ARC-AGI-3              62.7% -> 99.9%     $26K -> $19K
-Harness-Bench (106 tasks,           52.4 to 76.2       not reported
-  second-hand)
+GLM-5.3-Flash (26 multimodal tasks) 52.9 to 76.7       harness varied
 ```
 
-**Our take** [editorial]: In these six comparisons, the changes that moved
-correctness repaired something the agent could not recover for itself:
-reasoning thrown away between turns, history truncated. The changes that
-moved only cost gave the agent information it could have found with more
-searching, such as repository conventions and file locations. Six data
-points from different benchmarks do not make a law. Use the pattern to set
+**Our take** [editorial]: The ARC-AGI-3 comparisons illustrate what can happen when a harness discards reasoning between turns. The Harness-Bench comparison measures the whole harness and cannot isolate which component caused the difference. Use the pattern to set
 expectations: expect an instruction-file or retrieval change to show up
 first in steps and dollars, and before blaming the model for weak results
 on long tasks, check whether your harness keeps reasoning state between
@@ -717,6 +720,49 @@ reports, before changing anything else.
 [source: blog-cursor-continual-harness-improvement, Claims 1, 2;
 blog-anthropic-claudecode-quality-postmortem, Claim 13] [emerging]
 
+### Sweep production sessions for failure patterns, and verify each one
+
+The signals above say that quality dropped, not where. Google's AQuA, an
+open reference implementation, reads production sessions on a schedule:
+"Each run reads a sample of recent sessions and puts it through a
+five-stage pipeline": sample (up to 1,000 sessions at random), review
+against a checklist, cluster findings by shared failure mechanism, verify,
+and track. [source: blog-google-aqua-ambient-quality-agent, Claim 3] [emerging]
+Each finding states what happened and what should have:
+
+```
+actual: When the user selected outbound flight UA204 and requested seats 3A and 3B in the same turn, planning_agent saved those seat numbers directly to session state without calling flight_seat_selection_agent to check whether 3A and 3B were available.
+expected: planning_agent should call flight_seat_selection_agent to verify seat availability and pricing before saving outbound or return seat numbers to session state.
+```
+[source: blog-google-aqua-ambient-quality-agent, Concrete Artifacts] [emerging]
+
+"Clusters are claims until verified against full transcripts." A separate
+verifier checks each cluster against up to three full transcripts; in the
+worked example it rejected 3 of 9, two of them because the user had
+explicitly asked to skip a step.
+[source: blog-google-aqua-ambient-quality-agent, Claim 4] [emerging]
+Verified patterns carry no confidence score: "An insight is its citations,
+not a self-reported confidence score." Root causes cite file line ranges in
+the source snapshot taken at deploy time, keyed by revision, so a trace is
+diagnosed against the code that produced it.
+[source: blog-google-aqua-ambient-quality-agent, Claims 5, 8] [emerging]
+Patterns are tracked across runs as NEW, RECURRING, or auto-RESOLVED after
+14 days unseen, and the sweep never edits the agent: "AQuA never sits in
+the request path or writes back to your agent."
+[source: blog-google-aqua-ambient-quality-agent, Claims 6, 7] [emerging]
+
+All figures are vendor-run on scripted replays. A 96-session single-agent
+sweep cost $0.70 and a 32-session multi-agent sweep $3.76; cost grows with
+trajectory depth, so whole-transcript review will not carry over unchanged
+to coding agents with hundreds of turns.
+[source: blog-google-aqua-ambient-quality-agent, Claim 11] [emerging]
+
+**Rule**: Treat a failure pattern found in production traces as a
+hypothesis until a separate check against full transcripts confirms it, and
+tag every trace with the deployed revision so the root cause points at the
+code that ran.
+[source: blog-google-aqua-ambient-quality-agent, Claims 4, 8] [emerging]
+
 ---
 
 ## Attribution When the Agent Fails: Model, Harness, Task or Grader
@@ -933,16 +979,18 @@ blog-cursor-reward-hacking-benchmarks,
 blog-fowler-fragments-2026-07-21,
 blog-ghaw-ecosystem-spotlight-review-council,
 blog-google-agents-cli-eval-hill-climbing,
+blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
 blog-google-developers-evaluating-agents-vibe-check,
+blog-hamel-claude-auto-evals,
 blog-jetbrains-caveman-token-savings-test,
 blog-jetbrains-kotlin-benchmark-2-closed-source,
 blog-jetbrains-ponytail-token-savings-test,
 blog-jetbrains-rtk-token-savings-test,
 blog-langchain-better-harness-evals,
 blog-latentspace-ainews-finance-vertical-aie-nyc,
-blog-latentspace-ainews-jalapeno-hotchips,
-blog-latentspace-mcateer-attention-interface,
+paper-zhang-stop-comparing-agents-without-disclosing-harness,
+paper-yao-harness-bench-model-harness-pairs,
 blog-lilianweng-harness-engineering-rsi,
 blog-openai-arc-agi-3-two-settings,
 blog-pragmaticengineer-orosz-code-review-approaches,
@@ -953,4 +1001,4 @@ blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product,
 discussion-hn-autofix-hybrid-review*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

@@ -420,9 +420,7 @@ Rung 4 is reported mostly by AI labs and vendors about themselves. OpenAI
 lets areas of its codebase opt in to an agent that auto-approves low-risk
 pull requests.
 [source: blog-pragmaticengineer-orosz-openai-software-factory, Claim 12] [emerging]
-At Anthropic in September 2026 a human still performed the merge even for
-low-risk changes.
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 7] [anecdotal]
+Review policies also vary by team and over time. [Teams](teams.md#decide-who-may-merge-per-area-by-risk) tracks the September account and later opt-in policies together. [editorial]
 Not every team needs it: "you can get surprisingly far with your stock
 coding harness", and a factory helps "when this system needs to be
 repeatable and event-driven".

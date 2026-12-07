@@ -482,6 +482,36 @@ Claude Code (see the
 [Claude Code notes](ref-claude-code.md#where-rules-are-set)). No source
 note says the two share a schema. [editorial]
 
+### GitHub Copilot: default policy for new features
+
+Announced 2026-09-24 for Copilot Business and Enterprise; in effect from
+2026-10-22. One enterprise or organization setting decides whether generally
+available Copilot features that an admin has never configured are on or off.
+It covers more than editor features: besides the features on the
+enterprise's "Features & clients" page, it applies "as well as the Copilot
+Code Review policy on the "Agents" page and the MCP servers in Copilot
+policy."
+[source: docs-github-copilot-features-default-enablement, Claim 3] [settled]
+
+```
+Enabled                 current and future eligible features on by default
+Disabled                current stay off; future ones need admin approval
+Let organizations decide  each organization's admins choose
+```
+[source: docs-github-copilot-features-default-enablement, Claim 4] [settled]
+
+The default is on: "This policy is enabled by default. If you don't take
+action, unconfigured features will be enabled on October 22." Explicit
+per-feature choices are never overridden, and "The policy does not apply to
+features in preview."
+[source: docs-github-copilot-features-default-enablement, Claims 5, 6, 9] [settled]
+
+**Rule**: If your Copilot governance relies on features staying off until
+someone turns them on, set this policy to Disabled or configure each feature
+explicitly; leaving a feature Unconfigured now means it follows the global
+default.
+[source: docs-github-copilot-features-default-enablement, Claims 5, 9] [settled]
+
 ### GitHub Copilot: `strictPluginOnlyCustomization`
 
 As of 2026-11-16, on GitHub Enterprise Cloud with Copilot Business or
@@ -551,6 +581,7 @@ blog-vercel-ai-gateway-api-key-budgets,
 docs-github-copilot-cli-agentic-customization-metrics,
 docs-github-copilot-cli-sdk-session-credit-limits,
 docs-github-copilot-enterprise-strict-known-marketplaces,
+docs-github-copilot-features-default-enablement,
 docs-github-copilot-impact-dashboard-feature-engagement,
 docs-github-copilot-pr-review-metrics,
 docs-github-copilot-strict-plugin-only-customization,

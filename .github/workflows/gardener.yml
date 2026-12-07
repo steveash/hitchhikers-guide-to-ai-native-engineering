@@ -7,6 +7,11 @@ name: Weekly Gardener
 #   3. Open a PR labeled `guide-update` so the Assayer can re-grade the
 #      demoted claims before the changes merge.
 #
+#   4. (job `coverage-review`) Triage scripts/coverage_report.py: decide
+#      which recurring topics in recent source notes have no home in the
+#      guide and which aging sections could be refreshed, and keep one
+#      issue up to date for the maintainer. Never edits the guide.
+#
 # Sunday slot is intentional: it offsets the daily-scan (06:00 UTC) so the
 # gardener's weekly bot PR doesn't land alongside a fresh batch of scanner
 # issues.
@@ -191,7 +196,7 @@ jobs:
 
           ## Constraints
 
-          - Edit ONLY `guide/NN-*.md` (citation removals/restorations and
+          - Edit ONLY `guide/<slug>.md` (citation removals/restorations and
             the minimal rewording they require) and `chapter-ledgers/`.
           - Ledgers are append-only; the sole permitted edit to an existing
             entry is its `- **Review**:` line.
@@ -219,3 +224,149 @@ jobs:
             exit 0
           fi
           gh workflow run assayer.yml --repo "${{ github.repository }}" --field pr_number="$PR_NUM"
+
+  # -------------------------------------------------------------------------
+  # Coverage and freshness review (Claude). See agents/GARDENER.md →
+  # "Coverage and freshness review". The synthesis agents can only add to
+  # pages that exist, so this is the one place in the pipeline that asks
+  # whether the guide's structure still fits what the sources are about.
+  # It changes no files: its output is one issue for the maintainer.
+  # -------------------------------------------------------------------------
+  coverage-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build the coverage report
+        run: |
+          mkdir -p .runtime
+          python3 scripts/coverage_report.py --json > .runtime/coverage.json
+          python3 scripts/coverage_report.py > .runtime/coverage.md
+          python3 - <<'PY'
+          import json
+          r = json.load(open(".runtime/coverage.json"))
+          print(f"{r['topics']['total_candidates']} topic candidates, "
+                f"{len(r['freshness']['aging'])} aging sections")
+          PY
+
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run Gardener coverage review
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ secrets.PROJECT_PAT }}
+          REPO: ${{ github.repository }}
+        run: |
+          cat > /tmp/coverage-prompt.txt <<'PROMPT_EOF'
+          You are the Gardener agent for the hitchhiker-guide repo, doing
+          the weekly coverage and freshness review. Read `agents/GARDENER.md`
+          → "Coverage and freshness review" first; it is your protocol.
+
+          Why this exists: the Smith can only add to pages that exist. For
+          most of 2026 the guide had no page for software factories, agent
+          swarms, background agents or cost while hundreds of source notes
+          arrived about them, and nothing in the pipeline noticed. You are
+          the check for that. A maintainer reads your issue and decides
+          whether the structure changes; you change nothing yourself.
+
+          ## Inputs
+
+          - `.runtime/coverage.json` (and `.runtime/coverage.md`, the same
+            report as text): topic candidates and aging sections, produced
+            by `scripts/coverage_report.py`. The candidates are leads from a
+            phrase counter. Expect most to be noise: product and model
+            names, generic phrases, and topics the guide covers under
+            different words.
+          - `docs/GUIDE-STRUCTURE.md`: what each page covers and the rules
+            for placing material.
+          - `guide/<slug>.md` and `source-notes/<slug>.md`: read what you
+            need to judge a candidate. For each candidate the report gives
+            example notes; read at least two of them, and search the guide
+            for the idea, not only the phrase, before calling it a gap.
+          - The current review issue, if one is open:
+                gh issue list --repo "$REPO" --state open --label gardener \
+                  --search '"[gardener] Guide coverage review" in:title' \
+                  --json number,title,body,comments
+
+          ## What to produce
+
+          Write the issue body to /tmp/coverage-issue.md with these
+          sections, in this order. Leave a section out if it is empty.
+
+          For each proposed gap, link the closest existing section and name
+          the practitioner question it leaves unanswered. Record dismissed
+          synonyms with their matching section in the review issue. Consult
+          those matches on later runs, including the last closed review if
+          there is no open one. Revisit them when the evidence changes.
+
+          1. **Topics with no home.** A subject several recent notes are
+             about that no page's scope covers. For each: what it is in one
+             sentence, how many recent notes bear on it, three to five of
+             them by slug, and a recommendation: a new section in a named
+             page, or a new page with a one-line scope. Say how sure you
+             are and what would change your mind.
+          2. **Topics with a home that the guide under-covers.** The scope
+             fits an existing page, but the page says little and the notes
+             say a lot. Name the page and section, and the notes.
+          3. **Sections to refresh.** From the aging sections, up to five
+             where newer notes in the corpus could replace or update the
+             evidence. Name the newer notes. Skip aging sections where the
+             old evidence is still the best there is, and say that
+             once, in a line.
+          4. **Suggested ignore terms.** Candidates that are not topics, as
+             a JSON array a maintainer can paste into
+             `guide.coverage.ignore_terms`.
+          5. **Covered under another name.** Keep a compact phrase-to-section
+             list, including earlier matches that still apply.
+          6. **Carried over.** Items from the previous version of the issue
+             that still stand and that nobody has acted on, with the date
+             they were first raised. Drop items a maintainer answered.
+
+          Start the body with one line: the date, the commit you reviewed
+          (`git rev-parse --short HEAD`), and how many candidates and aging
+          sections the report contained. If nothing needs a maintainer this
+          week, say so and retain any previously recorded section matches.
+
+          A short, well-evidenced list is worth more than a long one. Five
+          real gaps in a year is a plausible rate; do not manufacture them.
+
+          ## Publish
+
+          If an open review issue exists, replace its body and add a
+          comment summarising what changed since last week:
+
+              gh issue edit <number> --repo "$REPO" --body-file /tmp/coverage-issue.md
+              gh issue comment <number> --repo "$REPO" --body "<two or three lines>"
+
+          Otherwise, create an issue only when one of sections 1 to 3 has an
+          actionable item. If there are only section matches, record them
+          in the Actions step summary instead and finish without opening an issue.
+          To create an actionable issue:
+
+              gh issue create --repo "$REPO" \
+                --title "[gardener] Guide coverage review" \
+                --label gardener --label needs-human \
+                --body-file /tmp/coverage-issue.md
+
+          ## Constraints
+
+          - Do not edit, commit or push anything. Do not open a PR.
+          - Do not create, close or label any other issue.
+          - Do not propose a new page for a topic that fits an existing
+            page's scope; that is an under-covered topic.
+          PROMPT_EOF
+
+          claude -p "$(cat /tmp/coverage-prompt.txt)" \
+            --model opus \
+            --append-system-prompt "$(cat agents/GARDENER.md)" \
+            --max-turns 60 \
+            --output-format stream-json --verbose \
+            --allowedTools "Bash(*)" "Read" "Write" "Glob" "Grep"

@@ -77,7 +77,7 @@ throughout the loop, not as a single review at the very end of all the work."
 Layer 1  Deterministic tools   lint, format, types, tests
 Layer 2  Hooks                 checks the agent cannot skip
 Layer 3  CI                    full suite, clean environment
-Layer 4  AI review             several finders, verified findings
+Layer 4  AI review             independent reviewer, findings checked
 Layer 5  Human review          placed by risk tier
 ```
 
@@ -277,6 +277,38 @@ valid tests, they can self-verify and iterate more effectively."
 and give agents a selected set of relevant tests rather than the whole suite.
 [source: blog-anthropic-ci-test-impact-analysis-scaling, Claims 9, 11] [emerging]
 
+#### Gate performance on deterministic counts that only ratchet down
+
+Tests catch broken behavior, not a hot path that got slower. During a
+two-week sprint in which the team merged more than 3,000 changes to
+claude.ai, Anthropic's team turned each benchmark into "a guardrail in CI
+with a number that could only ratchet down": a PR that raises the count
+fails CI, and a daily job lowers the ceiling when counts drop.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 1, 4] [emerging]
+
+The gates count work instead of timing it, because "Wall-clock time is what
+users feel, but it’s noisy, and milliseconds are too flaky to use as a CI
+gate." The counts were instruction counts, V8 call counts, React commits,
+style recalculations and DOM mutations, and each had to show that it moves
+with wall-clock time before it was kept. On one hot path, a 48% cut in
+instructions gave a 78% cut in wall-clock time.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 3] [emerging]
+The team asked the agent for that proof directly:
+
+```
+@Claude please prove that hill climbing against each of these can result in measurable wall clock perf wins. we’ll unship the benches for any candidates that cannot prove that
+```
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Concrete Artifacts] [emerging]
+
+This is one first-party account, run with an internal model, and it does
+not say how a ceiling handles feature work that legitimately costs more.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 4] [emerging]
+
+**Rule**: Gate performance-sensitive paths in CI on a deterministic count
+with a ceiling that only moves down, and keep a count only after showing
+that it tracks wall-clock time.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 3, 4] [emerging]
+
 #### What green CI does not tell you
 
 CI checks a change against the tests that exist. It says nothing about
@@ -316,13 +348,7 @@ accountable. Where to spend it is in
 
 ## Code Review When AI Wrote It
 
-Earlier editions of this guide described a "two-agent review pattern": one
-agent writes, a second reviews, a human reads the result. One part held up:
-the reviewer must not share the author's context. The single reviewer did
-not. The review pipelines described in the second half of 2026 use several
-finders, a step that verifies or votes on findings before anything is posted,
-a cap on review-and-fix rounds, and human approval set by risk (next
-section). [editorial]
+Start with a reviewer in a separate context and set a limit on review-and-fix rounds. If noise costs reviewers time, test whether verifying findings before posting them improves the review. [editorial]
 
 **Maturity.** This is working practice at Anthropic, OpenAI, Uber and Ramp by
 their own accounts or Orosz's reporting. All of the evidence is self-reported,
@@ -418,11 +444,7 @@ receiving substantive review comments went from 16% to 54%.
 That number measures how often the reviewer says something, not how often it
 is right. [editorial]
 
-**Rule**: Do not post raw reviewer output to a PR. Put a verify or vote step
-between the finders and the author, and drop findings a linter could have
-made.
-[source: blog-claude-dev-claude-code-team-code-review, Claim 5;
-blog-anthropic-introducing-claude-ship, Claim 3] [emerging]
+**Rule**: When noisy findings cost the team time, compare a second verification pass or a vote with your current reviewer on the same PRs. Track accepted findings, missed defects, review time and cost. See [Evaluating an AI Code Reviewer](evals.md#evaluating-an-ai-code-reviewer). [editorial]
 
 ### Findings block; agents do not approve
 
@@ -1100,7 +1122,7 @@ def assert_equivalent(a, b) -> None:
 ```
 
 *Shipped in `tests/test_properties.py`.
-See [source: blog-simonwillison-condense-json-1-1, Concrete Artifacts]
+See [the source note’s concrete artifacts](../source-notes/blog-simonwillison-condense-json-1-1.md#concrete-artifacts)
 for the generator strategies it pairs with.*
 
 #### Counter-evidence: what a mutation score does not show
@@ -1181,7 +1203,7 @@ are green.
 - [ ] Lint, format, type and test checks run before commit and in CI
 - [ ] Rules that must always hold are blocking hooks or permissions
 - [ ] The agent runs the CI-equivalent suite before it opens a PR
-- [ ] AI review has a verify or vote step before findings are posted
+- [ ] Review noise and missed defects are measured before adding a verification or voting stage
 - [ ] Agent review-and-fix rounds are capped; a person takes over at the cap
 - [ ] Risk tiers are written down and applied by a script or classifier
 - [ ] Tier policy, gates and reviewer rules cannot be edited by agents
@@ -1225,6 +1247,7 @@ tests themselves could fail.
 blog-addyosmani-agentic-code-quality,
 blog-addyosmani-agentic-code-review,
 blog-anthropic-ai-native-engineering-org,
+blog-anthropic-claude-ai-3x-faster-hill-climbing,
 blog-anthropic-ci-test-impact-analysis-scaling,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-introducing-claude-ship,
@@ -1261,4 +1284,4 @@ practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

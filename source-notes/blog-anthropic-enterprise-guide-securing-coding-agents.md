@@ -72,10 +72,10 @@ issue: "#4919"
 - **Our assessment**: A concrete, portable heuristic for deciding what stays outside auto mode. Not Claude-specific.
 
 ### Claim 9: Permission rules evaluate deny → ask → allow, and Bash commands are parsed so compound commands cannot slip past
-- **Evidence**: Product-behavior description. Deny and ask rules apply "to each part of a command in every permission mode, including bypassPermissions". Subagents inherit the parent's rules and mode. Warns against broad allow rules such as `Bash(python:*)`.
+- **Evidence**: Product-behavior description. Deny and ask rules apply "to each part of a command in every permission mode, including bypassPermissions". Subagents inherit the parent's rules and mode. Warns against broad allow rules such as `Bash(python:*)`. The Bash command analysis section adds: "Command rules match what the agent types, so back them with the sandbox and egress allowlist."
 - **Confidence**: settled (documented product behavior; verify against current docs)
 - **Quote**: "Without parsing, a permission rule allowing git status would also approve git status && curl attacker.example, and wrapping a denied command in a subshell would get it past the rule."
-- **Our assessment**: Good concrete failure example for why string-prefix allow rules are unsafe. The guide also admits "Command rules match what the agent types, so back them with the sandbox and egress allowlist."
+- **Our assessment**: Good concrete failure example for why string-prefix allow rules are unsafe. The recommendation to combine controls follows from the limits of command matching.
 
 ### Claim 10: Hooks fail open by default, and a hook cannot approve past a deny/ask rule
 - **Evidence**: Product behavior. `onFailure` set to `"block"` makes a failing or timed-out hook block the call. `allowManagedHooksOnly` stops user, project and plugin hooks. `ConfigChange` hooks can reject mid-session settings loosening.
