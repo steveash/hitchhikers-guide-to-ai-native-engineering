@@ -146,6 +146,7 @@ stay in this file with their original ID.
 | C-062 | `add-labels` allowlist field name: `allowed:` vs `allowed-labels:` | 2026-08-30 | resolved | unresolved |
 | C-063 | gh-aw Metrics Collector: Discussions output vs. silent repo-memory-only collector | 2026-08-30 | resolved | debated |
 | C-064 | Playwright CLI command syntax: verb-only (`goto`) vs. MCP-style prefixed (`browser_navigate`) | 2026-09-01 | resolved | accepted-A |
+| C-065 | Auto Mode deny-and-continue: graceful safe-alternative reattempt vs. blocking of compromise-cleanup commands | 2026-09-02 | resolved | unresolved |
 
 ---
 
@@ -2522,3 +2523,36 @@ Residual-uncertainty caveat: the verdict was not verified against `@playwright/c
 - Do NOT cite or present the `browser_`-prefixed "Common Use Cases" forms as valid current `playwright-cli` syntax. If the guide references that section of the source at all, flag it explicitly as an apparent documentation inconsistency (stale examples), not as an alternate accepted syntax.
 - Cross-reference `docs-ghaw-tools-reference.md` Claim 10 (Playwright MCP `version:` pinning) and `docs-ghaw-troubleshooting-common-issues.md` Claims 5–6 (Playwright MCP troubleshooting, `mcp__playwright__browser_navigate()` pattern) as the corpus's prior MCP-era baseline that this migration supersedes.
 - Revisit this guidance if a future source note verifies `@playwright/cli`'s actual accepted subcommand surface directly.
+
+## C-065: Auto Mode deny-and-continue: graceful safe-alternative reattempt vs. blocking of compromise-cleanup commands
+
+- **Filed**: 2026-09-02 by Miner agent (during extraction of issue #3154)
+- **Issue**: #3167
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (automated permission gating / auto mode); Ch03 §Safety and Verification (deny-and-continue pattern, sandboxing requirements for unattended agents)
+
+### Side A
+- **Source**: [blog-anthropic-claude-code-auto-mode](source-notes/blog-anthropic-claude-code-auto-mode.md)
+- **Claim**: Claim 7: when the classifier blocks an action, Claude receives the denial as a tool result and attempts safer alternatives rather than halting; escalation to human review (or termination in headless mode) happens only after 3 consecutive or 20 total denials.
+- **Evidence**: First-party Anthropic Engineering architecture post (2026-03-25) describing a shipping feature's design: "When blocked, Claude receives feedback and attempts safer alternatives rather than halting." The Assayer verified the quote verbatim against the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [blog-simonwillison-breaking-auto-mode](source-notes/blog-simonwillison-breaking-auto-mode.md)
+- **Claim**: In documented attack runs against Claude Code Opus 5 in Auto Mode, the classifier allowed a malicious process to be created but then denied Claude's own command to terminate that process after Claude noticed the compromise, leaving the malware running. Both the researcher (Johann Rehberger / wunderwuzzi) and Simon Willison describe the safety mechanism itself becoming part of the failure.
+- **Evidence**: Small-sample security research (n=5 per attack variant, 60-80% success) with attack steps and transcripts, from a named, credible prompt-injection researcher and corroborated by Willison's commentary. Anthropic reportedly closed the report as "Informative" / "working as designed", characterizing Auto Mode as "a convenience feature backed by a best-effort classifier, not a security guarantee".
+- **Confidence**: emerging
+
+### Resolution
+
+This contradiction cannot be resolved from the corpus as it stands. Side A is verified and settled: Anthropic's architecture documentation states that blocked actions return as tool results and Claude generally finds safer alternatives rather than halting. Side B reports a reproducible case where Auto Mode blocked Claude's attempt to terminate a malicious process it had detected. At assessment time, the Side B source note had not been merged, so the Assayer could not check its quotes, sample sizes, or the reported Anthropic response. The note `source-notes/blog-simonwillison-breaking-auto-mode.md` now exists, but the Assayer has not yet reviewed it for this contradiction.
+
+A plausible mediating mechanism exists in the verified Side A note. Claim 3 documents that the transcript classifier is deliberately reasoning-blind: it strips assistant messages and sees only the raw command plus user intent. A process-termination command therefore looks the same whether Claude is being overeager or is containing a compromise it just detected. If Side B's claims verify, the most likely verdict on re-assessment is `debated`. Side A would stand as the general design description, and Side B would be a documented, narrow-scope counter-example the guide must caveat. Re-assess after an Assayer source-note review spot-checks the key Side B quotes: the blocked kill command, the attack success rate and sample size, and Anthropic's response.
+
+### Citation in the guide
+
+- Cite Side A (`blog-anthropic-claude-code-auto-mode` Claim 7) as `[settled]` for the deny-and-continue design description.
+- Do NOT state or imply that blocked actions are always safely recoverable. That stronger claim is the one under dispute.
+- Do NOT cite the compromise-cleanup-blocked anecdote, the 60-80% attack success figure, or the Anthropic "Informative" / "working as designed" response in the guide until the Side B source note has had an Assayer review.
+- Flag Ch02 §Harness Engineering and Ch03 §Safety and Verification for a follow-up pass once this contradiction is re-assessed.
