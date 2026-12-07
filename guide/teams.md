@@ -715,7 +715,7 @@ Anyone:            feedback applies to the current task only
 Admins / editors:  can commit feedback to permanent memory, undo it, or delete it
 ```
 *Asana's memory write policy, paraphrased in
-[source: blog-anthropic-asana-coachable-agents, Concrete Artifacts]* [anecdotal]
+[source: blog-anthropic-asana-coachable-agents, Concrete Artifacts] [anecdotal]*
 
 The editors are the owners of the standard the agent applies. Asana's comms
 team edits its writing agent; the CPO can draft with it but cannot change how
