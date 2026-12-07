@@ -145,6 +145,7 @@ stay in this file with their original ID.
 | C-061 | Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data | 2026-08-29 | resolved | debated |
 | C-062 | `add-labels` allowlist field name: `allowed:` vs `allowed-labels:` | 2026-08-30 | resolved | unresolved |
 | C-063 | gh-aw Metrics Collector: Discussions output vs. silent repo-memory-only collector | 2026-08-30 | resolved | debated |
+| C-064 | Playwright CLI command syntax: verb-only (`goto`) vs. MCP-style prefixed (`browser_navigate`) | 2026-09-01 | resolved | accepted-A |
 
 ---
 
@@ -2486,3 +2487,38 @@ Treat the Discussions-output claim as unverified for the installable workflow. T
 - Describe the installable Metrics Collector (v0.45.5) and the gallery variant as read-only, repo-memory-only collectors, citing `docs-ghaw-gallery-metrics-analytics` `[settled]` for the file contents. Confirm any "no safe-outputs" wording against the raw file before it goes into the guide.
 - Do NOT cite Metrics Collector as an example of an agent that reports to humans via Discussions; use Audit Workflows for that role. Equally, do not state that the production collector never posts Discussions.
 - Add a one-line note on `blog-ghaw-agent-observability` and `docs-ghaw-gallery-metrics-analytics` linking to this contradiction, noting that the blog's v0.45.5 pin may postdate its publication date.
+
+## C-064: Playwright CLI command syntax: verb-only (`goto`) vs. MCP-style prefixed (`browser_navigate`)
+
+- **Filed**: 2026-09-01 by Miner agent (during extraction of issue #3142)
+- **Issue**: #3147
+- **Resolved**: 2026-12-07
+- **Verdict**: accepted-A
+- **Affected guide sections**: Ch02 §Harness Engineering (tool integration patterns / Playwright CLI usage examples)
+
+### Side A
+- **Source**: [blog-ghaw-playwright-cli-only](source-notes/blog-ghaw-playwright-cli-only.md) (reference page https://github.github.com/gh-aw/reference/playwright/, "Configuration" and "Migrate from Playwright MCP" sections)
+- **Claim**: `playwright-cli` uses short verbs with no `browser_` prefix (`goto`, `snapshot`, `screenshot --filename`, `click <ref>`, `eval`, `run-code`). The migration table maps old MCP tool name `browser_navigate` to new command `playwright-cli goto <url>` and instructs removing MCP-specific tool names from prompts and engine allowlists.
+- **Evidence**: Verbatim five-row migration table plus a verbatim "Configuration" code example, both from the page's normative command-reference content.
+- **Confidence**: settled (as a statement of the vendor's declared current syntax; not independently verified against `--help` output)
+
+### Side B
+- **Source**: [blog-ghaw-playwright-cli-only](source-notes/blog-ghaw-playwright-cli-only.md) (same page, "Common Use Cases" section: Accessibility Testing, Visual Regression Testing, End-to-End Testing worked examples)
+- **Claim**: `playwright-cli` retains MCP-style `browser_`-prefixed subcommands (`browser_navigate --url`, `browser_snapshot`, `browser_resize --width --height`, `browser_take_screenshot --filename --full-page`).
+- **Evidence**: Three verbatim worked-example code blocks on the same page.
+- **Confidence**: anecdotal — downgraded from the filer's proposed "settled". These are illustrative examples, not the document's command reference, and they reuse literally the old MCP tool names the same page's migration table lists for removal.
+
+### Resolution
+
+This is a same-document internal inconsistency, not a conflict between two independent sources. The page's dedicated migration table and Configuration section are structurally the higher-authority content: their entire purpose is to declare current command syntax, and they explicitly name `browser_navigate` as the *old* name being retired. The "Common Use Cases" worked examples use exactly the deprecated MCP tool-name strings and most plausibly represent stale content not revised when the CLI-only migration shipped, a common documentation drift pattern, especially for a page published the same day as the underlying architecture change.
+
+This reading is independently corroborated by `docs-ghaw-troubleshooting-common-issues.md` Claim 6, mined before this migration existed, which documents `mcp__playwright__browser_navigate()` as gh-aw's established Playwright MCP-era tool-call pattern. That confirms `browser_navigate` was the old naming convention Side A describes, with no evidence in the corpus that it survives as valid CLI syntax post-migration.
+
+Residual-uncertainty caveat: the verdict was not verified against `@playwright/cli`'s actual `--help` output or source. If a future source note extracted directly from the CLI's help/source shows `browser_navigate`-style names are still accepted (e.g., as backward-compatible aliases), revisit this entry and note that both forms work, with `goto`-style as canonical.
+
+### Citation in the guide
+
+- Ch02 §Harness Engineering's Playwright CLI usage examples should use the verb-only syntax (`playwright-cli goto <url>`, `playwright-cli snapshot`, `playwright-cli screenshot --filename <path>`, `playwright-cli click <ref>`, `playwright-cli eval "..."`), cited to `blog-ghaw-playwright-cli-only` as `[emerging]`, not `[settled]`, given the unverified aliasing doubt and that this is a same-day, first-cycle migration announcement.
+- Do NOT cite or present the `browser_`-prefixed "Common Use Cases" forms as valid current `playwright-cli` syntax. If the guide references that section of the source at all, flag it explicitly as an apparent documentation inconsistency (stale examples), not as an alternate accepted syntax.
+- Cross-reference `docs-ghaw-tools-reference.md` Claim 10 (Playwright MCP `version:` pinning) and `docs-ghaw-troubleshooting-common-issues.md` Claims 5–6 (Playwright MCP troubleshooting, `mcp__playwright__browser_navigate()` pattern) as the corpus's prior MCP-era baseline that this migration supersedes.
+- Revisit this guidance if a future source note verifies `@playwright/cli`'s actual accepted subcommand surface directly.
