@@ -43,9 +43,7 @@ The page names three topologies:
 
 [source: docs-ghaw-multi-repo-ops, Claims 4, 5, 6] [settled]
 
-The "Fits" column is ours. So is this: in a broadcast, `max` is the only
-bound on how many repositories one run writes to, so set it deliberately.
-[editorial]
+The "Fits" column is ours. For a broadcast limited to three issue creations, a destination list of two repositories permits writes only within those two, subject to the token’s permissions. Set the action count and the destinations separately. [editorial]
 
 A related sharing guide (read 2026-05-02) adds that a cross-repository
 write must also list its targets: "Cross-repository operations require

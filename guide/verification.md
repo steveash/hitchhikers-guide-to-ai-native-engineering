@@ -77,7 +77,7 @@ throughout the loop, not as a single review at the very end of all the work."
 Layer 1  Deterministic tools   lint, format, types, tests
 Layer 2  Hooks                 checks the agent cannot skip
 Layer 3  CI                    full suite, clean environment
-Layer 4  AI review             several finders, verified findings
+Layer 4  AI review             independent reviewer, findings checked
 Layer 5  Human review          placed by risk tier
 ```
 
@@ -316,13 +316,7 @@ accountable. Where to spend it is in
 
 ## Code Review When AI Wrote It
 
-Earlier editions of this guide described a "two-agent review pattern": one
-agent writes, a second reviews, a human reads the result. One part held up:
-the reviewer must not share the author's context. The single reviewer did
-not. The review pipelines described in the second half of 2026 use several
-finders, a step that verifies or votes on findings before anything is posted,
-a cap on review-and-fix rounds, and human approval set by risk (next
-section). [editorial]
+Start with a reviewer in a separate context and set a limit on review-and-fix rounds. If noise costs reviewers time, test whether verifying findings before posting them improves the review. [editorial]
 
 **Maturity.** This is working practice at Anthropic, OpenAI, Uber and Ramp by
 their own accounts or Orosz's reporting. All of the evidence is self-reported,
@@ -418,11 +412,7 @@ receiving substantive review comments went from 16% to 54%.
 That number measures how often the reviewer says something, not how often it
 is right. [editorial]
 
-**Rule**: Do not post raw reviewer output to a PR. Put a verify or vote step
-between the finders and the author, and drop findings a linter could have
-made.
-[source: blog-claude-dev-claude-code-team-code-review, Claim 5;
-blog-anthropic-introducing-claude-ship, Claim 3] [emerging]
+**Rule**: When noisy findings cost the team time, compare a second verification pass or a vote with your current reviewer on the same PRs. Track accepted findings, missed defects, review time and cost. See [Evaluating an AI Code Reviewer](evals.md#evaluating-an-ai-code-reviewer). [editorial]
 
 ### Findings block; agents do not approve
 
@@ -1100,7 +1090,7 @@ def assert_equivalent(a, b) -> None:
 ```
 
 *Shipped in `tests/test_properties.py`.
-See [source: blog-simonwillison-condense-json-1-1, Concrete Artifacts]
+See [the source note’s concrete artifacts](../source-notes/blog-simonwillison-condense-json-1-1.md#concrete-artifacts)
 for the generator strategies it pairs with.*
 
 #### Counter-evidence: what a mutation score does not show
@@ -1181,7 +1171,7 @@ are green.
 - [ ] Lint, format, type and test checks run before commit and in CI
 - [ ] Rules that must always hold are blocking hooks or permissions
 - [ ] The agent runs the CI-equivalent suite before it opens a PR
-- [ ] AI review has a verify or vote step before findings are posted
+- [ ] Review noise and missed defects are measured before adding a verification or voting stage
 - [ ] Agent review-and-fix rounds are capped; a person takes over at the cap
 - [ ] Risk tiers are written down and applied by a script or classifier
 - [ ] Tier policy, gates and reviewer rules cannot be edited by agents

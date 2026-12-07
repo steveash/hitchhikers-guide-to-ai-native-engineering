@@ -428,15 +428,14 @@ The principle is in
 [Context Engineering, Principle 4](context.md#principle-4-what-must-survive-goes-on-disk-and-is-re-read).
 This section records what Claude Code is documented to keep.
 
-The fullest account is Anthropic's comparison of its instruction mechanisms,
-published 2026-06-18. It names no Claude Code version and has not been
-re-verified since.
+The June 18 comparison describes the mechanisms. For rules, the vendor’s context-window documentation checked December 6 distinguishes always-loaded instructions from rules triggered by file access.
 
-| What | After compaction (as of 2026-06-18) |
+| What | After compaction (June comparison, rules checked December 6) |
 |------|--------------------------------------|
 | `CLAUDE.md` at the project root | Re-read: "cache cleared and re-read after compaction" |
 | `CLAUDE.md` in a subdirectory | "Lost until that subdirectory is touched again" |
-| Rules in `.claude/rules/` | "Re-injected on compaction" |
+| Unscoped rules | Re-injected from disk |
+| Rules with `paths:` | Reload when a matching file is touched |
 | Skills invoked in the session | "Invoked skills re-injected up to a shared budget; oldest dropped first" |
 | Subagent work | Nothing to lose: only the final message ever reached the main session |
 | Hooks | Unaffected: "Bypass compaction entirely" |
@@ -451,15 +450,8 @@ Two cases need care:
   directory again (row 2 above), and a nested `AGENTS.md` is not restored
   after compaction either (plugin README fetched 2026-09-25).
   [source: blog-anthropic-steering-claude-code-mechanisms, Claim 3; blog-simonwillison-claude-code-mods-agents-md, Claim 7] [settled]
-- **Path-scoped rules: open question.** The June 2026 source says rules are
-  re-injected and makes no exception for a rule with a `paths` field. A
-  reviewer of this guide, reading Anthropic's documentation in December
-  2026, reported the opposite for the scoped case: that a path-scoped rule
-  is dropped at compaction like a nested instruction file. No source note
-  confirms that report, so it is recorded here as unconfirmed. Until it is
-  settled, treat a path-scoped rule like a subdirectory `CLAUDE.md`: assume
-  it is gone after compaction until a matching file is read again, and put
-  anything that must hold in a hook. [editorial]
+- **Instructions needed immediately after compaction.** Put them in the project-root `CLAUDE.md` or remove the rule’s `paths:` scope.
+  [source: docs-claude-code-context-window, Claims 2, 3, 4] [settled]
 
 The conversation itself is replaced by a summary (2026-04-15).
 [source: blog-anthropic-session-management-1m-context, Claim 6] [settled]
@@ -640,8 +632,10 @@ When and why to compact is in
 million tokens."
 [source: blog-anthropic-session-management-1m-context, Claim 12] [settled]
 
-**Automatic trigger.** The corpus does not contain the current default
-threshold. What it does contain:
+**Current trigger (docs checked 2026-12-06).** On the native-1M models covered by the model-config page, `auto` sets a 400K window and typically triggers compaction near 367K. Some sessions run past that point. An idle session can compact below its configured size.
+[source: docs-claude-code-model-config-context-window, Claims 1, 2, 9, 11] [settled]
+
+Earlier observations used different windows and releases:
 
 - 2026-03-04, from a reading of the source code: compaction fired after a
   turn when "tokens exceed `contextWindow - min(maxOutput, 20k) - 13k`,
@@ -671,10 +665,6 @@ before you take a break from your keyboard. The prompt cache expires after
 an hour, and summarizing a conversation is much cheaper while it's still
 cached."
 [source: blog-anthropic-maximizing-session-value, Concrete Artifacts] [settled]
-
-Not in the corpus as of 2026-12-06: the current default threshold, any
-compaction that runs while a session is idle, and a measurement of what the
-turns after a compaction cost.
 
 ---
 
@@ -763,12 +753,8 @@ price." Writing to it costs "a bit more than normal input, up to 2x," and
 "output is priced at roughly 5x input."
 [source: blog-anthropic-maximizing-session-value, Claims 2, 3] [settled]
 
-**Lifetime (2026-08-14).** "The cache expires after an hour on a
-subscription or five minutes on an API key." Setting
-`ENABLE_PROMPT_CACHING_1H=1` makes it an hour on an API key. Not re-verified
-since; the corpus has no later source on the setting's name or on what
-happens to the lifetime once a subscription's usage limit is passed.
-[source: blog-anthropic-maximizing-session-value, Claim 4] [settled]
+**Lifetime (docs checked 2026-12-06).** By default the main conversation gets one hour on a subscription within included usage. Usage credits, API keys and cloud providers get five minutes. Other request types can have different lifetimes, so check the bucket and billing mode before estimating the cost of resuming a session.
+[source: docs-claude-code-prompt-caching, Claims 9, 10, 11] [settled]
 
 **What invalidates the cache.**
 
@@ -1152,6 +1138,9 @@ blog-primeradiant-external-sandboxes-coding-agents,
 blog-sankalp-claude-code-20,
 blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-fable-judgement,
+docs-claude-code-context-window,
+docs-claude-code-model-config-context-window,
+docs-claude-code-prompt-caching,
 failure-alex000kim-claudecode-source-leak,
 failure-decker-4hr-session-loss,
 research-wasnotwas-context-compaction*
