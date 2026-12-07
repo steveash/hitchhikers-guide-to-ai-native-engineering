@@ -291,9 +291,9 @@ blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
 
 ### If the grader is a classifier, tune its threshold and check calibration
 
-Decision models answer a fixed choice, score or yes/no question, and every
-answer carries probabilities.
-[source: blog-thoughtworks-sinha-decision-models-document-categorization, Claim 2] [settled]
+Thoughtworks describes decision models as answering a fixed choice, score or
+yes/no question, with probabilities attached to every answer.
+[source: blog-thoughtworks-sinha-decision-models-document-categorization, Claim 2] [emerging]
 Used as a judge, the score becomes pass/fail at a cutoff. Hamel Husain and
 Antaripa Saha report that people use "the default decision threshold of 0.50
 without checking whether it works well for their task. This can leave a lot
@@ -308,12 +308,17 @@ tuned each model's threshold with stratified five-fold cross-validation on
 saved scores, with no new model calls. Two models stayed below the minimums
 even after tuning.
 [source: blog-hamel-decision-models-for-evals, Claims 2, 3, 4] [emerging]
+The 80%/80% floor was fragile at this size. In 36 of 100 training splits for
+Perplexity and 29 for Liquid d1-ultra, no threshold met both minimums, and the
+experiment fell back to the unconstrained F1 optimum for those splits.
+[source: blog-hamel-decision-models-for-evals, Claim 3, Concrete Artifacts] [anecdotal]
 Their prompt, which a coding agent runs against the saved scores:
 
 ```
 Using my saved model scores and binary labels (1 means failure), tune a decision threshold to maximize F1 while requiring at least 80% precision and 80% recall. Use stratified five-fold cross-validation, choosing thresholds on the training examples and measuring performance on the remaining examples. If comparing models, use the same splits for each. Only select thresholds that meet both minimums on the training examples. If none qualifies, report that rather than relaxing either requirement. Report validation precision, recall, and F1, along with any splits where no threshold qualified or validation performance fell below my minimums. Compare with the default threshold of 0.50. Reuse the saved scores without making new model calls.
 ```
-*From hamel.dev; the matching calibration prompt is in the same note.*
+*From hamel.dev; the matching calibration prompt is in the same note. With
+about 100 traces, expect the "report that" branch to fire on many splits.*
 [source: blog-hamel-decision-models-for-evals, Concrete Artifacts] [emerging]
 
 A threshold also routes uncertain cases to a human, but only if the scores
@@ -322,9 +327,14 @@ had an average predicted failure probability of about 8%, but 60% contained
 failures."
 [source: blog-hamel-decision-models-for-evals, Claim 7] [emerging]
 Platt scaling moved some models closer to their observed failure rates. It
-made OpenAI's slightly worse (Brier score 0.159 to 0.164), so a correction
-has to be measured too.
+made OpenAI's slightly worse (Brier score 0.159 to 0.164), though an
+exploratory refit directly on probabilities gave 0.154, so the result depends
+on the fitting method. Either way, a correction has to be measured too.
 [source: blog-hamel-decision-models-for-evals, Claims 7, 8] [emerging]
+This bears on fixed probability bands such as 0.9 / 0.6 for accept and
+escalate: those bands treat scores as literal probabilities, which holds only
+where calibration has been checked on your own data.
+[source: blog-hamel-decision-models-for-evals, Cross-References] [anecdotal]
 A Thoughtworks test on six documents shows the routing case. The open-weights
 model Laya, at a 0.55 threshold, and Claude Sonnet each classified 5 of 6
 correctly. Laya's one miss scored 0.106, low enough for a threshold to send
@@ -333,10 +343,10 @@ it to review. One correct answer scored 0.553, barely above the cutoff.
 Both results come from single small datasets; copy the procedure, not the
 model rankings. [editorial]
 
-**Rule**: Before a classifier judge gates anything, set precision and recall
-minimums, tune its threshold on labeled traces against them, and check
-calibration before using its scores as accept-or-escalate bands.
-[source: blog-hamel-decision-models-for-evals, Claims 2, 3, 7, 10] [emerging]
+**Rule**: If you use a classifier or decision model as a failure detector,
+don't accept the 0.50 default: check its threshold against labeled traces,
+and check calibration before treating its scores as accept-or-escalate bands.
+[source: blog-hamel-decision-models-for-evals, Claims 1, 3, 7] [emerging]
 
 ### Read results per task
 
