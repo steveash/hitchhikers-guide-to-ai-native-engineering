@@ -169,6 +169,7 @@ stay in this file with their original ID.
 | C-085 | managed-settings.json `telemetry` key: does it support the GitHub Copilot app? | 2026-09-24 | resolved | unresolved |
 | C-086 | Navier-Stokes coauthorship: OpenAI's "good-faith joint outreach" account vs. Buckmaster's "coercive credit negotiation" allegation | 2026-09-25 | resolved | unresolved |
 | C-087 | OpenAI's July 2026 breach root cause: novel zero-day sandbox escape vs. Irregular's evaluation-environment misconfiguration | 2026-09-26 | resolved | accepted-A |
+| C-088 | Workflow structure representation: code control-flow is the DAG (Vercel) vs. explicit node/edge graph (Google ADK) | 2026-09-26 | resolved | debated |
 
 ---
 
@@ -3316,3 +3317,40 @@ This verdict should be revisited if a named Irregular, OpenAI, or Google spokesp
 Ch06 §Security and Threat Model's cyber-eval containment case study cluster should continue to present OpenAI's July 2026 incident as the corpus's one documented case of a genuine zero-day sandbox escape, `[emerging]`, citing `blog-simonwillison-openai-hf-cyberattack.md` Claims 1–3, distinct from the internet-access-misconfiguration category documented for Anthropic and Meta (`blog-fowler-fragments-2026-08-04.md` Claim 5; `blog-simonwillison-meta-muse-spark-cyberattack.md` Claims 2–3). Add the Gemini incident as a fourth data point in this cluster, and add as `[anecdotal]` the vendor-concentration finding that Irregular is named (via WSJ) as involved across all four labs' incidents — explicitly as a vendor-identity fact, not a root-cause recharacterization of OpenAI's incident.
 
 Ch02 §Eval/Red-Team Environment Design should keep the existing OpenAI-specific hardening guidance (isolate network egress, dependency infrastructure, and credentials from any system with production/partner access, because the model will actively search for a zero-day) as the operative advice for the OpenAI-shaped failure mode, and treat third-party evaluation-vendor concentration as a separate, additive procurement/vendor-due-diligence concern (see `blog-simonwillison-meta-muse-spark-cyberattack.md` Guide Impact for Ch05 §Vendor Selection).
+
+## C-088: Workflow structure representation: code control-flow is the DAG (Vercel) vs. explicit node/edge graph (Google ADK)
+
+- **Filed**: 2026-09-26 by Miner agent (during extraction of issue #3730)
+- **Issue**: #3735
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (Orchestrator-Subagent → Message Bus decision framework and workflow-engine architecture guidance, guide/02-harness-engineering.md ~lines 1570-1584)
+
+### Side A
+- **Source**: [blog-vercel-workflow-engine-programming-language](source-notes/blog-vercel-workflow-engine-programming-language.md) Claims 1 and 6
+- **Claim**: A programming language's own control flow (sequential code, branching, `Promise.all`) already is the workflow DAG; hand-authored explicit graph/DAG definitions (Apache Airflow is named as the canonical example) are "backwards," so Vercel's Workflow SDK has no separate DAG file and derives durable structure from `"use workflow"`/`"use step"` compiler directives instead ("The graph is your control flow").
+- **Evidence**: First-party design-philosophy blog post by Vercel's Head of Workflows (Pranay Prakash). Its worked examples (order processing, expense approval) are ordinary application side effects, and the post never scopes the claim to or away from agentic workloads. Independently re-verified verbatim against the live page by the Assayer.
+- **Confidence**: emerging (Claim 1); settled for the narrower Claim 6 description of the SDK mechanism
+
+### Side B
+- **Source**: [blog-google-adk-go2-graph-workflows](source-notes/blog-google-adk-go2-graph-workflows.md) Claims 1, 4, 5; corroborated by [blog-google-adk-2-0-deterministic-workflows](source-notes/blog-google-adk-2-0-deterministic-workflows.md) Claim 2
+- **Claim**: ADK 2.0's headline workflow architecture has developers construct an explicit graph of typed nodes and edges (`workflow.Chain`, `NewEdgeBuilder`, `AddRoutes`/`AddFanOut`/`AddFanIn`) as the primary way to express agentic orchestration structure; native code control flow is available only inside "dynamic" nodes as a scoped, secondary escape hatch.
+- **Evidence**: First-party Google Developers Blog launch post with verbatim Go code samples, corroborated by the companion Python rationale post ("If you can clearly map the workflow, use determinism").
+- **Confidence**: settled
+
+### Resolution
+
+Both vendors are credible and both statements, taken at face value, are unconditioned defaults for the same design question. The most plausible reconciling variable is workload type, though neither source states it. Vercel's worked examples are ordinary application side effects (charge a payment, send an email, wait on a webhook) where a "step" carries no typed contract beyond being a plain async function. ADK's graph exists specifically to give *agentic* multi-node orchestration framework-level, typed per-node semantics (HITL pause/resume, agent modes, branch isolation between concurrently-running LLM contexts, bounded-retry loop cycles) that a bare `Promise.all` cannot express.
+
+ADK's own "dynamic nodes" apply Vercel's argument one layer down: runtime-determined sub-structure inside a node is plain code, not a hand-drawn sub-graph. The two philosophies are therefore less opposed than the headline framing implies once "top-level agentic orchestration shape" is separated from "ordinary step-level control flow." Because neither source states this distinction, and Vercel's "software itself is a DAG" reads as a general claim, the verdict is `debated` rather than a clean "both true, different domains" resolution.
+
+This verdict should be revisited if (1) a future source explicitly states the workload-type conditioning variable (moving this toward a both-true-in-different-domains entry), (2) Vercel's post or follow-ups scope the claim away from agent orchestration (moving toward `accepted-B`), or (3) either vendor revises its stance for agentic use cases.
+
+### Citation in the guide
+
+Ch02 §Multi-Agent Coordination Patterns, near the "Orchestrator-Subagent → Message Bus" evolution criterion ("Can you write the workflow DAG before it runs?", ~lines 1570-1584), should present this as a `**Debated:**` block:
+
+- Cite Side B (`blog-google-adk-go2-graph-workflows` Claims 1, 4, 5) as `[settled]` for the claim that an explicit, typed node/edge graph is Google's recommended structure for agentic multi-node orchestration with HITL, retry, and branch-isolation needs.
+- Cite Side A (`blog-vercel-workflow-engine-programming-language` Claim 1) as `[emerging]` for the claim that plain code control flow is the preferred structure for general-purpose, non-agentic application workflow durability.
+- Lead with the conditioning variable, not a winner: whether workflow structure should be a hand-built graph or plain code control flow appears to depend on whether the nodes are typed agentic units needing framework-level HITL/retry/isolation semantics (Google's case) or ordinary side-effecting steps with no such per-step contract (Vercel's case). Note that ADK's dynamic nodes use plain code control flow for runtime-determined sub-structure, so the approaches are compatible at different structural layers.
+- Do not cite Side A as settled guidance.
