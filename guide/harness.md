@@ -1019,6 +1019,19 @@ What that takes, according to the sources:
   throughout the loop, not as a single review at the very end of all the
   work."
   [source: blog-addyosmani-agentic-code-quality, Claim 9] [emerging]
+- **No comments pointing at dead work.** "What is easy for humans to skim
+  past in code, agents see as a call to action."
+  [source: blog-google-developers-saccone-agent-distraction, Claim 1] [emerging]
+  In Google's internal agent telemetry, 13% of file-reading sessions showed
+  the agent an inline `TODO(bug/...)` or `FIXME(bug/...)` reference. Agents
+  ignored 94% of these, acted on the bug in 6%, and 83% of those actions were
+  unprompted. Of the unprompted detours, 41% chased tickets already closed and
+  57% widened the task into open bugs nobody asked about.
+  [source: blog-google-developers-saccone-agent-distraction, Claims 4, 5, 6] [emerging]
+  After controlling for developer, task type, model tier, files read and
+  prompt length, an unprompted detour added 70% more steps, 77% more tokens
+  and 105% more wait time to the session.
+  [source: blog-google-developers-saccone-agent-distraction, Claim 7] [emerging]
 
 Whether a cleaner codebase makes agents faster is not established. Martin
 Fowler: "While we don't know for certain which hypothesis will win out,
@@ -1029,6 +1042,11 @@ The one controlled result in this chapter is about prose (instruction files
 changed how agents worked, not whether they got the task right), and no
 source here runs the equivalent test for scoped tests, linters in the loop,
 or a one-command setup. [editorial]
+Google's distraction figures are the nearest thing to a measurement, and they
+are observational, from one company's monorepo, and about cost in the
+sessions that detoured, not task success. Google reports no before-and-after
+distraction rate for its cleanup.
+[source: blog-google-developers-saccone-agent-distraction, Claims 7, 9] [emerging]
 
 **Rule**: Before writing more instructions, check that an agent can build,
 run and test the project with commands it can find, in the environment it
@@ -1036,6 +1054,28 @@ actually runs in, and that failures come back as readable output. Use
 Cursor's three questions as the checklist (one vendor's account of its own
 monorepo; the only outcome figure is its own PR share).
 [source: blog-cursor-cloud-agent-environment-operations, Claims 4, 8] [anecdotal]
+
+**One option: clean up comments that point at closed bugs.** This is what
+one team's cleanup agent does, not a tested requirement. Google's agent
+scans the codebase for bug-reference comments, then checks the history of
+the bug and the file before it proposes a deletion, because a TODO may
+still describe live work. Google reports "thousands of actually obsolete
+references over the last 6 months exceeding 95% acceptance from human
+reviewers." That figure measures whether reviewers agreed with the
+deletions. The outcome the cleanup is meant to improve, fewer unprompted
+detours and the extra steps, tokens and wait time they cost, was not
+measured before and after.
+[source: blog-google-developers-saccone-agent-distraction, Claim 9] [anecdotal]
+
+```python
+# [constructed example]
+# Ticket 123 was closed two years ago; the fallback it describes is gone.
+# An agent reading this file may reopen the work. Candidate for deletion
+# once the bug and file history confirm nothing still depends on it.
+# TODO(bug/123): remove legacy CSV fallback once v2 importer ships
+def import_records(path):
+    return v2_importer.load(path)
+```
 
 Tests as the oracle an agent works against are in
 [Verification](verification.md); what a whole pipeline needs from the

@@ -445,6 +445,40 @@ while the detailed breakdowns stay empty until richer telemetry is
 available for them."
 [source: docs-github-copilot-usage-metrics-server-side-telemetry, Claims 3, 4] [anecdotal]
 
+**Measuring the gap** (2026-11-05, read 2026-11-06). Four fields show which
+users are in that detail-less group and why.
+
+| Field | Where | Meaning, as documented |
+|-------|-------|------------------------|
+| `client_telemetry_present` | Per user, enterprise and organization 1-day and 28-day user reports | "false means Copilot saw the user’s activity, but no usage events arrived from their editor" |
+| `usage_metrics_requirements` | Per user, same reports | Each IDE and Copilot extension as "met, unmet, or unknown against the minimum supported versions" |
+| `missing_client_telemetry_user_count`, `below_usage_metrics_minimum_user_count` | Enterprise and organization 1-day reports, and each `day_totals` entry of 28-day reports | Users that day missing telemetry, and users with at least one IDE or extension below the minimum |
+
+[source: docs-github-copilot-usage-metrics-telemetry-version-gap-flags, Claims 1, 2, 3, 10] [settled]
+
+- Users without client telemetry "still count as active, but their reports
+  lack detail such as lines of code, feature breakdowns, and model
+  breakdowns."
+  [source: docs-github-copilot-usage-metrics-telemetry-version-gap-flags, Claim 4] [settled]
+  Report any feature, model or lines-of-code breakdown with the
+  telemetry-present count as its denominator. [editorial]
+- The two signals are independent: "A user can meet every version minimum
+  and still be missing telemetry (e.g., they’re behind a proxy)." The
+  documented causes are "outdated editors or extensions, disabled IDE
+  telemetry, and proxies or firewalls that block events", and only the
+  first shows up in `usage_metrics_requirements`.
+  [source: docs-github-copilot-usage-metrics-telemetry-version-gap-flags, Claims 5, 7] [settled]
+- "don’t add the two counts together. Don’t add counts across days to count
+  unique users."
+  [source: docs-github-copilot-usage-metrics-telemetry-version-gap-flags, Claim 8] [settled]
+  For unique affected users over a window, count distinct users from the
+  per-user rows. [editorial]
+- "Null or omitted values mean the data is unavailable, not false or zero.
+  Days before this release have no values."
+  [source: docs-github-copilot-usage-metrics-telemetry-version-gap-flags, Claim 9] [settled]
+  Keep three states in your pipeline; coercing null to `false` inflates the
+  missing-telemetry count for older days. [editorial]
+
 ---
 
 ## Plugin and MCP Governance Settings

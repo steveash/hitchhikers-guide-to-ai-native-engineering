@@ -451,6 +451,15 @@ header:
   report per turn. The spec forbids reconciling them by a "largest number
   wins" heuristic.
   [source: docs-ghaw-unified-agent-session-specification, Claim 5] [emerging]
+- gh-aw's own run reports show the gap. For one PR Sous Chef run
+  (2026-11-04) the run table gives "about 4k in the logs summary" while the
+  audit of the same run flags roughly 249k tokens; for one Code Simplifier
+  run (2026-11-05) the table gives 8,323 and the audit "about 114k". Neither
+  post reconciles the two.
+  [source: blog-ghaw-agent-of-the-day-2026-11-04, Claim 6, Concrete Artifacts] [anecdotal]
+  [source: blog-ghaw-agent-of-the-day-2026-11-05, Claims 2, 8] [anecdotal]
+  Before quoting a token figure as cost, name the command that produced it.
+  [editorial]
 - A red job is not a failed agent: "A failed workflow does not by itself
   establish a failed agent session (T-UAS-048)."
   [source: docs-ghaw-unified-agent-session-specification, Claim 4] [settled]
