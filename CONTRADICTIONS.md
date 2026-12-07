@@ -150,6 +150,7 @@ stay in this file with their original ID.
 | C-066 | GitHub Copilot deprecation successor models: Gemini 3.6 Flash / MAI-Code-1-Flash (Jul 31) vs. Gemini 3.7 Flash / MAI-Code-1.1-Flash (Aug 31) | 2026-09-02 | resolved | unresolved |
 | C-067 | sandbox.agent.sudo field: valid-but-discouraged flag (Aug docs) vs. removed entirely (Sep blog, unverified) | 2026-09-02 | resolved | unresolved |
 | C-068 | Multi-agent architecture default: orchestrator-subagent (general) vs. single-agent-with-skills (commerce/conversational) | 2026-09-03 | resolved | debated |
+| C-069 | AI-volume code review response: risk-tiered PR review stays central (Osmani) vs. shift-left + review-by-exception, PR not the center (Laycock) | 2026-09-03 | resolved | unresolved |
 
 ---
 
@@ -2660,3 +2661,37 @@ The verdict would move toward `superseded` (Side B) if Anthropic publishes the s
 - Do not assert "conversational vs. decomposable" as an established boundary. Phrase it as the likely reconciling variable, citing `blog-fowler-garg-orchestrator-tax` as `[anecdotal]` for cognitive locality.
 - Ch01 §Multi-Agent Orchestration (~L237): add a one-line pointer that orchestrator-subagent is not the only vendor-recommended starting point, linking C-068.
 - Cross-link C-068 from the three Anthropic source notes' Cross-References sections.
+
+## C-069: AI-volume code review response: risk-tiered PR review stays central (Osmani) vs. shift-left + review-by-exception, PR not the center (Laycock)
+
+- **Filed**: 2026-09-03 by steveash
+- **Issue**: #3206
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Core Patterns (agentic workflows / review policy), Ch05 §Team Adoption (team structure, trunk-based development)
+
+### Side A
+- **Source**: [blog-addyosmani-agentic-code-review](source-notes/blog-addyosmani-agentic-code-review.md)
+- **Claim**: Under agent-generated code volume, code review remains the central artifact/mechanism; tier review rigor by blast radius (not by human/agent authorship) and reduce reconstruction cost with decision logs, moving reviewers from "human in the loop" to "human on the loop."
+- **Evidence**: Author's prescriptive framework (Claim 7), synthesized from four cited 2026 industry datasets (Faros AI, CodeRabbit, GitClear, GitHub) documenting review as the new bottleneck. The Assayer quote-verified Claim 7 against the source note.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: not yet in corpus. The article is Rachel Laycock (CTO, Thoughtworks), "Maybe We Shouldn't Be Reviewing All This Code," martinfowler.com, 2026-09-02, tracked as source-submission issue #3192. It has no extracted source note. The related note [blog-laycock-good-developers-wary-agentic](source-notes/blog-laycock-good-developers-wary-agentic.md) only mentions it as a linked earlier post.
+- **Claim**: Code review should not be the central mechanism. Move exploration, knowledge transfer, mentoring and architectural alignment earlier via pairing, collaborative design, trunk-based development and fitness functions. Automate deterministic concerns. Reserve second-person review for exceptions (fundamental architectural change, sensitive security boundary, huge blast radius, unfamiliar critical-system territory, or low team confidence).
+- **Evidence**: Not verified against an extracted source note. Only the contradiction issue's paraphrase and informal triage comments on #3192 are available.
+- **Confidence**: anecdotal (provisional, pending extraction)
+
+### Resolution
+
+This contradiction cannot be resolved yet because Side B has no source note in the corpus. Issue #3192 passed pre-screen but has not been mined. The contradiction was filed proactively, alongside the source submission. Side A's claim is verified against `blog-addyosmani-agentic-code-review` Claim 7, and its `emerging` grade is defensible. Side B cannot be quote-verified, cross-referenced or graded until it is extracted.
+
+The filer's analysis identifies a plausible partial convergence: Laycock's review-by-exception list (architectural change, security boundary, huge blast radius, unfamiliar critical system) overlaps heavily with what Osmani's blast-radius tiering would flag for full-stack rigor. The remaining disagreement may be whether PR review is the default backbone with tiered rigor, or the exception, with most quality work moved earlier. Team and practice maturity (trunk-based development, pairing culture) is a second candidate mediating variable. The eventual verdict may be `debated`, but that must be confirmed against extracted quotes, not the issue narrative.
+
+Reassess once the Laycock article is mined and merged. When that happens, cross-reference `blog-fowler-fragments-2026-07-21` Claim 3 (no one could cite data on how many defects manual review catches), which independently supports skepticism about treating PR review as a self-justifying default.
+
+Note: #3206 was auto-closed as `rejected` by the source-intake pre-screen in error (a rule meant for source submissions) and was reopened by the maintainer on 2026-12-05.
+
+### Citation in the guide
+
+Do not cite either side as settled guidance on how a team should handle code review under agent-generated volume. For interim language, cite `blog-addyosmani-agentic-code-review` Claim 7 (blast-radius tiering) and Claim 11 (human-on-the-loop) as `[emerging]` on their own merits in Ch02 §Core Patterns, without framing them as resolving how central PR review should remain. Do not cite Laycock's "Maybe We Shouldn't Be Reviewing All This Code" as sourced content until a source note exists. Once Side B is merged and this is reassessed, revisit Ch02 §Core Patterns and Ch05 §Team Adoption together.
