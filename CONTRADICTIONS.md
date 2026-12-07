@@ -159,6 +159,7 @@ stay in this file with their original ID.
 | C-075 | Defensive AI advantage: durable structural shift (Holley) vs. temporary window that will close (Ubl) | 2026-09-10 | resolved | debated |
 | C-076 | Full rewrites: does AI change the "never rewrite" calculus? (Willison, Jul 8) vs. rare to work, refactor instead (Willison, Sep 6) | 2026-09-10 | resolved | debated |
 | C-077 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | unresolved |
+| C-078 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | debated |
 
 ---
 
@@ -2980,3 +2981,35 @@ The entry is marked `unresolved`, not `debated`, because `debated` requires both
 ### Citation in the guide
 
 Do not cite either model as the guide's canonical Cowork/revenue-org maturity framework yet. Ch04's Enterprise & Team Adoption section may cite the five-level model from `blog-anthropic-cowork-deploy-guide` Claim 2 as `[settled]` (Anthropic's stated definition) / `[emerging]` (as an adoption-science claim) for general enterprise deployment planning. Do not introduce or cite the four-stage "individual → team → department KPIs → critical business processes" model until this contradiction is re-assessed against the merged `blog-anthropic-claude-revenue-org-guide` note. If revenue-org maturity content is needed before then, rely on `blog-anthropic-bryant-cowork-sales` and `blog-anthropic-albert-cowork-bd-scale`, both mapped onto the five-level model.
+
+## C-078: Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages
+
+- **Filed**: 2026-09-17 by steveash
+- **Issue**: #3514 (refiling of #3512; supersedes the `unresolved` verdict recorded in C-077, which was issued before the Side B source note existed)
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch04/Ch05-06 (planned) (Enterprise & Team Adoption / Claude Cowork deployment maturity model)
+
+### Side A
+- **Source**: [blog-anthropic-cowork-deploy-guide](source-notes/blog-anthropic-cowork-deploy-guide.md) (Claim 2)
+- **Claim**: Claude Cowork adoption progresses through five named technical levels: Level 0 (Chat Q&A), Level 1 (building something from files/connectors), Level 2 (turn it into a repeatable skill), Level 3 (bundle skills, schedule them), Level 4 (department plugin for everyone). The guide states: "Chat is everyone's Level 0. Claude Cowork is where Levels 1 through 4 happen for knowledge work."
+- **Evidence**: First-party Anthropic 24-page deployment guide (April 29, 2026), "Deploying Claude across your organization." The model is the organizing spine of the guide (Sections 3-5) and is operationalized into a 6-month Evaluate/Pilot/Scale roadmap with per-phase target levels. It is independently reused by the Legal vertical guide ([blog-anthropic-legal-industry-deploy](source-notes/blog-anthropic-legal-industry-deploy.md), May 2026), which states its pilot metrics are consistent with this maturity model rather than proposing its own.
+- **Confidence**: settled (as Anthropic's published framework; not empirically validated adoption science)
+
+### Side B
+- **Source**: [blog-anthropic-claude-revenue-org-guide](source-notes/blog-anthropic-claude-revenue-org-guide.md) (Claim 1; "Building an AI-native revenue organization", Anthropic guide dated Sep 14, 2026, Chapter 1)
+- **Claim**: Building an AI-native (sales) organization is a four-step maturity progression defined by organizational scope, not technical capability: (1) Individual tasks, (2) Team workflows, (3) Department KPIs, (4) Critical business processes (Claude runs the process end to end, with human oversight as needed).
+- **Evidence**: First-party Anthropic PDF guide with a four-box maturity-ladder diagram (page 5) using these exact stage names. Introduced once, in the opening chapter of a single sales/revenue-specific guide; it is not reused elsewhere in the corpus, and the guide's own rollout plan is phase-based (Set up/Pilot/Scale/Operate) rather than stage-based. The guide does not reference or map onto Side A's Level 0-4 vocabulary.
+- **Confidence**: settled (as Anthropic's published framework for this guide; narrower in scope than Side A)
+
+### Resolution
+
+Both sides are first-party, settled-confidence Anthropic frameworks addressing Cowork adoption maturity, published about 4.5 months apart with no cross-reference. Side A is the organizing spine of a general enterprise deployment guide: a five-level technical-capability ladder (Level 0 chat to Level 4 department plugin), operationalized into a 6-month roadmap and reused by the Legal vertical guide rather than superseded by it. Side B introduces, in a sales/revenue-specific guide, a four-stage organizational-scope ladder whose terminal stage (Claude runs the process end to end) goes beyond Side A's Level 4 ceiling of an admin-curated department plugin.
+
+The two are not simple relabelings at different granularity: the mismatch at the top of the ladder is substantive, and neither source acknowledges or reconciles it. The evidence tilts toward Side A as the more corpus-consistent, more reused default, but not strongly enough to declare a winner. Side B is a deliberately different, internally coherent framework for a different audience, not a weaker or contradicted claim. It is not `superseded` (Side B does not present itself as an update, and Side A was reused after its publication window began). It is not `unresolved` (ample evidence exists on both sides). The open question is editorial: whether Side B is a successor, a simplified executive gloss, or an unreconciled inconsistency. This is a genuine, currently unreconciled disagreement, and the guide should say so rather than silently pick one.
+
+**What would change this verdict**: a future general (non-vertical) Anthropic guide adopting Side B's schema would push toward `superseded`; an Anthropic source explicitly mapping Stage 4 onto or beyond Level 4 could collapse this into two compatible views; another vertical guide inventing a third schema would weaken Side A's "reused, therefore canonical" argument.
+
+### Citation in the guide
+
+In Ch04/Ch05-06 §Enterprise & Team Adoption, present Side A's five-level model as the primary/default Cowork maturity framework, cited `[settled]` for "this is Anthropic's published framework" (not external validation), noting its reuse in the Legal vertical guide as corroboration. Introduce Side B's four-stage model, also `[settled]` on the same narrow basis, as a vertical-specific (sales/revenue), executive-facing companion framing, not a mere restatement of Side A. Add a `**Debated:**` callout stating that the two models do not cleanly map onto one another, specifically that Side B's terminal stage ("Claude runs the process end to end") appears to describe more automation than Side A's Level 4 ceiling ("department plugin"), and that neither Anthropic publication reconciles this. Do not present either as "the" canonical Anthropic Cowork maturity framework, and do not merge them into one ladder. Revisit if a future Anthropic source adopts Side B's schema or maps the two ladders explicitly.
