@@ -160,6 +160,7 @@ stay in this file with their original ID.
 | C-076 | Full rewrites: does AI change the "never rewrite" calculus? (Willison, Jul 8) vs. rare to work, refactor instead (Willison, Sep 6) | 2026-09-10 | resolved | debated |
 | C-077 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | unresolved |
 | C-078 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | debated |
+| C-079 | AI productivity ceiling: 10-30% synthesized range (guide Ch05) vs. sustained ~80% story-throughput gain still climbing at month 8 (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
 
 ---
 
@@ -3013,3 +3014,35 @@ The two are not simple relabelings at different granularity: the mismatch at the
 ### Citation in the guide
 
 In Ch04/Ch05-06 §Enterprise & Team Adoption, present Side A's five-level model as the primary/default Cowork maturity framework, cited `[settled]` for "this is Anthropic's published framework" (not external validation), noting its reuse in the Legal vertical guide as corroboration. Introduce Side B's four-stage model, also `[settled]` on the same narrow basis, as a vertical-specific (sales/revenue), executive-facing companion framing, not a mere restatement of Side A. Add a `**Debated:**` callout stating that the two models do not cleanly map onto one another, specifically that Side B's terminal stage ("Claude runs the process end to end") appears to describe more automation than Side A's Level 4 ceiling ("department plugin"), and that neither Anthropic publication reconciles this. Do not present either as "the" canonical Anthropic Cowork maturity framework, and do not merge them into one ladder. Revisit if a future Anthropic source adopts Side B's schema or maps the two ladders explicitly.
+
+## C-079: AI productivity ceiling: 10-30% synthesized range (guide Ch05) vs. sustained ~80% story-throughput gain still climbing at month 8 (Malykhin/Thoughtworks)
+
+- **Filed**: 2026-09-17 by steveash
+- **Issue**: #3520
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch05 §Measuring Impact → "The realistic ceiling is much lower than the vendor pitch" (`guide/05-team-adoption.md`)
+
+### Side A
+- **Source**: [paper-miller-speed-cost-quality](source-notes/paper-miller-speed-cost-quality.md) (Claims 1 and 4), with [blog-bvp-shopify-ai-playbook](source-notes/blog-bvp-shopify-ai-playbook.md) (Claim 5) and [research-anthropic-ai-transforming-work](source-notes/research-anthropic-ai-transforming-work.md) (Claim 2), as synthesized in Ch05
+- **Claim**: "The realistic ceiling for organizational productivity gains in a large company appears to be in the 10-30% range... Anything above 30% should be questioned and checked against a 6-month measurement window." Miller et al. find a 281% month-1 lines-added spike from Cursor adoption that decays to zero by months 3-6.
+- **Evidence**: Miller is a peer-reviewed (MSR '26) difference-in-differences study of 806 treated and 1,380 matched control OSS repos (JS/TS/Python, lines added only). Shopify's ~20% and Anthropic's ~50% are self-reports. The 10-30% figure is the guide's own editorial synthesis; no source states it directly.
+- **Confidence**: editorial (the synthesized ceiling); Miller's individual claims are settled; Shopify and Anthropic inputs are anecdotal
+
+### Side B
+- **Source**: [blog-thoughtworks-malykhin-quantifying-ai-adoption](source-notes/blog-thoughtworks-malykhin-quantifying-ai-adoption.md) (Claims 1, 2 and 8; Nik Malykhin, Thoughtworks, "Quantifying AI adoption: From initial challenges to doubling speed", 2026-09-16)
+- **Claim**: Over an 8-month rollout on a six-developer team, stories per iteration went from a ~15 baseline, to ~12 during workflow experimentation, to ~27 after the workflow was refined (~80% over baseline), with no reported decay. "Performance gains from AI integration were nonlinear; an initial performance hit preceded the technical foundation required for sustained acceleration of adoption."
+- **Evidence**: First-party, single-team account by the adoption champion, using an internal, unaudited task-completion count. The author's own controlled experiment (Claims 8 and 6) found AI removed only about 1 point from a 3-point story (about one third), which the note says does not reconcile with +80% and may reflect story splitting or re-sizing.
+- **Confidence**: anecdotal
+
+### Resolution
+
+This is `debated`, and the disagreement is largely about measurement units and scope rather than about the same quantity. Miller et al. (peer-reviewed, 806 repos) show a transient lines-added spike that decays to zero by month 3 in OSS Cursor adoption. Malykhin (single six-person team, self-reported by the adoption champion) reports stories per iteration rising from ~15 to ~27 over 8 months after an early dip, with no reported decay. The sources measure different outcomes in different populations (LOC velocity in OSS versus an internal task-completion count). Malykhin's own more controlled experiment found only about a one-third per-story complexity reduction, and the headline count is open to story-splitting inflation. The Ch05 "10-30%" range is an editorial synthesis of weak, non-comparable inputs and should be read as a scrutiny threshold for org-wide claims, not a measured ceiling. Team-level pilots with deliberate workflow redesign may exceed it, but the corpus does not contain an audited example. The 6-month window is necessary but not sufficient: the metric must also be resistant to gaming.
+
+Mediating variables: metric unit (lines added vs. stories per iteration vs. self-reported percentages), scope (one team vs. large-company average), population and workflow redesign (OSS Cursor adopters vs. a team that iterated through and abandoned two workflow designs; a hypothesis neither source tests), measurer bias (the champion measured their own effort), and curve shape (early dip then climb vs. early spike then fade).
+
+**What would change this verdict**: an independent or instrumented time-based measurement of a long-horizon team deployment would resolve toward B for team-level pilots; a replication of Miller on proprietary code would resolve toward A.
+
+### Citation in the guide
+
+In Ch05 §Measuring Impact, "The realistic ceiling" should: (1) scope the 10-30% range to organization-wide gains and keep its `[editorial]` tag; (2) add a `**Debated:**` block citing [blog-thoughtworks-malykhin-quantifying-ai-adoption](source-notes/blog-thoughtworks-malykhin-quantifying-ai-adoption.md) Claims 1, 2 and 8 at `[anecdotal]` as a team-level counterexample, alongside Miller Claims 1 and 4 at `[settled]`; (3) state that stories-per-iteration, LOC velocity, and self-reported percentages are not comparable, and that a long window alone does not validate a claim; (4) not describe the Malykhin curve (dip, then climb) as the same shape as Miller's (spike, then decay). Reference C-079. Do not cite Malykhin as refuting the ceiling, and do not cite the ceiling as foreclosing Malykhin-type results.
