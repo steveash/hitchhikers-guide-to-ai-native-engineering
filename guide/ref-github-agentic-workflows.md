@@ -703,9 +703,10 @@ runs, as data gathering a script could do. That is the audit's estimate;
 nobody ran the scripted version.
 [source: blog-ghaw-agent-of-the-day-2026-11-17, Claim 5] [emerging]
 In the one published example, the optimizer cost more per run than the
-workflow it was asked to optimize. Record an optimizer's own spend next to
-any saving it finds, and run it no more often than its findings get acted
-on. [editorial]
+workflow it was asked to optimize. That is a single case, not a measured
+pattern. Record an optimizer's own spend next to any saving it finds; to
+set its cadence, compare its credits per run with the credits saved by the
+findings that were acted on over the same period. [editorial]
 
 A per-run AI-credit budget also exists: the telemetry reference above
 exposes `gh-aw.max_ai_credits` and `gh-aw.max_ai_credits_exceeded`. No

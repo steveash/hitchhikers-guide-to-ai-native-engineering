@@ -304,7 +304,7 @@ measured effect for any of them:
   human labelers disagree, there is no right answer to score; if they agree
   and the grader does not, revise the rubric. The post gives no kappa
   threshold.
-  [source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
+  [source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [emerging]
 
 **Rule**: Before using a score to make any decision, grade a sample of
 transcripts by hand and compare your verdicts with the grader's, whether the
@@ -314,7 +314,7 @@ blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
 blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
 Where two people can label the sample, report the grader's chance-corrected
 agreement with them next to their agreement with each other.
-[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
+[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [emerging]
 
 ### If the grader is a classifier, tune its threshold and check calibration
 

@@ -592,11 +592,15 @@ the count." After round three with findings left, it labels the PR
 `needs-help`, posts one summary, and "It starts nothing further."
 [source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claims 1, 2, 9] [anecdotal]
 
-**Rule**: Cap writer–reviewer rounds at about three, enforce the cap in the
+**Rule**: If you cap writer–reviewer rounds, enforce the cap in the
 pipeline rather than in either agent's prompt, and end at a named handoff
-to a person.
-[source: blog-claude-dev-claude-code-team-code-review, Claim 10] [emerging]
-[source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claims 1, 9] [anecdotal]
+to a person [source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claims 1, 9] [anecdotal].
+Treat the cap value as a design to test, not a default: one team's
+before/after supports a cap of about three
+[source: blog-claude-dev-claude-code-team-code-review, Claim 10] [emerging],
+and the catalog gives no evidence for its number. Compare the share of PRs
+needing five or more rounds, and median rounds to pass, before and after
+setting the cap. [editorial]
 
 ### The orchestrator becomes the product
 
