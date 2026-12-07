@@ -18,7 +18,8 @@ On this page:
 - **Unattended work:**
   [goal modes](#goal-modes),
   [session and key spend limits](#session-and-key-spend-limits)
-- **Review:** [Cursor Bugbot effort levels](#cursor-bugbot-effort-levels)
+- **Review:** [Cursor Bugbot effort levels](#cursor-bugbot-effort-levels),
+  [Copilot code review effort levels](#github-copilot-code-review-effort-levels)
 - **Organization:**
   [Copilot usage metrics fields](#github-copilot-usage-metrics-fields),
   [plugin and MCP governance settings](#plugin-and-mcp-governance-settings)
@@ -363,6 +364,36 @@ against. [editorial]
 
 ---
 
+## GitHub Copilot Code Review Effort Levels
+
+From GitHub's changelog of 2026-10-02. It says what shipped and gives no
+endpoint names, prices or quality figures.
+
+- **Default is now Balanced.** "the Default review effort level now uses
+  Balanced for new and existing repositories and organizations using Copilot
+  code review. If you explicitly selected Lite in your settings, that
+  selection was respected. This change took effect September 28, 2026."
+  [source: docs-github-copilot-code-review-api-balanced-default, Claim 4] [settled]
+  If your setting was left at Default, your reviews changed level on that
+  date; compare review usage before and after it. [editorial]
+- **Requests through the API.** "You can now request a GitHub Copilot code
+  review through the REST and GraphQL APIs and set the review effort level
+  for each request." Setting the level on a request is optional. For the
+  endpoints, see GitHub's API documentation.
+  [source: docs-github-copilot-code-review-api-balanced-default, Claims 1, 3] [settled]
+- **Where the level is set.** Four scopes; "Each level can override the one
+  above it."
+
+  ```
+  Enterprise:   enterprise settings -> AI controls -> Agents -> Copilot code review
+  Organization: organization settings -> Copilot -> Code review
+  Repository:   repository settings -> Copilot -> Code review
+  Personal:     profile picture -> Copilot settings -> Copilot -> Code review
+  ```
+  [source: docs-github-copilot-code-review-api-balanced-default, Claim 6; Concrete Artifacts] [settled]
+
+---
+
 ## GitHub Copilot Usage Metrics Fields
 
 How to read a vendor dashboard is in
@@ -580,6 +611,7 @@ blog-thebatch-issue-370-shaping-build-astra-fable-transcription,
 blog-vercel-ai-gateway-api-key-budgets,
 docs-github-copilot-cli-agentic-customization-metrics,
 docs-github-copilot-cli-sdk-session-credit-limits,
+docs-github-copilot-code-review-api-balanced-default,
 docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-features-default-enablement,
 docs-github-copilot-impact-dashboard-feature-engagement,
@@ -590,4 +622,4 @@ docs-github-copilot-usage-metrics-server-side-telemetry,
 docs-github-copilot-vs-june-2026,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

@@ -130,6 +130,26 @@ open a PR, and a PR with no test is rejected automatically.
 As of that report (July 2026) a person still pressed merge.
 [source: blog-pragmaticengineer-orosz-inside-anthropic, Claim 12] [anecdotal]
 
+In Anthropic's two-week claude.ai performance sprint, each new benchmark was
+both a target Claude could move in the lab and "a guardrail in
+CI with a number that could only ratchet down": a PR that raises the count
+fails CI, and a daily job lowers the ceiling when counts drop. The gates used
+deterministic counts (instruction counts, React commits, style recalculations,
+DOM mutations) because "Wall-clock time is what users feel, but it’s noisy,
+and milliseconds are too flaky to use as a CI gate." A count stayed only if
+it was shown to move with wall-clock time:
+
+```
+@Claude please prove that hill climbing against each of these can result in measurable wall clock perf wins. we’ll unship the benches for any candidates that cannot prove that
+```
+*Prompt from the team's Slack channel, as published.*
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 3, 4; Concrete Artifacts] [emerging]
+
+**Rule**: Before letting agents optimize a metric, prove it tracks what users
+feel, then gate CI on a ceiling for it that only moves down. The evidence is
+one team's account of performance work.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 3, 4] [emerging]
+
 ### The review gate: the part that does not scale
 
 Osmani's cost claim is the reason this chapter exists: "every box in this
@@ -418,6 +438,33 @@ more code moves to zero-human merges."
 [source: blog-claude-dev-claude-code-team-code-review, Claim 14] [anecdotal]
 **Not reported**: absolute revert or incident rates, classifier details,
 eval-set size.
+
+### claude.ai performance sprint (lit, a human approves every PR; own blog, 2026-09)
+
+**Reported**: for two weeks in August 2026 one Slack channel was the queue.
+Claude worked under standing instructions in every thread, each thread had a
+named human owner, and the team ran "more than a hundred and fifty at a
+time". Each thread looped: build a benchmark that shows the slow spot, open
+PRs sized to their risk with user-visible changes behind a flag, watch the
+deploy and field data, then ratchet the benchmark down or turn the flag off.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claims 5, 7, 13] [emerging]
+"Every PR went through automated review with at least one human approval,
+unit tests always came before optimizations", and rollouts went from
+employees to 1% to everyone.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 9] [emerging]
+The team reports a 3.1x geometric-mean speedup across 13 field measurements,
+and "we merged more than three thousand changes without a single
+customer-facing incident or rollback".
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 1] [emerging]
+The model was "an internal research model roughly comparable to Opus 5.5",
+so the results may not carry over to public models.
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Source Context] [emerging]
+The people supplied ambition, taste and direction: "By default, Claude is
+careful about scope. It tickets findings, hedges on feasibility, and pads its
+estimates."
+[source: blog-anthropic-claude-ai-3x-faster-hill-climbing, Claim 12] [anecdotal]
+**Not reported**: token or dollar cost, the review load from human approval
+on 3,000+ PRs, tail (p95) results.
 
 ### Ramp (lit, a human deploys; reporter on site, 2026-12)
 
@@ -758,6 +805,7 @@ blog-thoughtworks-elliott-judgment-checkpoints, Claim 13] [emerging]
 blog-addyosmani-agentic-code-quality,
 blog-addyosmani-human-judgment-relocates,
 blog-addyosmani-software-factories-light-dark,
+blog-anthropic-claude-ai-3x-faster-hill-climbing,
 blog-anthropic-datadog-temper-machine-tool,
 blog-claude-dev-claude-code-team-code-review,
 blog-cursor-cloud-agent-lessons,
@@ -786,4 +834,4 @@ blog-simonwillison-spawn-ai-pilled-company,
 blog-thoughtworks-elliott-judgment-checkpoints,
 docs-ghaw-patterns-linter-factory*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
