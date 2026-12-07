@@ -146,6 +146,8 @@ largest cause of guide-update PR rejections.
 
 ### 4. Show, don't just tell
 
+Read tenet 5 of `EDITORIAL-CONSTITUTION.md` when drafting or changing a recommendation. Keep its scope and qualifying conditions in each reader-facing summary.
+
 For every recommendation, include at minimum ONE of:
 - A real code/config example extracted from a practitioner repo
 - A before/after comparison
@@ -363,6 +365,11 @@ The guide's chapters, their order and their scopes are defined in
 - You may not create, split, merge or rename a chapter. If a topic has
   several source notes and no chapter whose scope fits, say so in the PR
   body under "Structure gaps" so a maintainer can decide.
+
+Before publishing a statement that the corpus lacks evidence, search the current
+source notes for the behavior, its synonyms and the vendor documentation. If a
+newly merged note answers the question outside this batch, flag it for the next
+synthesis and omit the unsupported absence claim.
 
 ### Log withdrawn advice
 

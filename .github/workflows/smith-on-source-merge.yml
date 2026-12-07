@@ -150,6 +150,10 @@ jobs:
                      --jq '.[] | select(.body | contains("<!-- smith-batch")) | .body' | tail -n 20)
             NEW=$(printf '%s\n' "$MARK" | sed -n 's/^new: //p' | tail -n1)
             OLD=$(printf '%s\n' "$MARK" | sed -n 's/^retry: //p' | tail -n1)
+            if [ -z "$NEW" ] && [ -z "$OLD" ]; then
+              echo "::warning::Dropped PR #$pr has no batch record; leaving it flagged for recovery."
+              continue
+            fi
             for n in $NEW; do if [ -f "$n" ]; then RETRY="$RETRY $n"; fi; done
             echo "$pr" >> "$RUNNER_TEMP/dropped-prs.txt"
             if [ -n "$OLD" ]; then echo "$pr" >> "$RUNNER_TEMP/abandoned-prs.txt"; fi
@@ -182,23 +186,7 @@ jobs:
           echo "Changed source notes:"
           printf '  %s\n' $CHANGED
 
-          # Chapters that already cite at least one of the changed notes.
-          # We grep `guide/*.md` (excluding `SOURCES.md`, which is just
-          # an index) for the inline `[source: <slug>` citation pattern.
-          # Slugs in this corpus are unique compounds (no shared
-          # prefixes) so the two-stage `grep -F` filter is safe.
-          AFFECTED=""
-          for note in $CHANGED; do
-            slug=$(basename "$note" .md)
-            for ch in guide/*.md; do
-              [ "$(basename "$ch")" = "SOURCES.md" ] && continue
-              if grep -F "[source:" "$ch" | grep -Fq "$slug"; then
-                AFFECTED="$AFFECTED $ch"
-              fi
-            done
-          done
-          AFFECTED=$(printf '%s\n' $AFFECTED | sort -u | tr '\n' ' ' | sed 's/ $//')
-
+          AFFECTED=$(python3 scripts/smith_batch.py route "$RUNNER_TEMP/smith-routes.json" $CHANGED)
           echo "Affected chapters: ${AFFECTED:-<none — new source, Smith will scan all chapters>}"
 
           # Compute the corresponding sticky-notes files for each affected chapter.
@@ -344,7 +332,7 @@ jobs:
             ${{ steps.affected.outputs.changed_notes }}
 
             Chapters that already cite at least one of those notes
-            (computed by greping `[source: <slug>]` in `guide/*.md`):
+            (per-note matches are in `$RUNNER_TEMP/smith-routes.json`):
             ${{ steps.affected.outputs.affected_chapters }}
 
             Per-note unified diff for the batch:
@@ -387,11 +375,14 @@ jobs:
             under "Log withdrawn advice" in `agents/SMITH.md`. Never edit
             or delete an existing entry on that page.
 
-            If the affected-chapters list above is empty, the changed
-            sources are not yet cited anywhere — read every chapter
-            under `guide/` (excluding `guide/SOURCES.md`, which is an
-            index, not a chapter) and decide which one(s), if any, the
-            new evidence belongs in.
+            Read the per-note routes. For each note without a match, use
+            docs/GUIDE-STRUCTURE.md to identify candidate pages and read them
+            and their sticky notes, even if another note already has matches.
+
+            Before any no-PR exit, write `$RUNNER_TEMP/smith-no-change.json`
+            as a JSON object keyed by every input source-note path, with a
+            short editorial reason for each. Metadata-only notes may share a
+            reason. A missing or incomplete result keeps this batch pending.
 
             ## Materiality threshold
 
@@ -436,10 +427,9 @@ jobs:
             3. Read each changed source note listed above (you need the
                full body to disambiguate context, even though the diff
                is the ground truth for what's new).
-            4. Read each affected chapter (or, if the affected list is
-               empty, every chapter under `guide/` other than
-               `SOURCES.md`).
-            4b. Read the sticky-notes file for each affected chapter.
+            4. Read the existing and candidate pages identified for each
+               note using the per-note routes and structure guide.
+            4b. Read the sticky-notes file for each candidate or affected chapter.
                Apply active prescriptive notes as hard requirements.
                Evaluate conditional notes against the current chapter
                content — apply if the condition holds, skip if not.
@@ -462,7 +452,7 @@ jobs:
                  concrete example required by agents/SMITH.md §4.
             6. Do NOT gold-plate. An empty PR is preferable to a churn
                PR. If no claim passes the materiality threshold, open
-               no PR — just exit cleanly.
+               no PR — record the no-change result described above.
             7. Update `guide/SOURCES.md` only if a brand-new source row
                is needed; otherwise leave it alone.
             8. **Source cap.** Before adding a citation to a chapter, read
@@ -561,7 +551,11 @@ jobs:
           PR_NUM=$(gh pr list --repo "${{ github.repository }}" --head "$BRANCH" --state open \
                      --json number --jq '.[0].number // empty')
           if [ -z "$PR_NUM" ]; then
-            echo "No PR for $BRANCH — Smith made no chapter changes."
+            python3 scripts/smith_batch.py validate "$RUNNER_TEMP/smith-no-change.json" $NEW_NOTES $RETRY_NOTES
+            if [ -n "$(git status --porcelain -- guide sticky-notes chapter-ledgers)" ] ||
+               ! git diff --quiet "${{ github.sha }}" HEAD -- guide sticky-notes chapter-ledgers; then
+              echo "Guide edits exist without a PR"; exit 1
+            fi
             exit 0
           fi
           RANGE="$(cut -c1-8 "$RUNNER_TEMP/diff-before.txt")..$(cut -c1-8 "$RUNNER_TEMP/chunk-end.txt")"

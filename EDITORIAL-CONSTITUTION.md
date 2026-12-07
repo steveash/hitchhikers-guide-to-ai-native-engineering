@@ -37,6 +37,14 @@ when they tried it at scale." Suppressing contradictions is editorial malpractic
 Don't say "there are several approaches." Say "do X. Here's why. If your
 situation is Y, do Z instead." The reader came for guidance, not a menu.
 
+Match the recommendation to the people, tasks and outcomes the evidence
+covers. Carry any condition that changes the decision into the headline,
+checklist and summary wherever the advice appears. When a case study leaves
+the benefit uncertain, give the reader a way to decide locally. For example,
+a team that reports more review comments after adding a second reviewer gives
+other teams a design to test. Recommend adopting it when a comparison on
+their own PRs shows enough additional defects caught to justify the cost.
+
 ### 6. Point-in-time honesty
 This guide describes what works *right now*. Tools change monthly.
 Recommendations that were solid in January may be wrong in March.
