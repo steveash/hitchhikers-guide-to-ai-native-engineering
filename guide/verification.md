@@ -1264,6 +1264,58 @@ catch before you trust a clean fuzz or property run.
 blog-pragmaticengineer-orosz-allen-software-correctness, Claim 6;
 blog-google-go-bugs-fuzzing-misses-gemini-z3, Claim 4] [emerging]
 
+### A ported test suite passes while production disagrees
+
+When agents rewrite a live system, the old tests often move with the code
+and stop being an independent check. Anthropic's Messages API had about 700
+integration tests that ran the Python service in-process with billing and
+rate limiting mocked. After porting them for the Rust rewrite, "when we
+audited the ported tests, we found more than 100 weakened assertions."
+[source: blog-anthropic-migrating-messages-api-rust, Claim 3] [anecdotal]
+The pass rate hid a large gap: "Our Rust API passed about 98% of its tests
+in April, yet only about a quarter of inputs matched on production traffic
+(Figure 6)."
+[source: blog-anthropic-migrating-messages-api-rust, Claim 4] [emerging]
+
+The team made shadowed production traffic the oracle. Because the model is
+nondeterministic and a request must be billed once, "we ran the model once
+and replayed the model output to Rust."
+[source: blog-anthropic-migrating-messages-api-rust, Claim 6] [emerging]
+Each difference was logged by its shape, not its content, so agents could
+triage it without reading user text:
+
+```
+step:        build prompt     ← where in the code
+piece:       2                ← where in the prompt
+first diff:  byte 17          ← fingerprint
+python:      190 bytes        ← fingerprint
+rust:        190 bytes        ← fingerprint
+```
+*Example record with made-up values, from Anthropic's post.*
+[source: blog-anthropic-migrating-messages-api-rust, Claim 7, Concrete Artifacts] [emerging]
+
+A matching output still needed a person. To clear a diff in a web-search
+tool description, an agent copied the text into files the Rust service could
+read; it passed the local check, and an engineer rejected it because Rust
+would have to call the internal service anyway. "A verifier can tell an
+agent whether the outputs matched, but not whether the fix is good enough to
+ship."
+[source: blog-anthropic-migrating-messages-api-rust, Claim 10] [anecdotal]
+
+The condition that decides this is whether the suite is independent of the
+implementation. Bun's Zig-to-Rust port could use its existing suite as the
+oracle because the tests were written in TypeScript (see
+[Swarms: what the headline results show](multi-agent.md#swarms-what-the-headline-results-show));
+the Messages API authors draw the same contrast.
+[source: blog-anthropic-migrating-messages-api-rust, Claim 5] [emerging]
+
+**Rule**: When agents rewrite a live system and its tests were ported with
+it, do not treat the pass rate as the cutover criterion. Audit the ported
+assertions against the originals, and before cutover measure how often old
+and new agree on real inputs. A suite written independently of both
+implementations, as Bun's was, can serve as the oracle instead.
+[source: blog-anthropic-migrating-messages-api-rust, Claims 3, 4, 5] [anecdotal]
+
 ### The author who never read the diff ("meat proxy")
 
 Niklas Gruhn names the general failure, relaying a model's output to another
@@ -1369,6 +1421,7 @@ blog-anthropic-claude-ai-3x-faster-hill-climbing,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-introducing-claude-ship,
 blog-anthropic-kepler-verifiable-ai-financial,
+blog-anthropic-migrating-messages-api-rust,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-claude-dev-claude-code-team-code-review,
 blog-cursor-bugbot-effort-billing,
