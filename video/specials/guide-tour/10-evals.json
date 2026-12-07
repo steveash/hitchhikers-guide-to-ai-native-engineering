@@ -1,0 +1,75 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part III · Evals",
+  "title": "Evals: Measuring Agents, Harnesses and Reviewers | Hitchhiker's Guide to AI-Native Engineering",
+  "description": "The Evals chapter in under a minute: why public benchmark scores and vendor claims do not transfer to your repositories, how to build a small eval from your own work, and why you check the grader before trusting the score.",
+  "tags": ["AI-native engineering", "AI coding agents", "evals", "benchmarks", "agent evaluation", "LLM judge"],
+  "thumbnail": {"kicker": "Assurance", "headline": "Measure Your Own Agent", "emoji": "📏"},
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Next up, Evals. Verification checks one change. Evals check the thing making the changes: the model, the harness, and your AI reviewer.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Assurance",
+        "title": "Evals",
+        "subtitle": "Is the thing writing your code actually any good?"
+      }
+    },
+    {
+      "id": "leaderboards",
+      "narration": "First, public benchmark scores don't transfer. One blind audit found sixty-three percent of successful fixes were simply looked up. [chuckles] Use a leaderboard to shortlist, nothing more.",
+      "visual": {
+        "type": "big_number",
+        "value": 63,
+        "suffix": "%",
+        "label": "of successful benchmark fixes looked up the answer",
+        "sublabel": "One audit of a public coding benchmark"
+      }
+    },
+    {
+      "id": "own-eval",
+      "narration": "Instead, build a small eval from your own recent work: twenty to fifty real tasks. Run each at least three times, then read the results per task, not just the average.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "A small eval on your own work",
+        "nodes": [
+          {"id": "tasks", "label": "20–50 real tasks", "icon": "🗂️", "cue": "twenty to fifty"},
+          {"id": "runs", "label": "Run each 3+ times", "icon": "🔁", "cue": "three times"},
+          {"id": "table", "label": "Per-task wins and losses", "icon": "📊", "cue": "per task"}
+        ],
+        "edges": [
+          {"from": "tasks", "to": "runs"},
+          {"from": "runs", "to": "table", "label": "average"}
+        ]
+      }
+    },
+    {
+      "id": "grader",
+      "narration": "And check the grader before you trust the score. In one experiment, fixing two scorer bugs moved the baseline from eighty-one point seven to ninety-five.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Evals",
+        "label": "Check the grader first",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Tune the prompt against whatever score the grader gives you.",
+        "after": "Grade a sample of transcripts by hand, compare with the grader, and fix the grader until they agree."
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "[cheerfully] Try this Monday: collect twenty real tasks, hand-grade a few transcripts, and re-run whenever the model or harness changes.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {"text": "Collect twenty real tasks from recent work", "icon": "🗂️", "cue": "twenty real tasks"},
+          {"text": "Hand-grade a few transcripts against the grader", "icon": "✍️", "cue": "hand-grade"},
+          {"text": "Re-run when the model or harness changes", "icon": "🔁", "cue": "re-run"}
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part II · Interactive Sessions",
+  "title": "Interactive Sessions | The Hitchhiker's Guide to AI-Native Engineering in 13 Minutes",
+  "description": "The Interactive Sessions chapter: one agent, one task, you directing each turn. Start a new session for each new task, run the explore, plan, execute, verify loop, rewind after a bad turn instead of correcting in place, and hand off only when done is a machine check.",
+  "tags": ["AI-native engineering", "AI coding agents", "Claude Code", "interactive sessions", "context rot", "agentic workflows"],
+  "thumbnail": {"kicker": "Ways of working", "headline": "One Agent, One Task, You", "emoji": "🧑‍✈️"},
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Part two: ways of working. Time to climb the autonomy ladder, starting at rung one, the attended session: one agent, one task, and you steering every turn.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Ways of working",
+        "title": "Interactive Sessions",
+        "subtitle": "Rung one: you, one agent, one task"
+      }
+    },
+    {
+      "id": "the-loop",
+      "narration": "The Claude Code team's rule of thumb: new task, new session. Then run the loop. Explore, plan, execute, verify. Spend your attention at the plan, because a wrong plan becomes a big diff you throw away.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "One task, one session, one loop",
+        "nodes": [
+          {"id": "explore", "label": "Explore: agent reads code", "icon": "🔍", "cue": "Explore"},
+          {"id": "plan", "label": "Plan: you approve or redirect", "icon": "🗺️", "cue": "plan,"},
+          {"id": "execute", "label": "Execute: agent writes code", "icon": "⌨️", "cue": "execute"},
+          {"id": "verify", "label": "Verify: checks run, you review", "icon": "✅", "cue": "verify"}
+        ],
+        "edges": [
+          {"from": "explore", "to": "plan"},
+          {"from": "plan", "to": "execute", "label": "review"},
+          {"from": "execute", "to": "verify"}
+        ]
+      }
+    },
+    {
+      "id": "rewind",
+      "narration": "When a turn goes wrong, don't type 'that didn't work, try X.' [sighs] The failed attempt stays in context. Rewind to just before it, and re-prompt with what you learned.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Interactive Sessions",
+        "label": "After a bad turn",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Type 'that didn't work, try X instead' and leave the failed attempt in context.",
+        "after": "Rewind to just after the file reads, and re-prompt: 'Don't use approach A, the foo module doesn't expose that. Go straight to B.'"
+      }
+    },
+    {
+      "id": "hand-off",
+      "narration": "So when do you stop attending? When you can write done as a machine check, and the agent runs in a sandbox with a spend limit. Until then, pull up a chair.",
+      "visual": {
+        "type": "quote",
+        "text": "Hand a task off when you can state done as a machine check and the agent can run inside a sandbox with a spend limit. Until then, attend.",
+        "attribution": "Interactive Sessions chapter"
+      }
+    }
+  ]
+}

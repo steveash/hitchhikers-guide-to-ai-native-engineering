@@ -1,0 +1,66 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part I · The Harness",
+  "title": "The Harness: Instructions, Commands and Skills | Hitchhiker's Guide to AI-Native Engineering",
+  "description": "A quick tour of the Harness chapter: keep the root instruction file under a page, move procedures into skills that load only when invoked, and put rules that must always hold into hooks and CI checks, because prose instructions are advisory.",
+  "tags": ["AI-native engineering", "AI coding agents", "AGENTS.md", "CLAUDE.md", "agent skills", "harness engineering"],
+  "thumbnail": {"kicker": "Foundations", "headline": "Keep the Harness Lean", "emoji": "🧰"},
+  "scenes": [
+    {
+      "id": "harness-title",
+      "narration": "Next stop: the Harness, meaning everything around the model that you control.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Foundations",
+        "title": "The Harness",
+        "subtitle": "Your agent reads your config before your code"
+      }
+    },
+    {
+      "id": "harness-lean-file",
+      "narration": "Start with the instruction file your agent reads first. The rule: keep it under a page, because every line costs tokens on every task. Only facts the code doesn't show, like slow commands or generated paths. And never send a model to do a linter's job.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "The Harness",
+        "label": "The root instruction file",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "A long file that restates lint rules, pastes architecture docs and spells out every procedure.",
+        "after": "Under a page: operational facts the code does not encode, like slow commands, generated paths, boundaries and safety rules."
+      }
+    },
+    {
+      "id": "harness-what-goes-where",
+      "narration": "Where does the rest go? Multi-step procedures become skills, which load only when invoked. Deep docs live in linked files. And anything that must always happen? [short pause] That's a hook or a CI check, because prose is advisory.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "What goes where",
+        "nodes": [
+          {"id": "root", "label": "Root file: every-task facts", "icon": "📄"},
+          {"id": "skill", "label": "Skill: multi-step procedure", "icon": "🧩", "cue": "skills"},
+          {"id": "docs", "label": "Linked docs: depth", "icon": "📚", "cue": "Deep docs"},
+          {"id": "hook", "label": "Hook or CI check: must-hold", "icon": "🔒", "cue": "CI check"}
+        ],
+        "edges": [
+          {"from": "root", "to": "skill", "label": "on invoke"},
+          {"from": "root", "to": "docs", "label": "points to"},
+          {"from": "root", "to": "hook", "label": "enforced by"}
+        ]
+      }
+    },
+    {
+      "id": "harness-monday",
+      "narration": "[cheerfully] Try this Monday: delete the lint rules from your file, move one runbook into a skill, and turn the rule your agent keeps ignoring into a check.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {"text": "Delete lint rules from your instruction file", "icon": "✂️", "cue": "lint rules"},
+          {"text": "Move one runbook into a skill", "icon": "🧩", "cue": "runbook"},
+          {"text": "Turn your most-ignored rule into a check", "icon": "✅", "cue": "check"}
+        ]
+      }
+    }
+  ]
+}

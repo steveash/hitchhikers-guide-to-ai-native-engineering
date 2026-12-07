@@ -7,7 +7,14 @@
 export type Status = 'settled' | 'emerging' | 'anecdotal' | 'stale' | 'editorial' | 'new' | 'removed';
 
 export type ColdOpenVisual = {type: 'cold_open'; headline: string; subline?: string; emoji?: string};
-export type TitleCardVisual = {type: 'title_card'; kicker: string; title: string; subtitle?: string};
+export type TitleCardVisual = {
+  type: 'title_card';
+  kicker: string;
+  title: string;
+  subtitle?: string;
+  /** Show the guide's logo above the kicker. */
+  logo?: boolean;
+};
 export type ChapterMapVisual = {
   type: 'chapter_map';
   caption?: string;

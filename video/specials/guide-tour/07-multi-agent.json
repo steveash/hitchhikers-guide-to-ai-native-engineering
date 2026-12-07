@@ -1,0 +1,113 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part II · Multi-Agent Work",
+  "title": "Multi-Agent Work in two minutes | The Hitchhiker's Guide to AI-Native Engineering",
+  "description": "The Multi-Agent Work chapter of the Hitchhiker's Guide to AI-Native Engineering: when a second agent earns its place, why subagents are for isolation first and speed second, and why the agent that writes the code should never be the one that checks it.",
+  "tags": [
+    "AI-native engineering",
+    "multi-agent",
+    "subagents",
+    "AI coding agents",
+    "code review",
+    "agent swarms"
+  ],
+  "thumbnail": {
+    "kicker": "Ways of working",
+    "headline": "One Agent, Then Two",
+    "emoji": "🤖"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Rung three of the ladder: Multi-Agent Work, where one agent becomes several.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Ways of working",
+        "title": "Multi-Agent Work",
+        "subtitle": "Add a second agent only when you can say what it buys"
+      }
+    },
+    {
+      "id": "order",
+      "narration": "The rule: add an agent only when you can say what it buys. For coding, the order is: one agent first. Then a clean-context reviewer. Then read-only subagents for search. Only then parallel writers, each in its own workspace.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "Add agents in this order",
+        "nodes": [
+          {
+            "id": "one",
+            "label": "One agent",
+            "icon": "🧑‍💻",
+            "cue": "one agent"
+          },
+          {
+            "id": "rev",
+            "label": "Clean-context reviewer",
+            "icon": "🔍",
+            "cue": "reviewer"
+          },
+          {
+            "id": "read",
+            "label": "Read-only subagents",
+            "icon": "📚",
+            "cue": "read-only"
+          },
+          {
+            "id": "write",
+            "label": "Parallel writers",
+            "icon": "✍️",
+            "cue": "parallel writers"
+          }
+        ],
+        "edges": [
+          {
+            "from": "one",
+            "to": "rev"
+          },
+          {
+            "from": "rev",
+            "to": "read"
+          },
+          {
+            "from": "read",
+            "to": "write",
+            "label": "isolate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "isolation",
+      "narration": "Subagents, meaning helpers with their own context, are for isolation first, speed second. Their value is what they keep out of your main context.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Multi-Agent Work",
+        "label": "Subagents: isolation first, speed second",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Spinning up subagents to go faster",
+        "after": "Use a subagent to keep something out of the main context, and count any time saved as a bonus"
+      }
+    },
+    {
+      "id": "checker",
+      "narration": "Next, split the writer from the checker. [excited] Cognition's clean-context reviewer catches two bugs per pull request on average, and roughly fifty-eight percent are severe.",
+      "visual": {
+        "type": "big_number",
+        "value": 2,
+        "label": "bugs caught per PR, on average",
+        "sublabel": "by a reviewer that never saw the author's reasoning"
+      }
+    },
+    {
+      "id": "takeaway",
+      "narration": "As the Bun port put it: the implementer doesn't review, the reviewer doesn't implement. [chuckles] No grading your own homework.",
+      "visual": {
+        "type": "quote",
+        "text": "The implementer doesn't review. The reviewer doesn't implement.",
+        "attribution": "Multi-Agent Work chapter, on the Bun port"
+      }
+    }
+  ]
+}

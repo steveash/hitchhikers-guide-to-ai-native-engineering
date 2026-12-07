@@ -123,7 +123,7 @@ Character limits keep text readable on screen; the validator enforces them.
 | `visual.type` | Fields | Use it for |
 |---|---|---|
 | `cold_open` | `headline` (≤60), `subline?` (≤70), `emoji?` | The hook. Last word of the headline is highlighted. |
-| `title_card` | `kicker` (≤24), `title` (≤48), `subtitle?` (≤70) | Episode title. |
+| `title_card` | `kicker` (≤24), `title` (≤48), `subtitle?` (≤70), `logo?` (true shows the guide's logo) | Episode title; set `logo: true` here. |
 | `chapter_map` | `caption?` (≤50), `chapters[1–9]`: `{title (≤28), changes (int ≥0), highlight?, note? (≤26)}` | Which chapters moved. Chapters are planets sized by `changes`; 0 = dimmed. List chapters in guide order and use real counts (e.g. re-grades plus reworded lines). |
 | `claim_shift` | `caption?`, `shifts[1–5]`: `{from, to, count (int ≥1), label? (≤40), cue?}` | Evidence moving between buckets: dots fly from bucket to bucket. Statuses: `settled`, `emerging`, `anecdotal`, `stale`, `editorial`, `new`, `removed`. Use the measured re-grade counts. |
 | `before_after` | `chapter` (≤40), `label?` (≤50), `before` (≤320), `after` (≤320) | A rule or recommendation that was reworded. Old text gets struck through, new text types in. Quote real lines from the diff (trim them). |

@@ -22,7 +22,7 @@ Herald release (weekly) ─┐
 | `scripts/render.mjs` | Remotion render of `episode.mp4` (1080p30 H.264) and `thumbnail.png` |
 | `scripts/youtube-upload.mjs` | Upload, playlist, thumbnail; warns if YouTube forced the video private |
 | `scripts/youtube-auth.mjs` | One-time helper to mint the YouTube refresh token |
-| `src/` | The Remotion project: ten scene types, the mascot narrator, captions, transitions |
+| `src/` | The Remotion project: ten scene types, the mascot narrator, captions, transitions. Palette, fonts and the mascot follow the logo (`docs/hitchhikers-guide-to-ai-native_small.png`, copied to `public/logo.png` by `render.mjs`) |
 | `episodes/` | One JSON record per published episode (storyboard + YouTube id), committed by the workflow |
 
 ## One-time setup
@@ -124,13 +124,13 @@ node scripts/render.mjs 2026-W41     # → out/2026-W41/episode.mp4 + thumbnail.
 
 ### Specials: the guide tour
 
-`specials/guide-tour/` holds a one-off, roughly ten-minute tour of the whole
+`specials/guide-tour/` holds a one-off, roughly thirteen-minute tour of the whole
 guide: an intro, one part per chapter and an outro. `BRIEF.md` is the brief the
 chapter parts were written to. To remake it after the guide changes, rewrite the
 parts and then:
 
 ```bash
-node scripts/combine.mjs --episode guide-tour --out out/guide-tour/storyboard.json $(ls specials/guide-tour/*.json | sort)
+node scripts/combine.mjs --episode guide-tour --title "The Hitchhiker's Guide to AI-Native Engineering in 13 Minutes" --out out/guide-tour/storyboard.json $(ls specials/guide-tour/*.json | sort)
 ELEVENLABS_API_KEY=... node scripts/tts.mjs out/guide-tour/storyboard.json
 node scripts/render.mjs guide-tour
 ```

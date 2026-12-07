@@ -1,0 +1,134 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part II · Software Factories",
+  "title": "Software Factories, Lit and Dark | Hitchhiker's Guide to AI-Native Engineering tour",
+  "description": "The Software Factories chapter in brief: what a factory is (a queue, harnessed loops, checks, a review gate and production feedback), the back-pressure rule for deciding lit or dark one loop at a time, and where the evidence stands as of December 2026.",
+  "tags": [
+    "AI-native engineering",
+    "software factory",
+    "dark factory",
+    "AI coding agents",
+    "code review",
+    "autonomy"
+  ],
+  "thumbnail": {
+    "kicker": "Ways of working",
+    "headline": "Lit or Dark?",
+    "emoji": "🏭"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Top of the ladder: Software Factories, lit and dark.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Ways of working",
+        "title": "Software Factories",
+        "subtitle": "The pipeline around the agents, not the agents"
+      }
+    },
+    {
+      "id": "what-a-factory-is",
+      "narration": "A factory is the system around the agents: a work queue, harnessed loops, automated checks, a review gate, and production feedback. Every box is nearly free, except the review gate.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "Five parts of a factory",
+        "nodes": [
+          {
+            "id": "queue",
+            "label": "Work queue",
+            "icon": "📥",
+            "cue": "queue"
+          },
+          {
+            "id": "loops",
+            "label": "Harnessed loops",
+            "icon": "🔁",
+            "cue": "loops"
+          },
+          {
+            "id": "checks",
+            "label": "Automated checks",
+            "icon": "✅",
+            "cue": "checks"
+          },
+          {
+            "id": "gate",
+            "label": "Review gate",
+            "icon": "🚦",
+            "cue": "review gate"
+          },
+          {
+            "id": "prod",
+            "label": "Feedback to the queue",
+            "icon": "📈",
+            "cue": "production"
+          }
+        ],
+        "edges": [
+          {
+            "from": "queue",
+            "to": "loops"
+          },
+          {
+            "from": "loops",
+            "to": "checks"
+          },
+          {
+            "from": "checks",
+            "to": "gate"
+          },
+          {
+            "from": "gate",
+            "to": "prod",
+            "label": "ship"
+          }
+        ]
+      }
+    },
+    {
+      "id": "back-pressure",
+      "narration": "A dark factory ships code no human reads. The rule is back pressure: decide per loop. A loop runs dark only when its check is cheap, fast, and hard to fake.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Software Factories",
+        "label": "Back pressure",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Turn the lights off for the whole project.",
+        "after": "Decide per loop. A loop runs dark only when its check is cheap, fast, and hard to fake."
+      }
+    },
+    {
+      "id": "evidence",
+      "narration": "The evidence backs lit factories, with a review gate tiered by risk. Dark ones for product code? Self-reports, and two first-hand dark runs, both abandoned. [sighs] Lights back on.",
+      "visual": {
+        "type": "big_number",
+        "value": 2,
+        "label": "first-hand dark runs, both abandoned",
+        "sublabel": "Lit factories with a risk-tiered review gate are what's established"
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "So on Monday: start with one narrow nightly loop and read every output. And before a second loop, add a kill switch and spend caps.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {
+            "text": "One narrow nightly loop; read every output",
+            "icon": "🌙",
+            "cue": "nightly"
+          },
+          {
+            "text": "Kill switch and spend caps before loop two",
+            "icon": "🛑",
+            "cue": "kill switch"
+          }
+        ]
+      }
+    }
+  ]
+}

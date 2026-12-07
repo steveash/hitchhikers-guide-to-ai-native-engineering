@@ -1,0 +1,134 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part III · Verification",
+  "title": "Verification and Review | The Hitchhiker's Guide to AI-Native Engineering tour",
+  "description": "Part three of the guide tour opens with Verification and Review at Scale: why checking, not writing, now limits how fast you ship, the five-layer verification stack, and tiering human review by blast radius instead of by author.",
+  "tags": [
+    "AI-native engineering",
+    "AI coding agents",
+    "code review",
+    "verification",
+    "CI",
+    "Claude Code"
+  ],
+  "thumbnail": {
+    "kicker": "Assurance",
+    "headline": "Review by blast radius",
+    "emoji": "🔍"
+  },
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Part three: Assurance. First up, Verification and Review.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Assurance",
+        "title": "Verification and Review",
+        "subtitle": "When agents write faster than you can read"
+      }
+    },
+    {
+      "id": "bottleneck",
+      "narration": "Here's the squeeze. GitHub pull requests grew fivefold in three years. Checking, not writing, now limits how fast you ship.",
+      "visual": {
+        "type": "big_number",
+        "value": 5,
+        "suffix": "x",
+        "label": "More PRs opened on GitHub in three years",
+        "sublabel": "Checking, not writing, is the bottleneck now"
+      }
+    },
+    {
+      "id": "stack",
+      "narration": "The answer is a stack, cheapest first: linters and tests, hooks the agent can't skip, CI, then AI review, and only then a human. Each layer shields the next.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "The verification stack",
+        "nodes": [
+          {
+            "id": "tools",
+            "label": "Lint, types, tests",
+            "icon": "🧰",
+            "cue": "linters"
+          },
+          {
+            "id": "hooks",
+            "label": "Hooks",
+            "icon": "🪝",
+            "cue": "hooks"
+          },
+          {
+            "id": "ci",
+            "label": "CI",
+            "icon": "⚙️",
+            "cue": "CI"
+          },
+          {
+            "id": "ai",
+            "label": "AI review",
+            "icon": "🤖",
+            "cue": "AI review"
+          },
+          {
+            "id": "human",
+            "label": "Human review",
+            "icon": "🧑",
+            "cue": "a human"
+          }
+        ],
+        "edges": [
+          {
+            "from": "tools",
+            "to": "hooks"
+          },
+          {
+            "from": "hooks",
+            "to": "ci"
+          },
+          {
+            "from": "ci",
+            "to": "ai"
+          },
+          {
+            "from": "ai",
+            "to": "human"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tiers",
+      "narration": "Then spend that human by blast radius: what breaks if the change is wrong. A config tweak earns a glance. A payments path earns the full stack. [short pause] Tier by risk, not by who wrote it.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Verification and Review at Scale",
+        "label": "Placing human review",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Same review depth on every PR, plus extra scrutiny for anything labeled AI-written.",
+        "after": "Tier by risk, not by author. A config change earns a linter and a glance. A payments path earns the full stack."
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "Try this Monday. Cap agent review-and-fix loops at three rounds; one PR went over fifty rounds overnight. [chuckles] And read the test changes before the code.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {
+            "text": "Cap agent review-and-fix loops at three rounds",
+            "icon": "🔁",
+            "cue": "three rounds"
+          },
+          {
+            "text": "Read the test changes before the code changes",
+            "icon": "🧪",
+            "cue": "test changes"
+          }
+        ]
+      }
+    }
+  ]
+}

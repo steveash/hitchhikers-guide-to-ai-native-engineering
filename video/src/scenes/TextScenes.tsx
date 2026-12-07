@@ -11,7 +11,7 @@ import type {
   QuoteVisual,
   TitleCardVisual,
 } from '../types';
-import {Emoji, Heading, Stage} from './common';
+import {Emoji, Heading, Logo, Stage, TEXT_SHADOW} from './common';
 
 export const ColdOpen: React.FC<{v: ColdOpenVisual}> = ({v}) => {
   const frame = useCurrentFrame();
@@ -23,7 +23,7 @@ export const ColdOpen: React.FC<{v: ColdOpenVisual}> = ({v}) => {
           <Emoji size={150}>{v.emoji}</Emoji>
         </div>
       ) : null}
-      <div style={{fontFamily: fonts.display, fontWeight: 700, fontSize: 104, textAlign: 'center', lineHeight: 1.08}}>
+      <div style={{fontFamily: fonts.display, fontSize: 112, textAlign: 'center', lineHeight: 1.08, textShadow: TEXT_SHADOW}}>
         {words.map((w, i) => {
           const p = pop(frame, 8 + i * 4, 9);
           return (
@@ -34,7 +34,7 @@ export const ColdOpen: React.FC<{v: ColdOpenVisual}> = ({v}) => {
                 marginRight: 26,
                 transform: `translateY(${(1 - p) * 60}px) scale(${0.6 + 0.4 * p})`,
                 opacity: Math.min(1, p * 1.4),
-                color: i === words.length - 1 ? colors.yellow : colors.ink,
+                color: i === words.length - 1 ? colors.orange : colors.ink,
               }}
             >
               {w}
@@ -57,19 +57,25 @@ export const TitleCard: React.FC<{v: TitleCardVisual}> = ({v}) => {
   const title = pop(frame, 10);
   return (
     <Stage center>
+      {v.logo ? (
+        <div style={{marginTop: -40, marginBottom: 10}}>
+          <Logo size={420} at={2} />
+        </div>
+      ) : null}
+      {/* Kicker: cream script on an orange banner, like the logo's lettering. */}
       <div
         style={{
-          transform: `scale(${badge}) rotate(${(1 - badge) * -20}deg)`,
-          background: colors.coral,
-          color: colors.bg,
-          fontFamily: fonts.display,
-          fontWeight: 700,
-          fontSize: 46,
-          padding: '10px 34px',
-          borderRadius: 999,
-          marginBottom: 36,
-          textTransform: 'uppercase',
-          letterSpacing: 2,
+          transform: `scale(${badge}) rotate(${(1 - badge) * -20 - 2}deg)`,
+          background: colors.orange,
+          border: `4px solid ${colors.outline}`,
+          color: colors.ink,
+          fontFamily: fonts.script,
+          fontSize: 58,
+          padding: '4px 40px 10px',
+          borderRadius: 22,
+          marginBottom: 32,
+          textShadow: `0 3px 0 ${colors.outline}`,
+          boxShadow: `0 6px 0 ${colors.outline}`,
         }}
       >
         {v.kicker}
@@ -77,8 +83,8 @@ export const TitleCard: React.FC<{v: TitleCardVisual}> = ({v}) => {
       <div
         style={{
           fontFamily: fonts.display,
-          fontWeight: 700,
-          fontSize: 120,
+          fontSize: v.logo ? 96 : 128,
+          textShadow: `0 7px 0 ${colors.outline}`,
           textAlign: 'center',
           lineHeight: 1.02,
           transform: `translateY(${(1 - title) * 80}px)`,
@@ -147,7 +153,7 @@ export const BigNumber: React.FC<{v: BigNumberVisual}> = ({v}) => {
           fontWeight: 700,
           fontSize: 300,
           lineHeight: 1,
-          color: colors.yellow,
+          color: colors.orange,
           transform: `scale(${0.4 + 0.6 * p}) translateX(${shake}px)`,
           textShadow: `0 0 60px rgba(255,210,63,0.35)`,
         }}
@@ -185,7 +191,7 @@ export const Quote: React.FC<{v: QuoteVisual}> = ({v}) => {
             top: -150,
             fontFamily: fonts.display,
             fontSize: 300,
-            color: colors.violet,
+            color: colors.orange,
             opacity: 0.5 * pop(frame, 2),
           }}
         >
@@ -193,7 +199,7 @@ export const Quote: React.FC<{v: QuoteVisual}> = ({v}) => {
         </div>
         <div style={{fontFamily: fonts.display, fontWeight: 600, fontSize: 66, lineHeight: 1.25}}>
           {shown}
-          <span style={{opacity: cursor ? 1 : 0, color: colors.yellow}}>▌</span>
+          <span style={{opacity: cursor ? 1 : 0, color: colors.orange}}>▌</span>
         </div>
         <div
           style={{
@@ -216,14 +222,17 @@ export const Outro: React.FC<{v: OutroVisual}> = ({v}) => {
   const items = v.items ?? [];
   return (
     <Stage center>
+      <div style={{marginTop: -60, marginBottom: 6}}>
+        <Logo size={300} at={0} />
+      </div>
       <div
         style={{
           fontFamily: fonts.display,
-          fontWeight: 700,
           fontSize: 110,
           textAlign: 'center',
+          textShadow: `0 6px 0 ${colors.outline}`,
           transform: `scale(${pop(frame, 4, 9)})`,
-          color: colors.yellow,
+          color: colors.orange,
         }}
       >
         {v.headline}

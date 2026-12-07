@@ -1,7 +1,27 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {colors, fonts} from '../theme';
 import {pop} from '../components/anim';
+
+/** Hard drop shadow in the logo's outline colour, for display type. */
+export const TEXT_SHADOW = `0 5px 0 ${colors.outline}`;
+
+/** The guide's logo (public/logo.png), springing in. */
+export const Logo: React.FC<{size: number; at?: number}> = ({size, at = 0}) => {
+  const frame = useCurrentFrame();
+  const p = pop(frame, at, 9);
+  return (
+    <Img
+      src={staticFile('logo.png')}
+      style={{
+        width: size,
+        height: size,
+        transform: `scale(${p}) rotate(${(1 - p) * -12 + Math.sin(frame / 30) * 2}deg)`,
+        filter: 'drop-shadow(0 14px 28px rgba(0,0,0,0.5))',
+      }}
+    />
+  );
+};
 
 /** Content area that keeps clear of the top strip, captions and mascot. */
 export const Stage: React.FC<{children: React.ReactNode; center?: boolean}> = ({children, center}) => (
@@ -24,13 +44,15 @@ export const Stage: React.FC<{children: React.ReactNode; center?: boolean}> = ({
 export const Heading: React.FC<{children: React.ReactNode; at?: number; color?: string}> = ({
   children,
   at = 4,
-  color = colors.yellow,
+  color = colors.orange,
 }) => {
   const frame = useCurrentFrame();
   const p = pop(frame, at);
   return (
     <div style={{marginBottom: 44, transform: `translateX(${(1 - p) * -80}px)`, opacity: Math.min(1, p * 1.5)}}>
-      <div style={{fontFamily: fonts.display, fontWeight: 700, fontSize: 76, lineHeight: 1.05}}>{children}</div>
+      <div style={{fontFamily: fonts.display, fontSize: 80, lineHeight: 1.05, letterSpacing: 0.5, textShadow: TEXT_SHADOW}}>
+        {children}
+      </div>
       <div style={{height: 8, width: 220 * p, background: color, borderRadius: 4, marginTop: 14}} />
     </div>
   );

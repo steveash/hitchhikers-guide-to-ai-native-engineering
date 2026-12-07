@@ -1,0 +1,76 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part III · Security",
+  "title": "Security: Adversaries and the Supply Chain | Hitchhiker's Guide to AI-Native Engineering Tour",
+  "description": "The Security chapter in about a minute: prompt injection is not solved at the model, so cut the lethal trifecta outside it; treat skills, extensions and packages as supply chain; and scan your own code with AI, but plan for the triage bottleneck.",
+  "tags": ["AI-native engineering", "AI security", "prompt injection", "supply chain security", "AI coding agents", "lethal trifecta"],
+  "thumbnail": {"kicker": "Assurance", "headline": "Somebody Wants In", "emoji": "🔐"},
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Last stop in Assurance: Security. Someone out there wants your agent to do the wrong thing.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Assurance",
+        "title": "Security",
+        "subtitle": "Adversaries, injected text and the supply chain"
+      }
+    },
+    {
+      "id": "lethal-trifecta",
+      "narration": "Prompt injection, meaning text your agent reads and obeys like an order, isn't solved at the model. So check for the lethal trifecta: private data, untrusted content, and an outbound channel. Got all three? Cut the outbound channel, outside the model.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "The lethal trifecta",
+        "nodes": [
+          {"id": "data", "label": "Private data", "icon": "🗄️", "cue": "private data"},
+          {"id": "untrusted", "label": "Untrusted content", "icon": "📨", "cue": "untrusted content"},
+          {"id": "agent", "label": "Your agent", "icon": "🤖"},
+          {"id": "out", "label": "Outbound channel: cut it", "icon": "✂️", "cue": "outbound channel"}
+        ],
+        "edges": [
+          {"from": "data", "to": "agent"},
+          {"from": "untrusted", "to": "agent"},
+          {"from": "agent", "to": "out", "label": "exfiltration"}
+        ]
+      }
+    },
+    {
+      "id": "supply-chain",
+      "narration": "Your toolchain is attack surface too. One skill file hid five malicious lines in eighty-one. [short pause] Review skills and tool configs like code, and let new package releases age seven days.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Security",
+        "label": "Skills, extensions and packages",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Install any skill, plugin or MCP server you find, and pull the newest package release the moment it ships.",
+        "after": "Allowlist where configuration comes from, review instruction-file changes like code, and set a 7-day release cooldown with a fast lane for security fixes."
+      }
+    },
+    {
+      "id": "find-and-fix",
+      "narration": "Point the attacker's tools at your own code first. Just plan for the cleanup: Anthropic's team disclosed fifteen hundred and ninety-six vulnerabilities, and ninety-seven got patched.",
+      "visual": {
+        "type": "big_number",
+        "value": 1596,
+        "label": "vulnerabilities disclosed",
+        "sublabel": "97 patched: triage and patching are the bottleneck"
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "[cheerfully] Your Monday list: hunt the trifecta, cooldown your dependencies, scan every PR.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {"text": "List each agent's data, untrusted inputs and outbound paths", "icon": "🔎", "cue": "trifecta"},
+          {"text": "Set a 7-day release cooldown in dependency tooling", "icon": "⏳", "cue": "cooldown"},
+          {"text": "Run AI security review on every PR", "icon": "🛡️", "cue": "every PR"}
+        ]
+      }
+    }
+  ]
+}

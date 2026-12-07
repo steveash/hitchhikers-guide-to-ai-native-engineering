@@ -1,0 +1,66 @@
+{
+  "episode": "guide-tour",
+  "kind": "overview",
+  "label": "Part II · Delegation",
+  "title": "Delegation: Background and Long-Running Agents | Hitchhiker's Guide to AI-Native Engineering",
+  "description": "The Delegation chapter in about a minute: hand over a task only when a machine can prove it is done, require evidence instead of the agent's word, and run no more agents than you can review.",
+  "tags": ["AI-native engineering", "AI coding agents", "background agents", "delegation", "code review"],
+  "thumbnail": {"kicker": "Ways of working", "headline": "Hand it off, then check", "emoji": "🚀"},
+  "scenes": [
+    {
+      "id": "title",
+      "narration": "Next rung up: Delegation. You hand a task to an agent... and walk away.",
+      "visual": {
+        "type": "title_card",
+        "kicker": "Ways of working",
+        "title": "Delegation",
+        "subtitle": "What an agent may do while you are not watching"
+      }
+    },
+    {
+      "id": "finish-line",
+      "narration": "The first question: can a machine prove it's done? A test, a benchmark, a build. If there's no clear finish line, don't hand it over. If there is, write it into the brief, with the limits and the stop conditions, before you leave.",
+      "visual": {
+        "type": "flow_diagram",
+        "title": "Design the stop before you leave",
+        "nodes": [
+          {"id": "check", "label": "A machine can prove done", "icon": "✅", "cue": "prove"},
+          {"id": "brief", "label": "Brief: done when, must not", "icon": "📝", "cue": "brief"},
+          {"id": "stop", "label": "Stop conditions set", "icon": "🛑", "cue": "stop conditions"},
+          {"id": "run", "label": "Agent runs unattended", "icon": "🤖", "cue": "leave"}
+        ],
+        "edges": [
+          {"from": "check", "to": "brief"},
+          {"from": "brief", "to": "stop"},
+          {"from": "stop", "to": "run"}
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "narration": "When it comes back, [chuckles] don't take its word for it. The agent that just wrote the change is a weak witness. Ask for the actual check output, a diff you can read, and a decision log.",
+      "visual": {
+        "type": "before_after",
+        "chapter": "Delegation",
+        "label": "The agent's report is not evidence",
+        "beforeTag": "Instead of",
+        "afterTag": "Do this",
+        "before": "Trusting a summary that says the tests passed.",
+        "after": "Require the check output, a diff sized to be read, and a decision log of what it tried and ruled out."
+      }
+    },
+    {
+      "id": "monday",
+      "narration": "And the real limit isn't the tool. It's you. Your review bandwidth decides how many agents you can run. On Monday: write a done-when line, demand evidence, and cap your agents.",
+      "visual": {
+        "type": "bullets",
+        "heading": "Try this Monday",
+        "items": [
+          {"text": "Put a machine-checkable 'done when' in every brief", "icon": "🏁", "cue": "done-when"},
+          {"text": "Ask for check output and a decision log, not a summary", "icon": "🧾", "cue": "evidence"},
+          {"text": "Run only as many agents as you can review with care", "icon": "👀", "cue": "cap your agents"}
+        ]
+      }
+    }
+  ]
+}

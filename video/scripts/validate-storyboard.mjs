@@ -121,6 +121,7 @@ if (arr('scenes', sb.scenes, sb.kind === 'overview' ? 1 : 4, 22)) {
         str(`${at}.kicker`, v.kicker, 24);
         str(`${at}.title`, v.title, 48);
         str(`${at}.subtitle`, v.subtitle, 70, {optional: true});
+        if (v.logo !== undefined && typeof v.logo !== 'boolean') err(`${at}.logo`, 'must be true or false');
         break;
       case 'chapter_map':
         str(`${at}.caption`, v.caption, 50, {optional: true});
