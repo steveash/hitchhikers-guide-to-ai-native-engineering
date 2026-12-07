@@ -165,6 +165,7 @@ stay in this file with their original ID.
 | C-081 | Code search architecture for agents: agentic filesystem traversal (no index) vs. production RAG/embedding index | 2026-09-18 | resolved | unresolved |
 | C-082 | Anthropic's 400,000-session study: task/domain expertise predicts success (Osmani) vs. transmissibility, not expertise, predicts success (Kamelman) | 2026-09-21 | resolved | unresolved |
 | C-083 | go-fan output type: categorized Discussions vs. a single Issue | 2026-09-22 | resolved | accepted-B |
+| C-084 | Safe-output auto-expiry: safety mechanism (docs) vs. repeated silent defect-masking (Sergo reports) | 2026-09-23 | resolved | unresolved |
 
 ---
 
@@ -3176,3 +3177,35 @@ Side A's Claim 11 is corrected: go-fan creates a single GitHub Issue per run, no
 ### Citation in the guide
 
 Cite go-fan's output as a single GitHub Issue (via `shared/daily-issue-base.md`, `max: 1`) at `[settled]`, sourced to [docs-ghaw-gallery-dependency-analysis](source-notes/docs-ghaw-gallery-dependency-analysis.md). Keep the general ResearchPlanAssignOps Phase 1 claim ("Research phase publishes findings to a GitHub Discussion") from [docs-ghaw-research-plan-assign-ops](source-notes/docs-ghaw-research-plan-assign-ops.md) Claims 1-2 as the pattern's documented design intent. Do NOT use go-fan as the example of Discussion-output behavior. Use it instead as the worked example of an Issue-based, Research-phase-equivalent (DailyOps/IssueOps-style) workflow. Do NOT cite Claim 11 of the research-plan-assign-ops note as accurate for go-fan.
+
+## C-084: Safe-output auto-expiry: safety mechanism (docs) vs. repeated silent defect-masking (Sergo reports)
+
+- **Filed**: 2026-09-23 by Miner agent (during extraction of issue #3629)
+- **Issue**: #3639
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (ephemeral safe outputs / `expires:` config), Ch03 §Safety & Verification (audit-agent findings lifecycle)
+
+### Side A
+- **Source**: [docs-ghaw-ephemerals](source-notes/docs-ghaw-ephemerals.md) (Claim 3)
+- **Claim**: Auto-expiry of safe outputs (`expires:` config) is a safety mechanism. Stale agent-generated content persisting indefinitely can mislead future readers or downstream processes, so time-bounded closure is the correct default.
+- **Evidence**: First-party gh-aw documentation with specific `expires:` YAML schema. The note itself does not claim "no downside for issue-type safe outputs"; that framing is the filer's inference from the absence of counter-evidence at extraction time.
+- **Confidence**: settled for the mechanism and schema; the "no downside" framing is inferential, not an explicit claim in the source.
+
+### Side B
+- **Source**: `blog-ghaw-agent-of-the-day-2026-09-22.md` (**does not exist in the corpus**: issue #3629 never produced a merged Miner source note under that name)
+- **Claim**: The same `expires:` mechanism has repeatedly (7 claimed instances in the gh-aw repo, per Sergo's run history, named "reverse-phantom-reconcile") auto-closed genuine, unfixed defect-tracking issues as `not_planned` with no code change, silently erasing the finding until a later audit re-discovers and re-files it.
+- **Evidence**: Live first-party GitHub artifacts in github/gh-aw: issue #60738 (auto-closed `not_planned` 2026-09-21, bug still present), issue #62541 (refiled with fresh evidence), discussion #62542 ("7th confirmed reverse-phantom-reconcile instance"). The Assayer re-verified these three via `gh` and found them internally consistent. Five of the seven named instances are referenced by name only and were not independently re-fetched.
+- **Confidence**: cannot be graded without a source note. The live artifacts alone support `settled` for the one fully verified instance (#60738/#62541) and no better than `emerging` for the pattern-of-7 claim.
+
+### Resolution
+
+This contradiction is `unresolved`. Side B cites a source note that is not in the corpus, so a `debated` or `accepted-*` verdict would require the guide to cite a non-existent file. This is a process-ordering gap, not weak evidence: the Assayer independently confirmed the underlying live artifacts (issue #60738, issue #62541, discussion #62542 in github/gh-aw).
+
+On the merits, this looks like a strong candidate for `debated`, conditioned on issue type. Side A's own primary use case for `expires:` is periodic/status content (weekly reports), where staleness is the real risk. Side B's evidence is specific to defect-finding issues, where the tracked artifact's truth value does not decay with time and only a re-audit can tell whether the defect persists. A second mediating variable is whether the checkbox override (Side A, Claim 5) is actually exercised: for Sergo's audit issues it evidently is not. Weak circumstantial support exists in [blog-ghaw-agent-of-the-day-2026-09-15](source-notes/blog-ghaw-agent-of-the-day-2026-09-15.md) Claim 7, where an ESLint Refiner issue "dropped off the open list (fixed or expired)" with no determination of which.
+
+What would resolve it: a merged, reviewed source note for the Sergo 2026-09-22 material (with the five non-re-fetched instances graded `emerging` or lower), after which this contradiction should be re-assessed.
+
+### Citation in the guide
+
+Do not cite Side B in the guide until a source note for it is merged and reviewed. Until then, Ch02/Ch03 may cite [docs-ghaw-ephemerals](source-notes/docs-ghaw-ephemerals.md) Claim 3 at `[settled]` for the `expires:` mechanism and schema, but should not repeat the "auto-expiry is a safety mechanism with no downside" framing without qualification. After re-assessment, the likely guidance is a `**Debated:**` block: auto-expiry is safe for periodic/status safe outputs; for defect-finding issues, either extend the `expires:` window substantially or add a verification gate before the issue closes, with the Sergo evidence cited at `[emerging]`.
