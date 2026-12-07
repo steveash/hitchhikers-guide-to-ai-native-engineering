@@ -170,6 +170,7 @@ stay in this file with their original ID.
 | C-086 | Navier-Stokes coauthorship: OpenAI's "good-faith joint outreach" account vs. Buckmaster's "coercive credit negotiation" allegation | 2026-09-25 | resolved | unresolved |
 | C-087 | OpenAI's July 2026 breach root cause: novel zero-day sandbox escape vs. Irregular's evaluation-environment misconfiguration | 2026-09-26 | resolved | accepted-A |
 | C-088 | Workflow structure representation: code control-flow is the DAG (Vercel) vs. explicit node/edge graph (Google ADK) | 2026-09-26 | resolved | debated |
+| C-089 | Codex outcome tracking: lines-of-code share as a legitimate metric (OpenAI) vs. named vanity metric (Faros) | 2026-09-26 | resolved | unresolved |
 
 ---
 
@@ -3354,3 +3355,37 @@ Ch02 §Multi-Agent Coordination Patterns, near the "Orchestrator-Subagent → Me
 - Cite Side A (`blog-vercel-workflow-engine-programming-language` Claim 1) as `[emerging]` for the claim that plain code control flow is the preferred structure for general-purpose, non-agentic application workflow durability.
 - Lead with the conditioning variable, not a winner: whether workflow structure should be a hand-built graph or plain code control flow appears to depend on whether the nodes are typed agentic units needing framework-level HITL/retry/isolation semantics (Google's case) or ordinary side-effecting steps with no such per-step contract (Vercel's case). Note that ADK's dynamic nodes use plain code control flow for runtime-determined sub-structure, so the approaches are compatible at different structural layers.
 - Do not cite Side A as settled guidance.
+
+## C-089: Codex outcome tracking: lines-of-code share as a legitimate metric (OpenAI) vs. named vanity metric (Faros)
+
+- **Filed**: 2026-09-26 by Miner agent
+- **Issue**: #3739
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch05 §Measuring AI ROI
+
+### Side A
+- **Source**: [blog-openai-connect-ai-usage-business-value](source-notes/blog-openai-connect-ai-usage-business-value.md)
+- **Claim**: The ChatGPT Admin Console's "Outcomes" view tracks Codex's contribution to merged commits and lines of code, and engineering leaders can compare a growing Codex-authored share with review time, defects, and rework to judge whether Codex is helping the team ship more effectively. It is presented as a legitimate starting metric, paired with quality signals.
+- **Evidence**: First-party product description (Claim 7), with a screenshot caption: "The Outcomes view tracks the share of merged commits and lines of code with Codex contributions over time." This is a vendor describing its own feature; the source note grades the feature description `settled` but the recommendation to treat LOC/commit share as a meaningful signal as contested.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-faros-claude-code-roi](source-notes/blog-faros-claude-code-roi.md)
+- **Claim**: Lines of code, raw PR counts, and autocomplete-acceptance percentages are vanity metrics to avoid (Claim 5); team-level outcome metrics (deployed features, fixed bugs, reduced incidents) should be used instead.
+- **Evidence**: Faros's own listed anti-patterns, drawn from its Claude Code ROI methodology and Productivity Paradox dataset. The vivid phrasing "the canonical vanity metric for AI productivity — it goes up reliably and means nothing" is the Miner's assessment text, not a verbatim Faros quote; the note's verbatim quote is "Individual output increases dramatically, but organizational delivery velocity stays flat." The LOC claim is asserted as house methodology, not tied to a quantified finding.
+- **Confidence**: emerging
+
+### Resolution
+
+Unresolved. Both sides are vendor sources with a product to sell (OpenAI sells Codex/ChatGPT Work; Faros sells developer-analytics tooling), and both are graded `emerging` at best. Neither offers controlled evidence on whether LOC or commit share is diagnostically useful.
+
+The two positions may be partly reconcilable: Faros's target is LOC in isolation, while OpenAI's own caveat is to read the share only alongside review time, defects, and rework. Faros's source, however, rejects the metric categorically and does not concede a paired-use exception, so the sources still take opposed default positions. The evidence available cannot show whether "LOC paired with quality signals" is a sound middle ground or a thin hedge. `debated` is the likely eventual outcome if further evidence supports the pairing condition.
+
+Note on the Assayer's assessment: it was written on 2026-09-26, when the Side A source note was not yet in the corpus, and it proposed deferring for that reason. That source note has since been merged, so the missing-source rationale no longer applies. The `unresolved` verdict stands because the evidence on both sides remains thin.
+
+What would change this verdict: independent evidence (not from either vendor) on whether AI-attributed LOC or commit share, paired with review-time, defect, and rework trends, predicts delivery outcomes; or evidence that Faros accepts a conditional, paired use.
+
+### Citation in the guide
+
+Do not present either side as the guide's settled position. Ch05 §Measuring AI ROI may cite `blog-faros-claude-code-roi.md` Claim 5 as `[emerging]` guidance against tracking raw LOC, PR-count, and acceptance-rate metrics in isolation. It may also cite `blog-openai-connect-ai-usage-business-value.md` Claim 7 as `[emerging]` vendor guidance that Codex-authored share is a starting signal only when paired with review-time, defect, and rework trends. When citing both, state that they disagree on whether the metric belongs on a dashboard at all, and that both are vendor sources. Do not attribute the "goes up reliably and means nothing" phrasing to Faros as a direct quote. Flag for re-assessment if independent evidence appears.
