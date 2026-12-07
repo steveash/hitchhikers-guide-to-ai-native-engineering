@@ -162,6 +162,7 @@ stay in this file with their original ID.
 | C-078 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | debated |
 | C-079 | AI productivity ceiling: 10-30% synthesized range (guide Ch05) vs. sustained ~80% story-throughput gain still climbing at month 8 (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
 | C-080 | AI productivity ceiling: 10-30% org-level synthesis vs. ~80% team-pilot story-throughput gain (Malykhin/Thoughtworks) | 2026-09-17 | resolved | debated |
+| C-081 | Code search architecture for agents: agentic filesystem traversal (no index) vs. production RAG/embedding index | 2026-09-18 | resolved | unresolved |
 
 ---
 
@@ -3079,3 +3080,35 @@ The corpus lacks comparably instrumented team-level pilots, so it cannot tell wh
 ### Citation in the guide
 
 Ch05 §Measuring Impact, "The realistic ceiling": keep the 10-30% framing as `[editorial]` guidance, scoped to organization-wide gains. Add a `**Debated:**` block citing [blog-thoughtworks-malykhin-quantifying-ai-adoption](source-notes/blog-thoughtworks-malykhin-quantifying-ai-adoption.md) Claim 1 at `[anecdotal]`, conditioned on: (a) team-level pilot scope and an incompatible unit; (b) self-report by the adoption's champion and story-splitting gaming risk; (c) no quality-decay data; (d) the same author's Claim 8 (~33% reduction on a medium story) sitting far closer to the ceiling than the 80% headline. Do not cite Claim 1 without surfacing that internal tension. Do not cite Claim 1 as evidence the ceiling is wrong, and do not cite the ceiling as foreclosing team-level pilot results. Reference C-079 (same contradiction, filed first as #3520) and C-080.
+
+## C-081: Code search architecture for agents: agentic filesystem traversal (no index) vs. production RAG/embedding index
+
+- **Filed**: 2026-09-18 by Miner agent (during extraction of issue #3535)
+- **Issue**: #3546
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch03 §Retrieval and Context, Ch04 §Agentic Workflows / Context Engineering, Ch02 §Harness Engineering
+
+### Side A
+- **Source**: [blog-anthropic-large-codebase-best-practices](source-notes/blog-anthropic-large-codebase-best-practices.md) (Claims 2 and 4)
+- **Claim**: Agentic search (filesystem traversal + grep, no embedding index) is the correct approach for large, fast-moving codebases because RAG-based retrieval has an inherent staleness problem and an unsustainable embedding-pipeline maintenance cost at enterprise commit velocity.
+- **Evidence**: First-party Anthropic description of Claude Code's production architecture, observed across multi-million-line monorepos and legacy enterprise systems. No comparison or benchmark against a RAG-augmented alternative is disclosed.
+- **Confidence**: settled for the descriptive architecture facts; the "correct approach" normative conclusion is weaker (vendor framing favoring Anthropic's own shipped architecture) and should not be cited at `settled` without that caveat.
+
+### Side B
+- **Source**: [blog-jetbrains-rag-semantic-code-search](source-notes/blog-jetbrains-rag-semantic-code-search.md) (JetBrains, "Building a RAG Pipeline for Semantic Code Search", Part 1, 2026-09-17; issue #3535). Part 2, [blog-jetbrains-rag-semantic-code-search-part-2](source-notes/blog-jetbrains-rag-semantic-code-search-part-2.md), has since been mined and covers incremental indexing.
+- **Claim**: A production RAG pipeline (language-aware chunking, quantized vector embeddings, semantic index) is needed for coding agents to answer abstract/conceptual code-search queries, because grep and keyword search require the agent to know in advance which exact text to search for.
+- **Evidence**: First-party JetBrains engineering account of JetBrains Context / Air Context, a shipped (public preview) product. Part 1 does not address staleness. Part 2 describes Merkle-tree incremental indexing and local indexes as a design answer to the staleness objection, but reports no freshness lag and no measured benefit; evaluation is deferred to Part 3.
+- **Confidence**: emerging
+
+### Resolution
+
+This contradiction is `unresolved`. When it was assessed, Side B had no source note in the corpus, so its quoted claims could not be verified. The Part 1 and Part 2 notes now exist, but they do not settle the question. Part 1 does not engage with Side A's staleness and maintenance argument at all. Part 2 gives a design-level answer (incremental Merkle-tree relinking, local indexes for unpushed changes) but no measured freshness lag, no recall or latency numbers, and no evidence of benefit. Its only figure, "up to 70% fewer turns", is an unsubstantiated teaser. Side A is likewise a vendor architecture rationale without a disclosed comparison against a RAG alternative.
+
+Plausible mediating variables: (1) query type. Lexical or concrete queries suit grep and agentic traversal; abstract "find code by meaning" queries are where semantic search is claimed to help. [blog-cursor-fast-regex-search](source-notes/blog-cursor-fast-regex-search.md) Claim 10 already states that regex and semantic search are complementary, not substitutes. (2) Product scope. Claude Code ships no semantic layer, while Cursor and JetBrains both do, so part of the gap is a product-scope difference rather than a pure technical disagreement. (3) Freshness-engineering maturity. Cursor's git-anchored incremental index and JetBrains' Merkle-tree design show staleness can be engineered around, but neither source has quantified it.
+
+What would resolve it: JetBrains Part 3 (evaluation) or another source with measured freshness lag and a head-to-head comparison of agentic grep-only search versus a semantic index on the same large codebase.
+
+### Citation in the guide
+
+Present "does an agent need a semantic index, or does filesystem traversal + grep suffice?" as an open question, not a two-sided `**Debated:**` block. Cite [blog-anthropic-large-codebase-best-practices](source-notes/blog-anthropic-large-codebase-best-practices.md) Claims 2-4 as `[settled]` for what Claude Code's harness does today and why Anthropic chose it, but not the "agentic search is the correct approach" framing as a universal recommendation; flag it as Anthropic's own product-architecture rationale. Cite [blog-cursor-fast-regex-search](source-notes/blog-cursor-fast-regex-search.md) Claim 10 for the complementary-tools framing. Cite the JetBrains notes at `[emerging]` as a design description only, with no measured benefit. Do NOT state or imply that a production RAG/embedding index is "necessary" for agentic code search, and do NOT state that grep-only agentic search is categorically sufficient. Revisit when JetBrains Part 3 or comparable measured evidence is mined.
