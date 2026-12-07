@@ -289,6 +289,78 @@ grader is a script or an LLM judge. Fix the grader until they agree.
 blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
 blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
 
+### If the grader is a classifier, tune its threshold and check calibration
+
+Some teams grade traces with a decision model: a classifier that returns a
+probability for a fixed question such as "does this trace contain a
+failure?". The cutoff that turns that probability into a verdict is often
+left alone. Hamel Husain and Antaripa Saha: "We’ve also noticed people using
+the default decision threshold of 0.50 without checking whether it works
+well for their task. This can leave a lot of performance on the table."
+[source: blog-hamel-decision-models-for-evals, Claim 1] [emerging]
+They stress that the fix is ordinary classifier evaluation: "None of the
+ideas discussed in this post are new."
+[source: blog-hamel-decision-models-for-evals, Claim 12] [settled]
+
+Their experiment used 98 labeled traces from one apartment-leasing agent
+and six decision models, in this order:
+
+1. Set the precision and recall the judge must reach to be useful. They
+   chose 80% each because the judge would drive alerts, and called that
+   their choice, not a general floor.
+   [source: blog-hamel-decision-models-for-evals, Claim 2] [emerging]
+2. Tune each model's threshold with stratified five-fold cross-validation on
+   the saved scores, so no new model calls are needed.
+   [source: blog-hamel-decision-models-for-evals, Claim 3] [emerging]
+3. Compare models only after tuning. Liquid d1 and Clef Flash stayed below
+   the minimums even after tuning.
+   [source: blog-hamel-decision-models-for-evals, Claims 4, 10] [emerging]
+4. Weigh cost last. OpenAI Decisions reached F1 0.87 at 3.72 cents per 100
+   runs, about 4.5 times Perplexity's 0.82 cents at F1 0.79, on this one
+   dataset.
+   [source: blog-hamel-decision-models-for-evals, Claim 6] [emerging]
+
+The prompt they give a coding agent for step 2, verbatim:
+
+```
+Using my saved model scores and binary labels (1 means failure), tune a decision threshold to maximize F1 while requiring at least 80% precision and 80% recall. Use stratified five-fold cross-validation, choosing thresholds on the training examples and measuring performance on the remaining examples. If comparing models, use the same splits for each. Only select thresholds that meet both minimums on the training examples. If none qualifies, report that rather than relaxing either requirement. Report validation precision, recall, and F1, along with any splits where no threshold qualified or validation performance fell below my minimums. Compare with the default threshold of 0.50. Reuse the saved scores without making new model calls.
+```
+*Hamel Husain and Antaripa Saha, hamel.dev.*
+[source: blog-hamel-decision-models-for-evals, Concrete Artifacts] [emerging]
+
+At 98 traces the 80%/80% floor was fragile. In 36 of 100 training splits
+for Perplexity and 29 for Liquid d1-ultra, no threshold met both minimums.
+For those splits the authors' own run fell back to the unconstrained F1
+optimum, where the prompt above says to report the failure instead.
+[source: blog-hamel-decision-models-for-evals, Claim 3, Concrete Artifacts] [emerging]
+Thoughtworks' six-document test of the Laya decision model shows how close
+a threshold can sit to the answers: at a 0.55 cutoff, one correct answer
+scored 0.553 and the one wrong answer scored 0.106.
+[source: blog-thoughtworks-sinha-decision-models-document-categorization, Claim 9] [anecdotal]
+
+A tuned threshold does not make the score a probability. In one bin of Clef
+Flash traces, the model "had an average predicted failure probability of
+about 8%, but 60% contained failures." Each bin held about 20 traces, so
+these are rough estimates.
+[source: blog-hamel-decision-models-for-evals, Claim 7] [emerging]
+The usual correction is not reliable either. Platt scaling moved Perplexity,
+Liquid d1 and Clef Flash closer to calibrated. It took OpenAI's Brier score
+from 0.159 to 0.164 (lower is better), but an exploratory refit on the same
+folds gave 0.154, so the outcome depended on the fitting method.
+[source: blog-hamel-decision-models-for-evals, Claims 7, 8] [emerging]
+A design that accepts every answer above one score and escalates every
+answer below another treats the scores as probabilities. That holds only
+where calibration has been checked on your own traces.
+[editorial]
+
+**Rule**: If a decision model or other classifier is your failure detector,
+do not accept the 0.50 default. Set the precision and recall your use
+needs, tune the threshold on labeled traces from your own agent, and check
+calibration before you read its scores as confidence. (One team's
+experiment on 98 traces; with a sample that small, expect some splits where
+no threshold meets your minimums.)
+[source: blog-hamel-decision-models-for-evals, Claims 1, 2, 3, 7] [emerging]
+
 ### Read results per task
 
 JetBrains' report of a model swap is usable because of its shape. The
@@ -1016,6 +1088,7 @@ blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
 blog-google-developers-evaluating-agents-vibe-check,
 blog-hamel-claude-auto-evals,
+blog-hamel-decision-models-for-evals,
 blog-jetbrains-caveman-token-savings-test,
 blog-jetbrains-kotlin-benchmark-2-closed-source,
 blog-jetbrains-ponytail-token-savings-test,
@@ -1032,6 +1105,7 @@ blog-simonwillison-datasette-agent-dspy-prompt-eval,
 blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product,
+blog-thoughtworks-sinha-decision-models-document-categorization,
 discussion-hn-autofix-hybrid-review*
 
 *Last updated: 2026-12-07*
