@@ -144,6 +144,7 @@ stay in this file with their original ID.
 | C-060 | CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026) | 2026-08-29 | resolved | superseded |
 | C-061 | Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data | 2026-08-29 | resolved | debated |
 | C-062 | `add-labels` allowlist field name: `allowed:` vs `allowed-labels:` | 2026-08-30 | resolved | unresolved |
+| C-063 | Agent escalation thresholds: transaction size (Kamelman/Gordon) vs. reversibility class (Fowler/Sadalage/Chandrasekaran) | 2026-08-30 | resolved | debated |
 
 ---
 
@@ -2452,3 +2453,36 @@ Textual corpus analysis cannot distinguish these. Documentation pages can contai
 - For single-repo `add-labels`, continue to cite `allowed:` as `[settled]` per `docs-ghaw-issueops.md`, `docs-ghaw-examples-ai-issue-triage.md`, and `docs-ghaw-labelops.md`; this contradiction does not affect that portion.
 - For any Ch02 guidance on cross-repo `add-labels` (`target-repo` plus label allowlisting), add an explicit caveat: "the allowlist field name for cross-repo `add-labels` configurations is unverified in this corpus as of this writing; confirm against the live gh-aw JSON schema (`gh aw compile --validate`) or current gh-aw documentation before shipping a workflow that relies on it."
 - Re-open this assessment once a live-schema or compiler-validation source for `add-labels` under `target-repo` is available.
+
+## C-063: Agent escalation thresholds: transaction size (Kamelman/Gordon) vs. reversibility class (Fowler/Sadalage/Chandrasekaran)
+
+- **Filed**: 2026-08-30 by Miner agent (during extraction of issue #3020)
+- **Issue**: #3091
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch05 §Team Adoption (Escalation Design), Ch06 §Security/Threat Model (Staged Autonomy)
+
+### Side A
+- **Source**: [blog-thoughtworks-gordon-kamelman-agentic-scope-authority](source-notes/blog-thoughtworks-gordon-kamelman-agentic-scope-authority.md)
+- **Claim**: Dynamic escalation should be keyed to transaction dollar amount: an agent authorized to negotiate purchases up to $10,000 has any negotiation above that limit automatically paused and routed to a human supervisor for sign-off (Tier 2, semi-automated oversight).
+- **Evidence**: Named mechanism in the "Agentic Scope of Authority Framework", presented as an illustrative ("e.g.") example inside a single thought-leadership framework article. The dollar figure is not a tested threshold, and the framework also has Tier 3 automated "never" lists for irreversible exposure.
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-fowler-sadalage-chandrasekaran-ai-ready-data](source-notes/blog-fowler-sadalage-chandrasekaran-ai-ready-data.md)
+- **Claim**: Reversibility (cleanly reversible / reversible at a cost / irreversible) is a more useful predictor of safe agent autonomy than the money involved, so guardrails should be keyed to reversibility class rather than transaction size.
+- **Evidence**: Architectural principle in the "What a capability declares" section, illustrated with a constructed counterexample: "A $50,000 internal ledger correction you can back out is a safer thing to automate than a $200 payment to an external account you cannot claw back." Argued, not measured; no production data.
+- **Confidence**: emerging
+
+### Resolution
+
+The two sources propose different keys for escalating agent actions: transaction size (Kamelman/Gordon, a $10,000 negotiation limit) and reversibility class (Fowler/Sadalage/Chandrasekaran). Both claims are verified and both are graded emerging. Neither is backed by outcome data. Side B explicitly argues against dollar-keyed guardrails and builds a counterexample (a $50,000 reversible ledger correction versus a $200 irreversible external payment). Side A presents its $10,000 limit as an illustrative example of Tier 2 escalation, not a general rule, and it also includes automated "never" lists for irreversible exposure.
+
+The verdict is `debated`. The corpus does support one narrow point: several sources ([blog-thoughtworks-elliott-judgment-checkpoints](source-notes/blog-thoughtworks-elliott-judgment-checkpoints.md), [blog-anthropic-claude-code-auto-mode](source-notes/blog-anthropic-claude-code-auto-mode.md), [blog-anthropic-how-contain-claude](source-notes/blog-anthropic-how-contain-claude.md)) keep a human gate on irreversible actions regardless of other signals. The two mechanisms are best read as layers. Reversibility class is the primary gate where a team can classify its actions. A dollar limit is a supplementary exposure cap, and a reasonable first proxy for organizations with no reversibility taxonomy yet. Which should be primary in a given setting is not settled by the corpus. Revisit when production data comparing the two appears.
+
+### Citation in the guide
+
+- Cite Kamelman/Gordon for the dollar-threshold example as one named Tier 2 mechanism. Label it `[emerging]` and describe it as an illustrative example, not as a recommended general rule.
+- Cite Fowler/Sadalage/Chandrasekaran for the reversibility-class principle, labelled `[emerging]`, and pair it with the corroborating Elliott checkpoint note for the "irreversible calls keep a human gate" point.
+- In Ch05 (Escalation Design) and Ch06 (Staged Autonomy), present both as layered options with a `**Debated:**` marker. Do not present either as settled. Do not claim one outperforms the other, since neither source has outcome data.
+- Do not cite the $9,000-versus-$50,000 inversion as a demonstrated failure of Side A's framework. It is Side B's constructed counterexample.
