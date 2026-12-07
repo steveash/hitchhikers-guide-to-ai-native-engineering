@@ -157,6 +157,7 @@ stay in this file with their original ID.
 | C-073 | GPT-5.6 Sol per-token pricing: $5/$30 (prose, launch/July list) vs. $4/$20 (grid caption and later Willison tables) | 2026-09-09 | resolved | debated |
 | C-074 | JetBrains sandbox managed settings: changelog says supported (Sep 8) vs. reference table says not supported | 2026-09-09 | resolved | unresolved |
 | C-075 | Defensive AI advantage: durable structural shift (Holley) vs. temporary window that will close (Ubl) | 2026-09-10 | resolved | debated |
+| C-076 | Full rewrites: does AI change the "never rewrite" calculus? (Willison, Jul 8) vs. rare to work, refactor instead (Willison, Sep 6) | 2026-09-10 | resolved | debated |
 
 ---
 
@@ -2906,3 +2907,43 @@ Ch06 (Security and Threat Model) should present this as a `**Debated:**` block:
 - Cite `blog-vercel-everything-hackable-will-get-hacked` Claim 1 as `[emerging]` and `blog-openai-defenders-window` Claims 1 and 3 as corroborating evidence for the counter-framing: the defensive advantage is time-bounded, with open-weight models closing the gap to frontier cyber capability within months.
 - State the mediating variable explicitly: Holley's claim is about machine/human discovery-cost parity; the "closing window" claims are about defender/attacker model-tier access parity. Practitioners should read "AI-driven scanning wins for defenders" as conditional on maintaining a capability-tier edge, not as a one-time, permanent resolution.
 - Do not cite either side as `[settled]` on the durability question.
+
+## C-076: Full rewrites: does AI change the "never rewrite" calculus? (Willison, Jul 8) vs. rare to work, refactor instead (Willison, Sep 6)
+
+- **Filed**: 2026-09-10 by steveash
+- **Issue**: #3370
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch05 (Large-Scale Refactoring and Migrations)
+
+### Side A
+- **Source**: [blog-simonwillison-rewriting-bun-rust](source-notes/blog-simonwillison-rewriting-bun-rust.md) (Claim 1)
+- **Claim**: Coding agents powered by frontier models have overturned Joel Spolsky's "never do a full rewrite" rule: "Coding agents powered by today's frontier models change that equation."
+- **Evidence**: Willison's editorial framing in a July 8, 2026 blog post curating Jarred Sumner's Bun Zig-to-Rust rewrite writeup, with a direct citation of Spolsky's April 2000 essay.
+- **Confidence**: emerging (single high-signal commentator's framing, backed by one large concrete example)
+
+### Side B
+- **Source**: [blog-simonwillison-rewrite-two-systems-trap](source-notes/blog-simonwillison-rewrite-two-systems-trap.md) (Claims 1 and 8; the note was not yet merged at assessment time)
+- **Claim**: Full "burn it down and rewrite from scratch" efforts are rare to succeed ("In my experience it's *so rare* for that to work"). Willison's stated recommendation is to shore up the old system with automated testing and attempt targeted refactors instead of a greenfield replacement, with no mention of AI/agentic tooling as a mitigating factor.
+- **Evidence**: Willison's own comment on a Lobste.rs thread ("There's No Limit to How Bad Code Can Get"), republished to his blog on September 6, 2026, describing the "two systems in production" failure mode of greenfield rewrites. The recommendation is self-labeled a "hunch," with no comparative data. The Claim 1 quote now appears in the merged source note, which grades it anecdotal.
+- **Confidence**: anecdotal (single commentator's first-person recommendation, no metrics)
+
+### Resolution
+
+Both claims are Simon Willison's own stated positions, roughly two months apart, on the same broad question. On July 8, 2026, curating Jarred Sumner's Bun rewrite, Willison states that "coding agents powered by today's frontier models change that equation" that made full rewrites inadvisable, citing Spolsky's "never rewrite" rule by name. On September 6, 2026, discussing a general "burn it down and rewrite from scratch" scenario, he describes full rewrites as rare to succeed and recommends shoring up the old system with automated testing and attempting targeted refactors instead. That post makes no reference to AI/agentic tooling as a mitigating factor.
+
+This is most plausibly a scope difference rather than a reversal, though Willison does not state the reconciliation himself. Side A is scoped tightly to the Bun case's preconditions: a mechanical, structure-preserving language port, executed by the code's original owner, validated against a pre-existing, implementation-independent test suite of enormous scale (over a million assertions) acting as a behavioral oracle. `blog-anthropic-code-migration-playbook` independently treats a "structure-preserving port with an inherited test oracle" as a distinct, lower-risk migration archetype from a redesign-style migration. Side B appears to address the socio-technical greenfield replacement of a system a new team has inherited ("two systems in production"). Under this reading, the Bun rewrite is arguably an instance of Willison's own Side-B prescription ("shore up with automated testing"), executed with AI rather than by hand, not a counterexample to it.
+
+Neither post states this reconciliation outright, and a reader assembling advice from either post alone would come away with a materially different recommendation on whether coding agents make full rewrites more broadly viable. Side A is the narrower claim, tied to one case study's preconditions. Side B is the more general claim but is a self-described hunch and is silent on AI. Neither has a decisive breadth or freshness advantage, so the verdict is `debated`. Side B's note was unmerged at assessment time, so its quote and grade were taken from the filer's transcription. The note has since been merged and its Claim 1 quote matches the issue.
+
+What would change this verdict: a Willison statement that explicitly reconciles the two positions, or evidence that he considers AI insufficient even for mechanical, test-suite-backed ports (which would move toward `accepted-B`).
+
+### Citation in the guide
+
+Ch05 (Large-Scale Refactoring and Migrations) should present this as a `**Debated:**` block:
+
+- Cite `blog-simonwillison-rewriting-bun-rust` Claim 1 as `[emerging]` for the claim that AI/agentic coding tools change the calculus on Spolsky's "never rewrite" heuristic. Scope it explicitly to mechanical, structure-preserving ports with a pre-existing implementation-independent test suite and continuity of the original owner.
+- Cite `blog-simonwillison-rewrite-two-systems-trap` Claims 1 and 8 as `[anecdotal]` for the claim that full rewrites remain rare to succeed and that shoring up the old system with tests plus targeted refactors is the safer default. Note that Willison labels this a "hunch."
+- State the conditioning variable explicitly: "Whether AI changes the rewrite-vs-refactor calculus appears to depend on whether the rewrite is a mechanical, structure-preserving port with an existing behavioral oracle and continuing ownership (Bun-like), versus a socio-technical greenfield redesign of a system a new team has inherited. The corpus's evidence for AI-driven success is strongest in the former case and untested in the latter."
+- Cross-reference `blog-anthropic-code-migration-playbook` (structure-preserving vs. redesign-style migration archetypes) and `blog-pragmaticengineer-bun-rust-rewrite` as supporting context for the mediating variable.
+- Do not cite either post as settled guidance on full rewrites generally.
