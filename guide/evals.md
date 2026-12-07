@@ -289,6 +289,55 @@ grader is a script or an LLM judge. Fix the grader until they agree.
 blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
 blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
 
+### If the grader is a classifier, tune its threshold and check calibration
+
+Decision models answer a fixed choice, score or yes/no question, and every
+answer carries probabilities.
+[source: blog-thoughtworks-sinha-decision-models-document-categorization, Claim 2] [settled]
+Used as a judge, the score becomes pass/fail at a cutoff. Hamel Husain and
+Antaripa Saha report that people use "the default decision threshold of 0.50
+without checking whether it works well for their task. This can leave a lot
+of performance on the table."
+[source: blog-hamel-decision-models-for-evals, Claim 1] [emerging]
+
+They compared several decision models as failure detectors on 98 labeled
+traces
+from one apartment-leasing agent. They set precision and recall minimums
+(80% each, their choice for an alerting use) before optimizing F1. Then they
+tuned each model's threshold with stratified five-fold cross-validation on
+saved scores, with no new model calls. Two models stayed below the minimums
+even after tuning.
+[source: blog-hamel-decision-models-for-evals, Claims 2, 3, 4] [emerging]
+Their prompt, which a coding agent runs against the saved scores:
+
+```
+Using my saved model scores and binary labels (1 means failure), tune a decision threshold to maximize F1 while requiring at least 80% precision and 80% recall. Use stratified five-fold cross-validation, choosing thresholds on the training examples and measuring performance on the remaining examples. If comparing models, use the same splits for each. Only select thresholds that meet both minimums on the training examples. If none qualifies, report that rather than relaxing either requirement. Report validation precision, recall, and F1, along with any splits where no threshold qualified or validation performance fell below my minimums. Compare with the default threshold of 0.50. Reuse the saved scores without making new model calls.
+```
+*From hamel.dev; the matching calibration prompt is in the same note.*
+[source: blog-hamel-decision-models-for-evals, Concrete Artifacts] [emerging]
+
+A threshold also routes uncertain cases to a human, but only if the scores
+mean what they say. In the same experiment, "one group of Clef Flash traces
+had an average predicted failure probability of about 8%, but 60% contained
+failures."
+[source: blog-hamel-decision-models-for-evals, Claim 7] [emerging]
+Platt scaling moved some models closer to their observed failure rates. It
+made OpenAI's slightly worse (Brier score 0.159 to 0.164), so a correction
+has to be measured too.
+[source: blog-hamel-decision-models-for-evals, Claims 7, 8] [emerging]
+A Thoughtworks test on six documents shows the routing case. The open-weights
+model Laya, at a 0.55 threshold, and Claude Sonnet each classified 5 of 6
+correctly. Laya's one miss scored 0.106, low enough for a threshold to send
+it to review. One correct answer scored 0.553, barely above the cutoff.
+[source: blog-thoughtworks-sinha-decision-models-document-categorization, Claim 9] [anecdotal]
+Both results come from single small datasets; copy the procedure, not the
+model rankings. [editorial]
+
+**Rule**: Before a classifier judge gates anything, set precision and recall
+minimums, tune its threshold on labeled traces against them, and check
+calibration before using its scores as accept-or-escalate bands.
+[source: blog-hamel-decision-models-for-evals, Claims 2, 3, 7, 10] [emerging]
+
 ### Read results per task
 
 JetBrains' report of a model swap is usable because of its shape. The
@@ -1016,6 +1065,7 @@ blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
 blog-google-developers-evaluating-agents-vibe-check,
 blog-hamel-claude-auto-evals,
+blog-hamel-decision-models-for-evals,
 blog-jetbrains-caveman-token-savings-test,
 blog-jetbrains-kotlin-benchmark-2-closed-source,
 blog-jetbrains-ponytail-token-savings-test,
@@ -1032,6 +1082,7 @@ blog-simonwillison-datasette-agent-dspy-prompt-eval,
 blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product,
+blog-thoughtworks-sinha-decision-models-document-categorization,
 discussion-hn-autofix-hybrid-review*
 
 *Last updated: 2026-12-07*
