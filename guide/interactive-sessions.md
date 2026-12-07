@@ -76,6 +76,43 @@ session? Then use grill me." For work that spans several sessions he uses
 a separate planning skill.
 [source: blog-pragmaticengineer-orosz-pocock-ai-skills, Claim 5] [anecdotal]
 
+### When the spec starts as someone else's notes, sort before drafting
+
+Asked to draft from incomplete notes, a model fills the holes with plausible
+rules. In Himanshu Sharma's example the notes confirmed a CSV export, a date
+filter and access to authorized records, and said nothing about duplicates.
+The draft added "remove duplicate records" and so "invented a business
+rule". Sharma names the failure: "I think of these as confident gaps: places
+where the output sounds certain because the model quietly filled a hole the
+team never looked at."
+[source: blog-thoughtworks-sharma-dont-ask-ai-write-user-story-yet, Claim 2] [anecdotal]
+
+Sharma's first prompt asks for piles, not a draft:
+
+```
+Review these notes using only the evidence supplied. Separate confirmed requirements, assumptions and unknowns. For each missing decision, explain its consequence and suggest a question for the relevant stakeholder. Keep optional enhancements separate. Do not invent business rules or write final acceptance criteria.
+```
+*Himanshu Sharma, Thoughtworks.*
+[source: blog-thoughtworks-sharma-dont-ask-ai-write-user-story-yet, Concrete Artifacts] [anecdotal]
+
+The model's labels need a check: "It may label an assumption as “confirmed”,
+so ask it to quote the source line for every confirmed item." Once the
+stakeholders have settled the open items, "Only then ask AI to draft
+acceptance criteria, and draft them from that record."
+[source: blog-thoughtworks-sharma-dont-ask-ai-write-user-story-yet, Claims 4, 9] [emerging]
+The examples are illustrative, and the post reports no measure of how often
+models follow the quote requirement. Sharma suggests trying the method on one
+upcoming requirement and noting which questions were useful, which were
+noise, and how long review took.
+[source: blog-thoughtworks-sharma-dont-ask-ai-write-user-story-yet, Claim 8] [anecdotal]
+
+**Rule**: When an agent turns other people's notes into a spec, have it
+separate confirmed, assumed and unknown items first, with a quoted source
+line for each confirmed one, and draft only from decisions a person has
+confirmed. (One practitioner's method, shown on illustrative examples; trial
+it on one requirement before adopting it.)
+[source: blog-thoughtworks-sharma-dont-ask-ai-write-user-story-yet, Claims 4, 8, 9] [anecdotal]
+
 ### Carrying prior research into the session
 
 When you first explored the problem in another tool (a chat app on your
@@ -144,6 +181,45 @@ agent can call, and to make them measurable: "The more quantitative the
 checks are, the easier it is for Claude to self-verify."
 [source: blog-anthropic-getting-started-with-loops, Claims 2, 10] [emerging]
 [Verification](verification.md) covers what to check.
+
+### For a bug you can observe but not yet explain, evidence before code
+
+For bugs, Cindy Sridharan reverses the explore step: "having an agent start
+an investigation by first reading the code is an anti-pattern." The agent
+"should first collect all available evidence about the bug, and only then
+formulate the hypotheses from the code that might best explain what’s being
+observed."
+[source: blog-fowler-fragments-2026-10-21, Claims 2, 3] [anecdotal]
+
+Sridharan's method, as Martin Fowler summarizes it:
+
+```
+1. Find the signals among the facts, using a control: a behavior of the
+   system without the bug (requests that don't trigger it, another build,
+   or the same build in another environment).
+2. Rank hypotheses against signals in a table. A signal that few
+   hypotheses explain is the most valuable.
+3. Validate each promising hypothesis against every fact. Each fact is a
+   constraint; one contradicting fact rules the hypothesis out.
+```
+*Reconstructed from Fowler's summary; no transcript or table is published.*
+[source: blog-fowler-fragments-2026-10-21, Claims 4, 5, 6, 7, Concrete Artifacts] [anecdotal]
+
+The agent did not take the first step unprompted: "It didn’t set up a
+control in the “latency bug” until I asked it to". Sridharan's own part was
+"picking a control, choosing a constraint, and rejecting a hypothesis that
+hadn’t been validated."
+[source: blog-fowler-fragments-2026-10-21, Claims 8, 12] [anecdotal]
+The evidence is three of Sridharan's own bug hunts, reported second-hand; the
+primary article could not be read for the source note.
+[source: blog-fowler-fragments-2026-10-21, Source Context] [anecdotal]
+
+**Rule**: When a bug shows up at runtime and you have no failing test for
+it yet, tell the agent to list the evidence and set up a control before it
+reads source, and reject any diagnosis that a known fact contradicts. (One
+engineer's three bug hunts; the runtime-bug condition is ours, and the
+method is untested on bugs that already have a failing test.)
+[source: blog-fowler-fragments-2026-10-21, Claims 2, 4, 12] [anecdotal]
 
 ### Each turn is a branch
 
@@ -402,8 +478,8 @@ the agent can run inside a sandbox with a spend limit. Until then, attend.
 
 | Phase | Do | Detail |
 |---|---|---|
-| Open | One task per session. State done, what must not change, and what to read first. Interview first for large work. | [Principles](principles.md#specification-quality-is-the-new-leverage-point) |
-| Loop | Explore, plan, execute, verify. Review hardest at the plan. Give the agent checks it can run. | [Verification](verification.md) |
+| Open | One task per session. State done, what must not change, and what to read first. Interview first for large work. When drafting a spec from others' notes, sort confirmed, assumed and unknown before drafting. | [Principles](principles.md#specification-quality-is-the-new-leverage-point) |
+| Loop | Explore, plan, execute, verify. Review hardest at the plan. Give the agent checks it can run. For a runtime bug with no failing test, evidence and a control before code. | [Verification](verification.md) |
 | After a bad turn | Rewind, compact with a hint, clear, or use a subagent before you type a correction. | [Claude Code notes](ref-claude-code.md#session-commands) |
 | Restart | On a pattern of symptoms: forgotten constraints, repeated failures, agreeing and repeating. Not on a turn count. | [Context Engineering](context.md) |
 | Carry over | Commit. Write goal, findings, failed approaches, changes, next steps. | [Context Engineering](context.md) |
@@ -421,13 +497,15 @@ blog-anthropic-getting-started-with-loops,
 blog-anthropic-how-contain-claude,
 blog-anthropic-session-management-1m-context,
 blog-anthropic-steering-claude-code-mechanisms,
+blog-fowler-fragments-2026-10-21,
 blog-pragmaticengineer-orosz-horthy-context-engineering,
 blog-pragmaticengineer-orosz-loop-engineering,
 blog-pragmaticengineer-orosz-pocock-ai-skills,
 blog-simonwillison-liteparse-browser,
 blog-thoughtworks-geraldo-harness-is-a-product,
+blog-thoughtworks-sharma-dont-ask-ai-write-user-story-yet,
 blog-thoughtworks-sonawane-context-rot-in-ai-agents,
 practitioner-dadlerj-tin,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
