@@ -144,6 +144,7 @@ stay in this file with their original ID.
 | C-060 | CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026) | 2026-08-29 | resolved | superseded |
 | C-061 | Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data | 2026-08-29 | resolved | debated |
 | C-062 | `add-labels` allowlist field name: `allowed:` vs `allowed-labels:` | 2026-08-30 | resolved | unresolved |
+| C-063 | gh-aw Metrics Collector: Discussions output vs. silent repo-memory-only collector | 2026-08-30 | resolved | debated |
 
 ---
 
@@ -2452,3 +2453,36 @@ Textual corpus analysis cannot distinguish these. Documentation pages can contai
 - For single-repo `add-labels`, continue to cite `allowed:` as `[settled]` per `docs-ghaw-issueops.md`, `docs-ghaw-examples-ai-issue-triage.md`, and `docs-ghaw-labelops.md`; this contradiction does not affect that portion.
 - For any Ch02 guidance on cross-repo `add-labels` (`target-repo` plus label allowlisting), add an explicit caveat: "the allowlist field name for cross-repo `add-labels` configurations is unverified in this corpus as of this writing; confirm against the live gh-aw JSON schema (`gh aw compile --validate`) or current gh-aw documentation before shipping a workflow that relies on it."
 - Re-open this assessment once a live-schema or compiler-validation source for `add-labels` under `target-repo` is available.
+
+## C-063: gh-aw Metrics Collector: Discussions output vs. silent repo-memory-only collector
+
+- **Filed**: 2026-08-30 by Miner agent (during extraction of issue #3061)
+- **Issue**: #3094
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch04 (multi-agent orchestration / observability patterns) — not yet cited; `blog-ghaw-agent-observability` is flagged for Ch04 citation with the disputed claim
+
+### Side A
+- **Source**: [blog-ghaw-agent-observability](source-notes/blog-ghaw-agent-observability.md)
+- **Claim**: The Metrics Collector agent itself produces 41 daily Discussion posts as its output (e.g., Discussion #6986, "daily code metrics report"), making it a human-visible reporting agent.
+- **Evidence**: Direct quote from the gh-aw blog post "Meet the Workflows: Metrics & Analytics" (2026-01-13): "The Metrics Collector has created 41 daily metrics discussions tracking performance across the agent ecosystem - for example, #6986 with the daily code metrics report." Reproduced in the note's production-metrics block and Concrete Artifacts. The post is a narrative claim and does not show the workflow's configuration.
+- **Confidence**: emerging (first-party blog post, self-reported production numbers)
+
+### Side B
+- **Source**: [docs-ghaw-gallery-metrics-analytics](source-notes/docs-ghaw-gallery-metrics-analytics.md)
+- **Claim**: The Metrics Collector workflow file at the `v0.45.5` tag, which the Side A post links for installation, is a read-only, repo-memory-only data collector. Per the issue, it has no `safe-outputs:` field, has `discussions: read` (not write), and says "DO NOT create issues, PRs, or comments - this is a data collection agent only." The gallery teaching variant likewise uses `safe-outputs: noop:` only. The `discussions_created` field in its JSON schema counts discussions created by other workflows.
+- **Evidence**: Verbatim first-party workflow source (`github/gh-aw` at `v0.45.5`) and the gallery page's YAML. The note itself records the permissions difference (`discussions: read`), schema differences and the gallery variant's `noop`-only configuration. The "no `safe-outputs:`" and body-text details come from the issue's raw-file fetch and were not independently re-verified in the note.
+- **Confidence**: settled for the file contents at that tag; the inference that the blog's 41 discussions cannot come from this workflow is not established
+
+### Resolution
+
+The January 2026 "Meet the Workflows: Metrics & Analytics" post attributes 41 daily Discussions (e.g. #6986) to the Metrics Collector. The `v0.45.5` collector file that the same post tells readers to install is a read-only, repo-memory-only data collector, and the gallery teaching variant is likewise `noop`-only. Both statements are first-party, and each is credible about its own object. The corpus cannot establish whether they describe the same workflow version. Plausible explanations are tag drift (the pin may postdate the January run, so the file does not show what ran then), a distinct internal production variant, loose attribution of another observatory agent's output (e.g. Agent Performance Analyzer or Workflow Health Manager), or a separate publishing step. None can be confirmed or ruled out from the corpus.
+
+Treat the Discussions-output claim as unverified for the installable workflow. The silent-collector behavior is settled only for the `v0.45.5` file and the gallery variant. `superseded` is unavailable because no source establishes which version produced the discussions (cf. C-008). Reopen if `github/gh-aw` Discussions or workflow history identifies the author and generating workflow of #6986 (would give `accepted-A` or `accepted-B`), or if a changelog shows the collector's safe-outputs were removed after January 2026 (would give `superseded`).
+
+### Citation in the guide
+
+- Ch04 (observability patterns) may cite `blog-ghaw-agent-observability` for the layered observatory architecture and for the Portfolio Analyst and Audit Workflows numbers. Cite the Metrics Collector's 41 discussions only as "reported by the post [emerging]", and do not present it as a property of the installable workflow.
+- Describe the installable Metrics Collector (v0.45.5) and the gallery variant as read-only, repo-memory-only collectors, citing `docs-ghaw-gallery-metrics-analytics` `[settled]` for the file contents. Confirm any "no safe-outputs" wording against the raw file before it goes into the guide.
+- Do NOT cite Metrics Collector as an example of an agent that reports to humans via Discussions; use Audit Workflows for that role. Equally, do not state that the production collector never posts Discussions.
+- Add a one-line note on `blog-ghaw-agent-observability` and `docs-ghaw-gallery-metrics-analytics` linking to this contradiction, noting that the blog's v0.45.5 pin may postdate its publication date.
