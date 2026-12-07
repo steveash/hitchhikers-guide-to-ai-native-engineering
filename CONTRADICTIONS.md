@@ -140,6 +140,7 @@ stay in this file with their original ID.
 | C-056 | Speculative decoding: custom traffic-specific draft training (Baseten) vs. custom EAGLE-3 matched-but-didn't-exceed built-in decoder (Thoughtworks/Nemotron) | 2026-08-21 | resolved | unresolved |
 | C-057 | Scheduled-skill sends: pre-send human approval required (Bryant/Albert) vs. unattended send once calibrated (Ward) | 2026-08-25 | resolved | debated |
 | C-058 | Issue Monster dispatch model: strict one-at-a-time serialization vs. batched (up to 3) topic-separated assignment | 2026-08-26 | resolved | superseded |
+| C-059 | Weekday-cron scheduling syntax: raw cron only (May) vs. natural-language "friendly format" (August) | 2026-08-29 | resolved | accepted-B |
 
 ---
 
@@ -2308,3 +2309,39 @@ Ch02 §Harness Engineering and Ch04 §Operations should describe Issue Monster's
 - Do not cite `blog-ghaw-issue-pr-mgmt` Claim 2's "one at a time" framing as accurate for any date after 2025-12-03. If the guide discusses the history of Issue Monster's design, Side A may be cited as `[anecdotal]` historical context, explicitly flagged as inaccurate relative to the workflow's actual behavior even at its own publication date (most plausibly due to the stale `description:` metadata field).
 - Ch02's "serialize vs. parallelize dispatch" discussion should anchor Issue Monster as the "topic-partitioned concurrent batch" pattern: up to N independent units of work dispatched together, with N bounded by a Safe Outputs `max` override and independence enforced by an LLM-judged partitioning rule rather than a queue-level lock. Contrast it with the `assignees: copilot` sub-issue fan-out pattern (`docs-ghaw-issueops.md` Claim 7) as a structurally different concurrent-dispatch mechanism.
 - Do not cite `docs-ghaw-assign-to-copilot.md` Claim 5 (`max` defaults to 1) as implying Issue Monster uses the default; the live workflow overrides `max` to 3. Call this out as a concrete example of when to deviate from the conservative default: only when a compensating safety mechanism (here, LLM-enforced topic separation) is designed in.
+
+## C-059: Weekday-cron scheduling syntax: raw cron only (May) vs. natural-language "friendly format" (August)
+
+- **Filed**: 2026-08-29 by Miner agent (during extraction of issue #2996)
+- **Issue**: #3043
+- **Resolved**: 2026-12-07
+- **Verdict**: accepted-B
+- **Affected guide sections**: Ch02 §Harness Engineering (DailyOps scheduling pattern, cron configuration guidance)
+
+### Side A
+- **Source**: [docs-ghaw-dailyops](source-notes/docs-ghaw-dailyops.md) (Claim 2)
+- **Claim**: The weekday-only cron schedule `0 2 * * 1-5` is "the standard DailyOps scheduling convention" and there is explicitly "no short syntax available" for weekday-only schedules; practitioners must hand-write raw cron expressions.
+- **Evidence**: First-party gh-aw documentation page (DailyOps pattern reference), quoting annotated YAML: `cron: "0 2 * * 1-5"  # Weekdays only (no short syntax available)`.
+- **Confidence**: settled (extracted 2026-05-01). Defensible for "this is what the page shows", but not for the implicit negative claim that no friendly alternative exists.
+
+### Side B
+- **Source**: [blog-ghaw-agent-of-the-day-2026-08-26](source-notes/blog-ghaw-agent-of-the-day-2026-08-26.md); independently corroborated by [docs-ghaw-agentic-ops](source-notes/docs-ghaw-agentic-ops.md)
+- **Claim**: gh-aw supports a natural-language "friendly format" for weekday-only schedules. The CLI Consistency Checker workflow uses `cron: "daily around 13:00 on weekdays"`, which the compiler resolves to a real cron expression with scattering (`5 13 * * 1-5`).
+- **Evidence**: Live workflow source and compiled lock file for `cli-consistency-checker` (fetched 2026-08-29). Corroborated by `docs-ghaw-agentic-ops.md` (extracted 2026-05-07), which quotes production frontmatter from `githubnext/agentic-ops` using `cron: "daily around 12:00 on weekdays"` and `cron: "daily around 14:00 on weekdays"`.
+- **Confidence**: settled for the artifact itself (verbatim production YAML); the Assayer could not re-fetch the August URLs directly.
+
+### Resolution
+
+Both sides accurately quote their sources, but Side A's "no short syntax available for weekday-only schedules" claim is contradicted by evidence contemporaneous with its own extraction, not by later-added evidence as the filer hypothesized. `docs-ghaw-agentic-ops.md` (extracted 2026-05-07, six days after Side A) quotes verbatim production frontmatter from `githubnext/agentic-ops` using the friendly `"daily around HH:MM on weekdays"` form, the same pattern Side B shows in an unrelated repo roughly four months later. This rules out a clean temporal-supersession story (contrast with C-008): the capability appears to have existed continuously since at least May 2026.
+
+Two other merged notes (`docs-ghaw-fuzzy-schedule-specification.md`, `docs-ghaw-triggers-reference.md`, both late May 2026) deny that the fuzzy grammar supports a "weekdays" modifier, and the former flags its ABNF grammar as extracted from a processed WebFetch summary rather than verbatim spec text. Weighing two independent, dated, verbatim production-YAML observations against documentation pages that may not have kept pace with compiler behavior, the guide treats the friendly weekday-only syntax as real and working, and treats GitHub's DailyOps page and the fuzzy-schedule grammar reference as incomplete on this point. This is a documentation-completeness gap, not a chronological capability gap.
+
+The verdict remains open to revisiting toward `debated` or `unresolved` if: (1) the `cli-consistency-checker.lock.yml` compiled output is re-fetched and does not match the transcription; (2) the agentic-ops workflows turn out never to have passed `gh aw compile`; or (3) an official gh-aw changelog shows "on weekdays" was an implementation quirk rather than an intended feature. A future Miner/Assayer pass should also re-fetch the live fuzzy-schedule spec to check whether its grammar includes a weekday selector.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering (DailyOps scheduling pattern, cron configuration guidance) should state that `cron: "daily around HH:MM on weekdays"` is a working friendly-format alternative to raw `cron: "0 H * * 1-5"` for weekday-only DailyOps schedules:
+- Cite `docs-ghaw-agentic-ops.md` (production example) as the primary corpus evidence, `[settled]` for the artifact itself, with `blog-ghaw-agent-of-the-day-2026-08-26` as `[emerging]` corroboration showing the compiled lock-file output.
+- Retain `docs-ghaw-dailyops.md`'s raw-cron `0 2 * * 1-5` as a documented, still-valid fallback, but drop or caveat its "no short syntax available" framing; cite it only as historical, possibly incomplete documentation, not as a statement of current platform capability.
+- Flag `docs-ghaw-fuzzy-schedule-specification.md`'s ABNF grammar (Claim 1) as needing re-verification before citing it as an exhaustive list of supported fuzzy-schedule forms, since it omits `on weekdays`, which has production usage predating its extraction.
+- Do not cite the weekday-only fuzzy syntax as `[settled]` platform-wide until its live-URL evidence has been independently re-verified.
