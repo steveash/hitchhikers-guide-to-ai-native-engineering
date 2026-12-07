@@ -612,8 +612,8 @@ pre-release build of GPT-6.2 Astra, Theo Browne reported a `/goal` run that
 was "blocked" two hours in, on a question about which file one subagent's
 reviewer wrote its clips to.
 [source: blog-simonwillison-gpt62-astra-and-sol, Claims 6, 7] [anecdotal]
-If your harness lets an unattended run stop to ask a question, alert on
-that state as you would on a pause. [editorial]
+If your harness lets an unattended run stop to ask a question, consider
+alerting on that state as you would on a pause. [editorial]
 
 **A proposal, not a merge.** At Navan, where cloud agents migrated 8
 applications and 15 libraries in parallel, "Agents plan and execute the work,

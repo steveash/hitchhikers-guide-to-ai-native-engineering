@@ -296,7 +296,7 @@ the agreement between humans and the grader against how well the human
 labelers agree with each other". If the experts disagree among themselves,
 the task has no right answer to grade. If they agree and the grader does
 not, the rubric needs revising.
-[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
+[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [emerging]
 The same post adds stress tests: use a different model from the one under
 test, check whether scores track response length, flip the order of options
 in pairwise comparisons, and re-grade a sample with another model or a
@@ -307,14 +307,18 @@ These are one organization's safety-eval practices. The post gives no kappa
 threshold, and nothing in it shows they were tested on coding agents.
 [Source Context](../source-notes/blog-anthropic-building-strong-safety-evaluations.md#source-context)
 
-**Rule**: Before using a score to make any decision, have people grade a
-sample of transcripts without seeing the grader's verdicts, and compare.
-Fix the grader until it agrees with them about as often as they agree with
-each other, whether it is a script or an LLM judge.
+**Rule**: Before using a score to make any decision, grade a sample of
+transcripts by hand and compare your verdicts with the grader's, whether the
+grader is a script or an LLM judge. Fix the grader until they agree.
 [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 8;
 blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
 blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
-[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [settled]
+If your hand-check already works, the human-agreement benchmark is one
+optional addition, not a new bar: have a second person label the same sample
+without seeing either verdict. Where the two of you disagree, tighten the
+task's definition before blaming the grader; where you agree and the grader
+does not, fix the grader.
+[source: blog-anthropic-building-strong-safety-evaluations, Claim 11] [emerging]
 
 ### If the grader is a classifier, tune its threshold and check calibration
 

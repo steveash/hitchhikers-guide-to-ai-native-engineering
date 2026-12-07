@@ -595,10 +595,11 @@ starts nothing further."
 [source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claims 1, 2, 9] [anecdotal]
 The post describes the design and reports no results.
 
-**Rule**: Cap writer-reviewer rounds in the trigger or controller code
-rather than the prompt, derive the round count from a record the agents do
-not supply, and hand the PR to a person when the cap is reached.
+**Rule**: Cap writer-reviewer rounds, at about three.
 [source: blog-claude-dev-claude-code-team-code-review, Claim 10] [emerging]
+One untested design option is to enforce the cap in trigger or controller
+code rather than the prompt, count rounds from a record the agents do not
+supply, and hand the PR to a person when the cap is reached.
 [source: blog-ghaw-ecosystem-spotlight-svennijhuis-agentic-workflows, Claims 1, 2, 9] [anecdotal]
 
 ### The orchestrator becomes the product
