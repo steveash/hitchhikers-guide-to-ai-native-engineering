@@ -477,6 +477,58 @@ real traffic when the workload, the price or the available models change.
 A model name written into a prompt or a config file becomes one more
 default that nobody revisits. [editorial]
 
+### Before a bigger model: a way to check, then more effort
+
+Anthropic's November 2026 model playbook gives an order for when a model
+falls short: first make sure it can verify its own work (a test, a build, a
+script that calls the endpoint), then raise effort one level, then move up a
+model, "starting at a lower effort level than you used on the smaller one."
+Its reason for putting the check first: "Often providing a means of
+self-verification is more cost effective and adds less latency than changing
+effort levels."
+[source: blog-claude-dev-osmani-which-claude-model-to-build-with, Claim 2] [emerging]
+The effort steps it reports for Opus 5.5 on SWE-bench Pro, against high:
+
+```
+medium   about 2.5 points lower    at about 70% of the cost
+low      about 8 points lower      at about a third of the cost
+xhigh    about 1.4 points higher   at 2.5 times the cost
+```
+[source: blog-claude-dev-osmani-which-claude-model-to-build-with, Claim 3] [emerging]
+
+Past high, the next model can be cheaper than the next effort level. On
+FrontierCode 2.0, "Fable 5.2 at high scored about level with Opus 5.5 at max
+(45.3% vs. 45.5%) for roughly half the cost per task."
+[source: blog-claude-dev-osmani-which-claude-model-to-build-with, Claim 5] [emerging]
+Anthropic's launch post for Fable 5.2 reports the same comparison.
+[source: blog-anthropic-claude-fable-and-mythos-5-2, Claim 7] [emerging]
+It is one vendor measurement on the vendor's own models, reported twice.
+[editorial]
+
+Where outcomes can be checked automatically, the playbook adds a cascade:
+"run everything at a low level and re-run only the failures at a high one."
+On a SWE-bench Pro subset that gave about 97% at about $0.17 a task, against
+95.3% at $0.29 with everything at high. The post does not say how failures
+were detected for the re-run.
+[source: blog-claude-dev-osmani-which-claude-model-to-build-with, Claim 4] [emerging]
+
+The top setting can also return nothing. Simon Willison's one-prompt test of
+Fable 5.2 at `max` effort "failed to return an image at all, running out of
+tokens after spending 128,000 thinking about them." Fable 5 and 5.1 had
+handled `max` on the same prompt.
+[source: blog-simonwillison-llm-anthropic-031, Claims 2, 3] [anecdotal]
+
+Include the hard tasks when you price a step: "On one 20-problem search
+benchmark, two problems carried 43% of the spend."
+[source: blog-claude-dev-osmani-which-claude-model-to-build-with, Claim 6] [anecdotal]
+
+**Rule**: When a model falls short, give it a way to check its own work
+before you raise effort, and raise effort one level before you change model.
+Price each step on your own tasks, and keep a mix of models only if it
+"beats every single-model point" on a plot of score against spend. (The
+figures are Anthropic's, on Anthropic models.)
+[source: blog-claude-dev-osmani-which-claude-model-to-build-with, Claims 2, 5, 16] [emerging]
+
 ### Counter-evidence: routing is not free
 
 - **Try a lower reasoning setting before building a router.** In a Google
@@ -1024,10 +1076,12 @@ blog-openai-1password-codex-case-study, Claim 2] [editorial]
 blog-addyosmani-agentic-code-review,
 blog-addyosmani-new-software-lifecycle,
 blog-anthropic-claude-code-google-cloud-costs-roi,
+blog-anthropic-claude-fable-and-mythos-5-2,
 blog-anthropic-cost-visibility-control,
 blog-anthropic-managed-agents-dreaming-outcomes,
 blog-bvp-shopify-ai-playbook,
 blog-claude-dev-building-effective-agent-automations,
+blog-claude-dev-osmani-which-claude-model-to-build-with,
 blog-cursor-agent-swarm-model-economics,
 blog-cursor-cfo-council,
 blog-cursor-coinbase-agent-first-adoption,
@@ -1048,6 +1102,7 @@ blog-pragmaticengineer-orosz-ubers-ai-infra-from-the-inside,
 blog-simonwillison-fable-end-free-lunch,
 blog-simonwillison-fable-judgement,
 blog-simonwillison-james-shore-maintenance-costs,
+blog-simonwillison-llm-anthropic-031,
 blog-simonwillison-uber-caps-usage,
 blog-thoughtworks-kamelman-token-crisis,
 blog-thoughtworks-nolan-renting-the-frontier,

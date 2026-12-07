@@ -362,6 +362,14 @@ slower, more expensive first turn," and names the alternative, "a subagent,
 which starts from a fresh context window."
 [source: blog-cursor-continual-harness-improvement, Claims 10, 11] [emerging]
 
+A switch down can also lose the reasoning so far, without an error. In
+Anthropic's November 2026 playbook, "A move down a tier loses the earlier
+reasoning, because a model never reads the blocks of a model above it"; the
+API drops those thinking blocks "and the request still succeeds." The same
+post's mitigations for any switch: run `/compact` first in Claude Code, or
+start a fresh session from a short written plan.
+[source: blog-claude-dev-osmani-which-claude-model-to-build-with, Claims 9, 10] [settled]
+
 Cognition's Devin found one moment when a switch costs nothing extra. It
 changes models "during context compaction, which would trigger a cache miss
 anyway."
@@ -1098,6 +1106,7 @@ blog-anthropic-session-management-1m-context,
 blog-anthropic-skills-over-mcp-tasks-elicitation,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-bswen-mcp-token-cost,
+blog-claude-dev-osmani-which-claude-model-to-build-with,
 blog-claude-dev-thariq-spending-your-effort,
 blog-cognition-devin-fusion,
 blog-cursor-continual-harness-improvement,
@@ -1123,4 +1132,4 @@ failure-decker-4hr-session-loss,
 failure-htdt-godogen-game-generation,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

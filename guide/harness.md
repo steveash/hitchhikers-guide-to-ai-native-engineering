@@ -251,6 +251,64 @@ In a large repo, give the per-package command and not the full suite. The
 Supabase matrix under "Scoping Instructions in a Monorepo" is an example,
 and the reason is in "An Agent-Ready Codebase". [editorial]
 
+**Say who owns the code.** Anthropic reports that Fable 5.2 "responds
+closely to what the prompt says about who owns the code it works on."
+Without that framing, "the model tended to add to the existing structure,
+even when that repeated existing code. It also tended to report nearby
+problems instead of fixing them." The sentence it tested:
+
+```text
+This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it.
+```
+*From Anthropic's "Prompting Claude Fable 5.2" documentation, as quoted by
+Simon Willison.*
+
+On small coding tasks, "the model merged repeated code in about half of the
+tries with this sentence, and in under a tenth of the tries without it." The
+effect held inside a long system prompt. It cost "about 1.5 times the output
+tokens" and brought changes "that nobody had asked for, many of them new
+tests and documentation." A scope rule elsewhere in the prompt ("No drive-by
+refactors, renames or cleanups") did not cancel it. Anthropic publishes no
+sample size or task list.
+[source: blog-simonwillison-prompting-fable-52-code-ownership, Claims 1, 2, 3, 4, 5, 7] [emerging]
+
+**Rule**: Decide per repository whether the agent owns the code. Add the
+ownership sentence where it does, leave it out "where the user owns the code
+and wants it changed as little as possible", and do not count on a
+no-refactor rule to hold it back. Then review the diff, because the closing summary "often
+left out small ones". (Measured by Anthropic on Fable 5.2 only; the effect on
+other models is not reported.)
+[source: blog-simonwillison-prompting-fable-52-code-ownership, Claims 6, 7, 8] [emerging]
+
+**Give domain words their local meaning.** Martin Fowler proposes a
+glossary generated from the organization's own text, because its vocabulary
+"will be foreign to an LLM because they aren't in its training set". Ask the
+extractor for "known terms that are being used in unfamiliar ways. The latter
+can often cause the most confusion."
+[source: blog-fowler-generated-glossary, Claims 1, 3] [anecdotal]
+His workflow:
+
+```
+1. Gather the organization's documents, emails and chat logs
+2. Have an LLM extract terms; flag new terms and familiar terms used oddly
+3. Have it write short dictionary-style definitions, with one entry per
+   meaning and the context each applies in
+4. Domain experts review and correct the draft
+5. Keep it in version control and refresh it on a schedule
+6. One glossary per bounded context (source code is one); list
+   do-not-use terms with their replacements
+7. If it is large, load the terms and links first, definitions on demand
+```
+*Condensed from Fowler's "Generated Glossary" bliki entry.*
+[source: blog-fowler-generated-glossary, Claims 2, 4, 5, 6, 9, 12] [anecdotal]
+
+Fowler warns against the single company-wide version: "I'd urge everyone to
+resist any temptation to create a single, standard, glossary - I've yet to
+see that work."
+[source: blog-fowler-generated-glossary, Claim 7] [emerging]
+The entry reports no measured result. Point to the glossary from the
+instruction file rather than pasting it in. [editorial]
+
 ---
 
 ## What NOT to Put in an Instruction File
@@ -1365,6 +1423,7 @@ blog-anthropic-warp-self-improving-skills,
 blog-cursor-cloud-agent-environment-operations,
 blog-cursor-cloud-agent-lessons,
 blog-fowler-fragments-2026-09-16,
+blog-fowler-generated-glossary,
 blog-humanlayer-show-me-skill,
 blog-humanlayer-writing-a-good-claude-md,
 blog-langchain-harness-memory,
@@ -1375,6 +1434,7 @@ blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-codex-base-instructions,
 blog-simonwillison-fable-judgement,
 blog-simonwillison-muse-code-spark-12,
+blog-simonwillison-prompting-fable-52-code-ownership,
 blog-thoughtworks-murray-fowler-quality-is-speed,
 blog-thoughtworks-nandyala-pani-engineering-the-harness,
 discussion-latentspace-thariq-claude-code-next-era,
@@ -1391,4 +1451,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*

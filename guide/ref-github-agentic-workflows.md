@@ -17,6 +17,7 @@ On this page:
 - **Before the agent runs:**
   [dispatcher gates](#dispatcher-gates-skipping-a-run-before-the-agent-starts),
   [sanitized input](#sanitized-input-stepssanitizedoutputstext)
+- **Third-party services:** [connectors (experimental)](#connectors-experimental)
 - **Factories:** [the linter factory and a community factory](#factory-mechanics)
 - **Measurement and cost:**
   [outcome and cost telemetry](#outcome-and-cost-telemetry),
@@ -158,6 +159,37 @@ package lock file, and mark internal workflows `private: true` until you
 mean to publish them.
 [source: docs-ghaw-sharing-workflows, Claims 4, 5] [emerging]
 
+### A fleet example: elastic/oblt-aw
+
+A gh-aw blog spotlight (2026-11-10) describes how Elastic runs agentic
+workflows across many repositories. It reports the design and file names,
+with no measurements.
+
+- **Thin clients.** Each repository holds only narrow trigger files that call
+  orchestrators in the framework repository: "Improving an agent means
+  changing it once in oblt-aw."
+  [source: blog-ghaw-ecosystem-spotlight-oblt-aw, Claim 2] [emerging]
+- **An on/off switch that fails closed.** A pinned issue,
+  `[oblt-aw] Control Plane Dashboard`, has one checkbox per workflow, and "no
+  open dashboard issue means no gated workflow proceeds."
+  [source: blog-ghaw-ecosystem-spotlight-oblt-aw, Claim 3] [emerging]
+  The post does not say who may edit that issue. [editorial]
+- **A lint that every entry point declares the gate.**
+  `validate_aw_workflow_prelude.py` fails CI if a route omits the shared
+  proceed input, "so a new workflow cannot quietly skip the gate." It checks
+  that the input is declared, not that the route honors it.
+  [source: blog-ghaw-ecosystem-spotlight-oblt-aw, Claim 5] [emerging]
+- **A release train.** Development repositories follow `@main` as canaries;
+  production pins the moving major tag `@v0`; promotion is manual and gated
+  on an end-to-end suite, and pushes an immutable audit tag. "Rollback
+  retargets the tag to the previous commit."
+  [source: blog-ghaw-ecosystem-spotlight-oblt-aw, Claim 6] [emerging]
+
+Elastic's production pin is the moving-major reference that the table above
+says tracks compatible releases, the opposite of our advice to pin
+production to an exact tag or SHA. Elastic trades that for one-step rollback
+and keeps an immutable tag for the record. [editorial]
+
 ---
 
 ## Dispatcher Gates: Skipping a Run Before the Agent Starts
@@ -247,6 +279,69 @@ ChatOps pattern page, read 2026-05-01.
 
 The anti-pattern is interpolating a raw field such as
 `github.event.comment.body` into the agent's instructions. [editorial]
+
+---
+
+## Connectors (Experimental)
+
+Why read output must not choose write targets is in
+[Security](security.md#what-limits-the-damage). From the Connector
+Specification (v1.0.0, "Experimental Working Draft", published 2026-11-08,
+read 2026-11-12) and the gh-aw blog's overview post (2026-11-12). Both
+describe design intent; neither reports production use.
+
+A connector is a YAML declaration of one service's endpoints, credentials,
+resource grants, reads and writes. Workflows import it and then choose what
+to use:
+
+```yaml
+imports:
+  - uses: .github/workflows/connectors/example.md
+    with:
+      records: [RECORD-1]
+tools:
+  example: [get-record]
+safe-outputs:
+  example-add-note:
+    max: 1
+    staged: true
+```
+*Consumer example from §9 of the specification, which marks it synthetic.*
+[source: docs-ghaw-connector-specification, Concrete Artifacts] [emerging]
+
+- **Importing grants nothing.** "Importing a declaration selects nothing."
+  Reads are chosen under `tools`, writes separately under `safe-outputs`.
+  [source: docs-ghaw-connector-specification, Claim 2;
+  blog-ghaw-connectors-integration-point, Claim 5] [emerging]
+- **Writer credentials stay outside the agent.** "Writer credentials MUST
+  NOT reach the agent."
+  [source: docs-ghaw-connector-specification, Claim 3] [emerging]
+- **Exact IDs only.** Resource grants list exact IDs, with no wildcards, and
+  "IDs returned by a read MUST NOT become write authority automatically."
+  [source: docs-ghaw-connector-specification, Claim 4] [emerging]
+- **No redirects, no credential fallback.** "Hosts MUST reject redirects and
+  endpoint changes before forwarding credentials, and MUST NOT switch
+  credentials after an authorization denial."
+  [source: docs-ghaw-connector-specification, Claim 6] [emerging]
+- **Creates are never retried.** Retries are opt-in, at most four attempts,
+  and only on a reviewed PUT, PATCH or DELETE marked idempotent: "An HTTP
+  method alone does not establish idempotency."
+  [source: docs-ghaw-connector-specification, Claim 14] [emerging]
+- **Staged is not a dry run.** "Staging previews the write without
+  delivering it; reads remain live."
+  [source: blog-ghaw-connectors-integration-point, Claim 8] [emerging]
+  Readers and workflow scripts still run against the provider.
+  [source: docs-ghaw-connector-specification, Claim 13] [emerging]
+- **Not turnkey.** "Declarations don’t provision credentials, install
+  webhook receivers, or turn scope metadata into provider permissions."
+  [source: blog-ghaw-connectors-integration-point, Claim 9] [settled]
+
+**Rule**: Adopt a connector the way the post recommends: "Start with a
+connector-capable compiler and matching runtime, a reviewed source revision,
+manual dispatch, and staged outputs." Set least privilege on the provider's
+side yourself, because the declared scopes grant nothing.
+[source: blog-ghaw-connectors-integration-point, Claims 9, 10;
+docs-ghaw-connector-specification, Claim 5] [emerging]
 
 ---
 
@@ -579,8 +674,11 @@ source note here documents the frontmatter key that sets it. [editorial]
 
 *Sources for this chapter:
 blog-ghaw-agent-of-the-day-2026-08-25,
+blog-ghaw-connectors-integration-point,
 blog-ghaw-ecosystem-spotlight-factory,
+blog-ghaw-ecosystem-spotlight-oblt-aw,
 docs-ghaw-chatops,
+docs-ghaw-connector-specification,
 docs-ghaw-cost-management,
 docs-ghaw-frontmatter-full-reference,
 docs-ghaw-multi-repo-feature-sync,

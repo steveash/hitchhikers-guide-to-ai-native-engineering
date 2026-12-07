@@ -712,6 +712,24 @@ Claude Code team uses a classifier, plus a second classifier that asks whether
 a change needs another person even when its tier says it does not.
 [source: blog-claude-dev-claude-code-team-code-review, Claim 7] [emerging]
 
+**Let the model gather evidence and let code choose the path.** Sourcegraph
+routes every PR to Ship ("no additional review is needed under our policy"),
+Show ("someone should see the change, but their review can happen after
+merge") or Ask ("someone needs to review the change before it merges"). An
+agent reads the diff and the code around it and "returns findings with
+supporting evidence, and application code applies our rules to select a
+review path and post the result on the PR."
+[source: blog-sourcegraph-ship-show-ask-pr-routing, Claims 2, 3; Concrete Artifacts] [emerging]
+When a recommendation looks wrong, the team can then ask "whether the rule or
+the assessment needed to change."
+[source: blog-sourcegraph-ship-show-ask-pr-routing, Claim 9] [anecdotal]
+Show is a tier the table above does not have: review after merge. Its open
+risk, in the authors' words: "With Show, removing the wait means relying on
+someone to return after merge." Their only reported outcome is fewer requests
+for a quick approval, and they discount it: "Fewer stamp requests tell us
+little about review quality."
+[source: blog-sourcegraph-ship-show-ask-pr-routing, Claim 11] [settled]
+
 **Start strict and loosen with evidence.** The Claude Code team's adoption
 checklist says to write risk tiers that way.
 [source: blog-claude-dev-claude-code-team-code-review, Concrete Artifacts] [emerging]
@@ -720,6 +738,9 @@ Anthropic's advice for its own approvals product is the same in mechanism:
 before configuring branch protection to require Claude Approvals' green
 light."
 [source: blog-anthropic-introducing-claude-ship, Claim 9] [emerging]
+Sourcegraph rolled out its routing bot the same way: "We started with
+recommendations only, while human review continued as usual."
+[source: blog-sourcegraph-ship-show-ask-pr-routing, Claim 6] [emerging]
 
 **Raise the automated floor first.** Duckbill enabled nearly every
 ruff/prettier/eslint/ty rule and set an 85% unit-test coverage floor as part
@@ -835,6 +856,14 @@ it" is a default that erodes. [editorial]
   review, and a developer whose change causes an outage "gets a ‘strike.’ Rack
   up enough strikes and releases have to be reviewed by colleagues."
   [source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 2] [anecdotal]
+  Sourcegraph writes its trust rule down and scopes it to the component
+  changed: the author needs "two merged PRs reviewed by another person, plus
+  a relevant contribution of code, tests, or technical documentation in the
+  past 30 days." The post gives no reason for those numbers.
+  [source: blog-sourcegraph-ship-show-ask-pr-routing, Claim 4] [anecdotal]
+  Experience never exempts some changes: "Changes to authentication checks or
+  to how sensitive data is exposed require review regardless of experience."
+  [source: blog-sourcegraph-ship-show-ask-pr-routing, Claim 5] [emerging]
 - **An AI-only tier needs a reviewer quiet enough to act on.** See WeTravel
   under [Several finders, then verify or vote](#several-finders-then-verify-or-vote).
 
@@ -1173,6 +1202,68 @@ something other than the agent that wrote them.
 blog-simonwillison-condense-json-1-1, Claim 10;
 blog-fowler-vaccari-tests-as-data, Claim 12] [emerging]
 
+### Example tests check only the cases someone wrote down
+
+Geoffrey Huntley: "The problem with unit tests is that they only test what
+you specify, so edge cases slip through." Huntley recommends property-based tests
+for business rules that span services, such as "a customer who asks for a
+refund is only refunded once".
+[source: blog-ghuntley-answer-to-ai-is-engineering, Claim 15] [emerging]
+Sean Allen describes a property test as a "workload": the inputs to generate
+and the validation to run on them. Operations picked purely at random rarely
+reach the interesting states: "Leaving all of this to chance is like walking
+when drunk: people don’t get very far from where they start."
+[source: blog-pragmaticengineer-orosz-allen-software-correctness, Claim 6] [emerging]
+Allen's Bank Test is a template for one global invariant:
+
+```
+State:     $10,000 split across 10 accounts of $1,000
+Workload:  transfer money between accounts, each transfer in a transaction
+Checker:   a separate component keeps querying the total
+Invariant: the total is always 10,000, including under injected faults
+```
+*Condensed from Allen's interview in The Pragmatic Engineer.*
+[source: blog-pragmaticengineer-orosz-allen-software-correctness, Claim 7] [settled]
+
+Huntley and Allen both work for Antithesis, which sells this kind of
+testing, and neither source measures it on agent-written code. Allen's interview does not discuss
+agents at all. [editorial]
+
+A fuzz harness can also miss a whole class of bug because of how it feeds
+inputs. Go checks a slice expression "against the slice's
+capacity, not its length, and Go's fuzzer rarely passes a slice without spare
+capacity." In a probe of 386,741 fuzz calls, 0.07% had `cap == len`, and
+unseeded fuzzing missed a planted overrun that 19.4% of header pairs trigger,
+in four runs of 3 to 60 seconds. With capacity clipped to length the fuzzer
+found both planted overruns in every run, at a median under 0.3 seconds:
+[source: blog-google-go-bugs-fuzzing-misses-gemini-z3, Claims 3, 4] [emerging]
+
+```go
+f.Fuzz(func(t *testing.T, data []byte) {
+	data = data[:len(data):len(data)] // cap == len: slicing past the end now panics
+	ParseTwoChunkFrame(data)
+})
+```
+*From Karl Weinmeister's post on the Google Developers Blog.*
+
+The same post pairs an unreliable generator with an exact oracle. Gemini
+translates each surviving bounds check into a Z3 query; the translation
+"isn't a sound proof system", but "every crash it finds is real because go
+test runs the offending bytes directly."
+[source: blog-google-go-bugs-fuzzing-misses-gemini-z3, Claim 1] [emerging]
+A clean result proves less:
+
+> Like a Bloom filter for bugs, an unsat answer only means "maybe correct."
+
+[source: blog-google-go-bugs-fuzzing-misses-gemini-z3, Claim 10] [settled]
+
+**Rule**: For stateful or input-parsing code, write at least one property or
+invariant check next to the example tests, and plant a bug the harness should
+catch before you trust a clean fuzz or property run.
+[source: blog-ghuntley-answer-to-ai-is-engineering, Claim 15;
+blog-pragmaticengineer-orosz-allen-software-correctness, Claim 6;
+blog-google-go-bugs-fuzzing-misses-gemini-z3, Claim 4] [emerging]
+
 ### The author who never read the diff ("meat proxy")
 
 Niklas Gruhn names the general failure, relaying a model's output to another
@@ -1273,8 +1364,8 @@ tests themselves could fail.
 blog-addyosmani-agentic-code-quality,
 blog-addyosmani-agentic-code-review,
 blog-anthropic-ai-native-engineering-org,
-blog-anthropic-claude-ai-3x-faster-hill-climbing,
 blog-anthropic-ci-test-impact-analysis-scaling,
+blog-anthropic-claude-ai-3x-faster-hill-climbing,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-introducing-claude-ship,
 blog-anthropic-kepler-verifiable-ai-financial,
@@ -1289,7 +1380,10 @@ blog-fowler-vaccari-tests-as-data,
 blog-ghaw-agent-of-the-day-2026-08-25,
 blog-ghaw-agent-of-the-day-2026-11-24,
 blog-ghaw-ecosystem-spotlight-factory,
+blog-ghuntley-answer-to-ai-is-engineering,
+blog-google-go-bugs-fuzzing-misses-gemini-z3,
 blog-pragmaticengineer-kakkar-two-eras-of-shipping,
+blog-pragmaticengineer-orosz-allen-software-correctness,
 blog-pragmaticengineer-orosz-code-review-approaches,
 blog-pragmaticengineer-orosz-essay-challenge-category-winners-part1,
 blog-pragmaticengineer-orosz-gill-software-factories-code-review,
@@ -1299,6 +1393,7 @@ blog-pragmaticengineer-orosz-state-of-tech-industry-2026,
 blog-simonwillison-condense-json-1-1,
 blog-simonwillison-gruhn-meat-proxy,
 blog-simonwillison-liteparse-browser,
+blog-sourcegraph-ship-show-ask-pr-routing,
 blog-thebatch-gpt55-hallucination-kimi-k26,
 blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
 discussion-hn-autofix-hybrid-review,
