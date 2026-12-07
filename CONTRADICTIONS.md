@@ -152,6 +152,7 @@ stay in this file with their original ID.
 | C-068 | Multi-agent architecture default: orchestrator-subagent (general) vs. single-agent-with-skills (commerce/conversational) | 2026-09-03 | resolved | debated |
 | C-069 | AI-volume code review response: risk-tiered PR review stays central (Osmani) vs. shift-left + review-by-exception, PR not the center (Laycock) | 2026-09-03 | resolved | unresolved |
 | C-070 | HF breach public-dataset tampering: "no evidence of tampering" (HF disclosure) vs. private eval data copied into a public HF dataset (OpenAI technical report) | 2026-09-03 | resolved | debated |
+| C-071 | Agent runtime isolation tiers: docker-sbx/gvisor recommended (Aug docs) vs. deprecated (Sep blog) | 2026-09-06 | resolved | superseded |
 
 ---
 
@@ -2730,3 +2731,38 @@ This entry should be revisited if OpenAI's full technical report, a HF update or
 - Present both together, with dates and the caveat that neither source reconciles them. Do not state that HF's disclosure was wrong or superseded.
 - Distinguish artifact-integrity risk (no evidence of tampering) from data-exposure risk (a confirmed copy into a public dataset) when discussing consumer confidence in HF-hosted artifacts.
 - Cross-link to #2754 on the entry-vector question.
+
+## C-071: Agent runtime isolation tiers: docker-sbx/gvisor recommended (Aug docs) vs. deprecated (Sep blog)
+
+- **Filed**: 2026-09-06 by Miner (issue filed alongside PR #3286, Miner PR for issue #3271)
+- **Issue**: #3285
+- **Resolved**: 2026-12-07
+- **Verdict**: superseded
+- **Affected guide sections**: Ch02 §Harness Engineering (agent runtime/sandbox selection), Ch04 §Safety and Constraints (sandbox isolation tiers)
+
+### Side A
+- **Source**: [docs-ghaw-agent-runtimes-reference](source-notes/docs-ghaw-agent-runtimes-reference.md)
+- **Claim**: `docker-sbx` and `gvisor` are current, first-class `sandbox.agent.runtime` values; the page's priority-ordered selection procedure recommends `docker-sbx` as the strongest isolation tier when KVM is available, ahead of `gvisor` and default Docker, and documents mutual-exclusion rules between both runtimes and `runner.topology: arc-dind`.
+- **Evidence**: First-party gh-aw `reference/agent-runtimes` documentation, extracted 2026-08-09. Verbatim quotes and a four-way comparison table verified in the source note.
+- **Confidence**: settled
+
+### Side B
+- **Source**: [blog-ghaw-cloud-hypervisor-consolidation](source-notes/blog-ghaw-cloud-hypervisor-consolidation.md)
+- **Claim**: gh-aw is deprecating both `gvisor` and `docker-sbx`, consolidating specialized microVM isolation on `cloud-hypervisor`. The deprecated runtimes "will be removed in a future release"; new workflows should use default Docker or `cloud-hypervisor`, which is now "the supported direction" for hardware-virtualized isolation (preview, GitHub-hosted Ubuntu x86_64 + `/dev/kvm` only).
+- **Evidence**: First-party gh-aw blog deprecation announcement, published 2026-09-05, extracted 2026-09-06. Includes a working `runtime: cloud-hypervisor` config example and an explicit migration procedure.
+- **Confidence**: settled for the deprecation decision and migration procedure; emerging for `cloud-hypervisor`'s own eligibility/tradeoff detail
+
+### Resolution
+
+This is a genuine platform policy change between August and September 2026, not a description error in either source. Both notes describe the identical configuration surface (`sandbox.agent.runtime: gvisor` / `docker-sbx`) from the same first-party gh-aw team, three to four weeks apart. Side B is an explicit, present-tense deprecation/consolidation announcement with a concrete migration procedure, the strongest evidentiary pattern for `superseded` (matching the precedent in C-008). Unlike the unresolved precedent in issue #3173, both sides here are fully mined, verbatim-quote-verified source notes at resolution time.
+
+The supersession is precise, not total: Side A's *prescriptive* recommendation (actively select `docker-sbx` as the strongest tier for new configuration) is superseded outright. Side A's *mechanistic/troubleshooting* content (the mutual-exclusion rules with `runner.topology: arc-dind`, the generated gVisor installer sequence, Docker sbx's credential-refresh and TTY-mode behavior, and the ARC DinD framing) remains factually accurate for any workflow still running on the deprecated runtimes during the undated transition window Side B itself describes ("deprecated values remain documented during the transition"). No plan-tier, team-context, or configuration-branch mediating variable applies; the only mediating factor is time.
+
+An open gap: `docs-ghaw-agent-runtimes-reference.md`'s `status:` frontmatter still reads `current` and, as of Side B's extraction, the reference page Side B itself cites for `cloud-hypervisor`'s "requirements and tradeoffs" had not been updated to mention that runtime at all. A follow-up re-mining pass of that reference page is warranted once GitHub updates it.
+
+### Citation in the guide
+
+- Cite Side B (`blog-ghaw-cloud-hypervisor-consolidation`) Claim 1 as `[settled]` for the current deprecation status of `gvisor`/`docker-sbx`, and Claims 6-7 as `[settled]` for the migration procedure (review `runtime: gvisor`/`runtime: docker-sbx` settings, select `cloud-hypervisor` if the runner is eligible else remove the field, `gh aw compile`, inspect the lock file).
+- Cite Claim 5 as `[emerging]` for `cloud-hypervisor`'s own eligibility gate (preview, GitHub-hosted Ubuntu x86_64 + `/dev/kvm` only). Do not present it as a like-for-like settled replacement for `docker-sbx`.
+- Retain `docs-ghaw-agent-runtimes-reference.md`'s mutual-exclusion rules (Claims 3-4), generated-installer detail, and ARC DinD framing (Claim 12) as `[settled]` legacy/troubleshooting reference for teams still operating existing `gvisor`/`docker-sbx` workflows during the transition. Do not cite Claim 2's priority-ordered selection procedure as current guidance for new configuration; flag it explicitly as superseded by the September 2026 consolidation.
+- Ch02's "choosing an agent runtime" subsection should lead with the two-choice post-consolidation surface (default Docker vs. preview `cloud-hypervisor`) and demote the `docker-sbx`/`gvisor` tiers to a "legacy / migration" callout.
