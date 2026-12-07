@@ -427,6 +427,37 @@ often than small ones. [editorial]
   run and publishes the result to a dashboard (2026-11-06).
   [source: blog-ghaw-ecosystem-spotlight-factory, Claim 9] [anecdotal]
 
+**The merged session trace.** From the Unified Agent Session Specification
+(v1.2.0, Draft, published 2026-10-02, read 2026-10-03). The conclusion job
+folds agent, MCP gateway, firewall, safe-output, grader and eval evidence
+into one file, `usage/aw_session.jsonl`, whose first record is a format
+header:
+
+```json
+{"type":"session.format","data":{"version":1},"provenance":{"component":"collector","phase":"conclusion","path":"usage/aw_session.jsonl","index":0}}
+```
+[source: docs-ghaw-unified-agent-session-specification, Claim 6] [emerging]
+
+- Events are ordered by timestamp, with a stated limit: "Wall-clock
+  ordering does not establish causality or correct cross-process clock
+  skew."
+  [source: docs-ghaw-unified-agent-session-specification, Claim 6] [emerging]
+- Layers are not added together: "A merger MUST NOT sum overlapping agent,
+  firewall, or accounting observations to produce another session total."
+  Take spend from the agent's own usage, not agent plus gateway.
+  [source: docs-ghaw-unified-agent-session-specification, Claim 7] [emerging]
+- Usage fields mean different things per engine. Gemini reports cumulative
+  snapshots with cached tokens included in `input_tokens`; Codex and Pi
+  report per turn. The spec forbids reconciling them by a "largest number
+  wins" heuristic.
+  [source: docs-ghaw-unified-agent-session-specification, Claim 5] [emerging]
+- A red job is not a failed agent: "A failed workflow does not by itself
+  establish a failed agent session (T-UAS-048)."
+  [source: docs-ghaw-unified-agent-session-specification, Claim 4] [settled]
+- The spec says the Go CLI readers (`gh aw audit`, `gh aw logs`) are not
+  automatically changed to consume the new file.
+  [source: docs-ghaw-unified-agent-session-specification, Cross-References] [emerging]
+
 ---
 
 ## Cost Management
@@ -548,6 +579,7 @@ docs-ghaw-multi-repo-ops,
 docs-ghaw-open-telemetry-attributes,
 docs-ghaw-patterns-linter-factory,
 docs-ghaw-rate-limiting-controls,
-docs-ghaw-sharing-workflows*
+docs-ghaw-sharing-workflows,
+docs-ghaw-unified-agent-session-specification*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
