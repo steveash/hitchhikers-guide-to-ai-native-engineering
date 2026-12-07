@@ -158,6 +158,7 @@ stay in this file with their original ID.
 | C-074 | JetBrains sandbox managed settings: changelog says supported (Sep 8) vs. reference table says not supported | 2026-09-09 | resolved | unresolved |
 | C-075 | Defensive AI advantage: durable structural shift (Holley) vs. temporary window that will close (Ubl) | 2026-09-10 | resolved | debated |
 | C-076 | Full rewrites: does AI change the "never rewrite" calculus? (Willison, Jul 8) vs. rare to work, refactor instead (Willison, Sep 6) | 2026-09-10 | resolved | debated |
+| C-077 | Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages | 2026-09-17 | resolved | unresolved |
 
 ---
 
@@ -2947,3 +2948,35 @@ Ch05 (Large-Scale Refactoring and Migrations) should present this as a `**Debate
 - State the conditioning variable explicitly: "Whether AI changes the rewrite-vs-refactor calculus appears to depend on whether the rewrite is a mechanical, structure-preserving port with an existing behavioral oracle and continuing ownership (Bun-like), versus a socio-technical greenfield redesign of a system a new team has inherited. The corpus's evidence for AI-driven success is strongest in the former case and untested in the latter."
 - Cross-reference `blog-anthropic-code-migration-playbook` (structure-preserving vs. redesign-style migration archetypes) and `blog-pragmaticengineer-bun-rust-rewrite` as supporting context for the mediating variable.
 - Do not cite either post as settled guidance on full rewrites generally.
+
+## C-077: Cowork adoption maturity model: five technical levels (0-4) vs. four organizational-scope stages
+
+- **Filed**: 2026-09-17 by steveash
+- **Issue**: #3512
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch04/Ch05-06 (planned) (Enterprise & Team Adoption / Claude Cowork deployment maturity model)
+
+### Side A
+- **Source**: [blog-anthropic-cowork-deploy-guide](source-notes/blog-anthropic-cowork-deploy-guide.md) (Claim 2)
+- **Claim**: Claude Cowork adoption progresses through five named technical levels: Level 0 (Chat Q&A), Level 1 (building something from files/connectors), Level 2 (turn it into a repeatable skill), Level 3 (bundle skills, schedule them), Level 4 (department plugin for everyone). The guide states: "Chat is everyone's Level 0. Claude Cowork is where Levels 1 through 4 happen for knowledge work."
+- **Evidence**: First-party Anthropic 24-page deployment guide (April 29, 2026), "Deploying Claude across your organization." The model structures the guide's Sections 3-5 and the three-phase roadmap (Evaluate/Pilot/Scale). Independently corroborated for the sales/GTM domain by [blog-anthropic-bryant-cowork-sales](source-notes/blog-anthropic-bryant-cowork-sales.md), which maps real sales workflows onto the same five levels.
+- **Confidence**: settled (as Anthropic's stated definition; a planning heuristic, not empirically validated adoption science)
+
+### Side B
+- **Source**: [blog-anthropic-claude-revenue-org-guide](source-notes/blog-anthropic-claude-revenue-org-guide.md) (issue #3501, "Building an AI-native revenue organization", Anthropic guide dated Sep 14, 2026, Chapter 1)
+- **Claim**: Building an AI-native (sales) organization is a four-step maturity progression defined by organizational scope: (1) Individual tasks, (2) Team workflows, (3) Department KPIs, (4) Critical business processes (Claude runs the process end to end, with human oversight as needed).
+- **Evidence**: First-party Anthropic PDF guide with a four-box maturity-ladder diagram (page 5). At assessment time (2026-09-17) the source note did not yet exist and the claim rested on the filer's paraphrase alone; the note has since been added to the corpus but the assessment was not re-run against it.
+- **Confidence**: settled as asserted by the filer (not certified by the assessment at the time)
+
+### Resolution
+
+Side A's five-level Cowork maturity model is fully verified and is independently corroborated for the sales/revenue domain by the Bryant sales note. Side B's four-stage organizational-scope model could not be assessed at the time: issue #3501 had not been mined, no source note or PR existed, and the Assayer could not verify the quoted text or diagram against the live source.
+
+The entry is marked `unresolved`, not `debated`, because `debated` requires both sides to have verifiable corpus evidence to present, and Side B had none then. The two models differ in cardinality and axis (technical capability vs. organizational scope), and Side B's terminal stage (end-to-end process ownership) has no clean counterpart in Side A, where Level 4 (department plugin) is the ceiling. Plausible mediating explanations are a vertical-specific executive restatement, a later messaging choice by a different team, or genuine model evolution between April and September 2026 (cf. the `superseded` precedent of C-008). None can be adjudicated without reading Side B's actual text.
+
+**What it would take to resolve**: now that a source note for #3501 exists, re-run the assessment. Verify (a) the exact stage names and count, (b) whether the guide relates its model to the five-level Cowork model or presents it as freestanding, and (c) whether the four-step framing is scoped to sales/revenue or meant as a general replacement. Likely outcomes are `debated` (vertical-specific restatement, present both) or `superseded` (if Anthropic revised its model).
+
+### Citation in the guide
+
+Do not cite either model as the guide's canonical Cowork/revenue-org maturity framework yet. Ch04's Enterprise & Team Adoption section may cite the five-level model from `blog-anthropic-cowork-deploy-guide` Claim 2 as `[settled]` (Anthropic's stated definition) / `[emerging]` (as an adoption-science claim) for general enterprise deployment planning. Do not introduce or cite the four-stage "individual → team → department KPIs → critical business processes" model until this contradiction is re-assessed against the merged `blog-anthropic-claude-revenue-org-guide` note. If revenue-org maturity content is needed before then, rely on `blog-anthropic-bryant-cowork-sales` and `blog-anthropic-albert-cowork-bd-scale`, both mapped onto the five-level model.
