@@ -154,6 +154,7 @@ stay in this file with their original ID.
 | C-070 | HF breach public-dataset tampering: "no evidence of tampering" (HF disclosure) vs. private eval data copied into a public HF dataset (OpenAI technical report) | 2026-09-03 | resolved | debated |
 | C-071 | Agent runtime isolation tiers: docker-sbx/gvisor recommended (Aug docs) vs. deprecated (Sep blog) | 2026-09-06 | resolved | superseded |
 | C-072 | Simulating users/humans as a substitute for real behavior signal: not faithfully possible (Cursor) vs. validated at 85% accuracy (Simile) | 2026-09-08 | resolved | unresolved |
+| C-073 | GPT-5.6 Sol per-token pricing: $5/$30 (prose, launch/July list) vs. $4/$20 (grid caption and later Willison tables) | 2026-09-09 | resolved | debated |
 
 ---
 
@@ -2801,3 +2802,34 @@ Note: #3310 was auto-closed as `rejected` by the source-intake pre-screen in err
 ### Citation in the guide
 
 Do not cite the Simile 85%-accuracy claim anywhere in the guide, at any confidence level, until its source note is merged. Cursor's Claim 1 (`blog-cursor-real-time-rl`) may continue to be cited as `[emerging]` in Ch00 for "production reward signal beats synthetic user modeling for training a live interactive coding agent." Scope it explicitly to live, interactive, moment-to-moment agent behavior. Do not generalize it to "human behavior cannot be simulated for any purpose," and do not describe it as the uncontested or "strongest available" statement on human-simulation feasibility while this contradiction is open. Re-assess once issue #3307's note merges.
+
+## C-073: GPT-5.6 Sol per-token pricing: $5/$30 (prose, launch/July list) vs. $4/$20 (grid caption and later Willison tables)
+
+- **Filed**: 2026-09-09 by the Miner (issue #3331, from the extraction of blog-simonwillison-astra-pelican-comparison-grid)
+- **Issue**: #3331
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (model selection), Ch04 §Context Engineering (reasoning-effort cost tradeoffs)
+
+### Side A
+- **Source**: [blog-simonwillison-gpt56-sol-launch](source-notes/blog-simonwillison-gpt56-sol-launch.md), [blog-openai-gpt56-ga-announcement](source-notes/blog-openai-gpt56-ga-announcement.md), [blog-simonwillison-gpt56-luna-price-drop](source-notes/blog-simonwillison-gpt56-luna-price-drop.md) Claim 2, and the Sep 4 prose in [blog-simonwillison-astra-pelican-comparison-grid](source-notes/blog-simonwillison-astra-pelican-comparison-grid.md)
+- **Claim**: GPT-5.6 Sol is $5/$30 per million input/output tokens.
+- **Evidence**: OpenAI pricing tables at launch (Jun 26) and GA (Jul 9). OpenAI's Jul 30 price-cut page: "Sol pricing remains unchanged."
+- **Confidence**: settled for Jun 26 to Jul 30. Not established for later dates.
+
+### Side B
+- **Source**: [blog-simonwillison-astra-pelican-comparison-grid](source-notes/blog-simonwillison-astra-pelican-comparison-grid.md) (grid caption and cost table), [blog-simonwillison-opus55-gpt6-sol-luna-price-war](source-notes/blog-simonwillison-opus55-gpt6-sol-luna-price-war.md) Claims 1–2, [blog-simonwillison-gpt62-astra-and-sol](source-notes/blog-simonwillison-gpt62-astra-and-sol.md) Claim 3
+- **Claim**: GPT-5.6 Sol is $4/$20 (cached input $0.40).
+- **Evidence**: Every cell in the Sep 4 grid reconciles to $4/$20. The same figure appears in Willison's Sep 22 table and Nov 17 prose. The Sep 22 post attributes GPT-5.6 prices to "promotional pricing" ahead of a scheduled November 25% increase. No OpenAI primary source for a Sol price change is in the corpus.
+- **Confidence**: emerging
+
+### Resolution
+Both figures are plausibly correct at different dates. $5/$30 is the list price from launch through at least Jul 30. $4/$20 is the price Willison's tooling and tables used from Sep 4 onward, which he describes as promotional. The Sep 4 prose figure ($5/$30) is most likely the launch price recalled from memory, since the grid on the same page uses $4/$20 and its Terra and Luna captions match the Jul 30 cuts. The "caption typo" reading is unlikely given the same figure recurs in two later Willison artifacts with a consistent cached price. The promotional explanation is the author's side note and does not reconcile arithmetically (Sol $4/$20 × 1.25 is $5/$25, not $5/$30), so the post-November price is unknown. Resolution is deferred to a primary OpenAI source. Until one is added, no single "current" Sol price is established by the corpus.
+
+### Citation in the guide
+Always date-label GPT-5.6 Sol prices. Cite $5/$30 as the launch/list price "as of 2026-07-30" from `blog-openai-gpt56-ga-announcement` and `blog-simonwillison-gpt56-luna-price-drop` Claim 2 `[settled]`. If a later figure is needed, cite $4/$20 as "reported by Willison Sep 2026, described as promotional" from `blog-simonwillison-opus55-gpt6-sol-luna-price-war` `[emerging]`, and state that no OpenAI primary source confirms it. Do not cite Sol's price from `blog-simonwillison-astra-pelican-comparison-grid` Claim 3, which carries both figures. For cost-per-task comparisons in Ch04, use the grid's token counts (which are price-independent) and recompute cost at whichever dated price the passage states, instead of quoting the grid's cent figures. Treat this entry as reopenable once an OpenAI primary source on Sol pricing for Sep–Nov 2026 is ingested.
+
+- Ch02 §Harness Engineering (model selection): if Sol's price appears, write "$5/$30 at launch (July 2026, OpenAI)" `[settled]`. Optionally add "Willison's Sep 2026 tables list $4/$20, described as promotional" `[emerging]`. Don't present either as the current price without a date.
+- Ch04 §Context Engineering (reasoning-effort cost): cite the grid for the token-count comparison only. Where a dollar figure is needed, show the calculation at a stated price, e.g. "at $4/$20, Sol low = 5.55¢; at $5/$30 it would be 8.33¢". State the price assumption beside any directional conclusion.
+- Prefer cached-input price for agent-session cost comparisons (per `blog-simonwillison-opus55-gpt6-sol-luna-price-war` Claim 7), and add "as of" dates to any price table.
+- Follow-up for the Prospector/Miner: ingest an OpenAI pricing-page snapshot (Wayback) for Sep 2026 and any OpenAI changelog on GPT-5.6 promotional pricing or the November increase.
