@@ -138,6 +138,7 @@ stay in this file with their original ID.
 | C-054 | workflow_run:completed chaining: "standard" event-chaining primitive vs. 3-12% empirical success rate | 2026-08-19 | resolved | debated |
 | C-055 | managed-settings.json `telemetry` key: does it support JetBrains IDEs? | 2026-08-19 | resolved | unresolved |
 | C-056 | Speculative decoding: custom traffic-specific draft training (Baseten) vs. custom EAGLE-3 matched-but-didn't-exceed built-in decoder (Thoughtworks/Nemotron) | 2026-08-21 | resolved | unresolved |
+| C-057 | Scheduled-skill sends: pre-send human approval required (Bryant/Albert) vs. unattended send once calibrated (Ward) | 2026-08-25 | resolved | debated |
 
 ---
 
@@ -2233,3 +2234,40 @@ What would change this: a re-assessment of the now-merged Side B note, checking 
 - Cite Side A only for its narrow claim: traffic-specific speculators trained for narrow, predictable workloads outperform generic, shared-endpoint speculators, at `[settled]`, citing `blog-latentspace-baseten-inference-engineering-masterclass` Claim 2.
 - Do not generalize this into "custom draft training always beats built-in or vendor decoders"; that broader claim is the unresolved part of this contradiction.
 - Side B (`blog-thoughtworks-lujan-roush-nolan-nemotron-3-5-lightning-eval`, Claim 10) may be cited only as `[emerging]` single-practitioner evidence, and only alongside a note that it tests a vendor built-in decoder baseline. Expect a `**Debated:**` or resolved block after re-assessment.
+
+## C-057: Scheduled-skill sends: pre-send human approval required (Bryant/Albert) vs. unattended send once calibrated (Ward)
+
+- **Filed**: 2026-08-25 by Miner agent (during extraction of issue #2934)
+- **Issue**: #2952
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch02 §Harness Engineering (staged autonomy), Ch05 §Team Adoption (GTM/sales automation playbook)
+
+### Side A
+- **Source**: [blog-anthropic-bryant-cowork-sales](source-notes/blog-anthropic-bryant-cowork-sales.md) (Claim 9) and [blog-anthropic-albert-cowork-bd-scale](source-notes/blog-anthropic-albert-cowork-bd-scale.md) (Claim 9)
+- **Claim**: For scheduled Cowork/Claude Code skills whose output reaches other people (leadership reports, outbound sales/prospect emails), keeping a human approval gate before anything ships is the recommended, generalizable deployment posture.
+- **Evidence**: Travis Bryant (Anthropic Mid-Market GTM lead): "the human-in-the-loop pattern is built in so Claude proposes and I approve before anything ships." John Albert (Anthropic BDR), as one of four closing prescriptive team-advice items: "Keep a person on every send. Claude can generate drafts, but we still read, edit, and send them."
+- **Confidence**: anecdotal (two independent named Anthropic GTM/BD practitioners, each stating it as team practice and generalizable advice)
+
+### Side B
+- **Source**: [blog-anthropic-ward-field-marketer-sales-digest](source-notes/blog-anthropic-ward-field-marketer-sales-digest.md) (Claim 12; blog: "How an Anthropic field marketer uses Claude Code to send weekly personalized updates to every sales rep," Adam Ward, Anthropic marketing)
+- **Claim**: A scheduled skill sending personalized, recurring messages to a large internal recipient group can graduate to fully unattended sending, with no pre-send approval gate, once its content rules are calibrated from feedback, with post-hoc archival review as the compensating control.
+- **Evidence**: Ward, on his weekly per-AE Slack digest: "I still read what goes out, though the system no longer waits for my approval. When I went on holiday a few weeks ago, the Monday send went off on its own, without a hitch." Each run is archived in full for after-the-fact audit.
+- **Confidence**: anecdotal (single named practitioner describing his own production workflow)
+
+### Resolution
+
+Both postures are credible and are not actually opposed once conditioned on workflow shape. The corpus's own `blog-anthropic-cowork-deploy-guide.md` Claim 10 already documents supervised-to-unsupervised graduation, once validation confirms accuracy, as the standard Level 2→3 maturity move. Ward's account is therefore an application of an already-endorsed corpus pattern, not an outlier. The likely conditioning variables are (1) audience, blast radius and reversibility of an error, and (2) accumulated calibration.
+
+On the first, Ward's digest reaches internal AEs at his own company over Slack, a lower-stakes, easily-corrected channel. Albert's sends go to external prospects, and Bryant's report goes to a small, high-scrutiny leadership audience. On the second, Ward explicitly built and iterated content rules from a pilot group before removing the gate, while neither Bryant nor Albert describes having gone through (or declined) an equivalent graduation process. None of the three sources states either variable explicitly, so the guide should not silently resolve this into a single rule.
+
+The Assayer's assessment was written before the Side B source note was filed, so its quotes could not be checked against the live article at that time. The note has since been merged (Claim 12). This verdict should be revisited if a re-check shows the article names the conditioning variable explicitly, which could move it toward `accepted-B` with caveats.
+
+### Citation in the guide
+
+Ch02 §Harness Engineering (staged autonomy) and Ch05 §Team Adoption should present this as a `**Debated:**` block:
+- Cite `blog-anthropic-bryant-cowork-sales` Claim 9 and `blog-anthropic-albert-cowork-bd-scale` Claim 9 as `[anecdotal]` for the recommended approval-gate posture on scheduled sends reaching other people.
+- Cite `blog-anthropic-ward-field-marketer-sales-digest` Claim 12 as `[anecdotal]` for the graduated-to-unattended posture, explicitly flagged as describing an internal, low-blast-radius recurring digest rather than external or customer-facing sends.
+- Cite `blog-anthropic-cowork-deploy-guide.md` Claim 10 as the corpus's existing precedent that supervised→unsupervised graduation is a legitimate Level 2→3 move once validated, framing Ward's account as consistent with, not contrary to, the guide's own maturity model.
+- State the conditioning variables explicitly rather than prescribing a single rule: audience/blast radius (internal digest vs. external or leadership-facing send) and accumulated calibration (whether the skill has been through an explicit test-and-adjust graduation process, per `blog-anthropic-bryant-cowork-sales` Claim 5's define→test→adjust→scale methodology) should both inform whether a team keeps or removes a pre-send approval gate.
+- Do not cite either posture as `[settled]` guidance for all scheduled, other-people-facing sends.
