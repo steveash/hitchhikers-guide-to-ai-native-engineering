@@ -171,6 +171,7 @@ stay in this file with their original ID.
 | C-087 | OpenAI's July 2026 breach root cause: novel zero-day sandbox escape vs. Irregular's evaluation-environment misconfiguration | 2026-09-26 | resolved | accepted-A |
 | C-088 | Workflow structure representation: code control-flow is the DAG (Vercel) vs. explicit node/edge graph (Google ADK) | 2026-09-26 | resolved | debated |
 | C-089 | Codex outcome tracking: lines-of-code share as a legitimate metric (OpenAI) vs. named vanity metric (Faros) | 2026-09-26 | resolved | unresolved |
+| C-090 | Pacing AI regulation: cross-lab "Pace" letter vs. Socher's "regulating intelligence is like regulating thought" | 2026-09-28 | resolved | debated |
 
 ---
 
@@ -3389,3 +3390,36 @@ What would change this verdict: independent evidence (not from either vendor) on
 ### Citation in the guide
 
 Do not present either side as the guide's settled position. Ch05 §Measuring AI ROI may cite `blog-faros-claude-code-roi.md` Claim 5 as `[emerging]` guidance against tracking raw LOC, PR-count, and acceptance-rate metrics in isolation. It may also cite `blog-openai-connect-ai-usage-business-value.md` Claim 7 as `[emerging]` vendor guidance that Codex-authored share is a starting signal only when paired with review-time, defect, and rework trends. When citing both, state that they disagree on whether the metric belongs on a dashboard at all, and that both are vendor sources. Do not attribute the "goes up reliably and means nothing" phrasing to Faros as a direct quote. Flag for re-assessment if independent evidence appears.
+
+## C-090: Pacing AI regulation: cross-lab "Pace" letter vs. Socher's "regulating intelligence is like regulating thought"
+
+- **Filed**: 2026-09-28 by Miner agent (during extraction of issue #3768)
+- **Issue**: #3773
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch05 §Safety & Constraints / Responsible Scaling, Ch06 §Security & Threat Model
+
+### Side A
+- **Source**: [blog-latentspace-ainews-fearing-rsi-pace-letter](source-notes/blog-latentspace-ainews-fearing-rsi-pace-letter.md)
+- **Claim**: 1,171 frontier-lab employees ("substantively all frontier labs except X.ai") signed a letter asking the U.S. government to support an international effort to build the technical and governance tools needed to deliberately pace frontier-wide AI development, on the stated grounds that competitive pressure makes unilateral lab slowdown impossible.
+- **Evidence**: The letter's full text, directly quoted with a numeric byline, reproduced by a trusted-feed digest; corroborated by named signatories including Dario Amodei (same note's Claim 2).
+- **Confidence**: emerging
+
+### Side B
+- **Source**: [blog-latentspace-socher-recursive-eureka-machine](source-notes/blog-latentspace-socher-recursive-eureka-machine.md)
+- **Claim**: Richard Socher (founder of Recursive) argues that trying to regulate "intelligence itself" via government pacing of frontier development would require "a totalitarian world regime"; natural hardware/economic constraints will pace capability growth without intervention, and regulation should target specific downstream applications (e.g., medical AI, self-driving) rather than the underlying technology or its development pace.
+- **Evidence**: Direct, on-record statements in a recorded interview (note's Claim 4), responding specifically to the Pace letter's framing. The quoted phrases ("trying to regulate thought," "a totalitarian world regime") appear in the merged source note.
+- **Confidence**: anecdotal
+
+### Resolution
+
+This is a live, high-profile policy disagreement between credible-but-interested parties — frontier-lab employees with an incentive to raise the regulatory cost of unrestrained competition, versus a competing RSI-focused founder whose own company is pursuing the capabilities the letter wants paced — not a factual dispute resolvable by more evidence. The corpus's existing coverage of OpenAI's own policy and operational disclosures sharpens but does not resolve the tension: OpenAI's elaborated policy ask (`blog-openai-ai-policy-window.md`) is narrower than the letter's headline framing, targeting only "the handful of well-resourced laboratories" rather than "intelligence" broadly, which partially answers Socher's maximalist objection; but OpenAI's own first-party account of unilaterally pausing frontier RL training for two weeks (`blog-openai-pacing-model-development-cyber-capabilities.md`, whose Cross-References section already flags this same tension) undercuts the Pace letter's premise that competitive pressure makes unilateral pacing impossible, lending some independent corroboration to Socher's "no government pacing mechanism is needed" position. Neither side's evidence type or scope is strong enough to declare a winner: Side A is a broad-signatory advocacy document, not proof its proposed mechanism would work; Side B is a single interested individual's opinion, though it raises a substantive implementation objection. The guide should present this as an open, values-laden disagreement.
+
+### Citation in the guide
+
+Ch05 §Safety & Constraints / Responsible Scaling should present this as a `**Debated:**` block:
+- Cite the Pace letter's ask (Side A, Claim 1) as `[emerging]`, paired with that note's Claim 2 caveat (the "personal capacity" disclaimer vs. de facto institutional backing gap) so readers don't over-read the letter as a fully official cross-lab consensus position.
+- Cite Socher's counter-position (Side B, Claim 4) as `[anecdotal]`, explicitly flagging his competing interest (Recursive pursues the same RSI capabilities) alongside the signatories' own competitive-pressure argument — neither side is disinterested.
+- Cite `blog-openai-ai-policy-window.md` Claim 2 as `[settled]` supporting context: OpenAI's own elaborated ask is narrower than "regulate intelligence broadly" (targeted at large frontier labs only, explicitly not open-weights policy), which tempers but does not resolve Socher's framing of the letter as maximalist.
+- Cite `blog-openai-pacing-model-development-cyber-capabilities.md` Claim 1 as `[settled]` supporting context on the other side: OpenAI's own unilateral, incident-triggered pause shows a lab pacing itself without external governance tooling, which weakens (without disproving) the letter's stated premise that unilateral slowdown is competitively impossible.
+- Do NOT present the Pace letter as an uncontested industry consensus on the need for government pacing tools, and do NOT present Socher's "no regulation of pace, only applications" position as the settled counter-view — both should carry their respective confidence tags and interested-party caveats.
