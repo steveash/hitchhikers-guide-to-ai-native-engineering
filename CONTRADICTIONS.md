@@ -156,6 +156,7 @@ stay in this file with their original ID.
 | C-072 | Simulating users/humans as a substitute for real behavior signal: not faithfully possible (Cursor) vs. validated at 85% accuracy (Simile) | 2026-09-08 | resolved | unresolved |
 | C-073 | GPT-5.6 Sol per-token pricing: $5/$30 (prose, launch/July list) vs. $4/$20 (grid caption and later Willison tables) | 2026-09-09 | resolved | debated |
 | C-074 | JetBrains sandbox managed settings: changelog says supported (Sep 8) vs. reference table says not supported | 2026-09-09 | resolved | unresolved |
+| C-075 | Defensive AI advantage: durable structural shift (Holley) vs. temporary window that will close (Ubl) | 2026-09-10 | resolved | debated |
 
 ---
 
@@ -2866,3 +2867,42 @@ The entry stays `unresolved`. Re-run the assessment against the now-merged Side 
 ### Citation in the guide
 
 Ch02 (Harness Engineering: Enterprise Configuration / Sandbox & Isolation) should continue to state, per `docs-github-copilot-jetbrains-enterprise-managed-settings-aug2026` Claim 6 `[settled]`, that the `sandbox` managed-settings key covers Copilot CLI only and does not reach JetBrains, VS Code, the Copilot app, or Copilot cloud agent, flagged as subject to revision pending re-assessment. Do not add guide text asserting that JetBrains gained managed sandbox-key coverage on Sep 8, 2026 until the re-assessment confirms it.
+
+## C-075: Defensive AI advantage: durable structural shift (Holley) vs. temporary window that will close (Ubl)
+
+- **Filed**: 2026-09-10 by steveash
+- **Issue**: #3366
+- **Resolved**: 2026-12-07
+- **Verdict**: debated
+- **Affected guide sections**: Ch06 (Security and Threat Model)
+
+### Side A
+- **Source**: [blog-simonwillison-bobby-holley](source-notes/blog-simonwillison-bobby-holley.md) (Claims 5 and 6)
+- **Claim**: Closing the gap between machine-discoverable and human-discoverable bugs erodes the attacker's structural, long-term advantage for good: "Defenders finally have a chance to win, decisively."
+- **Evidence**: Firefox CTO Bobby Holley's first-person practitioner account: Claude Mythos Preview found 271 vulnerabilities in Firefox 150 (vs. 22 with Opus 4.6 in Firefox 148), reaching parity with elite human researchers in vulnerability-class coverage.
+- **Confidence**: anecdotal (single high-credibility practitioner case study; one organization, one codebase)
+
+### Side B
+- **Source**: [blog-vercel-everything-hackable-will-get-hacked](source-notes/blog-vercel-everything-hackable-will-get-hacked.md) (Claim 1; the note was not yet merged at assessment time)
+- **Claim**: The defender's current advantage (stronger models for defense than the open-weight models broadly available for offense) is explicitly temporary and will close as open-weight models catch up, requiring continuous, recurring reinvestment (quarterly reviews and whenever a stronger model becomes available) rather than a one-time resolution.
+- **Evidence**: Vercel CTO Malte Ubl's practitioner account, including a case study of Kimi K3 (an open-weight model with no cybersecurity safeguards) conducting autonomous offensive research against Vercel Sandbox. The Claim 1 quote ("Right now, defenders have an advantage ... But this advantage will not always last. The gap will soon close.") now appears in the merged source note, which grades it emerging. Independently corroborated in the corpus by [blog-openai-defenders-window](source-notes/blog-openai-defenders-window.md) (Claims 1 and 3).
+- **Confidence**: emerging (first-party practitioner argument grounded in a concrete case study; forward-looking prediction)
+
+### Resolution
+
+These claims address different mechanisms and are not strictly opposed, though they carry different editorial implications. Holley's claim is about closing the gap between *machine-discoverable* and *human-discoverable* bugs: once machines match elite human researchers, the attacker's historical cost advantage (months of expert effort for one bug) erodes for whoever holds that capability. Ubl's claim is about the *tiering* gap between the models available to defenders (frontier) and attackers (open-weight, currently lagging), a gap he argues is closing as open-weight models catch up. Both can be true at once: Holley's mechanism could produce a durable structural shift in discovery economics, while Ubl's tiering gap determines *when* that shift's benefits extend to attackers as well as defenders.
+
+At assessment time Side B's source note had not been merged (issue #3358 was still `mining-queued`), so its quotes could not be verified directly. `blog-openai-defenders-window.md` independently corroborates the substance of Side B: OpenAI's August 2026 post frames the defensive advantage as a time-bounded "defender's window" and attributes the closing dynamic to open-weight models reaching cyber capability "only a few months behind the frontier." That corroboration is why the verdict is `debated` rather than `unresolved`. The Vercel note has since been merged and its Claim 1 matches the issue's quotation.
+
+Neither side engages the other's mechanism. Holley does not address whether attacker-accessible model capability will catch up, and the "closing window" sources do not dispute that machine discovery has closed the human/machine coverage gap. They dispute how long the resulting advantage accrues asymmetrically to defenders.
+
+Revisit this verdict now that the Vercel note is merged: check the Kimi K3 / Vercel Sandbox case study and the quarterly-reinvestment recommendation against the source, and reassess whether Ubl plus OpenAI constitute convergent evidence strong enough to move to `accepted-B` on the durability question specifically.
+
+### Citation in the guide
+
+Ch06 (Security and Threat Model) should present this as a `**Debated:**` block:
+
+- Cite `blog-simonwillison-bobby-holley` Claims 5 and 6 as `[anecdotal]` for the claim that frontier AI vulnerability scanning produced a durable, structural shift toward defenders in at least one heavily audited production codebase (Firefox). Do not generalize "decisively" beyond that single-organization case study.
+- Cite `blog-vercel-everything-hackable-will-get-hacked` Claim 1 as `[emerging]` and `blog-openai-defenders-window` Claims 1 and 3 as corroborating evidence for the counter-framing: the defensive advantage is time-bounded, with open-weight models closing the gap to frontier cyber capability within months.
+- State the mediating variable explicitly: Holley's claim is about machine/human discovery-cost parity; the "closing window" claims are about defender/attacker model-tier access parity. Practitioners should read "AI-driven scanning wins for defenders" as conditional on maintaining a capability-tier edge, not as a one-time, permanent resolution.
+- Do not cite either side as `[settled]` on the durability question.
