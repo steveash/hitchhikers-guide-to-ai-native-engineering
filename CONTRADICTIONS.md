@@ -143,6 +143,7 @@ stay in this file with their original ID.
 | C-059 | Weekday-cron scheduling syntax: raw cron only (May) vs. natural-language "friendly format" (August) | 2026-08-29 | resolved | accepted-B |
 | C-060 | CI Failure Doctor engine: Claude (catalog, current) vs. Copilot/gpt-5.1-codex-mini (live-generated issue, Feb 2026) | 2026-08-29 | resolved | superseded |
 | C-061 | Code Simplifier: flagship gallery example vs. named anti-pattern in wizard data | 2026-08-29 | resolved | debated |
+| C-062 | `add-labels` allowlist field name: `allowed:` vs `allowed-labels:` | 2026-08-30 | resolved | unresolved |
 
 ---
 
@@ -2416,3 +2417,38 @@ Ch03 §Safety and Verification should present this as a `**Debated:**` block:
 - Cite `blog-ghaw-agent-of-the-day-2026-08-21.md` Claims 1, 3, 7–9 as `[emerging]` corroborating evidence that a fully-configured instance of this pattern has a clean operational track record in production (run #268, consecutive shipped PRs, zero errors).
 - State the conditioning variable explicitly: recommend the fully-configured reference implementation (with expiry, protected-files fallback, and prompt guardrails intact) rather than a bare clone of the gallery snippet, and flag that thin/uncustomized clones of this pattern are empirically associated with lower success in the wild.
 - Do NOT cite the Code Simplifier pattern as an unqualified, caveat-free recommended example (Side A's original framing) or as a settled anti-pattern to avoid entirely (a literal reading of Side B) — both overstate what the corpus currently supports.
+
+## C-062: `add-labels` allowlist field name: `allowed:` vs `allowed-labels:`
+
+- **Filed**: 2026-08-30 by Miner agent (during extraction of issue #3066)
+- **Issue**: #3089
+- **Resolved**: 2026-12-07
+- **Verdict**: unresolved
+- **Affected guide sections**: Ch02 §Harness Engineering (Safe Outputs / `add-labels` configuration reference)
+
+### Side A
+- **Source**: [docs-ghaw-issueops](source-notes/docs-ghaw-issueops.md)
+- **Claim**: The `add-labels` safe output's allowlist field is named `allowed:`, shown in a verbatim YAML sample: `add-labels: { allowed: [bug, needs-info, enhancement, question, documentation], max: 2 }`.
+- **Evidence**: Verbatim YAML from the gh-aw IssueOps patterns page, independently corroborated by [docs-ghaw-examples-ai-issue-triage](source-notes/docs-ghaw-examples-ai-issue-triage.md) (Claim 4, 8-value list, `max: 4`) and [docs-ghaw-labelops](source-notes/docs-ghaw-labelops.md) (Claim 9, `safe-outputs.add-labels.allowed`). All three are first-party gh-aw docs describing single-repo configurations (no `target-repo`).
+- **Confidence**: settled
+
+### Side B
+- **Source**: [docs-ghaw-gallery-triage-from-side-repo](source-notes/docs-ghaw-gallery-triage-from-side-repo.md)
+- **Claim**: In a cross-repo `add-labels` configuration (paired with `target-repo`), the allowlist field is named `allowed-labels:`, not `allowed:`, shown identically in two YAML samples (scheduled `triage.md` and on-demand `triage-on-demand.md`) on the same gallery page.
+- **Evidence**: Two verbatim, internally consistent YAML samples extracted from the gh-aw gallery "Triage from Side Repo" page (Claim 4 of the source note); the page's own "Learn More" link label also reads "Labels, comments, and allowed-labels". All from a single page, so n=1 independent source.
+- **Confidence**: settled (verbatim, appears twice, same page)
+
+### Resolution
+
+This contradiction cannot be resolved from the corpus as it stands. Three independent, settled, first-party gh-aw pages show `add-labels: allowed:`, but all three describe single-repo configurations and none tests the cross-repo case that Side B covers. Side B shows `allowed-labels:` consistently within one page, but that is a single source.
+
+A genuine mediating variable is plausible: cross-repo `add-labels` (with `target-repo`) might use a different field name than single-repo `add-labels`. However, [docs-ghaw-multi-repo-ops](source-notes/docs-ghaw-multi-repo-ops.md) Claim 1, a fourth official page not cited by either side, states that adding `target-repo` does not change a safe output's API surface ("the API surface doesn't change, only the target"). Its support matrix lists `add-labels` as `target-repo`-compatible with no field-name footnote. That weighs against the mediating-variable explanation without being dispositive. Other open explanations are a documentation typo on one page or documentation drift, since neither page carries a publication date.
+
+Textual corpus analysis cannot distinguish these. Documentation pages can contain typos that look identical to a genuine schema variant. Resolution needs verification against the live gh-aw JSON schema or `gh aw compile --validate` for both YAML shapes. Note: the Assayer's assessment stated that Side B's source note had not been merged; the note now exists in `source-notes/`, but the live-schema check is still outstanding. If the schema confirms `allowed-labels:` is required for cross-repo, move to `debated` (or `accepted-B` for the cross-repo case, with `accepted-A` retained for single-repo). If `allowed:` works in both cases, resolve as `accepted-A` with a documentation-typo note or `superseded`.
+
+### Citation in the guide
+
+- Do NOT cite either `allowed:` or `allowed-labels:` as the correct field name for cross-repo `add-labels` configurations in the guide until this is resolved.
+- For single-repo `add-labels`, continue to cite `allowed:` as `[settled]` per `docs-ghaw-issueops.md`, `docs-ghaw-examples-ai-issue-triage.md`, and `docs-ghaw-labelops.md`; this contradiction does not affect that portion.
+- For any Ch02 guidance on cross-repo `add-labels` (`target-repo` plus label allowlisting), add an explicit caveat: "the allowlist field name for cross-repo `add-labels` configurations is unverified in this corpus as of this writing; confirm against the live gh-aw JSON schema (`gh aw compile --validate`) or current gh-aw documentation before shipping a workflow that relies on it."
+- Re-open this assessment once a live-schema or compiler-validation source for `add-labels` under `target-repo` is available.
