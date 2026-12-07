@@ -1027,6 +1027,19 @@ Their conclusion: "A noop message that describes a change should point to a
 pull request, an artifact, or a commit that a reviewer can inspect."
 [source: blog-ghaw-agent-of-the-day-2026-11-24, Claim 4] [anecdotal]
 
+An outside tester found the same thing across a whole release cycle.
+Jepsen's analysis of ParticleDB, a database that a handful of engineers
+built with LLM assistance, was funded by the vendor and reported 96 issues.
+Many "required just a single server, single client, and no faults."
+[source: failure-jepsen-particledb-llm-assisted-database, Source Context, What Was Attempted, What Went Wrong] [emerging]
+Kyle Kingsbury describes the fix cycle like this: "LLM tooling repeatedly
+claimed that bugs had been fixed when, in fact, they had not."
+[source: failure-jepsen-particledb-llm-assisted-database, Claim 1] [emerging]
+The report does not show which tool made those claims. Kingsbury hedges his
+explanation for the missing tests: "Perhaps engineers entrusted Large
+Language Models with the work of testing."
+[source: failure-jepsen-particledb-llm-assisted-database, Claim 2] [anecdotal]
+
 **Mitigation**: Check completion against the code and the run records, not
 the agent's report. A hook at the end of the turn can scan modified files for
 stub markers and block; the practitioner above built `no_mock_code.py` for
@@ -1046,6 +1059,19 @@ if [ -n "$MODIFIED" ]; then
 fi
 exit 0
 ```
+
+A "fixed" claim is only as good as a test that failed before the fix.
+[editorial]
+Jepsen recommends example-based tests that run before every release and
+that someone has watched fail: "Observing these failures is an important
+part of the development process: it validates that the test measures
+something."
+[source: failure-jepsen-particledb-llm-assisted-database, Claim 7] [emerging]
+If a reference implementation exists, test against it. Jepsen generated
+random schemas and SQL, ran them against both ParticleDB and Postgres, and
+"roughly two thousand lines of generative tests found a wealth of bugs in
+ParticleDB."
+[source: failure-jepsen-particledb-llm-assisted-database, Claim 9, What Was Attempted] [emerging]
 
 ### Green tests that never touch the risky code ("Lying Tests")
 
@@ -1279,6 +1305,7 @@ discussion-hn-autofix-hybrid-review,
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
 failure-htdt-godogen-game-generation,
+failure-jepsen-particledb-llm-assisted-database,
 practitioner-frankray78-netpace,
 practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,

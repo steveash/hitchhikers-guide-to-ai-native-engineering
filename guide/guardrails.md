@@ -557,6 +557,30 @@ One flag does not do what its name implies — `--overlay` does not limit root
 filesystem writes — which is the kind of gap only a test battery finds.
 [source: blog-simonwillison-smolmachines-untrusted-sandbox, Claim 3] [settled]
 
+**A runtime that limits capabilities is not a boundary.** A second
+model-written report published by Willison tested webframe, a WebKit-based
+JavaScript runner, and concluded: "webframe is not a sandbox by itself." By
+default it had full network access including localhost, kept storage between
+runs, and set no time or memory limits.
+[source: blog-simonwillison-webframe-evaluation, Claim 1] [emerging]
+Two controls covered less than their names suggest. A strict
+Content-Security-Policy blocked fetch, XHR, image and beacon requests and
+WebSockets, but a top-level `location.href` navigation to localhost still
+reached the listener. Only an empty network namespace (`unshare -rn`)
+blocked it.
+[source: blog-simonwillison-webframe-evaluation, Claim 3] [emerging]
+Bubblewrap confined the renderer process, but WebKit's network process ran
+outside it.
+[source: blog-simonwillison-webframe-evaluation, Claim 4] [emerging]
+The combination that held against all 20 hostile snippets had five layers:
+an empty network namespace, an ephemeral profile under bubblewrap, a timeout
+that kills the whole process group, a fresh process per call, and a result
+line tagged with a random nonce, so a hostile page can block a result but
+cannot forge one.
+[source: blog-simonwillison-webframe-evaluation, Claims 2, 5] [emerging]
+For each layer, write down the attack it stops and run that attack from
+inside. [editorial]
+
 **No ambient authority.** The common pattern — hand untrusted code an opaque
 token and have a proxy swap in the real credential against an allowlist — is
 subtractive: start with full power, then try to filter it down. "It's
@@ -1059,6 +1083,7 @@ blog-simonwillison-jeremy-morrell-extensible-software,
 blog-simonwillison-meta-muse-spark-cyberattack,
 blog-simonwillison-openai-hf-cyberattack,
 blog-simonwillison-smolmachines-untrusted-sandbox,
+blog-simonwillison-webframe-evaluation,
 blog-thoughtworks-nandyala-pani-engineering-the-harness,
 blog-vercel-cursor-cloud-agents-vercel-sandbox,
 blog-vercel-herdr-agent-sandboxes,
