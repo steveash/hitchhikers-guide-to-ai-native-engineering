@@ -580,6 +580,18 @@ LLM than handing it a pile of OpenAPI JSON definitions."
 [source: blog-simonwillison-jeremy-morrell-extensible-software, Claim 10]
 [emerging]
 
+When the agent itself must authenticate, keep the long-lived key outside the
+sandbox. In Vercel's reference for running Cursor cloud agents in Vercel
+Sandbox (September 2026), the control plane holds the service-account key and
+mints a per-request token with `POST /v1/sub-tokens` and `forUserId`: "Only
+the one-hour token for the requesting Cursor user enters the microVM." It is
+written to a `0o600` file and passed as `--auth-token-file`, so it never
+appears in process arguments. Vercel's guide names the cost: the token cannot
+refresh itself, so sessions longer than an hour need another scheme.
+[source: blog-vercel-cursor-cloud-agents-vercel-sandbox, Claim 5] [emerging]
+The same reference warns: "Do not bake credentials into a snapshot."
+[source: blog-vercel-cursor-cloud-agents-vercel-sandbox, Claim 9] [emerging]
+
 **No single component grants egress.** OpenAI's post-incident rebuild states
 this as a design requirement rather than a lesson learned: it has "designed
 these controls so that a single compromise of a workload or supporting
@@ -613,6 +625,10 @@ lock down the API that provisions the sandbox as a control distinct from the
 sandbox itself.
 [source: blog-simonwillison-jeremy-morrell-extensible-software, Claim 10;
 blog-simonwillison-smolmachines-untrusted-sandbox, Claims 5, 6] [emerging]
+Where the agent needs a credential of its own, give it a short-lived token
+scoped to the requesting user, never the service key. (Documented for one
+vendor's Cursor integration; no failure data.)
+[source: blog-vercel-cursor-cloud-agents-vercel-sandbox, Claim 5] [emerging]
 
 ### Files cross the boundary twice: pin what goes in, check what comes back
 
@@ -926,6 +942,29 @@ sensitive information, such as code, file contents, and user prompts."
 Without tool arguments, a reviewer can see that a call happened but not which
 offsets it pulled or which key it used. [editorial]
 
+A trace can also mislead by filling its own gaps. GitHub Agentic Workflows'
+draft session-trace specification (v1.2.0, October 2026) lists among the
+defects it fixes formatters that "count missing results as success", and
+makes the opposite normative: "A dangling call or ambiguous completion MUST
+NOT receive a success checkmark or count toward successful-tool statistics."
+[source: docs-ghaw-unified-agent-session-specification, Claim 3] [settled]
+The same goes for every other field: "It MUST NOT fabricate source
+identifiers, timestamps, model names, tool outcomes, duration, cost, token
+counts, or turn counts to fill missing fields."
+[source: docs-ghaw-unified-agent-session-specification, Claim 2] [settled]
+A run that crashed mid-call is a valid partial trace, with one call that
+never returned and one result whose call was never seen:
+
+```json
+[
+  { "type": "tool.execution_start", "data": { "toolCallId": "native-pending", "toolName": "bash", "command": "inspect" } },
+  { "type": "tool.execution_complete", "timestamp": "2026-10-02T00:00:03Z",
+    "data": { "toolCallId": "native-orphan", "toolName": "bash", "success": false, "output": "", "error": { "message": "Permission denied." } } }
+]
+```
+*From the spec's Appendix B. See [the gh-aw tool notes](ref-github-agentic-workflows.md#outcome-and-cost-telemetry) for the merged trace file.*
+[source: docs-ghaw-unified-agent-session-specification, Concrete Artifacts] [emerging]
+
 **Rule**: Alongside least-agency scoping, send agent traces to a behavioral
 review that screens everything cheaply and escalates outliers to deeper review.
 Wire its verdicts back into the agent loop so a flagged session loses its next
@@ -936,6 +975,11 @@ Decide deliberately whether that pipeline captures tool arguments, and
 restrict where it sends them if it does (the content-off default is documented
 for Copilot clients).
 [source: docs-github-copilot-app-opentelemetry, Claim 5] [settled]
+Record each tool call as succeeded, failed or unknown, and leave a missing
+cost, token count or outcome empty rather than zero. (Normative in GitHub
+Agentic Workflows' draft spec; other harnesses' trace formats are not
+documented here.)
+[source: docs-ghaw-unified-agent-session-specification, Claims 2, 3] [settled]
 
 ---
 
@@ -1006,7 +1050,9 @@ blog-simonwillison-meta-muse-spark-cyberattack,
 blog-simonwillison-openai-hf-cyberattack,
 blog-simonwillison-smolmachines-untrusted-sandbox,
 blog-thoughtworks-nandyala-pani-engineering-the-harness,
+blog-vercel-cursor-cloud-agents-vercel-sandbox,
 blog-vercel-herdr-agent-sandboxes,
+docs-ghaw-unified-agent-session-specification,
 docs-github-copilot-app-local-sandboxing,
 docs-github-copilot-app-opentelemetry,
 docs-github-copilot-enterprise-agent-operations-permissions,
@@ -1019,4 +1065,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
