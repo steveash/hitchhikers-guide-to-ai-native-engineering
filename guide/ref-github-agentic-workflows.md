@@ -16,12 +16,14 @@ On this page:
   [distributing workflows](#distributing-harness-improvements-across-repos)
 - **Before the agent runs:**
   [dispatcher gates](#dispatcher-gates-skipping-a-run-before-the-agent-starts),
-  [sanitized input](#sanitized-input-stepssanitizedoutputstext)
+  [sanitized input](#sanitized-input-stepssanitizedoutputstext),
+  [security defaults and their limits](#security-defaults-and-their-limits)
 - **Third-party services:** [connectors (experimental)](#connectors-experimental)
 - **Factories:** [the linter factory and a community factory](#factory-mechanics)
 - **Measurement and cost:**
   [outcome and cost telemetry](#outcome-and-cost-telemetry),
-  [cost management](#cost-management)
+  [cost management](#cost-management),
+  [model selection and routing](#model-selection-and-routing)
 
 ---
 
@@ -279,6 +281,73 @@ ChatOps pattern page, read 2026-05-01.
 
 The anti-pattern is interpolating a raw field such as
 `github.event.comment.body` into the agent's instructions. [editorial]
+
+---
+
+## Security Defaults and Their Limits
+
+Why fork pull requests are dangerous is in
+[Security](security.md#fork-pull-requests-and-pull_request_target). From the
+weekly update of 2026-11-30 (releases v1.4.0 and v1.4.1, both pre-releases)
+and the SSDF Mapping Specification (v1.2.1, working draft, published
+2026-12-02). Both are the gh-aw team's own statements; neither reports
+measurements.
+
+**Defaults listed as breaking changes in v1.4.0.**
+
+| Default | What it does | Override named in the post |
+|---|---|---|
+| Safe-output authorization | "Safe-output authorization fails closed." The post does not say what is checked | none given |
+| Fork pull requests | Off; `pull_request_target` admits same-repository PRs only | list exact `owner/repo` entries under `forks` |
+| Protected files | Merges that touch them are blocked | merge by hand, `protected-files.exclude`, or `protected-files: allowed` |
+| Downloads | Need a trusted checksum pin; `latest` fails closed | `sandbox.agent.checksums-sha256`, `engine.checksums-sha256` |
+
+[source: blog-ghaw-weekly-2026-11-30, Claims 1, 4, 5, 6] [emerging]
+
+v1.4.1 adds `required-author` on `update-pull-request` and
+`push-to-pull-request-branch`, which "makes sure a workflow only changes PRs
+opened by the expected author."
+[source: blog-ghaw-weekly-2026-11-30, Claim 8] [emerging]
+It also moves the work queue to protocol v4: "Effects apply at least once, so
+a worker can run again if it dies after applying one. Review your retry
+assumptions."
+[source: blog-ghaw-weekly-2026-11-30, Claim 7] [emerging]
+
+**What the vendor rates as enforced.** The SSDF mapping sorts the 42 tasks
+of NIST SSDF v1.1 into Enforced (8), Supported (25), Evidence (5) and
+Organizational (4), and "A mapping MUST NOT assign Enforced to a control that
+can be disabled without a compile-time or runtime diagnostic."
+[source: docs-ghaw-ssdf-mapping-specification, Claims 2, 3] [emerging]
+It also states: "Using gh-aw does not by itself establish SSDF conformance or
+satisfy any attestation".
+[source: docs-ghaw-ssdf-mapping-specification, Claim 1] [settled]
+
+Its gap register lists what the defaults leave to you:
+
+- **Threat detection.** "Threat detection is model-based and not
+  deterministic; in default warning mode (continue-on-error: true) reviewable
+  outputs are annotated rather than blocked"
+  [source: docs-ghaw-ssdf-mapping-specification, Claim 6] [emerging]
+- **Human review.** Code review is rated Enforced only as threat detection
+  plus protected files. The spec says to "Require independent human approval
+  before merge through branch protection or rulesets," and "Attribution of an
+  agentic change to a publishing identity is not evidence of human review."
+  [source: docs-ghaw-ssdf-mapping-specification, Claims 5, 11] [emerging]
+- **Tests.** "Safe outputs do not require tests to pass before creating or
+  pushing a change; merge gating depends on CI and rulesets configured
+  outside gh-aw."
+  [source: docs-ghaw-ssdf-mapping-specification, Claim 13] [settled]
+- **Provenance.** "gh-aw does not generate signed provenance or artifact
+  attestations for compiled lock files or for agentic changes."
+  [source: docs-ghaw-ssdf-mapping-specification, Claim 8] [emerging]
+- **Allowlists.** "No organization-wide allowlist of approved engines,
+  models, or MCP servers is enforced at compile time or runtime."
+  [source: docs-ghaw-ssdf-mapping-specification, Claim 7] [emerging]
+
+**Rule**: On any repository where gh-aw opens or merges PRs, keep required
+human approval and required CI in branch protection or rulesets; gh-aw's own
+gate is model-based and only annotates by default.
+[source: docs-ghaw-ssdf-mapping-specification, Claims 5, 6, 13] [emerging]
 
 ---
 
@@ -672,11 +741,73 @@ source note here documents the frontmatter key that sets it. [editorial]
 
 ---
 
+## Model Selection and Routing
+
+How to choose models by task is in
+[Economics](economics.md#choosing-models-per-task-tier). From the weekly
+update of 2026-11-30 (v1.4.0 and v1.4.1) and the Automatic Model Selection
+Specification (v1.1.0, Draft, published 2026-11-30, read 2026-12-01). The
+spec covers gh-aw and its firewall (AWF) only.
+
+**Routing is on unless you pin a model.** v1.4.0: "Eligible workflows that
+select no model now use goal: cost with mode: auto routing on GitHub Copilot.
+Set top-level model-routing: false to keep the previous selection."
+[source: blog-ghaw-weekly-2026-11-30, Claim 2] [emerging]
+The spec's condition: "Eligible workflows using GitHub Copilot inference
+route automatically when both AWF and apiProxy are v0.29.21+ and no model and
+no models[""] entry are set."
+[source: docs-ghaw-automatic-model-selection-specification, Claim 3] [emerging]
+An earlier weekly post spelled the opt-out `engine.model-routing: false`;
+check the compiler's output for which location your version accepts.
+[source: blog-ghaw-weekly-2026-11-30, Claim 2] [emerging]
+
+**A router failure raises spend.** When the router cannot choose, "AWF falls
+back deterministically to the highest-tier eligible model" and records the
+reason; a run fails only if no compatible model exists.
+[source: docs-ghaw-automatic-model-selection-specification, Claim 5] [emerging]
+
+**Explicit requests fail; defaults degrade.** With an explicit
+`model: router`, "disabling AWF or setting engine.model-catalog: false fails
+compilation rather than silently falling back to a compatibility path."
+[source: docs-ghaw-automatic-model-selection-specification, Claim 4] [emerging]
+Answers from the model selector are validated field by field, and an
+out-of-constraint answer stops the run: "The harness MUST fail before launch
+and MUST NOT fall back to wildcard alias guessing."
+[source: docs-ghaw-automatic-model-selection-specification, Claim 7] [emerging]
+
+**Which roles are routed.**
+
+| Role | Behaviour |
+|---|---|
+| Main agent | The only role the router may choose for |
+| Sub-agent with no model set | "inherits the resolved parent model and MUST make zero POST /select-model calls" |
+| Threat detection with no model set | Keeps the lightweight built-in detection model |
+| Sub-agents, threat detection, evals given a router value | Rejected |
+
+[source: docs-ghaw-automatic-model-selection-specification, Claims 1, 8, 9] [emerging]
+
+**Watching before trusting.** v1.4.1 adds an observe mode that "records each
+routed run in a per-workflow history without changing the selected model";
+`gh aw routing status` shows it.
+[source: blog-ghaw-weekly-2026-11-30, Claim 9] [emerging]
+Every applied choice is also written as a `model.resolution` record, only
+after the choice has been applied.
+[source: docs-ghaw-automatic-model-selection-specification, Claim 13] [emerging]
+
+**Rule**: Where a workflow's cost or output must be predictable, pin its
+model or set `model-routing: false`; to try routing, run it in observe mode
+first.
+[source: blog-ghaw-weekly-2026-11-30, Claims 2, 9; docs-ghaw-automatic-model-selection-specification, Claims 3, 5] [emerging]
+
+---
+
 *Sources for this chapter:
 blog-ghaw-agent-of-the-day-2026-08-25,
 blog-ghaw-connectors-integration-point,
 blog-ghaw-ecosystem-spotlight-factory,
 blog-ghaw-ecosystem-spotlight-oblt-aw,
+blog-ghaw-weekly-2026-11-30,
+docs-ghaw-automatic-model-selection-specification,
 docs-ghaw-chatops,
 docs-ghaw-connector-specification,
 docs-ghaw-cost-management,
@@ -687,6 +818,7 @@ docs-ghaw-open-telemetry-attributes,
 docs-ghaw-patterns-linter-factory,
 docs-ghaw-rate-limiting-controls,
 docs-ghaw-sharing-workflows,
+docs-ghaw-ssdf-mapping-specification,
 docs-ghaw-unified-agent-session-specification*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*
