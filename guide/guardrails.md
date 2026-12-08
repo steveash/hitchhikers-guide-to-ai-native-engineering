@@ -997,8 +997,8 @@ an audit can answer "Alice's agent, acting on Alice's behalf, with Alice's
 permissions."
 [source: blog-fowler-sadalage-chandrasekaran-ai-ready-data, Claim 10] [emerging]
 What separates the two designs is whether there is one invoking user. In a
-channel where several people steer the agent, Anthropic argues there is no
-correct answer to "whose permissions apply?"
+channel where several people steer the agent, Anthropic asks: "when more
+than one person is steering, whose permissions apply?"
 [source: blog-anthropic-agent-identity-access-model, Claim 3] [anecdotal]
 
 **Rule**: Where one user invokes the agent, prefer delegated access. Where
