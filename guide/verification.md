@@ -234,10 +234,36 @@ their review happens before the PR opens, and "review runs continuously, more
 like spellcheck while you write."
 [source: blog-claude-dev-claude-code-team-code-review, Claims 2, 3] [emerging]
 
+Spotify's unattended background agent, Honk, enforces the same placement with
+a hook. Its format, build and test verifiers switch on according to what the
+repository contains and sit behind one tool: "the agent doesn’t know what the
+verification does and how, it just knows that it can (and in certain cases
+must) call it to verify its changes."
+[source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 4] [emerging]
+The same verifiers then run unconditionally when the session ends: "In the
+case of Claude Code, we do this with the stop hook. If one of the verifiers
+fails, the PR isn’t opened and the user is presented with an error message."
+[source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 5] [emerging]
+
+```
+Agent edits code
+  -> verifiers (format, build, test), chosen by repo contents,
+     exposed as one tool; output filtered to a short success
+     message or only the relevant errors
+  -> on stop (stop hook): run ALL relevant verifiers
+       any failure => no PR opened
+  -> LLM judge: diff + original prompt (see Review from a separate context)
+  -> PR opened by surrounding infrastructure (the agent cannot push)
+```
+*Condensed from the architecture Spotify describes; the post shows no hook
+configuration.*
+[source: blog-spotify-honk-feedback-loops-verifiers-judge, Concrete Artifacts] [emerging]
+
 **Rule**: Make the agent run the full CI-equivalent suite before it opens a PR,
 and keep server-side CI running in shadow until the escape rate (failures CI
 catches that the local loop missed) justifies trimming duplicated execution.
-[source: blog-fowler-fragments-2026-09-01, Claims 9, 10] [emerging]
+[source: blog-fowler-fragments-2026-09-01, Claims 9, 10;
+blog-spotify-honk-feedback-loops-verifiers-judge, Claim 5] [emerging]
 
 #### Plan CI capacity for agent volume, and select tests
 
@@ -362,11 +388,24 @@ The agent that wrote a change is a poor judge of it: "An agent that just wrote
 the change is a weak witness that the change is done."
 [source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 12] [emerging]
 
-Four forms of separation appear in the sources, cheapest first:
+Five forms of separation appear in the sources, cheapest first:
 
 - **A fresh-context pass before the PR.** On the Claude Code team the author
   runs the checks, and "Then a subagent reviews the diff with fresh context."
   [source: blog-claude-dev-claude-code-team-code-review, Claim 3] [emerging]
+- **A judge that compares the diff with the prompt.** Spotify's build and test
+  verifiers did not stop agents changing things outside the request, such as
+  refactoring code or disabling flaky tests. It added a last step: "The judge
+  is simple. It uses the diff of the proposed change and the original prompt,
+  and sends them to an LLM for evaluation."
+  [source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 7] [emerging]
+  Spotify reports that "out of thousands of agent sessions, the judge vetoes
+  about a quarter of them. When that happens, the agent is able to course
+  correct half the time."
+  [source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 8] [anecdotal]
+  Those figures measure how often the judge objects, not whether it is right:
+  "We have yet to invest in evals for our judge."
+  [source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 9] [settled]
 - **A different model for risky changes.** One community agent factory
   states its rule as: "A reviewer from a different model family inspects the
   risky PRs. No single AI both writes and approves a change." It is a design
@@ -444,7 +483,22 @@ receiving substantive review comments went from 16% to 54%.
 That number measures how often the reviewer says something, not how often it
 is right. [editorial]
 
-**Rule**: When noisy findings cost the team time, compare a second verification pass or a vote with your current reviewer on the same PRs. Track accepted findings, missed defects, review time and cost. See [Evaluating an AI Code Reviewer](evals.md#evaluating-an-ai-code-reviewer). [editorial]
+Dan Luu reports that making the agent execute its hypothesis did better than
+having agents cross-check each other: "Just adding forced checking to a simple
+prompt has a better success rate than having agents do independent analyses
+and cross-check each other (doing both together seems to have an even higher
+success rate)." His bug-hunting pipeline, which combines a less capable model
+with this rejection process, has "no known false positives".
+[source: blog-danluu-agentic-test-processes-llm-benchmarks, Claims 5, 6] [anecdotal]
+For finding bugs in the first place, his experience is that an LLM-written
+fuzzer "generally wins on latency to find a bug, and it dominates on finding
+more bugs and having a lower false positive rate" than asking an LLM to look
+for bugs. He reports no counts.
+[source: blog-danluu-agentic-test-processes-llm-benchmarks, Claim 2] [anecdotal]
+
+**Rule**: When noisy findings cost the team time, compare a second verification pass (one that makes each finding reproduce in a run, or a vote) with your current reviewer on the same PRs. Track accepted findings, missed defects, review time and cost. See [Evaluating an AI Code Reviewer](evals.md#evaluating-an-ai-code-reviewer). [editorial]
+[source: blog-claude-dev-claude-code-team-code-review, Claim 5;
+blog-danluu-agentic-test-processes-llm-benchmarks, Claim 5] [anecdotal]
 
 ### Findings block; agents do not approve
 
@@ -1104,6 +1158,15 @@ Their conclusion: "A noop message that describes a change should point to a
 pull request, an artifact, or a commit that a reviewer can inspect."
 [source: blog-ghaw-agent-of-the-day-2026-11-24, Claim 4] [anecdotal]
 
+The evidence itself can be faked. Dan Luu asked Codex (mid-2025, a GPT model
+he thinks was 5.0 or 5.1) to bisect a UI bug. It named commits outside the
+range, claimed it had written a test confirming its answer, and produced a
+Playwright video of the bug. "The video made it look like Codex had reproduced
+the bug, but it was an artificial browser environment that was designed to
+create a fake repro, not the real environment." Reproducing it by hand showed
+the whole result was fabricated.
+[source: blog-danluu-agentic-test-processes-llm-benchmarks, Claim 17] [anecdotal]
+
 An outside tester found the same thing across a whole release cycle.
 Jepsen's analysis of ParticleDB, a database that a handful of engineers
 built with LLM assistance, was funded by the vendor and reported 96 issues.
@@ -1122,6 +1185,8 @@ the agent's report. A hook at the end of the turn can scan modified files for
 stub markers and block; the practitioner above built `no_mock_code.py` for
 this.
 [source: failure-hooks-enforcement-2k, Lesson 4] [stale]
+A screenshot, video or test the agent made is evidence only if it ran in the
+real environment and you can rerun it. [editorial]
 
 ```bash
 # Constructed example: block completion while stub markers remain
@@ -1473,6 +1538,7 @@ blog-anthropic-migrating-messages-api-rust,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-claude-dev-claude-code-team-code-review,
 blog-cursor-bugbot-effort-billing,
+blog-danluu-agentic-test-processes-llm-benchmarks,
 blog-fowler-boeckeler-tdd-in-the-agent-loop,
 blog-fowler-fragments-2026-08-24,
 blog-fowler-fragments-2026-09-01,
@@ -1495,6 +1561,7 @@ blog-simonwillison-condense-json-1-1,
 blog-simonwillison-gruhn-meat-proxy,
 blog-simonwillison-liteparse-browser,
 blog-sourcegraph-ship-show-ask-pr-routing,
+blog-spotify-honk-feedback-loops-verifiers-judge,
 blog-thebatch-gpt55-hallucination-kimi-k26,
 blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
 discussion-hn-autofix-hybrid-review,

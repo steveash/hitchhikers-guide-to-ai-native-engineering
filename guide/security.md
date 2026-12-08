@@ -347,7 +347,7 @@ sandbox and an egress allowlist.
 
 ## The Developer Toolchain and Supply Chain
 
-The two autumn 2026 breaches in our corpus did not go through the model. They
+The autumn 2026 breaches in our corpus did not go through the model. They
 went through the software that developers and agents install and the
 credentials those tools hold. Thoughtworks: "Coding assistants, editors, MCP
 servers and their extensions are part of your software supply chain, and
@@ -357,8 +357,10 @@ The target is the workstation, which "holds source code, authenticated
 sessions, cloud credentials and connections to build and deployment systems."
 [source: blog-thoughtworks-attackers-targeting-ai-tools, Claim 3] [settled]
 
-Both incidents are from October 2026, and both are known to us only from the
-affected vendor's own account, without published independent forensics.
+Two of them, Cursor's and Railway's, are from October 2026 and are known to
+us only from the affected vendor's own account, without published
+independent forensics. The third, a poisoned PyPI release in November, is
+known from a security vendor's analysis (below).
 Railway says of its breach: "We assess this to be one of a series of attacks
 on platforms that hold AI keys."
 [source: failure-railway-october-build-escape-to-kms-decrypt, Claim 13] [anecdotal]
@@ -425,6 +427,30 @@ compromise devices and accounts in order to use them to publish malware."
 [source: blog-simonwillison-rust-targeted-attacks, Claim 1] [emerging]
 An agent that adds or upgrades dependencies unattended pulls whatever was
 published most recently. [editorial]
+
+Signing does not help when the publisher's release pipeline is the thing
+compromised. On 2026-11-17 two malicious releases of Microsoft's Python
+`agent-framework` package went to PyPI 33 minutes apart and were gone
+within about an hour; Wiz, which analysed them, writes that the attacker
+"appears to have compromised a client certificate and private key for
+Microsoft ESRP", Microsoft's own signing and publishing service.
+[source: failure-wiz-agent-framework-pypi-compromise, Claims 1, 3] [emerging]
+Installing was enough to run the payload. It shipped as a `.pth` file, and
+"Python runs .pth files on every interpreter start, so the credential
+stealer runs whenever Python starts in that environment, even if
+agent-framework is never imported." Any linter, test runner or hook started
+in that environment would trigger it.
+[source: failure-wiz-agent-framework-pypi-compromise, Claim 2] [settled]
+The second release was repacked under new file names ("Searching only for
+the 1.26.1 file names will miss this version") and disguised as SDK
+telemetry.
+[source: failure-wiz-agent-framework-pypi-compromise, Claims 5, 7] [settled]
+Wiz's response steps go beyond uninstalling: search lockfiles, CI logs,
+virtualenvs and container images for the bad versions and pin the last good
+one, look for the `.pth` files in `site-packages`, check proxy and DNS logs
+for the exfiltration endpoint, rotate every secret in affected
+environments, and audit managed identities and federated credentials.
+[source: failure-wiz-agent-framework-pypi-compromise, Claim 9 and Concrete Artifacts] [emerging]
 
 The cheapest control is a dependency cooldown: do not install a release until
 it has been public for some days. In one author's review of ten prominent
@@ -544,6 +570,16 @@ credential to one action, and check what it can actually reach, not what it
 was meant for.
 [source: failure-railway-october-build-escape-to-kms-decrypt, Claims 2, 5, 10;
 blog-cursor-security-incident-update, Claim 8] [emerging]
+
+Short-lived tokens remove the stored secret, not the theft. The second
+malicious `agent-framework` release requested GitHub Actions OIDC tokens in
+workflows granted `id-token: write`: "Where an Entra ID federated credential
+trusts the workflow, these tokens can be exchanged for Azure access, with no
+stored secret needed."
+[source: failure-wiz-agent-framework-pypi-compromise, Claim 6] [emerging]
+Any code running in such a job can mint one, so grant `id-token: write` only
+to the jobs that need it and keep the federated credential's trusted
+subjects narrow. [editorial]
 
 Railway estimated unauthorized spend on the stolen keys at about $740,000.
 [source: failure-railway-october-build-escape-to-kms-decrypt, Claim 7] [emerging]
@@ -1081,6 +1117,7 @@ docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-vs-june-2026,
 failure-alex000kim-claudecode-source-leak,
 failure-copilot-cowork-file-exfiltration,
-failure-railway-october-build-escape-to-kms-decrypt*
+failure-railway-october-build-escape-to-kms-decrypt,
+failure-wiz-agent-framework-pypi-compromise*
 
 *Last updated: 2026-12-08*

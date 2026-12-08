@@ -116,6 +116,27 @@ against rules such as `Bash(python:*)`, which approve an interpreter and
 therefore anything the interpreter can run.
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claim 9] [settled]
 
+Claude Code's permissions documentation (checked 2026-12-07) makes both
+limits concrete. A rule "covers the invocation Claude usually produces and
+isn't a security boundary around the program": `Bash(curl *)` does not stop
+`/usr/bin/curl` or `sh -c 'curl ...'`, and `Bash(git push *)` does not stop
+`git -C . push`. Precedence is fixed, so "An allow rule can't carve an
+exception out of a deny rule", and a deny set at any scope beats an allow
+set at any other.
+[source: docs-claude-code-permissions, Claims 2, 3, 9] [settled]
+The documented answer is to layer: "Use both for defense-in-depth, since
+sandbox restrictions still apply even if a prompt injection bypasses
+Claude's decision-making."
+[source: docs-claude-code-permissions, Claim 14] [settled]
+
+**Rule**: Write deny rules for the commands you never want typed, narrow
+the deny itself when you need an exception, and enforce anything that must
+hold for a program (network, file paths) in the [sandbox](#sandboxes), not
+in a command rule.
+[source: docs-claude-code-permissions, Claims 2, 9, 14] [settled]
+Details for Claude Code are in the
+[tool notes](ref-claude-code.md#rule-types).
+
 ### Sort operations into always, ask first, never
 
 A two-list instruction file (MUST ALWAYS, MUST NEVER) has no place for
@@ -1195,6 +1216,7 @@ blog-simonwillison-webframe-evaluation,
 blog-thoughtworks-nandyala-pani-engineering-the-harness,
 blog-vercel-cursor-cloud-agents-vercel-sandbox,
 blog-vercel-herdr-agent-sandboxes,
+docs-claude-code-permissions,
 docs-ghaw-unified-agent-session-specification,
 docs-github-copilot-app-local-sandboxing,
 docs-github-copilot-app-opentelemetry,

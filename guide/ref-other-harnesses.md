@@ -11,6 +11,8 @@
 
 On this page:
 
+- **Configuration:**
+  [Copilot customization locations and support](#github-copilot-where-customizations-live-and-where-they-work)
 - **Context:**
   [compaction triggers](#compaction-triggers-by-harness),
   [compaction quality](#compaction-quality-varies-by-harness),
@@ -23,6 +25,47 @@ On this page:
   [Copilot usage metrics fields](#github-copilot-usage-metrics-fields),
   [plugin and MCP governance settings](#plugin-and-mcp-governance-settings),
   [Copilot policy freshness and telemetry](#github-copilot-managed-settings-policy-freshness-and-telemetry)
+
+---
+
+## GitHub Copilot: Where Customizations Live and Where They Work
+
+What to put in instruction files and skills is in [Harness](harness.md).
+GitHub's customization cheat sheet (read 2026-12-07, undated) names seven
+customization features and where each lives:
+
+| Feature | Location |
+|---------|----------|
+| Custom instructions | `.github/copilot-instructions.md`; `.github/instructions/*.instructions.md` (path-specific); `AGENTS.md` ("third-party agents"); personal or organization settings |
+| Prompt files | `.github/prompts/*.prompt.md` |
+| Custom agents | `.github/agents/AGENT-NAME.md`; organization and enterprise `.github` repositories; user profile |
+| Subagents | No file: "N/A (runtime process, not a user-configured file)" |
+| Agent skills | `.github/skills/`, `.claude/skills/` or `.agents/skills/` (project); `~/.copilot/skills/` or `~/.agents/skills/` (personal) |
+| Hooks | `.github/hooks/*.json` |
+| MCP | `mcp.json` (path varies by IDE); repository MCP settings on GitHub; `mcp-servers` in a custom agent |
+
+[source: docs-github-copilot-customization-cheat-sheet, Claims 1, 2, 3, 6, 9, 10] [settled]
+
+Support differs by surface (✓ supported, P preview, ✗ not supported):
+
+| Feature | VS Code | Visual Studio | JetBrains | Eclipse | Xcode | GitHub.com | CLI |
+|---------|---------|---------------|-----------|---------|-------|------------|-----|
+| Custom instructions | ✓ | ✓ | P | P | P | ✓ | ✓ |
+| Prompt files | ✓ | ✓ | P | ✗ | P | ✗ | ✗ |
+| Custom agents | ✓ | ✓ | P | P | P | ✓ | ✓ |
+| Subagents | ✓ | ✗ | P | P | P | ✗ | ✓ |
+| Agent skills | ✓ | ✓ | P | ✗ | ✗ | ✓ | ✓ |
+| Hooks | P | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ |
+| MCP servers | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+[source: docs-github-copilot-customization-cheat-sheet, Concrete Artifacts] [settled]
+
+Hooks are the least portable feature: a rule enforced by a Copilot hook
+does not run in Visual Studio, JetBrains, Eclipse or Xcode. Prompt files do
+not run in Copilot CLI or on GitHub.com, where agent skills do.
+[source: docs-github-copilot-customization-cheat-sheet, Claims 5, 7] [settled]
+The matrix will change as preview features reach general availability;
+re-check it before relying on a cell. [editorial]
 
 ---
 
@@ -695,6 +738,7 @@ blog-vercel-ai-gateway-api-key-budgets,
 docs-github-copilot-cli-agentic-customization-metrics,
 docs-github-copilot-cli-sdk-session-credit-limits,
 docs-github-copilot-client-telemetry-identity-capture-classes,
+docs-github-copilot-customization-cheat-sheet,
 docs-github-copilot-enterprise-managed-settings-enforcement-oct2026,
 docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-features-default-enablement,
@@ -706,4 +750,4 @@ docs-github-copilot-usage-metrics-server-side-telemetry,
 docs-github-copilot-vs-june-2026,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*

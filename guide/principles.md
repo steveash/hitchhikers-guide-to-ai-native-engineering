@@ -182,8 +182,13 @@ showed a significant effect, so read the direction and not the magnitudes.
 Two other studies measured something else and found a benefit. Lulla et
 al. ran 124 small pull requests with and without the repository's
 developer-written AGENTS.md, using one agent (Codex): median wall-clock time
-fell 28.64% and median output tokens 16.58%. Correctness was not measured.
-[source: paper-gloaguen-agentsmd-effectiveness, Companion Study (Lulla et al.)] [stale]
+fell 28.64% and median output tokens 16.58%.
+[source: paper-lulla-agentsmd-efficiency, Claims 1, 2] [emerging]
+Median input and total tokens did not fall, so the saving is in time and
+generated output, not in overall token spend. Correctness was not
+measured; the authors only checked 50 runs by hand for obvious failures.
+[source: paper-lulla-agentsmd-efficiency, Claim 3] [emerging]
+[source: paper-lulla-agentsmd-efficiency, Claim 5] [anecdotal]
 A later ablation, 288 runs on 17 real tasks, found context files "didn't
 make a clear difference to correctness" but changed how the agent worked:
 told the full test suite was slow, it ran targeted tests instead.
@@ -487,7 +492,8 @@ blog-thoughtworks-kumar-govindarasu-sonawane-human-in-the-loop-not-enough,
 blog-thoughtworks-sonawane-context-rot-in-ai-agents,
 failure-jepsen-particledb-llm-assisted-database,
 paper-gloaguen-agentsmd-effectiveness,
+paper-lulla-agentsmd-efficiency,
 practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-08*

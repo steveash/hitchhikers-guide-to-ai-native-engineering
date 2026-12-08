@@ -57,6 +57,18 @@ The Thoughtworks Technology Radar names coding agent swarms as one way teams
 "lose track of design intent and hidden coupling", and listed "Coding agent
 swarms" at Caution in April 2026.
 [source: blog-thoughtworks-ryan-ai-shadow-it-paved-roads, Claim 8] [emerging]
+The blip itself draws the line by size and by who sets the arrangement:
+"Where a team of coding agents is a small, deliberate group, a coding agent
+swarm applies dozens to hundreds of agents to a problem, with AI determining
+composition and size dynamically." The same edition rates a "team of coding
+agents" Assess, not Caution, and objects to using the two terms
+interchangeably: "A small, deliberate team of agents collaborating on a task
+differs significantly from a large swarm in terms of entry barriers,
+complexity and use cases."
+[source: blog-thoughtworks-radar-coding-agent-swarms, Claims 1, 7, Concrete Artifacts] [emerging]
+Vendors use "swarm" loosely, so before applying advice about swarms, check
+how many agents the source means and whether a person or the system chose
+them. [editorial]
 
 ### What to have in place first
 
@@ -693,6 +705,13 @@ but they all share a property most real software doesn't: a simple,
 verifiable success criterion. Real software requires a system that scales
 human taste and decision-making".
 [source: blog-cognition-multi-agents-working, Claim 4] [anecdotal]
+Thoughtworks reads Anthropic's C compiler and Cursor's browser run the same
+way: "both teams chose use cases that could rely on existing detailed
+specifications, and in the case of the C compiler, comprehensive test suites
+that provide clear, measurable feedback." Its reason for the Caution rating:
+"They remain costly and are still far from mature, which is why we advise
+caution when adopting this technique."
+[source: blog-thoughtworks-radar-coding-agent-swarms, Claims 3, 5] [emerging]
 
 Commentators on the Bun port say what made it possible. Orosz: "a
 thoroughly-tested project is required to pull it off." Willison: "A crucial
@@ -741,8 +760,14 @@ A secondhand report six weeks later says he shut it down, and quotes Dan Luu:
 "I mentioned not finding these ultra vibed orchestrators useful b/c
 reliability (w.r.t. completing tasks)." The same roundup has practitioners
 concluding that "coordination costs make deep multi-agent trees mostly
-unjustified today". We have not sourced the original posts.
+unjustified today". We have not sourced Yegge's original post.
 [source: blog-latentspace-ainews-reality-checks-gas-town-astra-cost, Claims 1, 2, 6] [anecdotal]
+Luu's own post gives his reason at more length. Such orchestrators "often
+seemed highly vibe coded and somewhat unreliable as a result, to the point
+that I wasn't sure why I would want to use one of them and not just cobble
+together something myself." He writes one-off loops for each problem
+instead. He did not report a systematic trial of Gas Town.
+[source: blog-danluu-agentic-test-processes-llm-benchmarks, Claim 13] [anecdotal]
 
 **Peers coordinating through shared state.** The Thoughtworks team's
 plan-file coordination broke when commit cadence changed (see "A Durable
@@ -794,6 +819,7 @@ and name the automated check that would reject a wrong result. If you cannot
 name the check, use a small team and review the output.
 [source: blog-cognition-multi-agents-working, Claim 4;
 blog-pragmaticengineer-bun-rust-rewrite, Claim 1] [anecdotal]
+[source: blog-thoughtworks-radar-coding-agent-swarms, Claim 3] [emerging]
 
 ---
 
@@ -970,6 +996,7 @@ blog-cursor-faire-cloud-agents,
 blog-cursor-multi-agent-kernels,
 blog-cursor-navan-parallel-migration,
 blog-cursor-projects-coordinator-agents,
+blog-danluu-agentic-test-processes-llm-benchmarks,
 blog-fowler-edwards-alexander-accidental-blackboard,
 blog-fowler-garg-orchestrator-tax,
 blog-latentspace-ainews-reality-checks-gas-town-astra-cost,
@@ -979,10 +1006,11 @@ blog-pragmaticengineer-bun-rust-rewrite,
 blog-simonwillison-rewriting-bun-rust,
 blog-simonwillison-yegge-gastown-opus47,
 blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
+blog-thoughtworks-radar-coding-agent-swarms,
 blog-thoughtworks-ryan-ai-shadow-it-paved-roads,
 blog-vercel-herdr-agent-sandboxes,
 discussion-hn-ttal-multiagent-factory,
 docs-github-copilot-dynamic-workflows-cli-app,
 failure-sukit-parallel-session-ceiling*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*

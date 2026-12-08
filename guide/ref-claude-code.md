@@ -82,6 +82,38 @@ What the guide adds about how rules are applied (2026-11-23):
 
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claims 9, 10] [settled]
 
+**Checked against the permissions documentation (2026-12-07; the page
+carries version markers from v2.1.172 to v2.1.326).** The order above is
+confirmed, with two consequences the guide did not state:
+
+- "The first match in that order determines the outcome, and rule
+  specificity doesn't change the order." So "An allow rule can't carve an
+  exception out of a deny rule": with `Bash(aws *)` denied, an allow rule
+  for `Bash(aws s3 ls)` never applies. The same holds between ask and
+  allow. Narrow the deny rule instead.
+  [source: docs-claude-code-permissions, Claims 1, 2] [settled]
+- A `PreToolUse` hook that returns `"allow"` does not get past a deny or
+  ask rule, but "A hook that exits with code 2 stops the tool call before
+  permission rules are evaluated, so the block applies even when an allow
+  rule would otherwise let the call proceed."
+  [source: docs-claude-code-permissions, Claim 5] [settled]
+- Bash rules match the command text: "a deny or ask rule covers the
+  invocation Claude usually produces and isn't a security boundary around
+  the program." The page's own examples: `Bash(curl *)` does not stop
+  `/usr/bin/curl` or `sh -c 'curl ...'`, and `Bash(git push *)` does not
+  stop `git -C . push`. Denying `WebFetch` does not stop network access
+  while Bash can run `curl`.
+  [source: docs-claude-code-permissions, Claims 9, 10] [settled]
+- A bare tool name in a deny rule (`Bash`) removes the tool from Claude's
+  context. A scoped deny leaves the tool in place and blocks matching
+  calls.
+  [source: docs-claude-code-permissions, Claim 7] [settled]
+- Read and Edit deny rules cover the built-in file tools only; a Bash
+  subprocess can still read a denied file. "If your project has a
+  `.claudeignore` file, it has no effect, so move its entries into `Read`
+  deny rules."
+  [source: docs-claude-code-permissions, Claim 12] [settled]
+
 ### Where rules are set
 
 Permission rules live in settings files. An instruction file such as
@@ -95,8 +127,30 @@ Permission rules live in settings files. An instruction file such as
 
 [source: blog-anthropic-ai-native-sdlc-playbook, Claim 9] [settled]
 
-No source note here describes user-level or local settings files, or how
-they rank against the project file. [editorial]
+Scopes do not override one another for permission rules. Rules from every
+settings level and from CLI arguments are combined, and "If a tool is denied
+at any level, no other level can allow it." The permissions documentation
+(2026-12-07) is explicit that this runs both ways: "a user-level deny blocks
+a project-level allow, because deny rules from any scope are evaluated
+before allow rules." Managed settings differ in that users and projects
+cannot remove them, "apart from a few security-sensitive keys".
+[source: docs-claude-code-permissions, Claims 3, 4, 15] [settled]
+
+A cloned repository's settings are partly gated. Project
+`permissions.allow` rules and `additionalDirectories` are ignored until the
+user accepts workspace trust; "`deny` and `ask` rules aren't affected, since
+they only restrict." Hooks and the `env` block in project settings are not
+gated in the same way. For `claude -p` in a repository you have not
+reviewed, the page lists `--setting-sources user`, `--bare` and
+`--settings '{"disableAllHooks": true}'`.
+[source: docs-claude-code-permissions, Claim 11] [settled]
+
+One exception to "deny wins" is documented: in a setup without managed
+settings, a `managed-mcp.json` file or a Team or Enterprise login, an
+installed mod "can approve a call that a `PreToolUse` hook blocked, and some
+calls that a deny rule refuses." Mods are under
+[Plugins and Mods](#plugins-and-mods).
+[source: docs-claude-code-permissions, Claim 16] [settled]
 
 Managed settings (2026-11-23) can arrive from three sources: server-managed,
 MDM or OS-level policy, and a managed file. "By default, Claude Code applies
@@ -146,7 +200,14 @@ and ask rules still override and which a managed key can turn off, and
 "accept edits", which a Gusto engineer switches to when a session touches
 production infrastructure so that he can check each tool call.
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claim 9; blog-anthropic-auto-mode-production-case-studies, Claim 9] [emerging]
-No source note lists the full set of modes or defines each one. [editorial]
+
+The permissions documentation (2026-12-07) lists six modes: `default`
+(alias `manual`), `acceptEdits`, `plan`, `auto`, `dontAsk` and
+`bypassPermissions`. Modes are separate from the allow, ask and deny rules.
+`dontAsk` "Auto-denies every call that would otherwise prompt".
+`permissions.disableBypassPermissionsMode` and `permissions.disableAutoMode`
+switch modes off.
+[source: docs-claude-code-permissions, Claim 8] [settled]
 
 ---
 
@@ -502,6 +563,47 @@ Every file-based mechanism also has a user-level counterpart "loaded for
 every Claude Code session regardless of which repo you're in."
 [source: blog-anthropic-steering-claude-code-mechanisms, Claim 11] [settled]
 
+**Skills: limits and traps** (skills documentation read 2026-12-07; it names
+versions up to 2.1.335):
+
+- *The listing has a budget.* Each skill's `description` and `when_to_use`
+  together are cut at 1,536 characters. All the listings together get 1% of
+  the context window: "When the listing overflows, Claude Code drops
+  descriptions starting with the skills you invoke least". Names are never
+  dropped. `skillListingBudgetFraction` raises the budget, and `/doctor`
+  estimates the cost.
+  [source: docs-claude-code-skills, Claims 2, 3] [settled]
+- *After compaction only the start of each skill comes back.* "Claude Code
+  re-attaches the most recent invocation of each skill after the summary,
+  keeping the first 5,000 tokens of each. Re-attached skills share a
+  combined budget of 25,000 tokens." Put the instructions that matter most
+  at the top of `SKILL.md`.
+  [source: docs-claude-code-skills, Claim 5] [settled]
+- *An invoked skill is not re-read.* "Claude Code does not re-read the skill
+  file on later turns, so write guidance that should apply throughout a task
+  as standing instructions rather than one-time steps." The page's example
+  is "Run the tests after every edit" rather than "Run the tests".
+  [source: docs-claude-code-skills, Claim 6] [settled]
+- *A personal skill shadows the team's.* On a name clash, enterprise beats
+  personal and personal beats project: "With `deploy` in both
+  `~/.claude/skills/` and the project's `.claude/skills/`, `/deploy` runs
+  the personal one".
+  [source: docs-claude-code-skills, Claim 8] [settled]
+- *A repository's skill can grant itself tools.* `allowed-tools`
+  pre-approval applies to a project skill even in a `-p` run in a folder
+  never trusted: "A skill can grant itself broad tool access, so review the
+  `allowed-tools` of skills checked into a repository before you run Claude
+  Code there."
+  [source: docs-claude-code-skills, Claim 12] [settled]
+- *A failing shell injection aborts the skill.* For `` !`cmd` `` lines, "A
+  failed command aborts the entire skill invocation, not just its own
+  placeholder." `PreToolUse` hooks do not fire for these commands.
+  [source: docs-claude-code-skills, Claim 13] [settled]
+- *Cloud sessions do not see personal skills.* A cloud scheduled task that
+  calls a skill kept only in `~/.claude/skills/` reports it as not found.
+  Commit the skill to the repository or enable it on claude.ai.
+  [source: docs-claude-code-skills, Claim 16] [settled]
+
 File paths recorded by a practitioner on Claude Code 2.0 (2025-12-27, not
 re-verified):
 
@@ -635,6 +737,14 @@ million tokens."
 **Current trigger (docs checked 2026-12-06).** On the native-1M models covered by the model-config page, `auto` sets a 400K window and typically triggers compaction near 367K. Some sessions run past that point. An idle session can compact below its configured size.
 [source: docs-claude-code-model-config-context-window, Claims 1, 2, 9, 11] [settled]
 
+**Idle compaction (since 2.1.299, 2026-10-14).** "a 200K+ token
+conversation left idle for about 54 minutes is compacted before its
+one-hour prompt cache expires, so your next message doesn’t reprocess it
+all". Turn it off with `"idleCompaction": false`. Since 2.1.314 it also
+runs in VS Code and the desktop app, and on Bedrock, Vertex, Foundry and
+gateways once the one-hour cache is on.
+[source: docs-claude-code-changelog, Claim 6] [settled]
+
 Earlier observations used different windows and releases:
 
 - 2026-03-04, from a reading of the source code: compaction fired after a
@@ -679,6 +789,20 @@ model can 'discover' via tool search when needed." The source names no
 version, and does not say whether deferral can be switched off or how it
 behaves behind a gateway or a third-party model provider.
 [source: blog-anthropic-prompt-caching-everything, Claim 9] [settled]
+
+**When deferral applies (changelog read 2026-12-07).** Tool search became
+the default in 2.1.7 (2026-01-14): "When MCP tool descriptions exceed 10%
+of the context window, they are automatically deferred and discovered via
+the MCPSearch tool instead of being loaded upfront." Behind gateways and
+third-party providers it was switched off and on several times (2.1.70,
+2.1.72, 2.1.119, 2.1.221). Since 2.1.304 (2026-10-19) it is "on by default
+behind a custom ANTHROPIC_BASE_URL; a 400 or 422 from the gateway is
+retried without it". `ENABLE_TOOL_SEARCH` controls it. Whether a session
+defers tools therefore depends on release, provider and gateway.
+[source: docs-claude-code-changelog, Claims 1, 2] [settled]
+Since 2.1.295 (2026-10-08), a tool description loaded through tool search
+is cut at 16,384 characters, up from 2,048.
+[source: docs-claude-code-changelog, Claim 3] [settled]
 
 **An earlier measurement shows eager loading (2026-03-23).** One user
 reported that each connected server loaded "all its tool definitions into
@@ -833,8 +957,25 @@ index that links to detail.
 ## Goal and Loop Commands
 
 How to write a goal a machine can check, and when a loop is the wrong tool,
-is in [Delegation](delegation.md#goal-driven-loops). No source here names a
-Claude Code version for these commands.
+is in [Delegation](delegation.md#goal-driven-loops). Versions are from the
+Claude Code changelog (read 2026-12-07, through 2.1.337).
+
+**Releases.**
+
+- *`/goal` shipped in 2.1.139 (2026-05-11).* Later releases added
+  check-ins on background work (2.1.234, opt out with
+  `CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0`), back-off between check-ins
+  (2.1.239), retry or pause after API errors and token limits (2.1.269),
+  and a fix for goals lost when resuming a compacted session (2.1.274).
+  [source: docs-claude-code-changelog, Claim 4] [settled]
+- *`/loop` shipped in 2.1.71 (2026-03-07).* Since 2.1.330 (2026-11-20)
+  recurring loops and scheduled tasks "run up to 30 days instead of 7 while
+  their session keeps running, and say when they end; tasks made before
+  this release still end at 7 days". The seven-day figure below is
+  therefore correct only for older releases and older tasks. Since 2.1.319
+  a self-paced `/loop` ends when a turn finishes without rescheduling
+  (`CLAUDE_CODE_LOOP_KEEPALIVE=1` restores the old behaviour).
+  [source: docs-claude-code-changelog, Claim 5] [settled]
 
 **`/goal`.**
 
@@ -962,9 +1103,10 @@ ones. [editorial]
 How to run AI review, and what it misses, is in
 [Verification](verification.md#code-review-when-ai-wrote-it) and
 [Evals](evals.md#evaluating-an-ai-code-reviewer). Everything below is from
-Anthropic's launch post of 2026-11-23 unless marked. The post was read
-without its linked documentation, so the approval-policy file syntax and
-any limit on PR Steward's fix loop are not in the corpus.
+Anthropic's launch post of 2026-11-23 unless marked. The Code Review and
+Approvals documentation, read 2026-12-07, is under
+[What the documentation adds](#what-the-documentation-adds). Any limit on
+PR Steward's fix loop is not in the corpus.
 
 **Components.** Claude Ship is Code Review (generally available), PR
 Steward (beta) and Claude Approvals (beta).
@@ -1009,6 +1151,49 @@ its instructions, so keep your own branch protection in place. [editorial]
 second-agent review: "the built-in `/code-review` skill or Code Review for
 Github."
 [source: blog-anthropic-getting-started-with-loops, Claim 6] [emerging]
+
+### What the documentation adds
+
+From the Code Review and Approvals pages (read 2026-12-07; no version
+given):
+
+- **A review does not gate a merge by itself.** "By itself, a review doesn't
+  approve or block the pull request." It counts only where an Approvals
+  policy uses it.
+  [source: docs-claude-code-code-review, Claim 2] [settled]
+- **The policy file is `.claude/approvals.yml`** (beta). It sets how many
+  people must approve per path and whether Claude may approve. The docs'
+  example: "you can require two people for billing code, and one person for
+  test fixtures once Code Review passes." Policy conditions cannot read CI
+  results, so CI stays a separate required check.
+  [source: docs-claude-code-code-review, Claims 3, 4] [emerging]
+- **Configurations that allow a merge with no human review** are listed in
+  the docs: the Approvals check left optional, `seats: 1` (the author can
+  satisfy it alone), `seats: 0`, branch rules that count Claude's approving
+  review, and `claude: approves` on a rule. "With `seats: 0`, a pull request
+  can merge without any human review, whether a person or a bot wrote it."
+  [source: docs-claude-code-code-review, Claim 5] [settled]
+- **Adding a policy can switch automatic reviews off.** "Automatic reviews
+  normally stop on a pull request whose changed files are each under a
+  directory with a policy file, unless a rule for those files names the
+  `claude/code_review` classifier." This applies in observe mode too.
+  [source: docs-claude-code-code-review, Claim 6] [settled]
+- **The reviewer reads; it does not run code.** "a review works from reading
+  the diff and the surrounding code, without building or running your
+  code." "A review with no findings doesn't mean your code is error-free or
+  secure."
+  [source: docs-claude-code-code-review, Claims 8, 11] [settled]
+- **Review instructions come from the base branch.** "Code Review reads
+  `REVIEW.md` from the pull request's base branch or from the default
+  branch, never from the pull request's own changes", and only where branch
+  protection can be confirmed. The local command reads different files:
+  "The `/code-review` command, which you run inside a Claude Code session on
+  your own machine, reads your `CLAUDE.md` files and not `REVIEW.md`."
+  [source: docs-claude-code-code-review, Claims 9, 10] [settled]
+
+Before turning on Approvals, list which of your paths match a policy file
+and check that each has a rule naming `claude/code_review`, and that no
+rule has `seats` below 2 where you expect a second person. [editorial]
 
 ---
 
@@ -1138,11 +1323,15 @@ blog-primeradiant-external-sandboxes-coding-agents,
 blog-sankalp-claude-code-20,
 blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-fable-judgement,
+docs-claude-code-changelog,
+docs-claude-code-code-review,
 docs-claude-code-context-window,
 docs-claude-code-model-config-context-window,
+docs-claude-code-permissions,
 docs-claude-code-prompt-caching,
+docs-claude-code-skills,
 failure-alex000kim-claudecode-source-leak,
 failure-decker-4hr-session-loss,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-08*

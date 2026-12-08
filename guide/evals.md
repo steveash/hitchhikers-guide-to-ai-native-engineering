@@ -190,6 +190,20 @@ Each property gives a filter:
 - **Watch for saturation.** Once the baseline scores about 95% or higher,
   the suite can no longer show a quality gain. It can still show a cost one.
   [source: blog-anthropic-automating-eval-design-hillclimbing, Claims 9, 11] [emerging]
+- **Check that the deciding tasks are stable.** In Dan Luu's analysis of a
+  DeepSWE-style pass/fail benchmark run four times, most tasks sat near
+  ceiling or floor, a small subset decided the ranking, and swapping a few
+  of about 100 tasks flipped the order of the top models.
+  [source: blog-danluu-agentic-test-processes-llm-benchmarks, Claim 9] [emerging]
+  On multiple-choice benchmarks, the 100 items that best separate models
+  flipped more often than average under equally valid changes of prompt
+  format or scoring method (mean fragility 0.96 against 0.85): "Compression
+  does not remove harness sensitivity. It keeps the items that carry it".
+  [source: paper-parupudi-no-neutral-harness-fragility-grid, Claim 7] [emerging]
+  That paper did not test code or agentic tasks.
+  [source: paper-parupudi-no-neutral-harness-fragility-grid, Claim 9] [settled]
+  Before trimming a suite to its most discriminating tasks, re-run those
+  tasks and keep the ones whose result holds. [editorial]
 - **Do not choose tasks because today's model fails them.** "If you pick
   cases because today's model fails them, you are sampling the valleys of
   one model's capability surface".
@@ -214,6 +228,14 @@ designs overstate deltas by 40% to 60%, and within-task variance routinely
 exceeds the effect being estimated."
 [source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claim 9] [emerging]
 
+Dan Luu's test of a token-saving "caveman" prompt mode shows how a short
+run misleads. On one code-optimization task with GPT-5.5 at xhigh effort,
+one run gave caveman a speedup of 1.027 against 0.987 for the baseline;
+after two runs both averaged 1.0; after 50 runs it was 1.03 against 1.01.
+The run-to-run standard deviation for that model on that task was 0.075,
+larger than the gap between the best and worst GPT conditions he tested.
+[source: blog-danluu-agentic-test-processes-llm-benchmarks, Claims 7, 8] [emerging]
+
 Sample size sets what the suite can claim. Sourcegraph's power analysis,
 which the post does not publish, found a 40-task pilot good only for
 exposing integration failures and direction: "roughly 80 paired tasks was
@@ -236,7 +258,8 @@ against merging."
 **Rule**: Run every task at least three times and average within the task
 before comparing configurations. Report a small suite as a regression check,
 and do not make a rollout claim on fewer than about 80 paired tasks.
-[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claims 9, 11] [emerging]
+[source: blog-sourcegraph-jarmak-evaluate-on-your-codebase, Claims 9, 11;
+blog-danluu-agentic-test-processes-llm-benchmarks, Claim 7] [emerging]
 
 ### Check the grader before you trust the score
 
@@ -678,7 +701,7 @@ because of the amount of noise it generated", and a June 2026 re-evaluation
 the task."
 [source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 4] [anecdotal]
 
-**Two independent benchmarks (October and November 2026).** Both score a
+**Three independent benchmarks (March to November 2026).** All three score a
 reviewer on real, known defects rather than on comments a judge liked. Their
 levels differ because they test different systems under different rules.
 
@@ -697,6 +720,15 @@ levels differ because they test different systems under different rules.
   comments were judged useful.
   [source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claims 1, 2] [emerging]
   [source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claim 9] [settled]
+- **c-CRAB** turned human review comments into tests that fail before the
+  fix and pass after it, 234 tests on 184 PRs. A coding agent revises the
+  patch from the reviewer's comments and the hidden tests score the result.
+  Claude Code passed 32.1% of tests, Devin Review 24.8%, PR-Agent 23.1% and
+  Codex 20.1%; all four together passed 41.5%. The score depends on the
+  fixing agent, and 82% of the tests check code structure rather than
+  behavior, so a correct fix written differently can fail.
+  [source: paper-zhang-c-crab-code-review-agent-benchmark, Claims 2, 3, 8, Concrete Artifacts] [emerging]
+  [source: paper-zhang-c-crab-code-review-agent-benchmark, Claim 9] [settled]
 
 The Gemini result is the reason to measure detection on its own: "Usefulness
 alone misleads: Gemini Code Assist’s comments are useful 78.0 % of the time,
@@ -706,6 +738,10 @@ before deployment."
 LLM-judge scores do not carry across judges either. Three judges scoring
 the same review comments "agree on direction but not on level".
 [source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claim 7] [emerging]
+A known-defect score is also a floor. The c-CRAB authors hand-labeled 92
+comments from six PRs and judged 84% useful, including issues the human
+reviewer had not raised, which the benchmark cannot credit.
+[source: paper-zhang-c-crab-code-review-agent-benchmark, Claim 4] [anecdotal]
 
 CRBugBench shows where reviewers miss. Agents caught fewer bugs in larger
 and mixed-purpose diffs, in bug-fixing PRs, in usability issues, and in bugs
@@ -1152,6 +1188,7 @@ blog-cognition-frontiercode-2-0,
 blog-cursor-bugbot-effort-billing,
 blog-cursor-continual-harness-improvement,
 blog-cursor-reward-hacking-benchmarks,
+blog-danluu-agentic-test-processes-llm-benchmarks,
 blog-fowler-fragments-2026-07-21,
 blog-fowler-jain-are-harnesses-worth-the-cost,
 blog-ghaw-ecosystem-spotlight-review-council,
@@ -1171,6 +1208,8 @@ paper-zhang-stop-comparing-agents-without-disclosing-harness,
 paper-yao-harness-bench-model-harness-pairs,
 paper-pereira-cr-bench-v2-ai-code-review-agents,
 paper-yang-crbugbench-lights-off-software-factory,
+paper-zhang-c-crab-code-review-agent-benchmark,
+paper-parupudi-no-neutral-harness-fragility-grid,
 blog-lilianweng-harness-engineering-rsi,
 blog-openai-arc-agi-3-two-settings,
 blog-pragmaticengineer-orosz-code-review-approaches,

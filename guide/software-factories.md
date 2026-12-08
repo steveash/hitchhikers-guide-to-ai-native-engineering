@@ -180,6 +180,11 @@ given.
 A dark factory is one where "code ships that no human has read, verified
 only by other machines." The term comes from lights-out manufacturing.
 [source: blog-addyosmani-software-factories-light-dark, Claim 2] [emerging]
+Dan Shapiro used the term earlier, in January 2026, for the top level of
+his five-level scale of AI coding adoption: "It’s a black box that turns
+specs into software." He says a handful of small teams work this way; he
+names none and shows no output.
+[source: blog-danshapiro-five-levels-dark-factory, Claim 6] [anecdotal]
 A lit factory is "the same pipeline with the lights left on where judgment
 lives": agents do most of the building, and a human reads what comes out
 wherever a wrong call is expensive.
@@ -319,12 +324,17 @@ blog-ghaw-ecosystem-spotlight-factory, Claims 3, 4] [emerging]
 Some teams report running dark across the board. Simon Willison reports that
 StrongDM has followed two rules since July 2025, code must not be written by
 humans and "code must not be reviewed by humans", and says this moved the
-question to how you verify without reading code. The corpus has his
-characterization only: no description of StrongDM's verification and no
-outcome data.
+question to how you verify without reading code.
 [source: blog-simonwillison-2026-in-llms-so-far, Claim 8] [emerging]
-Spawn (below) reports the same for a game. Neither report comes with outcome
-data, so neither tests the rule. [editorial]
+Spawn (below) reports the same for a game, and Shapiro's unnamed Level 5
+teams (above) are a third such report. None of the reports cited here comes
+with outcome data, so none tests the rule. [editorial]
+
+Paul Iusztin, who built an end-to-end factory and stopped using it (see
+[Failure Modes](#failure-modes)), discounts reports of this kind: "Usually,
+when someone claims they’ve cracked the software factory problem, they
+either haven’t tested the idea enough or are trying to sell it to you."
+[source: blog-stackoverflow-iusztin-inside-a-software-factory, Claim 14] [anecdotal]
 
 ---
 
@@ -495,15 +505,60 @@ with higher stakes".
 [source: blog-simonwillison-spawn-ai-pilled-company, Claim 11] [anecdotal]
 **Not reported**: any metric.
 
+### Spotify Honk (background migrations, a human merges; own blog, 2025-12 and 2026-04)
+
+**Reported**: Spotify ranks its background agent's failures by what they
+cost people: no PR, a PR that fails CI, and worst, "The background agent
+produces a PR that passes CI but is functionally incorrect. This is the most
+serious error, as it erodes trust in our automation."
+[source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 1] [emerging]
+The agent runs in a container with limited permissions and cannot push.
+Build and test checks run before any PR opens, then an LLM judge compares
+the diff with the prompt ([Verification](verification.md) has the
+mechanics).
+[source: blog-spotify-honk-feedback-loops-verifiers-judge, Claims 5, 7, 10] [emerging]
+The judge vetoes "about a quarter" of sessions, by Spotify's internal
+count.
+[source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 8] [anecdotal]
+Spotify has not measured whether those vetoes are right: "We have yet to
+invest in evals for our judge."
+[source: blog-spotify-honk-feedback-loops-verifiers-judge, Claim 9] [settled]
+One migration shows the limits. It covered about 1,800 downstream pipelines
+and produced 240 automated PRs. One of three frameworks was dropped because
+a single prompt could not cover it. A context file made by asking Claude to
+repurpose the human migration guide led to wrong field mappings until the
+mappings were written out as tables. The target repos had few build-time
+tests, so "its ability to verify its work and then adjust based on the
+results, was unavailable to us", and owning teams tested by hand before
+merging.
+[source: blog-spotify-honk-dataset-migrations-part-4, Claims 4, 6, 7, 9] [anecdotal]
+**Not reported**: how many of the 240 PRs merged, defect or revert rates,
+the judge's accuracy.
+
+### Shopify River (Slack agent platform; own blog, 2026-05)
+
+**Reported**: "River only works in the open. No direct messages." Shopify
+mines the public transcripts to improve skills, prompts and defaults.
+[source: blog-shopify-under-the-river-aquifer, Claim 4] [anecdotal]
+In one 30-day period River ran 59,918 sessions and coauthored 3,536 merged
+PRs, and "one in eight merged pull requests across Shopify is coauthored by
+it." The figures come from a table River writes itself.
+[source: blog-shopify-under-the-river-aquifer, Claim 5] [emerging]
+The harness runs outside the disposable sandbox, so "the agent loop is not
+in the same blast radius as rm -rf", and one platform serves interactive
+sessions, automation such as PR review, and batch jobs.
+[source: blog-shopify-under-the-river-aquifer, Claim 7] [emerging]
+[source: blog-shopify-under-the-river-aquifer, Claim 10] [anecdotal]
+**Not reported**: what "coauthored" means, who reviews River's PRs, revert
+or quality rates.
+
 ### Named but not described
 
 Orosz lists about twenty in-house agent platforms, among them Stripe's
 Minions, Spotify's Honk and Shopify's River, and concludes that most
 mid-sized and larger companies have built their own.
 [source: blog-pragmaticengineer-orosz-state-of-tech-industry-2026, Claim 6] [emerging]
-The corpus has those names and no account of how the three work or what
-they produce, so this chapter makes no claim about them. The same goes for
-StrongDM beyond Willison's two sentences. [editorial]
+Honk and River are described above from their builders' own posts.
 
 Cursor's CEO said in February 2026 that 35% of the PRs Cursor merges
 internally were created by cloud agents. The post does not say how they were
@@ -559,6 +614,23 @@ subscription."
 This is one person, one run, one model. Set a spend cap and a stop condition
 before the run; see [Delegation](delegation.md). [editorial]
 
+### The factory nobody can halt or steer
+
+Paul Iusztin, writing mostly about his own solo work, built a first factory
+that chained the whole process into one end-to-end pipeline. "The first
+version was so overbuilt I stopped using it." When a run went off script, "I
+couldn’t debug it, couldn’t halt it mid-run, and couldn’t redirect it
+without throwing the run away."
+[source: blog-stackoverflow-iusztin-inside-a-software-factory, Claims 1, 2] [anecdotal]
+His rebuild has one command per step (plan, implement one task, review one
+step) plus an optional command that chains them. Planning stays a separate,
+human-driven command.
+[source: blog-stackoverflow-iusztin-inside-a-software-factory, Claim 3, Concrete Artifacts] [anecdotal]
+
+**Rule**: Give each factory stage its own command that a person can run,
+stop and rerun, and make the end-to-end chain optional.
+[source: blog-stackoverflow-iusztin-inside-a-software-factory, Claim 3] [anecdotal]
+
 ### Green that is not green
 
 At Spawn, a security pass with GPT-6 Astra "made the insecure things secure
@@ -613,6 +685,11 @@ engineer, and hardening it was much harder. The same post has the plainest
 report of a missing check: "I supervised the agent for four nights before I
 saw that it had no way to check its results."
 [source: blog-simonwillison-aws-emulator, Claims 7, 9] [anecdotal]
+Iusztin's diagnosis from his own factory: "When the loop keeps failing, the
+root cause is almost always missing plumbing, not the agents." His examples
+are one command that starts the whole stack reproducibly, and feedback
+layered by cost: lint, unit, integration, end-to-end.
+[source: blog-stackoverflow-iusztin-inside-a-software-factory, Claim 7] [anecdotal]
 When plumbing fails, fail closed. A scheduled run of an Agentic Workflows
 linter-factory workflow failed at a tool-install step after 3.4 minutes. The
 post's comment: "A stopped run is far better than a half-finished proposal
@@ -660,6 +737,12 @@ happens? It doesn't really solve every problem."
   generation has become cheap, but verification is still hard." Orosz adds
   that factories are being built without many existing blueprints.
   [source: blog-pragmaticengineer-orosz-nadella-software-engineering-after-cheap-code, Claims 1, 4] [anecdotal]
+- **No closed quality loop yet.** Dan Luu, whose support-ticket-to-PR
+  pipeline is human-reviewed, says he has not found an agentic quality loop
+  that works without outside feedback (a person, or a staged rollout with
+  metrics, logs and tickets): "everything that's not constrained from
+  degrading will rapidly degrade."
+  [source: blog-danluu-agentic-test-processes-llm-benchmarks, Claim 4] [anecdotal]
 
 Vendors in this market take the opposite view. Zach Lloyd of Warp expects
 that "software engineering will become factory engineering."
@@ -675,20 +758,23 @@ ESTABLISHED (several organizations, some measured figures)
     changes: Zalando, OpenAI, Anthropic, Duckbill Group. Measured for lead
     time. Not measured for defects.
   In-house agent platforms at mid-sized and larger companies (one
-    reporter's count).
+    reporter's count; Spotify and Shopify describe their own).
 
 EMERGING (a few named adopters, self-reported)
   Lit factories for issue triage, reproduction and fixes, with a human
     merging: Vercel AI SDK, Astro, Bun.
   Agents that investigate production signals and propose changes:
     OpenAI, Ramp.
+  Background agents for fleet-wide migrations behind build, test and
+    scope checks, with owning teams merging: Spotify.
   Dark loops on work with a complete machine oracle: an emulator checked
     against the real service, verified specifications, a planned library
     port.
 
 MOSTLY CLAIMED (vendor or founder statements, no outcome data)
-  Dark factories for product code: StrongDM, Spawn. Two first-hand
-    attempts in the corpus were abandoned (Horthy, Ronacher).
+  Dark factories for product code: StrongDM, Spawn, Shapiro's unnamed
+    teams. Two first-hand attempts in the corpus were abandoned (Horthy,
+    Ronacher).
   Agents acting on production without a person: a stated goal at OpenAI,
     one unquantified report from CodeRabbit.
   Factory throughput turning into product output: Ramp's releases stayed
@@ -762,6 +848,8 @@ blog-anthropic-datadog-temper-machine-tool,
 blog-claude-dev-claude-code-team-code-review,
 blog-cursor-cloud-agent-lessons,
 blog-cursor-third-era,
+blog-danluu-agentic-test-processes-llm-benchmarks,
+blog-danshapiro-five-levels-dark-factory,
 blog-fowler-fragments-2026-08-24,
 blog-fowler-fragments-2026-10-28,
 blog-ghaw-agent-of-the-day-2026-11-13,
@@ -780,10 +868,14 @@ blog-pragmaticengineer-orosz-nadella-software-engineering-after-cheap-code,
 blog-pragmaticengineer-orosz-openai-software-factory,
 blog-pragmaticengineer-orosz-state-of-tech-industry-2026,
 blog-ronacher-astra-why,
+blog-shopify-under-the-river-aquifer,
 blog-simonwillison-2026-in-llms-so-far,
 blog-simonwillison-aws-emulator,
 blog-simonwillison-spawn-ai-pilled-company,
+blog-spotify-honk-dataset-migrations-part-4,
+blog-spotify-honk-feedback-loops-verifiers-judge,
+blog-stackoverflow-iusztin-inside-a-software-factory,
 blog-thoughtworks-elliott-judgment-checkpoints,
 docs-ghaw-patterns-linter-factory*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-08*
