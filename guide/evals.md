@@ -678,9 +678,48 @@ because of the amount of noise it generated", and a June 2026 re-evaluation
 the task."
 [source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 4] [anecdotal]
 
-The corpus has no current, independent measurement of how many real defects
-AI reviewers catch. The recent figures above are self-reported by a vendor
-or relayed second-hand without a linked source. [editorial]
+**Two independent benchmarks (October and November 2026).** Both score a
+reviewer on real, known defects rather than on comments a judge liked. Their
+levels differ because they test different systems under different rules.
+
+- **CRBugBench** built 1,800 tasks, 1,000 from open-source projects and 800
+  from two industry monorepos, each pairing a human-verified bug with the
+  PR that introduced it. A bug counted as caught if it appeared in the
+  agent's top five findings. On the open-source set the best agent went from 47.7%
+  to 71.9% between February and July 2026 as models improved. On the
+  proprietary repositories agents scored up to 25.5% lower; fewer of those
+  bugs were visible in the diff itself.
+  [source: paper-yang-crbugbench-lights-off-software-factory, Claims 1, 2, Concrete Artifacts] [emerging]
+- **CR-Bench-v2** turned 174 SWE-Bench Verified defects into PR-review
+  tasks. The research harnesses it tested could not run code or use tools,
+  and the best found about one-third of the known defects. Gemini Code
+  Assist, the one commercial product tested, found 8.1%, while 78% of its
+  comments were judged useful.
+  [source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claims 1, 2] [emerging]
+  [source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claim 9] [settled]
+
+The Gemini result is the reason to measure detection on its own: "Usefulness
+alone misleads: Gemini Code Assist’s comments are useful 78.0 % of the time,
+yet it detects 8.1 % of known defects, so test agents against known defects
+before deployment."
+[source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claim 4] [emerging]
+LLM-judge scores do not carry across judges either. Three judges scoring
+the same review comments "agree on direction but not on level".
+[source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claim 7] [emerging]
+
+CRBugBench shows where reviewers miss. Agents caught fewer bugs in larger
+and mixed-purpose diffs, in bug-fixing PRs, in usability issues, and in bugs
+that needed knowledge from outside the diff.
+[source: paper-yang-crbugbench-lights-off-software-factory, Claim 3] [emerging]
+Proprietary code with project-specific context is where a public score
+overstates what a reviewer will catch for you. [editorial]
+
+**Rule**: Score a reviewer on known defects from your own repositories and
+report detection separately from usefulness or noise. Compare two reviewers
+only under the same judge, and do not carry a public open-source score over
+to proprietary code.
+[source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claims 4, 7;
+paper-yang-crbugbench-lights-off-software-factory, Claims 2, 11] [emerging]
 
 ### Build the reviewer eval from your own incidents and reverts
 
@@ -725,6 +764,13 @@ and be identifiable from a diff, after which "Three agents will try to
 disprove them, and they will be reviewed and approved by a human in a PR."
 [source: blog-claude-dev-claude-code-team-thinks-about-verification, Claim 16] [emerging]
 
+CRBugBench is a public version of the same construction, and its two bug
+sources work on any repository with history: review threads where a human
+raised a bug that the author then fixed before merge, and later fix PRs
+traced back to the PR that introduced the bug. Its authors recommend
+building such a benchmark from your own repository's history.
+[source: paper-yang-crbugbench-lights-off-software-factory, Claim 11, Concrete Artifacts] [emerging]
+
 The practice is not limited to large teams. A small open-source reviewer
 workflow gates its own releases the same way: "Releases are tagged only when
 an eval run on golden pull requests passes. The fixtures carry planted
@@ -763,6 +809,12 @@ means that it would be tough to maintain their own fine-tuned ones", which
 leaves re-evaluation on each new model as the way to know where a reviewer
 stands.
 [source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 7] [anecdotal]
+On CRBugBench, a prompt asking the reviewer for more comprehensive findings
+gained about five points for most models and nothing for the newest one, and
+Claude Code running Opus 5 delegated to sub-agents 9.0 times per review
+against 0.1 with Opus 4.8, raising cost. "It is important to periodically
+revisit harness designs throughout model evolutions."
+[source: paper-yang-crbugbench-lights-off-software-factory, Claims 7, 8] [emerging]
 
 **Limits.** An eval built from past incidents measures the bug classes you
 have already had. The race conditions that TLA+ found and review missed
@@ -1117,6 +1169,8 @@ blog-langchain-better-harness-evals,
 blog-latentspace-ainews-finance-vertical-aie-nyc,
 paper-zhang-stop-comparing-agents-without-disclosing-harness,
 paper-yao-harness-bench-model-harness-pairs,
+paper-pereira-cr-bench-v2-ai-code-review-agents,
+paper-yang-crbugbench-lights-off-software-factory,
 blog-lilianweng-harness-engineering-rsi,
 blog-openai-arc-agi-3-two-settings,
 blog-pragmaticengineer-orosz-code-review-approaches,
@@ -1128,4 +1182,4 @@ blog-thoughtworks-geraldo-harness-is-a-product,
 blog-thoughtworks-sinha-decision-models-document-categorization,
 discussion-hn-autofix-hybrid-review*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*

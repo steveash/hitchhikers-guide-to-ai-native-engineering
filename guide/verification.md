@@ -568,14 +568,35 @@ eval set and counting bad suggestions on known-clean PRs, is covered in
 
 ### How much AI reviewers miss
 
-Plan on an AI reviewer missing a large share of real defects. The published
-figures in our sources are mostly vendor-reported and come from different
-benchmarks, so they do not rank tools, but their range is the point: Greptile
-posted "around an 82% bug-catch rate against CodeRabbit's 44%", and
-CodeRabbit's result on an independent benchmark was "around 49% precision".
+Plan on an AI reviewer missing a large share of real defects. On two
+independent benchmarks from late 2026, the best tool-less research harnesses
+found about one-third of known defects, and the best agent named 71.9% of
+human-verified bugs in open-source projects in its top five findings, scoring
+up to 25.5% lower on proprietary code.
+[source: paper-pereira-cr-bench-v2-ai-code-review-agents, Claim 1;
+paper-yang-crbugbench-lights-off-software-factory, Claims 1, 2] [emerging]
+Vendor figures span a similar range: Greptile posted "around an 82%
+bug-catch rate against CodeRabbit's 44%", and CodeRabbit's result on an
+independent benchmark was "around 49% precision".
 [source: blog-addyosmani-agentic-code-review, Claim 5] [anecdotal]
 [Evals](evals.md#evaluating-an-ai-code-reviewer) owns the numbers and how to
 measure your own reviewer.
+
+Agent and human reviewers miss different things. On CRBugBench, the best
+agent's findings combined with what human reviewers had caught covered 82.1%
+of bugs. Humans did better on maintainability, the agent on severe and
+reliability bugs. The human share is partly an artifact of how the benchmark
+was built, so it is not a measured human recall.
+[source: paper-yang-crbugbench-lights-off-software-factory, Claim 4] [emerging]
+The authors draw the line for removing the human: "The present evidence
+therefore supports “lights-off” operation only for narrowly scoped,
+low-consequence PRs."
+[source: paper-yang-crbugbench-lights-off-software-factory, Claim 10] [emerging]
+
+Reviewers also believe the author. In one CRBugBench case every model
+endorsed a buggy condition because a code comment and the PR description
+said the behavior was intended.
+[source: paper-yang-crbugbench-lights-off-software-factory, Claim 6] [anecdotal]
 
 Three documented misses show the kinds of defect that get through:
 
@@ -596,10 +617,14 @@ Three documented misses show the kinds of defect that get through:
   conditions that the code review overlooked."
   [source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 4] [anecdotal]
 
-**Rule**: Treat AI review as a filter. Keep the deterministic layers under
-it, keep a human on changes where a miss is expensive, and when you upgrade
-the model that writes your code, upgrade the model that reviews it.
+**Rule**: Treat AI review as a filter that adds to human review. Keep the
+deterministic layers under it, keep a human on changes where a miss is
+expensive, let the AI reviewer's verdict stand alone only on narrowly scoped,
+low-consequence changes, and when you upgrade the model that writes your
+code, upgrade the model that reviews it.
 [source: blog-anthropic-claudecode-quality-postmortem, Claims 7, 10] [emerging]
+[source: paper-yang-crbugbench-lights-off-software-factory, Claims 4, 10;
+paper-pereira-cr-bench-v2-ai-code-review-agents, Claim 5] [emerging]
 
 ---
 
@@ -621,9 +646,14 @@ extra scrutiny. [editorial]
 approach that Anthropic and OpenAI follow, which I confirmed by talking with
 both companies."
 [source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 6] [emerging]
-Zalando, Ramp and Duckbill Group describe their own versions below. It is
+Zalando, Ramp, Duckbill Group and Meta describe their own versions below. It is
 established at these companies. Every outcome number is self-reported, and
 none of them publishes defect rates by tier. [editorial]
+Meta comes closest. Across 331,720 diffs landed through its RADAR funnel, it
+reports lower revert and incident rates than for other diffs. The funnel
+admits only diffs already judged low-risk, so the comparison favors it by
+construction, and the authors call it "not a causal estimate".
+[source: paper-meta-radar-automating-low-risk-code-review, Claim 8, Concrete Artifacts] [anecdotal]
 
 ### Three tiers
 
@@ -849,6 +879,13 @@ it" is a default that erodes. [editorial]
   "We don't yet have circuit breakers that tighten approval when those numbers
   move; engineers here want them before more code moves to zero-human merges."
   [source: blog-claude-dev-claude-code-team-code-review, Claim 14] [anecdotal]
+  Meta has one for automated sources. A bot or runbook may auto-land only
+  while its last 60 days show zero production incidents and low revert and
+  rejection rates, under a daily cap, and its diffs wait out a delay during
+  which a person can reject them: "two RACER runbooks may have identical code
+  transformations, but if one has a history of reverts, it will be blocked
+  while the other proceeds."
+  [source: paper-meta-radar-automating-low-risk-code-review, Claim 4] [emerging]
 - **The author still matters in practice.** On the Claude Code team only
   authors on a trusted list get the lighter paths.
   [source: blog-claude-dev-claude-code-team-code-review, Claim 7] [emerging]
@@ -864,6 +901,14 @@ it" is a default that erodes. [editorial]
   Experience never exempts some changes: "Changes to authentication checks or
   to how sensitive data is exposed require review regardless of experience."
   [source: blog-sourcegraph-ship-show-ask-pr-routing, Claim 5] [emerging]
+  Meta sorts by provenance before content. Deterministic codemods skip
+  per-diff AI review because "the transformation itself has been vetted at
+  the codemod level rather than at the diff level"; LLM-generated codemods
+  are reviewed one diff at a time.
+  [source: paper-meta-radar-automating-low-risk-code-review, Claims 2, 3] [emerging]
+  Human-written diffs face the strictest risk-score cutoff: only the safest
+  5% qualify, against the safest 50% for allowlisted runbooks.
+  [source: paper-meta-radar-automating-low-risk-code-review, Claim 5] [emerging]
 - **An AI-only tier needs a reviewer quiet enough to act on.** See WeTravel
   under [Several finders, then verify or vote](#several-finders-then-verify-or-vote).
 
@@ -872,10 +917,13 @@ surface, auth, irreversible schema changes, agent skills, and the review and
 tier rules themselves). Have a script or classifier label every PR, and let
 only unlabeled PRs merge on automated review. Raise lint and test floors
 before you drop human review, and tighten the tiers when reverts or incidents
-rise.
+rise. For bots and other automated sources, make that automatic: each
+source keeps its auto-merge rights only while its own revert and incident
+record stays clean.
 [source: blog-pragmaticengineer-orosz-code-review-approaches, Claims 6, 8, 9;
 blog-claude-dev-claude-code-team-code-review, Claims 1, 7;
-blog-ghaw-ecosystem-spotlight-factory, Claim 3] [emerging]
+blog-ghaw-ecosystem-spotlight-factory, Claim 3;
+paper-meta-radar-automating-low-risk-code-review, Claim 4] [emerging]
 
 ---
 
@@ -1454,9 +1502,12 @@ failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
 failure-htdt-godogen-game-generation,
 failure-jepsen-particledb-llm-assisted-database,
+paper-meta-radar-automating-low-risk-code-review,
+paper-pereira-cr-bench-v2-ai-code-review-agents,
+paper-yang-crbugbench-lights-off-software-factory,
 practitioner-frankray78-netpace,
 practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*
