@@ -259,6 +259,43 @@ instructions. Route user content through a sanitization layer first, and give
 the workflow no outbound channel it does not need.
 [source: docs-ghaw-chatops, Claim 7] [settled]
 
+### Fork pull requests and `pull_request_target`
+
+A `pull_request_target` workflow runs in the base repository's context, with
+its secrets. GitHub: "Running untrusted code from a fork in that context can
+expose secrets or compromise your build pipeline."
+[source: docs-github-changelog-pull-request-target-enforcement, Claim 2] [settled]
+An agent workflow on this trigger also reads the fork's diff and description,
+so the same run holds secrets and attacker-written text. [editorial]
+
+Since 2026-12-02, GitHub Actions blocks `pull_request_target` workflows by
+default in affected public repositories on GitHub Free, Team and Enterprise
+Cloud, unless an event policy allows them. Private and internal repositories
+are not affected, and event policies already configured still apply.
+[source: docs-github-changelog-pull-request-target-enforcement, Claims 1, 3, 7] [settled]
+The changelog does not say which public repositories count as affected.
+[source: docs-github-changelog-pull-request-target-enforcement, Claim 1] [settled]
+
+#### Example: migrating a blocked workflow
+
+1. Find blocked runs in Policy insights.
+   [source: docs-github-changelog-pull-request-target-enforcement, Claim 6] [emerging]
+2. Move each workflow that does not need secrets or a write token to a safer
+   event such as `pull_request`.
+3. For a workflow that must keep `pull_request_target`, first confirm it does
+   not run untrusted PR code with secrets or a privileged token. Then allow it
+   with an event policy; "You can scope the policy to specific workflow files."
+   [source: docs-github-changelog-pull-request-target-enforcement, Claims 4, 5] [settled]
+
+gh-aw applies its own default on top: fork PRs are off, `pull_request_target`
+admits same-repository PRs only, and forks must be listed one by one
+([tool notes](ref-github-agentic-workflows.md#security-defaults-and-their-limits)).
+[source: blog-ghaw-weekly-2026-11-30, Claim 4] [emerging]
+
+**Rule**: Give an agent that reads fork PRs no repository secrets; where
+`pull_request_target` is unavoidable, allow it for that one workflow file only.
+[source: docs-github-changelog-pull-request-target-enforcement, Claims 4, 5] [settled]
+
 ### Injection that spreads
 
 An injection that tells the model to copy the injection into its output turns
@@ -971,6 +1008,9 @@ evidence. [editorial]
       outside the model. (§What limits the damage)
 - [ ] No raw issue, PR or comment text goes into agent instructions.
       (§Prompt injection in workflow inputs)
+- [ ] Agent workflows on public repositories use `pull_request`, or a
+      `pull_request_target` event policy scoped to one reviewed workflow file.
+      (§Fork pull requests and `pull_request_target`)
 - [ ] Unattended runs get live internet only if the task needs it. (§When the
       Agent Itself Becomes the Intruder)
 - [ ] Extensions, plugins, skills and MCP servers come from an allowlisted
@@ -1009,6 +1049,7 @@ blog-cursor-rollouts-security-reviewer,
 blog-cursor-security-agents,
 blog-cursor-security-incident-update,
 blog-fowler-prakash-long-horizon-agents-durable-execution,
+blog-ghaw-weekly-2026-11-30,
 blog-google-agent-anomaly-detection,
 blog-google-agent-anomaly-detection-benchmarks,
 blog-google-semantic-governance-intent-hijacking-agentdojo,
@@ -1034,6 +1075,7 @@ blog-vercel-everything-hackable-will-get-hacked,
 docs-ghaw-chatops,
 docs-ghaw-connector-specification,
 docs-ghaw-memory-ops,
+docs-github-changelog-pull-request-target-enforcement,
 docs-github-copilot-client-telemetry-identity-capture-classes,
 docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-vs-june-2026,
@@ -1041,4 +1083,4 @@ failure-alex000kim-claudecode-source-leak,
 failure-copilot-cowork-file-exfiltration,
 failure-railway-october-build-escape-to-kms-decrypt*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*
