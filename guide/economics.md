@@ -880,6 +880,7 @@ Listed from most to least controlled:
 
 | Source | Setting | Result | Main limit |
 |---|---|---|---|
+| Murphy-Hill et al., synthetic control (Jul 2026) | Microsoft engineers who took up Claude Code or GitHub Copilot CLI in January 2026, against never-users | merged PRs per engineer per day +24.0% (95% CI +14.5% to +33.7%), no statistically detectable fade by late April | one company, studied by its own researchers; merged PRs only, quality unmeasured; 16 weeks |
 | Miller et al., difference-in-differences (Nov 2025) | 806 open-source repos that adopted Cursor, Jan 2024 to Aug 2025; 1,380 matched controls | lines added +281% in month one, +48% in month two, no significant gain after | IDE assistant; velocity measured as lines added |
 | METR (Feb 2026 update) | experienced developers working in familiar repositories | early-2025 tasks took 19% longer with AI | late-2025 follow-up had participation and task-selection biases (see below) |
 | GitClear, relayed by Osmani (Jun 2026) | daily AI users | about 4x raw output; about 12% gain against their own output a year earlier | second-hand; method not described |
@@ -898,6 +899,8 @@ blog-addyosmani-agentic-code-review, Claim 1;
 blog-cursor-coinbase-agent-first-adoption, Claim 9] [emerging]
 [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claims 10, 11, 12;
 blog-openai-1password-codex-case-study, Claim 1] [anecdotal]
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claims 1, 2] [emerging]
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 8, Source Context] [settled]
 
 ### The METR result: only what the corpus supports
 
@@ -918,18 +921,49 @@ projects, mostly adopted between August 2024 and March 2025, and its
 velocity metric is lines added.
 [source: paper-miller-speed-cost-quality, Claims 1, 4] [stale]
 
-No agent-era source in the corpus reports throughput falling back to
-baseline. CodeRabbit's fixed cohort of 20,000 developers was creating 128%
-more PRs after a year.
+The one controlled agent-era study in the corpus found no fade. Microsoft
+researchers compared engineers who took up Claude Code or GitHub Copilot CLI
+in January 2026 with a synthetic control built from engineers who never used
+them. Merged PRs per engineer per day rose 24.0% (95% CI 14.5% to 33.7%);
+the same analysis run on a placebo date in October 2025 gave -1.1%.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 1] [emerging]
+The point estimate fell from about 29% in February to about 20% over March
+and April, a difference the authors' monthly buckets cannot separate from
+noise: "within the resolution of these buckets, the productivity gain is
+sustained, not transient". The window ends after 16 weeks.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 2] [emerging]
+The study did not measure quality, and the authors say what their metric
+misses: "Merged PRs are an imperfect proxy for throughput and reward small,
+frequent PRs; we may also miss quality costs such as added complexity."
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 8] [settled]
+
+Two uncontrolled reports point the same way. CodeRabbit's fixed cohort of
+20,000 developers was creating 128% more PRs after a year.
 [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claim 1] [anecdotal]
 The multinational team's story count was still about three times its old
 level seven to eight months on.
 [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claim 12] [anecdotal]
-Neither is controlled, and the first counts PRs from self-selected users of
-an AI review tool. What the agent-era data does repeat from Miller is the
-quality side, in the next subsection. So keep the long measurement window
-and the quality layer, and drop the expectation that the gain disappears at
-month three. [editorial]
+The first counts PRs from self-selected users of an AI review tool.
+[editorial]
+
+**Unresolved: does the gain fade?** Miller's decay and Microsoft's
+persistence are recorded as an open contradiction (C-091 in
+`CONTRADICTIONS.md`). The two studies differ in tool generation (an IDE
+assistant in 2024-25, command-line agents in 2026), population, metric
+(lines and commits, merged PRs) and unit of analysis. The Microsoft authors
+name one way a repository-level design can show decay that individuals do
+not have: as adoption spreads to lighter users, the repository average
+drifts back toward the mean, and a design that compares each engineer with
+themselves is immune to that drift.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 3] [emerging]
+Neither the tool-generation nor the unit-of-analysis explanation has been
+tested. [editorial]
+
+What the agent-era data does repeat from Miller is the quality side, in the
+next subsection. So keep the long measurement window and the quality layer,
+compare the same engineers or teams before and after rather than averaging
+over a repository whose user mix is changing, and drop the expectation that
+the gain disappears at month three. [editorial]
 What this means for sequencing a rollout is in
 [Teams](teams.md#what-the-ide-era-decay-does-and-does-not-tell-you).
 
@@ -961,10 +995,13 @@ How to scale review to risk is in [Verification](verification.md).
 ### What the comparisons can support
 
 The figures in the table that are neither survey self-reports nor
-single-project multiples sit between about 12% and 21%: GitClear's 12%
+single-project multiples sit between about 12% and 24%: GitClear's 12%
 (daily AI users against their own output a year earlier), Shopify's 20%
 (one executive's estimate), 1Password's 20.9% (a vendor case study's
-cohort). None is a controlled team-level measurement. Their different populations, measures and comparison periods give us no defensible planning range. [editorial] Larger
+cohort) and Microsoft's 24% more merged PRs.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 1] [emerging]
+Only Microsoft's has a comparison group, and it counts merged PRs at one
+company. Their different populations, measures and comparison periods give us no defensible planning range. [editorial] Larger
 numbers come from particular conditions. A two-person shop on one stack,
 clearing the backlog of systems five to ten years old, reports doing "the
 work that would have taken about 5-7 people before AI".
@@ -1115,6 +1152,7 @@ docs-github-copilot-cli-sdk-session-credit-limits,
 docs-github-copilot-impact-dashboard-feature-engagement,
 docs-github-copilot-usage-metrics-server-side-telemetry,
 paper-miller-speed-cost-quality,
+paper-murphy-hill-microsoft-cli-agents-adoption-impact,
 research-anthropic-ai-transforming-work*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*

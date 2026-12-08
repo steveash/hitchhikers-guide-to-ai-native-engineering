@@ -313,15 +313,37 @@ agent-era accounts show volume that keeps rising: the Claude Code team
 reports merged PRs more than doubling from June to September 2026 while the
 share reverted fell by more than 40% (self-reported, no control group).
 [source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
-
-The throughput figures behind that, and what to measure over what window,
-are in [Economics](economics.md#ide-era-decay-is-a-baseline-not-a-forecast-for-agents).
+Microsoft's controlled study of its own 2026 rollout of command-line agents
+found merged PRs 24% above a synthetic control, with no statistically
+detectable fade over 16 weeks.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claims 1, 2] [emerging]
+Whether the gain fades is recorded as unresolved (C-091 in
+`CONTRADICTIONS.md`). The throughput figures, and what to measure over what
+window, are in [Economics](economics.md#ide-era-decay-is-a-baseline-not-a-forecast-for-agents).
 
 What carries over is the mechanism: more change exposes whatever quality
 practice the project already had. The agent-era pattern to watch for is the
-one Ramp reports, where output rises and delivery does not. Whether agent
-rollouts also raise complexity the way Miller measured has not been studied
-in any source the corpus holds. [editorial]
+one Ramp reports, where output rises and delivery does not. [editorial]
+Complexity rises after agent adoption too, and less where the team had
+written down its rules. A study by authors of the Cursor paper re-analyzed
+509 repositories that adopted coding agents. Where agents became the main
+tool, cognitive complexity rose 52.7% in repositories with no committed AI
+configuration and 26.7% in those with at least a rules file, coding-style
+document or similar.
+[source: paper-denisov-blanch-few-pages-of-markdown, Claim 2, Source Context, Methodology] [emerging]
+The design is observational, the two confidence intervals overlap, and the
+authors list the confounds themselves: teams that commit configuration may
+also have stronger engineering discipline or use stronger models.
+[source: paper-denisov-blanch-few-pages-of-markdown, Claim 8] [settled]
+Commit volume rose 28 to 38% at every level, so configuration did not cost
+speed.
+[source: paper-denisov-blanch-few-pages-of-markdown, Claim 1] [emerging]
+
+**Rule**: Before the rollout, commit at least a rules file and a
+coding-standards document to each repository agents will work in, and
+measure complexity alongside throughput. (Observational evidence; the
+configuration may be a marker of discipline rather than its cause.)
+[source: paper-denisov-blanch-few-pages-of-markdown, Claims 2, 5] [emerging]
 
 ### Pilot with people who can specify and verify
 
@@ -366,6 +388,23 @@ skills and plugins built per team and role.
 [source: blog-pragmaticengineer-orosz-openai-software-factory, Claims 5, 6] [emerging]
 These are vendor case studies and an AI lab describing itself; none reports
 a team where the approach failed. [editorial]
+
+Microsoft's rollout data measures the same effect. Engineers whose
+skip-level peers were more than 25% users had 216% higher odds of trying
+GitHub Copilot CLI, and a direct manager using it raised the odds by 82%.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 6] [emerging]
+Staying with the tool tracked how much an engineer already shipped, not
+tenure or level, and prior use of the IDE Copilot predicted trying the CLI
+agent but slightly lower retention.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 7] [emerging]
+The authors note the data is cross-sectional, so influence cannot be
+separated from similar people clustering together.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 6] [emerging]
+
+**Rule**: Make use visible, starting with managers and the peers engineers
+review with, and judge a pilot by who keeps using the tool after two weeks
+rather than by who tried it.
+[source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claims 6, 7] [emerging]
 
 ---
 
@@ -981,7 +1020,7 @@ ticket-scoped tasks and a planning-first habit.
 | What do we standardize? | Gateway, instruction files, permissions, check commands; not the client | Shopify, Apr 2026; Ramp, Dec 2026; OpenAI-Cursor cutoff, Aug 2026 |
 | How fast can we roll out? | As fast as each exit check passes; weeks in the reported cases | PayPal, OpenAI, Ramp (vendor and first-party) |
 | Can agents merge? | Per code area, by risk, with a person accountable | OpenAI and Claude Code team, Sep-Oct 2026 (self-reported) |
-| Will velocity decay to zero? | Measured for IDE assistants; not shown for agents. Watch for output without delivery | Miller et al.; Ramp |
+| Will velocity decay to zero? | Measured for IDE assistants; one controlled agent study found no fade over 16 weeks (unresolved, C-091). Watch for output without delivery | Miller et al.; Murphy-Hill et al., Jul 2026; Ramp |
 | Who owns the outcome? | One named human per outcome | Willison; Claude Code team |
 | What about comprehension? | Decide where the team must debug unaided; assign that practice | Anthropic RCT (via Osmani); practitioner counter-reports |
 | Should we hire juniors? | Contested; no outcome data. If you do, design their practice | Indeed and Stanford data; Fowler; Nadella |
@@ -1026,10 +1065,12 @@ discussion-hn-agentic-coding-jobs,
 docs-github-copilot-claude-sonnet4-deprecation,
 docs-github-copilot-gpt52-deprecation,
 failure-sukit-parallel-session-ceiling,
+paper-denisov-blanch-few-pages-of-markdown,
 paper-miller-speed-cost-quality,
+paper-murphy-hill-microsoft-cli-agents-adoption-impact,
 practitioner-frankray78-netpace,
 practitioner-getsentry-sentry,
 research-anthropic-ai-transforming-work,
 survey-pragmaticengineer-ai-tooling-2026*
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-08*
