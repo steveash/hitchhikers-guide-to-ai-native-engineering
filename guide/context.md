@@ -350,6 +350,51 @@ messages. If you only use a harness, avoid adding or removing tools and
 servers partway through a long session.
 [source: blog-anthropic-prompt-caching-everything, Claims 5, 7] [settled]
 
+### Trimming history every step breaks the cache too
+
+An agent loop that edits its own history breaks the prefix the same way. In
+an OpenAI customer story, a coding agent found that Asana's browser agent
+"cached its fixed instructions and tool definitions, but not the growing
+history of page text and screenshots it gathered, so every request resent
+that history at full price."
+[source: blog-openai-asana-browser-agent-cost, Claim 1] [emerging]
+Caching the history would not have fixed it on its own: "Each edit altered
+the history, so caching the history alone would not have helped, and losing
+those facts could require the agent to revisit pages it had already read."
+[source: blog-openai-asana-browser-agent-cost, Claim 2] [emerging]
+
+The fix was to evict in batches. Across a 144-run study (four models, two
+history budgets, six policies, three repeats), the winning policy "allowed
+screenshots to accumulate to 20 before cutting back to the most recent one.
+This kept earlier history unchanged for longer stretches between removals."
+[source: blog-openai-asana-browser-agent-cost, Claim 3] [emerging]
+
+```
+Before: every step       -> edit earlier history         -> prefix changes on every call
+After:  between removals -> append only                  -> earlier history unchanged, cached
+        at 20 screenshots -> cut back to the most recent  -> prefix changes once
+```
+*Schematic of the policy described above, drawn by us; not code from the
+source.* [editorial]
+
+On GPT-6.1 Sol with the larger history budget, caching plus that policy cut
+cost from $1.97 to $0.47 per run, with 89% of input served from cache.
+[source: blog-openai-asana-browser-agent-cost, Claim 5] [emerging]
+The history budget also decided whether the agent finished. Raising it from 120,000
+to 480,000 characters took that model from three of 18 runs producing an
+answer to all 18, each correct.
+[source: blog-openai-asana-browser-agent-cost, Claim 4] [emerging]
+This is one task in one vendor-published case study. The threshold of 20 is
+tuned to it. [editorial]
+
+**Rule**: If your harness prunes the agent's own history (screenshots, tool
+output, page text), prune in batches at a threshold, not on every step, and
+check the cache-read share of input before and after. Test a larger history
+budget before a tighter one, because a budget that is too small can stop the
+agent from finishing. (Evidence is one browser-agent task; tune the threshold
+on your own runs.)
+[source: blog-openai-asana-browser-agent-cost, Claims 2, 3, 4] [emerging]
+
 ### Switching models mid-session
 
 The cache belongs to one model. "If you're 100k tokens into a conversation
@@ -1116,6 +1161,7 @@ blog-french-owen-coding-agents-feb-2026,
 blog-humanlayer-context-forking,
 blog-humanlayer-long-context-isnt-the-answer,
 blog-openai-arc-agi-3-two-settings,
+blog-openai-asana-browser-agent-cost,
 blog-openai-model-misalignment-reporting-framework,
 blog-osmani-good-spec,
 blog-pragmaticengineer-orosz-horthy-context-engineering,
@@ -1132,4 +1178,4 @@ failure-decker-4hr-session-loss,
 failure-htdt-godogen-game-generation,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*
