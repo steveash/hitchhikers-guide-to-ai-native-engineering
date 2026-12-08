@@ -820,13 +820,24 @@ path.
 That makes `.agents/skills/` a neutral place for skills that several agent
 clients should see.
 [source: docs-github-copilot-vs-april-2026, Claim 2] [emerging]
+GitHub's Copilot customization cheat sheet (read 2026-12-07) now lists all
+three as project skill locations for Copilot generally:
+`.github/skills/<skill-name>/SKILL.md, .claude/skills/<skill-name>/SKILL.md, or .agents/skills/<skill-name>/SKILL.md (project)`.
+Its support matrix marks agent skills as supported in VS Code, Visual
+Studio, GitHub.com and Copilot CLI, in preview in JetBrains, and
+unsupported in Eclipse and Xcode.
+[source: docs-github-copilot-customization-cheat-sheet, Claim 3 and Concrete Artifacts] [settled]
+The page establishes where Copilot looks, not that Claude-specific
+frontmatter such as `allowed-tools` or `context: fork` behaves the same.
+[source: docs-github-copilot-customization-cheat-sheet, Claim 3] [settled]
 
 **Rule**: Place shared skills in `.agents/skills/` for cross-tool
-compatibility (currently confirmed for Visual Studio Copilot; whether other
-Copilot-enabled IDEs adopt the same path is not yet documented). Use
-`.claude/skills/` for Claude Code-specific skills and `.github/skills/` for
-Copilot-native skills.
-[source: docs-github-copilot-vs-april-2026, Claim 1] [settled]
+compatibility (documented for Copilot in VS Code, Visual Studio, GitHub.com
+and Copilot CLI as of 2026-12-07; not supported in Copilot for Eclipse or
+Xcode; portability covers the folder and `SKILL.md`, not tool-specific
+frontmatter). Use `.claude/skills/` for Claude Code-specific skills and
+`.github/skills/` for Copilot-native skills.
+[source: docs-github-copilot-customization-cheat-sheet, Claim 3 and Concrete Artifacts] [settled]
 [source: docs-github-copilot-vs-april-2026, Claim 2] [emerging]
 
 ### The portable core is skills and MCP servers — everything else is per-client
@@ -1440,6 +1451,7 @@ blog-thoughtworks-nandyala-pani-engineering-the-harness,
 discussion-latentspace-thariq-claude-code-next-era,
 docs-github-copilot-agent-plugins-1-0,
 docs-github-copilot-code-review-agents-md-ui,
+docs-github-copilot-customization-cheat-sheet,
 docs-github-copilot-vs-april-2026,
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
@@ -1451,4 +1463,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*

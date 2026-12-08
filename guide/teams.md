@@ -601,16 +601,41 @@ how engineers used to build the understanding.
 
 ### What has been measured
 
-A randomized controlled trial by Anthropic had junior engineers learn the
-Python library Trio with and without an AI assistant. The assisted group
-scored 50% on a follow-up comprehension quiz; the group working by hand
-scored 67%.
-[source: blog-addyosmani-own-the-outer-loop, Claim 7;
-blog-addyosmani-agentic-skill-decay, Claim 4] [settled]
-The corpus holds this study only through Osmani's summaries, and he adds his
-own caveat: "this was a short-term study of just one Python library, so I
-wouldn't say it's conclusive".
-[source: blog-addyosmani-agentic-skill-decay, Claim 4] [settled]
+A randomized controlled trial by Anthropic had 52 mostly junior engineers
+learn the Python library Trio with and without an AI assistant in a chat
+sidebar. The assisted group scored 50% on a quiz taken straight after the
+task; the group working by hand scored 67% (Cohen's d=0.738, p=0.01).
+[source: paper-anthropic-ai-assistance-coding-skills, Claim 1] [emerging]
+The assisted group was only about two minutes faster, a difference that was
+not statistically significant.
+[source: paper-anthropic-ai-assistance-coding-skills, Claim 2] [emerging]
+The largest gap was on debugging questions, the skill a reviewer of agent
+output needs most.
+[source: paper-anthropic-ai-assistance-coding-skills, Claim 3] [emerging]
+The study does not show long-term skill loss: "Whether immediate quiz
+performance predicts longer-term skill development is an important question
+this study does not resolve."
+[source: paper-anthropic-ai-assistance-coding-skills, Claim 9] [settled]
+The authors expect agentic tools such as Claude Code to have a larger effect
+than the chat sidebar they tested, but they did not measure this.
+[source: paper-anthropic-ai-assistance-coding-skills, Claim 7b] [anecdotal]
+
+A second study tested an editing agent directly. Fifty-four computer-science
+students built a small web game with either an Aider-based agent or a
+chatbot limited to snippets of five lines or fewer. The agent users finished
+the first task faster and more accurately but understood their own code
+substantially less (p < 0.002, d > 0.80).
+[source: paper-balepur-impaired-programming-agents-student-comprehension, Claim 1] [emerging]
+When both groups then had to extend the code without an agent, the agent
+users' advantage had largely gone.
+[source: paper-balepur-impaired-programming-agents-student-comprehension, Claim 2] [emerging]
+They knew it: agent users rated "I understand how my code works" 3.3 out of
+5 against 4.2 for chatbot users, yet still preferred the agent for new tasks.
+[source: paper-balepur-impaired-programming-agents-student-comprehension, Claim 7] [emerging]
+Both studies used learners on one short task, and the second is a preprint
+that has not been peer reviewed. They agree on the direction, and the second
+shows that people will not opt out of the agent on their own account.
+[editorial]
 
 A Wharton study that Osmani cites alongside it found the confidence problem
 that makes the gap hard to see from inside: "When the AI was wrong, nearly
@@ -648,7 +673,7 @@ understanding survives this.
 
 **Our take** [editorial]: These reports come from teams with fast,
 trustworthy automated checks, and they are testimony, not measurement. The
-trial above measured the opposite outcome in learners. The two fit together
+studies above measured the opposite outcome in learners. The two fit together
 if the question is asked per area, like merge autonomy. Where a machine can
 prove behaviour, reading every line is not what protects you. Where it
 cannot, somebody on the team has to be able to debug the code without the
@@ -665,8 +690,31 @@ group in the Anthropic trial, "the strong results came from those who asked
 conceptual questions and requested explanations rather than treating the
 model as a code vending machine."
 [source: blog-addyosmani-agentic-skill-decay, Claim 4] [settled]
+The primary report breaks this down by how people worked. Participants who
+generated code and then asked the AI follow-up questions about it averaged
+86% on the quiz; those who handed the task over averaged 39%, and those who
+used the AI to debug their errors averaged 24%. Each pattern covers two to
+seven people, and the authors draw no causal link.
+[source: paper-anthropic-ai-assistance-coding-skills, Claims 5, 6, Concrete Artifacts] [anecdotal]
+The agent study points the same way on prompting. Users who restated the
+task's criteria as code syntax understood the most, and users who pasted the
+criteria into the prompt unchanged understood less. But the six users who
+asked the agent to explain the codebase scored lowest of all, so an
+explanation request is no guarantee.
+[source: paper-balepur-impaired-programming-agents-student-comprehension, Claim 4] [anecdotal]
+The habit both results support is to generate first and then check your own
+understanding against the code, rather than delegating the task outright or
+asking for summaries in place of reading. [editorial]
 
-**3. Write the test yourself.** Specifying the expected behaviour before the
+**3. Review each file instead of accepting everything.** In the agent
+study, users who accepted the agent's edits one file at a time scored 0.777
+on comprehension. Users who told the agent to apply its edits automatically
+scored 0.615, and users who pressed "Accept All" scored 0.664. The groups
+were six to twenty self-selected users, so this is a pattern to test on your
+own team, not a proven effect.
+[source: paper-balepur-impaired-programming-agents-student-comprehension, Claim 5] [anecdotal]
+
+**4. Write the test yourself.** Specifying the expected behaviour before the
 agent writes the implementation forces you to understand it. NetPace's
 `CLAUDE.md` makes it mandatory:
 [source: practitioner-frankray78-netpace] [stale]
@@ -687,7 +735,7 @@ Keep test-first as your own discipline, and check an agent-written suite by
 outcome instead; see mutation testing in [Verification](verification.md).
 [editorial]
 
-**4. Sort tasks into work and gym when you assign them.** The test
+**5. Sort tasks into work and gym when you assign them.** The test
 Schneier borrows from Daniel Miessler: if only the output matters, use the agent; if doing the task is how someone
 builds a skill the team needs, do not. It applies to delegation too: "If
 it's a gym task, it's a waste of everyone's time to give it to an AI because
@@ -695,7 +743,7 @@ no one learns or gets stronger as a result." He also explains why leaving
 this to individuals fails: nobody is paid to go to the gym.
 [source: blog-simonwillison-schneier-work-vs-gym, Claims 10, 11] [anecdotal]
 
-**5. Give juniors designed practice.** The retreat report lists
+**6. Give juniors designed practice.** The retreat report lists
 countermeasures already being piloted: a "design quorum" in which "a senior
 leads design conversation while juniors do the actual prompting", and
 "explicit non-AI learning exercises with public accountability".
@@ -1065,6 +1113,8 @@ discussion-hn-agentic-coding-jobs,
 docs-github-copilot-claude-sonnet4-deprecation,
 docs-github-copilot-gpt52-deprecation,
 failure-sukit-parallel-session-ceiling,
+paper-anthropic-ai-assistance-coding-skills,
+paper-balepur-impaired-programming-agents-student-comprehension,
 paper-denisov-blanch-few-pages-of-markdown,
 paper-miller-speed-cost-quality,
 paper-murphy-hill-microsoft-cli-agents-adoption-impact,
