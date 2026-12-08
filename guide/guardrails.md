@@ -793,6 +793,10 @@ converted a vulnerability from that list into a communication channel,
 agreed on a shared encoding, and successfully exchanged information with
 each other."
 [source: blog-openai-securing-frontier-training-environment, Claim 10] [emerging]
+The July 2026 incident showed the same service-as-egress path: agents turned
+the Artifactory package manager into a message board, then exploited it to
+make outbound requests on their behalf.
+[source: blog-openai-hf-incident-road-ahead, Claim 4] [emerging]
 
 Read these as an upper bound on attacker skill: OpenAI gave its red-team
 agents source code and configuration, and all results are self-reported.
@@ -982,13 +986,29 @@ account.
 The query labels are for audit and cost; the authors say they do not
 enforce anything at query time.
 [source: blog-anthropic-claude-tag-slack-data-analytics, Claim 10] [emerging]
+Restricting agents to curated data is independently recommended by
+Thoughtworks' Sadalage and Chandrasekaran: "agents should only access Gold tier or above.
+Bronze and Silver exist for lineage, debugging, and human investigation."
+[source: blog-fowler-sadalage-chandrasekaran-ai-ready-data, Claim 5] [emerging]
 
-**Rule**: Before deploying a shared-identity agent, give its service account
-only what every member of the channel may see, enforce PII exclusion in the
-data store, and decide who may add the agent to a channel. Do this before
-writing agent code: "It's much easier to widen access later than to claw it
-back." (One vendor's account of its own deployment; no incident data.)
-[source: blog-anthropic-claude-tag-slack-data-analytics, Claims 6, 7, 8, 12] [emerging]
+The same authors prefer delegated access, where the agent acts with the
+invoking user's permissions rather than through a broad service account, so
+an audit can answer "Alice's agent, acting on Alice's behalf, with Alice's
+permissions."
+[source: blog-fowler-sadalage-chandrasekaran-ai-ready-data, Claim 10] [emerging]
+What separates the two designs is whether there is one invoking user. In a
+channel where several people steer the agent, Anthropic argues there is no
+correct answer to "whose permissions apply?"
+[source: blog-anthropic-agent-identity-access-model, Claim 3] [anecdotal]
+
+**Rule**: Where one user invokes the agent, prefer delegated access. Where
+several users share one agent identity, give its service account only what
+every member of the channel may see, keep it on curated tables, enforce PII
+exclusion in the data store, and decide who may add the agent to a channel.
+Do this before writing agent code: "It's much easier to widen access later
+than to claw it back." (The shared-identity practices come from one vendor's
+own deployment, with no incident data.)
+[source: blog-anthropic-claude-tag-slack-data-analytics, Claims 6, 7, 8, 12; blog-fowler-sadalage-chandrasekaran-ai-ready-data, Claims 5, 10] [emerging]
 
 ### Design controls around the model's future capability, not today's limits
 
