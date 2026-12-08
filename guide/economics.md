@@ -158,6 +158,20 @@ what was tried, and only some report a result.
   Uber cut token costs by about 50% over recent months. The figure is in
   his narration, not the interview, with no baseline or method given.
   [source: blog-pragmaticengineer-orosz-ubers-ai-infra-from-the-inside, Claims 3, 4, 5] [anecdotal]
+  Uber's own engineering blog (August 2026) gives its figures. Between
+  February and August, weekly active users grew about 7x and weekly agentic
+  requests 9.4x, while total spend stayed flat from April. With the model
+  held constant, "cost per 1,000 model requests is down almost 34% from its
+  peak" and "cost per session is down 52% from its June peak." These are
+  self-reported, measured against peaks, and the effect of each change is
+  not separated.
+  [source: blog-uber-medisetty-efficient-software-factory, Claims 3, 4] [emerging]
+  The defaults it describes: subagents on a cheaper model, a one-hour prompt
+  cache lifetime for interactive sessions, and alerts "at 50/80/100% of
+  expected spend".
+  [source: blog-uber-medisetty-efficient-software-factory, Claims 6, 8, 9] [emerging]
+  Automatic compaction triggers at 400K tokens even on 1M-context models.
+  [source: blog-uber-medisetty-efficient-software-factory, Claim 5] [anecdotal]
 - **Microsoft.** Ended most internal Claude Code licenses and moved
   engineers to its own Copilot CLI, reportedly because token costs ran past
   the annual AI budget months early.
@@ -782,6 +796,12 @@ Data from 2026 puts numbers on it:
   merged. Anthropic documents this for Claude Code and tells teams to join
   telemetry to source control and ticketing.
   [source: blog-anthropic-claude-code-google-cloud-costs-roi, Claim 12] [settled]
+- Across 655 firms, Chen and Stratton find that "intermediate metrics, such
+  as lines of code or commits, overstate the gains from AI adoption." Their
+  engineers spent about a third of their time writing code (40.8% from
+  activity data, 30.8% in a survey), which limits what faster coding alone
+  can deliver.
+  [source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claims 9, 10] [emerging]
 
 Chintan Turakhia, Senior Director of Engineering at Coinbase, rejects code
 volume as a target outright:
@@ -880,6 +900,7 @@ Listed from most to least controlled:
 
 | Source | Setting | Result | Main limit |
 |---|---|---|---|
+| Chen and Stratton, staggered difference-in-differences (Nov 2026 version) | 655 firms in Jellyfish data; the added effect of adopting agents on top of earlier assistants, 12 months after | PRs opened +35.7%, merged PRs +26.0%, Jira issues resolved +13.7% (borderline significant; rules out more than +30.7%) | working paper, not peer reviewed; resolved issues are an imperfect proxy for shipped work |
 | Murphy-Hill et al., synthetic control (Jul 2026) | Microsoft engineers who took up Claude Code or GitHub Copilot CLI in January 2026, against never-users | merged PRs per engineer per day +24.0% (95% CI +14.5% to +33.7%), no statistically detectable fade by late April | one company, studied by its own researchers; merged PRs only, quality unmeasured; 16 weeks |
 | Miller et al., difference-in-differences (Nov 2025) | 806 open-source repos that adopted Cursor, Jan 2024 to Aug 2025; 1,380 matched controls | lines added +281% in month one, +48% in month two, no significant gain after | IDE assistant; velocity measured as lines added |
 | METR (Feb 2026 update) | experienced developers working in familiar repositories | early-2025 tasks took 19% longer with AI | late-2025 follow-up had participation and task-selection biases (see below) |
@@ -901,6 +922,7 @@ blog-cursor-coinbase-agent-first-adoption, Claim 9] [emerging]
 blog-openai-1password-codex-case-study, Claim 1] [anecdotal]
 [source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claims 1, 2] [emerging]
 [source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 8, Source Context] [settled]
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claims 2, 3, 6] [emerging]
 
 ### The METR result: only what the corpus supports
 
@@ -969,6 +991,25 @@ What this means for sequencing a rollout is in
 
 ### Review capacity sets the ceiling
 
+The largest measured study in the corpus puts the ceiling in review: "Code
+review becomes the bottleneck." Across 655 firms, adopting agents was
+followed by a 56.1% rise in the time from PR submission to merge. Waiting for
+a reviewer rose 59.9% and active review 58.5%, and comments per PR rose
+38.6%.
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claims 1, 4, 5] [emerging]
+The extra PRs merged less often: "only about 62.7% of the additional pull
+requests opened following agent adoption are merged, well below the 86.1%
+of pull requests merged at baseline."
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claim 6] [emerging]
+Reviewers are not interchangeable: 82.8% of reviews were in a codebase the
+reviewer had committed to before. AI review tools had not removed the
+constraint: 79.1% of firms had adopted them by July 2026, but they wrote
+23.3% of review comments.
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claims 7, 8] [emerging]
+The design is observational over about 12 months, and several of its
+estimates are only borderline significant.
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claim 1; Source Context] [emerging]
+
 Faros's telemetry on 22,000 developers, relayed by Osmani in June 2026:
 "code churn up 861%, the incidents-to-PR ratio up 242.7%, the per-developer
 defect rate up from 9% to 54%, median review duration up 441.5%", with a
@@ -990,6 +1031,11 @@ increasingly, in tokens (see
 How to scale review to risk is in [Verification](verification.md).
 [editorial]
 
+**Rule**: Next to any throughput figure for an agent rollout, report the
+time PRs wait for a reviewer, the time in active review, and the share of
+opened PRs that merge.
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claims 4, 6] [emerging]
+
 <a id="a-realistic-range"></a>
 
 ### What the comparisons can support
@@ -1001,7 +1047,11 @@ single-project multiples sit between about 12% and 24%: GitClear's 12%
 cohort) and Microsoft's 24% more merged PRs.
 [source: paper-murphy-hill-microsoft-cli-agents-adoption-impact, Claim 1] [emerging]
 Only Microsoft's has a comparison group, and it counts merged PRs at one
-company. Their different populations, measures and comparison periods give us no defensible planning range. [editorial] Larger
+company. Chen and Stratton's firm-level data shows why the unit matters:
+after agents arrived, merged PRs rose 26.0% and resolved Jira issues 13.7%,
+the second only borderline significant.
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claims 3, 6] [emerging]
+Their different populations, measures and comparison periods give us no defensible planning range. [editorial] Larger
 numbers come from particular conditions. A two-person shop on one stack,
 clearing the backlog of systems five to ten years old, reports doing "the
 work that would have taken about 5-7 people before AI".
@@ -1144,6 +1194,7 @@ blog-simonwillison-uber-caps-usage,
 blog-thoughtworks-kamelman-token-crisis,
 blog-thoughtworks-nolan-renting-the-frontier,
 blog-thoughtworks-omahony-feature-token-budgets,
+blog-uber-medisetty-efficient-software-factory,
 blog-vercel-ai-gateway-api-key-budgets,
 docs-ghaw-cost-management,
 docs-ghaw-open-telemetry-attributes,
@@ -1151,6 +1202,7 @@ docs-github-copilot-cli-agentic-customization-metrics,
 docs-github-copilot-cli-sdk-session-credit-limits,
 docs-github-copilot-impact-dashboard-feature-engagement,
 docs-github-copilot-usage-metrics-server-side-telemetry,
+paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production,
 paper-miller-speed-cost-quality,
 paper-murphy-hill-microsoft-cli-agents-adoption-impact,
 research-anthropic-ai-transforming-work*

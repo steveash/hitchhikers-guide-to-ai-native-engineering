@@ -684,9 +684,14 @@ Theorem formalized in Lean,     earlier formalization
 Cursor + NVIDIA: 235 GPU        A fixed problem set    A benchmark that
 kernels, 38% geomean speedup    drawn from production  measures speedup
 (Apr 2026)                      models
+Anthropic: ~100,000-line C      The C language, with   Compiler test suites;
+compiler in Rust, 16 agents,    GCC as a reference     GCC's output to
+under $20,000 (Feb 2026)        implementation         compare against
 ```
 
 [source: blog-cursor-agent-swarm-model-economics, Claim 12] [emerging]
+[source: blog-anthropic-carlini-building-c-compiler-parallel-claudes, Claims 1, 6, 9] [emerging]
+[source: blog-anthropic-carlini-building-c-compiler-parallel-claudes, Claim 12] [settled]
 [source: blog-pragmaticengineer-bun-rust-rewrite, Claims 6, 8;
 blog-anthropic-dynamic-workflows-claude-code, Claim 6] [emerging]
 [source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claims 1, 10] [anecdotal]
@@ -760,8 +765,13 @@ A secondhand report six weeks later says he shut it down, and quotes Dan Luu:
 "I mentioned not finding these ultra vibed orchestrators useful b/c
 reliability (w.r.t. completing tasks)." The same roundup has practitioners
 concluding that "coordination costs make deep multi-agent trees mostly
-unjustified today". We have not sourced Yegge's original post.
+unjustified today".
 [source: blog-latentspace-ainews-reality-checks-gas-town-astra-cost, Claims 1, 2, 6] [anecdotal]
+Yegge's own essay confirms the substance: "Gas Town was intended to be
+reusable, but I only ever wound up using it to build itself." It also says
+the model was not the only cause of the collapse: "It had other problems,
+too, but 4.7 was the final straw."
+[source: blog-yegge-shape-of-things-to-come-continuous-thunderdome, Claims 2, 3] [anecdotal]
 Luu's own post gives his reason at more length. Such orchestrators "often
 seemed highly vibe coded and somewhat unreliable as a result, to the point
 that I wasn't sure why I would want to use one of them and not just cobble
@@ -769,7 +779,22 @@ together something myself." He writes one-off loops for each problem
 instead. He did not report a systematic trial of Gas Town.
 [source: blog-danluu-agentic-test-processes-llm-benchmarks, Claim 13] [anecdotal]
 
-**Peers coordinating through shared state.** The Thoughtworks team's
+**Peers coordinating through shared state.** Cursor's earlier
+browser-building swarm (January 2026) started with peer agents that claimed
+tasks in a shared file under locks. Agents held locks too long or never
+released them: "Twenty agents would slow down to the effective throughput of
+two or three, with most time spent waiting."
+[source: blog-cursor-scaling-long-running-autonomous-coding, Claim 1] [anecdotal]
+Optimistic concurrency was "simpler and more robust, but there were still
+deeper problems". Without an owner for the hard work, "agents became
+risk-averse. They avoided difficult tasks and made small, safe changes
+instead."
+[source: blog-cursor-scaling-long-running-autonomous-coding, Claims 3, 4] [anecdotal]
+What worked was planners, workers that do not coordinate with each other,
+and a judge at the end of each cycle followed by a fresh start; the three
+changes were made together, so the post cannot say which one mattered.
+[source: blog-cursor-scaling-long-running-autonomous-coding, Claim 5] [emerging]
+The Thoughtworks team's
 plan-file coordination broke when commit cadence changed (see "A Durable
 Record of the Work"). Anthropic's taxonomy warns that agents sharing a store
 with no coordinator and no stopping condition react to each other
@@ -779,19 +804,50 @@ Cognition reports that parallel-writer swarms still see no meaningful
 adoption.
 [source: blog-cognition-multi-agents-working, Claim 1] [emerging]
 
+**One failure that every agent hits.** In Anthropic's C compiler run,
+parallel work was easy while there were many independent failing tests. On
+the Linux kernel every agent hit the same bug and they overwrote each other's
+fixes. "The fix was to use GCC as an online known-good compiler oracle to
+compare against": the harness compiled a random subset of files with GCC and
+the rest with Claude's compiler, so each failure pointed at specific files.
+[source: blog-anthropic-carlini-building-c-compiler-parallel-claudes, Claim 9] [emerging]
+The technique needs a trusted reference implementation, which most tasks
+do not have. [editorial]
+
 **A model change.** Gas Town broke on a model upgrade. Cursor dropped one
 new frontier model from its experiment after "runaway spirals unlike
 anything the other models produced", for lack of time to tune prompts for
 it.
 [source: blog-cursor-agent-swarm-model-economics, Claim 17] [anecdotal]
 
-### Counter-evidence: shared state at a thousand agents
+### Counter-evidence: shared state that held
 
 Anthropic's Lean run did coordinate a thousand agents through a shared
 database and Git, with no purpose-built platform. It still had a hierarchy:
 one lead, a captain for each crew of 16 or 17 helpers, and a task tree. The
 shared store was the record; the lead made the decisions.
 [source: blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2, Claim 1] [emerging]
+
+The C compiler run had no hierarchy at all, and used the design Cursor
+abandoned. Each of 16 agents worked in its own container against a bare Git
+repository, claiming a task by writing a lock file such as
+`current_tasks/parse_if_statement.txt` and pushing it: "If two agents try
+to claim the same task, git's synchronization forces the second agent to pick a different
+one." The author: "I don’t use an orchestration agent."
+[source: blog-anthropic-carlini-building-c-compiler-parallel-claudes, Claim 3; Concrete Artifacts] [emerging]
+[source: blog-anthropic-carlini-building-c-compiler-parallel-claudes, Claim 4] [anecdotal]
+Two differences could explain why flat locks held here and failed at Cursor.
+The run was smaller (16 agents, against the 20 at which Cursor's throughput
+collapsed), and it had a test suite whose failing tests told each agent
+what to work on next. Neither explanation has been tested. [editorial]
+
+**Rule**: If peer agents coordinate through locks with no planner, keep the
+group small and give it a test suite that orders the work. Past about 20
+agents, or without that suite, give the work an owner: a planner that hands
+out tasks to workers who do not coordinate with each other.
+[source: blog-cursor-scaling-long-running-autonomous-coding, Claims 1, 4] [anecdotal]
+[source: blog-anthropic-carlini-building-c-compiler-parallel-claudes, Claim 3] [emerging]
+[editorial]
 
 ### Why this does not carry over to ordinary product work
 
@@ -981,6 +1037,7 @@ blog-addyosmani-code-agent-orchestra,
 blog-addyosmani-loop-engineering,
 blog-addyosmani-own-the-outer-loop,
 blog-anthropic-block-fable-orchestration-migrations,
+blog-anthropic-carlini-building-c-compiler-parallel-claudes,
 blog-anthropic-commerce-agents-blueprint,
 blog-anthropic-dynamic-workflows-claude-code,
 blog-anthropic-fold-subagents-into-main-agent-loop,
@@ -996,6 +1053,7 @@ blog-cursor-faire-cloud-agents,
 blog-cursor-multi-agent-kernels,
 blog-cursor-navan-parallel-migration,
 blog-cursor-projects-coordinator-agents,
+blog-cursor-scaling-long-running-autonomous-coding,
 blog-danluu-agentic-test-processes-llm-benchmarks,
 blog-fowler-edwards-alexander-accidental-blackboard,
 blog-fowler-garg-orchestrator-tax,
@@ -1009,6 +1067,7 @@ blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
 blog-thoughtworks-radar-coding-agent-swarms,
 blog-thoughtworks-ryan-ai-shadow-it-paved-roads,
 blog-vercel-herdr-agent-sandboxes,
+blog-yegge-shape-of-things-to-come-continuous-thunderdome,
 discussion-hn-ttal-multiagent-factory,
 docs-github-copilot-dynamic-workflows-cli-app,
 failure-sukit-parallel-session-ceiling*

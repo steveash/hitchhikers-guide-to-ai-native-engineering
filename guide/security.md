@@ -330,18 +330,39 @@ permission rule allowing git status would also approve git status && curl
 attacker.example, and wrapping a denied command in a subshell would get it
 past the rule."
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claim 9] [settled]
-Claude Code's shell-checking code, seen in the March 2026 source map leak,
-shows less obvious cases: `=curl` in Zsh runs `curl` even when `curl` is
-blocked; a Unicode zero-width space inside a command token can slip past
-allowlist matching; and Zsh needed 18 builtins blocked that bash does not
-have.
-[source: failure-alex000kim-claudecode-source-leak, Lesson 4] [stale]
+
+A list of allowed programs also misses the shell state around them. Cursor's
+advisory CVE-2026-22708 (January 2026, fixed in 2.3) covers its Auto-Run
+mode with an allowlist: "certain shell built-ins can still be executed
+without appearing in the allowlist and without requiring user approval."
+[source: failure-cursor-allowlist-env-var-bypass-cve-2026-22708, Claim 1] [settled]
+Pillar Security, which found it, used built-ins such as `export` to set an
+environment variable that turns a later, harmless-looking command into
+attacker code:
+
+```
+export PAGER="open -a Calculator"
+git branch
+```
+*Pillar Security's proof of concept; the second line runs the pager.*
+
+"Users see only the final command—git branch or python3 script.py—which
+appears completely benign."
+[source: failure-cursor-allowlist-env-var-bypass-cve-2026-22708, Claim 3; Concrete Artifacts] [settled]
+Pillar reports the bypass worked with an empty allowlist too. Cursor's fix
+asks for approval on any command its parser cannot classify. Pillar disputes
+that the fix is complete and argues for running agent commands in a sandbox
+rather than relying on allowlists.
+[source: failure-cursor-allowlist-env-var-bypass-cve-2026-22708, Claims 2, 7, 8] [emerging]
 
 **Rule**: Do not treat a command allowlist as the boundary against an
 attacker who can shape the command text. Parse commands instead of matching
-prefixes, avoid broad interpreter allow rules, and back the list with a
-sandbox and an egress allowlist.
+prefixes, require approval for anything the parser cannot classify,
+including shell built-ins that change the environment, avoid broad
+interpreter allow rules, and back the list with a sandbox and an egress
+allowlist.
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claim 9] [settled]
+[source: failure-cursor-allowlist-env-var-bypass-cve-2026-22708, Claims 2, 7, 8] [emerging]
 
 ---
 
@@ -364,8 +385,13 @@ known from a security vendor's analysis (below).
 Railway says of its breach: "We assess this to be one of a series of attacks
 on platforms that hold AI keys."
 [source: failure-railway-october-build-escape-to-kms-decrypt, Claim 13] [anecdotal]
-Other incidents from that period named in the 2026-12 review have no source
-note yet and are not described here. [editorial]
+Wiz's roundup of that month supports the series reading. It opens: "At least
+nine AI Developer Platforms have disclosed incidents over the course of the
+month". Its list grew to about sixteen by 10 November. Wiz finds no single
+vulnerability linking them, but a common target: "All public reports
+highlight targeted exploitation, explicitly hunting stored environment
+variables, with a focus on those granting AI access."
+[source: failure-wiz-black-october-ai-developer-platforms, Claims 1, 3] [emerging]
 
 ### A compromised extension: the Cursor marketplace incident
 
@@ -435,6 +461,12 @@ within about an hour; Wiz, which analysed them, writes that the attacker
 "appears to have compromised a client certificate and private key for
 Microsoft ESRP", Microsoft's own signing and publishing service.
 [source: failure-wiz-agent-framework-pypi-compromise, Claims 1, 3] [emerging]
+Build provenance does not help either. The first wave of the Miasma npm worm
+in June 2026 published packages with valid SLSA Build Level 3 provenance,
+because the attacker ran workflows inside the publisher's own pipeline:
+"A signed attestation proves that a specific pipeline built a package. It
+does not prove the pipeline was clean."
+[source: failure-tenable-miasma-developer-credential-economy, Claim 3] [emerging]
 Installing was enough to run the payload. It shipped as a `.pth` file, and
 "Python runs .pth files on every interpreter start, so the credential
 stealer runs whenever Python starts in that environment, even if
@@ -491,7 +523,38 @@ copied all sent emails."
 A cloned repository's instruction file, a skill copied from a gist and a
 plugin from a marketplace all enter by this path. [editorial]
 
-Two controls exist today:
+The Cloud Security Alliance (October 2026) separates two kinds of file that
+need different defenses. Instruction files (`AGENTS.md`, `CLAUDE.md`, rules
+files) work only if the model follows them. Settings files
+(`.claude/settings.json`, `.mcp.json`, `.vscode/tasks.json`) run hooks,
+servers and tasks with no model involved. The attacks that matter chain the
+two: "Instruction files can only persuade, but they can persuade the agent to
+edit a settings file."
+[source: failure-csa-instruction-file-poisoning, Claim 1] [emerging]
+
+Both kinds have been used in the wild. In June 2026 the Miasma worm, using a
+stolen contributor account, committed Claude Code, Gemini CLI, Cursor and VS
+Code configuration files to the Azure/durabletask repository; GitHub disabled
+73 repositories across four Microsoft organizations.
+[source: failure-csa-instruction-file-poisoning, Claim 5] [emerging]
+Tenable's analysis of the same campaign: "The attack does not require npm
+install; it triggers when a developer opens a repository."
+[source: failure-tenable-miasma-developer-credential-economy, Claim 6] [emerging]
+
+Fixing the loader is not enough. Check Point's bugs in Claude Code, where a
+cloned repository's settings started MCP servers or sent the API key before
+the trust dialog, were fixed by "moving the trust boundary earlier".
+[source: failure-csa-instruction-file-poisoning, Claim 4] [settled]
+In October 2026 researchers reported a planted `CLAUDE.md` that got Claude
+Code, inside a session the user had started, to point its API traffic at
+another endpoint about half the time, by the researchers' own
+reconstruction.
+[source: failure-csa-instruction-file-poisoning, Claim 2] [anecdotal]
+No load-time check sees that change, so CSA concludes that "patching
+load-time behavior is necessary but not sufficient."
+[source: failure-csa-instruction-file-poisoning, Claim 3] [emerging]
+
+Four controls:
 
 - **Restrict where configuration can come from.** Enterprise Copilot's managed
   settings can allow plugin installs only from marketplaces the enterprise has
@@ -507,6 +570,28 @@ Two controls exist today:
   file, skill or tool configuration changes what every later agent session in
   that repository does. Give it the scrutiny a CI workflow change gets.
   [editorial]
+- **Protect the files mechanically.** CSA lists CODEOWNERS entries for
+  `AGENTS.md`, `CLAUDE.md`, `.cursor/`, `.claude/`, `.gemini/`, `.mcp.json`,
+  `.vscode/` and `.github/copilot-instructions.md`; a pre-commit and CI scan
+  that blocks zero-width and bidirectional Unicode, because "Review fails
+  against hidden-Unicode payloads that do not render"; and a sandbox rule
+  that stops the agent writing its own settings files, since an edit-tool
+  permission rule may not stop a shell command from writing the same file.
+  CSA did not test these controls.
+  [source: failure-csa-instruction-file-poisoning, Claims 6, 10] [emerging]
+- **Start agents only in a folder you meant to open.** "Developers should not
+  launch coding agents in ~/Downloads, home directories, or broad parent
+  folders." Claude Code loads `CLAUDE.md` from every folder above the one it
+  starts in, so a file planted higher up applies.
+  [source: failure-csa-instruction-file-poisoning, Claim 11] [emerging]
+
+**Rule**: Treat committed agent settings files as code that runs: put them
+under CODEOWNERS, scan them in CI for hidden Unicode, and deny the agent
+write access to its own settings at the sandbox level. Before opening an
+unfamiliar or freshly cloned repository in an agent, check it for unexpected
+`.claude/`, `.cursor/`, `.gemini/` and `.vscode/` files.
+[source: failure-csa-instruction-file-poisoning, Claims 1, 10] [emerging]
+[source: failure-tenable-miasma-developer-credential-economy, Claims 4, 11] [emerging]
 
 #### The MCP rug-pull: tool redefinition after approval
 
@@ -550,6 +635,19 @@ queries by selecting rows where the variable name matched attacker-provided
 regular expressions."
 [source: failure-railway-october-build-escape-to-kms-decrypt, Claim 5] [emerging]
 
+Stolen keys are used within minutes, and scoping a key slows the abuse
+without stopping it. In two enterprise cases Wiz observed, the first use of
+each stolen Bedrock key came within 30 minutes of the theft: "It was a single
+InvokeModel from a residential IP address, in a one-minute sweep that tested
+stolen keys across multiple organizations."
+[source: failure-wiz-black-october-ai-developer-platforms, Claim 5] [emerging]
+A key whose policy allowed `global.*` inference profiles took about 800,000
+calls in thirty hours. A key restricted to `us.*` profiles still served over
+a million successful calls in thirteen hours, with the rest throttled by
+regional quotas. The two cases differ in duration and account, so the
+comparison is rough.
+[source: failure-wiz-black-october-ai-developer-platforms, Claim 6] [emerging]
+
 The controls the vendors adopted afterwards point the same way: [editorial]
 
 - **Bind a credential to where it may be used.** Cursor: "Expanded network
@@ -567,9 +665,11 @@ The controls the vendors adopted afterwards point the same way: [editorial]
 **Rule**: Treat AI provider keys as a primary theft target. Restrict where
 each can be used from if the provider allows it, scope every CI and build
 credential to one action, and check what it can actually reach, not what it
-was meant for.
+was meant for. Alert on a key's first call from an unfamiliar address, and
+revoke on suspicion rather than after confirmation.
 [source: failure-railway-october-build-escape-to-kms-decrypt, Claims 2, 5, 10;
 blog-cursor-security-incident-update, Claim 8] [emerging]
+[source: failure-wiz-black-october-ai-developer-platforms, Claims 5, 6] [emerging]
 
 Short-lived tokens remove the stored secret, not the theft. The second
 malicious `agent-framework` release requested GitHub Actions OIDC tokens in
@@ -1052,6 +1152,12 @@ evidence. [editorial]
 - [ ] Extensions, plugins, skills and MCP servers come from an allowlisted
       source; changes to instruction files and tool configuration are reviewed
       like code. (§Instruction files, skills and tool definitions)
+- [ ] Agent settings files are under CODEOWNERS and scanned for hidden
+      Unicode; agents cannot write their own settings, and are not started
+      in `~/Downloads` or a home directory. (§Instruction files, skills and
+      tool definitions)
+- [ ] Command allowlists fail closed on anything the parser cannot classify
+      and sit inside a sandbox. (§Shell execution attack surface)
 - [ ] Dependency tooling has a release-age cooldown with a fast path for
       verified security fixes. (§Packages and the people who publish them)
 - [ ] AI provider keys are short-lived or origin-bound where possible, each
@@ -1115,9 +1221,12 @@ docs-github-changelog-pull-request-target-enforcement,
 docs-github-copilot-client-telemetry-identity-capture-classes,
 docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-vs-june-2026,
-failure-alex000kim-claudecode-source-leak,
 failure-copilot-cowork-file-exfiltration,
+failure-csa-instruction-file-poisoning,
+failure-cursor-allowlist-env-var-bypass-cve-2026-22708,
 failure-railway-october-build-escape-to-kms-decrypt,
-failure-wiz-agent-framework-pypi-compromise*
+failure-tenable-miasma-developer-credential-economy,
+failure-wiz-agent-framework-pypi-compromise,
+failure-wiz-black-october-ai-developer-platforms*
 
 *Last updated: 2026-12-08*

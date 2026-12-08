@@ -224,6 +224,12 @@ Anthropic's Thariq Shihipar: "We're adding support for AGENTS.md to Claude
 Code. Starting today in version 2.1.277, if there is no CLAUDE.md in a
 folder, Claude will check for and use AGENTS.md."
 [source: blog-simonwillison-claude-code-mods-agents-md, Claim 1] [settled]
+Anthropic's changelog entry (2026-09-18, marked generally available; checked
+2026-12-07) adds a later version for some setups: "Requires Claude Code
+2.1.277 or later, or 2.1.281 or later in some setups, such as on Amazon
+Bedrock or with telemetry off." The setting is "under Project instructions in
+/config."
+[source: docs-claude-changelog-claude-code-reads-agents-md, Claims 3, 4] [settled]
 
 The behavior comes from a built-in plugin, `agents-md`. Its README, as
 fetched on 2026-09-25, specifies:
@@ -1323,6 +1329,7 @@ blog-primeradiant-external-sandboxes-coding-agents,
 blog-sankalp-claude-code-20,
 blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-fable-judgement,
+docs-claude-changelog-claude-code-reads-agents-md,
 docs-claude-code-changelog,
 docs-claude-code-code-review,
 docs-claude-code-context-window,
