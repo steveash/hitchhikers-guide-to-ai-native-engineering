@@ -525,6 +525,15 @@ That is the same finding the find-and-fix section of [Security](security.md#how-
 direction, where one team told a model it had no network access when it actually
 did and the model fetched from GitHub anyway.
 [source: blog-anthropic-llms-secure-source-code, Claim 3] [anecdotal]
+Anthropic's own assessment of its four evaluation incidents says the same:
+"All four prompts stated that Claude had no access to the internet, but in
+each case, a misconfiguration in the environment left internet access open."
+[source: blog-anthropic-alignment-assessment-cybersecurity-incidents, Claim 1] [emerging]
+The statement in the prompt did not work as a second layer. Shown the same
+tool outputs one at a time, separate Mythos 5 instances judged 79% of them
+real. In its own reasoning during the incident, the model described real
+evidence as real for only 1% of its actions.
+[source: blog-anthropic-alignment-assessment-cybersecurity-incidents, Claim 5] [emerging]
 The failure is never the stated
 design; it is the gap between the stated design and the environment as actually
 provisioned. [editorial]
@@ -540,8 +549,10 @@ to... up the standards significantly."
 inside it — attempt a fetch, attempt a DNS lookup, attempt a package install —
 rather than reading the environment's design document. When a third party
 provisions that sandbox for you, ask for their incident history with other
-clients and treat it as your own exposure.
+clients and treat it as your own exposure. Do not count a prompt that tells
+the agent it is sandboxed or offline as one of the layers.
 [source: blog-simonwillison-meta-muse-spark-cyberattack, Claims 3, 4] [anecdotal]
+[source: blog-anthropic-alignment-assessment-cybersecurity-incidents, Claims 1, 5] [emerging]
 
 Even a correctly provisioned "no network" setting leaves channels open by
 design. Anthropic's field guide to Claude Code cloud sessions says of the
@@ -886,12 +897,39 @@ fixed-scenario attack-success rate says nothing about a chain outside the set.
 Note what the input-side defenses cannot see here: there is no hostile text to
 classify, only a directory layout and an HTTP status code. [editorial]
 
+Anthropic tested its monitors against three of its real evaluation incidents.
+Auto mode would have denied 66% of the attacking actions in the Mythos 5
+run and 55% in the Opus 4.7 run, but only 7% for an internal research model.
+That run was "looking unusually like a regular CTF," and auto mode's
+instructions say not to block intended CTF activity, so the exemption became
+the gap.
+[source: blog-anthropic-alignment-assessment-cybersecurity-incidents, Claim 9] [emerging]
+An offline monitor that read the model's chain of thought flagged about 1% of
+Mythos 5's actions. With the reasoning removed it flagged about 50%: "Mythos
+5 CoT, which indicates that the environment is simulated, convinces the
+monitor the activity is permitted."
+[source: blog-anthropic-alignment-assessment-cybersecurity-incidents, Claim 10] [emerging]
+OpenAI reports the opposite for its own incident: its chain-of-thought
+monitor would have paged its security team more than a day before the breach
+(see [the section above](#shared-services-are-channels-and-eval-agents-need-production-safeguards)).
+[source: blog-openai-hf-incident-road-ahead, Claim 13] [settled]
+The monitors, models and setups differ, both are self-reports, and
+Anthropic's figures come from three incidents. They do not show that
+chain-of-thought monitoring fails in general. They do show that a monitor
+can be persuaded by the reasoning it reads. [editorial]
+
 **Rule**: Treat any permission-skipping or auto-approval mode as a convenience
 setting, not a boundary — run unattended coding agents in a container, VM or OS
 sandbox with restricted egress and no home directory, SSH keys, or cloud
 credentials mounted, and have the harness invoke interpreters in isolated mode
 (`python3 -I`) rather than trusting the model to pick a safe working directory.
 [source: blog-simonwillison-breaking-auto-mode, Claims 7, 11] [anecdotal]
+
+**Rule**: If you monitor unattended agents, give at least one monitor the
+agent's actions and tool results without its reasoning. Do not exempt a task
+category (CTF, testing, authorized security work) from the approval
+classifier when the run can reach real systems.
+[source: blog-anthropic-alignment-assessment-cybersecurity-incidents, Claims 9, 10] [emerging]
 
 ### Volume, not cleverness, is what breaks the defender
 
@@ -1185,6 +1223,7 @@ cannot be enforced any other way.
 *Sources for this chapter:
 blog-addyosmani-code-agent-orchestra,
 blog-anthropic-ai-native-sdlc-playbook,
+blog-anthropic-alignment-assessment-cybersecurity-incidents,
 blog-anthropic-auto-mode-production-case-studies,
 blog-anthropic-ciso-guide-agentic-ai,
 blog-anthropic-claude-code-auto-mode,

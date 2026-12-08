@@ -431,10 +431,20 @@ the agent cannot discover on its own.
 
 ### Most real context files fail the filter test
 
-A June 2026 study of 100 popular open-source repositories with AGENTS.md or
-CLAUDE.md files (dos Santos et al., arXiv:2606.15828) found lint leakage in
-62% of files, context bloat in 42%, and skill leakage in 35%
-[source: blog-addyosmani-audit-agent-files, Claim 2] [emerging]. A second
+A June 2026 study of the 100 most-starred open-source repositories with
+AGENTS.md or CLAUDE.md files (dos Santos et al., arXiv:2606.15828, SCAM
+2026) catalogs six configuration smells. Its detectors flagged lint
+leakage (style rules a linter already enforces) in 62 files, context bloat
+(200 lines or more) in 42 and skill leakage (task procedures in the
+always-loaded file) in 35. Several detectors use an LLM, one author checked
+the hits, and the counts are detections rather than confirmed cases.
+[source: paper-dossantos-agentsmd-configuration-smells, Claims 1, 2] [emerging]
+In 91 of the 100 files the detectors found at least one smell. Twenty-four
+files had never changed since the commit that created them, which the
+authors call Init Fossilization. The study measures how common the smells
+are, not whether they hurt the agent.
+[source: paper-dossantos-agentsmd-configuration-smells, Claim 3; Concrete Artifacts] [anecdotal]
+A second
 study points the same way on prose: summaries of code "answered 4 of 45
 behavioral questions about code while the source itself answered 27 of 45"
 (Sam-Bodden, arXiv:2607.09691)
@@ -1455,6 +1465,7 @@ docs-github-copilot-customization-cheat-sheet,
 docs-github-copilot-vs-april-2026,
 failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
+paper-dossantos-agentsmd-configuration-smells,
 paper-gloaguen-agentsmd-effectiveness,
 practitioner-dadlerj-tin,
 practitioner-frankray78-netpace,

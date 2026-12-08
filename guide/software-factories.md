@@ -585,6 +585,11 @@ system out. Production broke, and no matter how much the team prompted Opus
 4.1, the model could not find the root cause. It took days to discover the
 primary key wrongly routed through the complete codebase."
 [source: blog-pragmaticengineer-orosz-horthy-context-engineering, Claim 2] [anecdotal]
+Horthy's own essay says how it ended: "By the ~third time in november, we
+decided it would be easier to rewrite from scratch, and my cofounder spent
+**two whole weeks** in VS Code (not even cursor) plumbing out all the
+patterns by hand."
+[source: blog-humanlayer-wsff-why-software-factories-fail, Claim 2] [anecdotal]
 
 Osmani names the mechanism: "Comprehension debt is the widening gap between
 how much code exists and how much any human still understands. A dark
@@ -664,6 +669,12 @@ second-hand, by way of a tweet from Dan Luu, and does not quote Yegge. Luu's
 own reason for not using such orchestrators is that they do not reliably
 complete tasks.
 [source: blog-latentspace-ainews-reality-checks-gas-town-astra-cost, Claims 1, 2] [anecdotal]
+Yegge's own essay confirms it: "Gas Town was intended to be reusable, but I
+only ever wound up using it to build itself." His replacement is built for
+one application, and he puts its upkeep at a roughly constant share of the project:
+"working on Wheelhouse itself occupies about 20-25% of all my Wyvern work."
+That is one developer's estimate after about six weeks.
+[source: blog-yegge-shape-of-things-to-come-continuous-thunderdome, Claims 2, 10] [anecdotal]
 
 ### Throughput the rest of the system cannot absorb
 
@@ -676,6 +687,32 @@ When generation outruns verification there are three levers: scale
 verification, slow generation, or lower the quality bar.
 [source: blog-addyosmani-agentic-code-quality, Claim 10] [emerging]
 Choose one deliberately; if nobody chooses, the bar drops. [editorial]
+Across 655 firms, agent adoption was followed by a 56.1% rise in time to merge
+([Economics](economics.md#review-capacity-sets-the-ceiling) has the figures).
+[source: paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production, Claim 4] [emerging]
+
+The merge queue breaks too. Yegge ran 40+ agents around the clock producing
+about 175 commits a day against a build of about 30 minutes, behind a merge
+queue that tested batches and bisected failures: "my MQ was growing without
+bound, shooting right past 100 MRs in the queue after a couple of days". His
+explanation: "Once your commit rate outruns your build slots, one commit per
+green build becomes mathematically impossible."
+[source: blog-yegge-shape-of-things-to-come-continuous-thunderdome, Claim 4] [anecdotal]
+[source: blog-yegge-shape-of-things-to-come-continuous-thunderdome, Claim 7] [emerging]
+His policy now is: "whenever the MQ hits 100, we abandon the bisection and
+just smash it all in with a megabatch. And then we do swarm diagnosis (not
+bisection) to fix it." He reports about a week of use on one game codebase,
+with no figures for how long main stays red or what escapes.
+[source: blog-yegge-shape-of-things-to-come-continuous-thunderdome, Claim 5] [emerging]
+It assumes a broken main branch is tolerable, as with a game that ships from
+a release branch, and is not evidence for a trunk that must always be
+deployable. [editorial]
+
+**Rule**: Before adding agents to a repository, compare the commits per day
+you expect with the number of builds your CI can run in a day. If commits
+will outrun builds, decide in advance between more build lanes, larger
+batches, or fewer agents.
+[source: blog-yegge-shape-of-things-to-come-continuous-thunderdome, Claims 4, 7] [anecdotal]
 
 ### Plumbing
 
@@ -743,6 +780,19 @@ happens? It doesn't really solve every problem."
   metrics, logs and tickets): "everything that's not constrained from
   degrading will rapidly degrade."
   [source: blog-danluu-agentic-test-processes-llm-benchmarks, Claim 4] [anecdotal]
+- **The training signal does not price maintainability.** Horthy's essay
+  argues that coding models learn from rewards for passing tests: "How the
+  model got to a correct answer doesn't matter. If the tests pass, we win,
+  but there is **no penalty** for eroding codebase maintainability." The
+  grading procedure he describes is public benchmark design; the step from
+  there to how production models are trained is his inference.
+  [source: blog-humanlayer-wsff-why-software-factories-fail, Claim 6] [emerging]
+  He concedes the consequence is unproven: "There are no good benchmarks for
+  a model's ability to maintain codebase quality." His remedy is to restore
+  human review and make it cheaper by settling product, architecture and
+  program design before the code is written. He sells tools for that kind of
+  workflow and says so.
+  [source: blog-humanlayer-wsff-why-software-factories-fail, Claims 4, 10] [anecdotal]
 
 Vendors in this market take the opposite view. Zach Lloyd of Warp expects
 that "software engineering will become factory engineering."
@@ -854,6 +904,7 @@ blog-fowler-fragments-2026-08-24,
 blog-fowler-fragments-2026-10-28,
 blog-ghaw-agent-of-the-day-2026-11-13,
 blog-ghaw-ecosystem-spotlight-factory,
+blog-humanlayer-wsff-why-software-factories-fail,
 blog-kentbeck-trust-factory,
 blog-latentspace-aiewf-loops-debate-dispatch,
 blog-latentspace-aiewf-loops-software-factories-dispatch,
@@ -876,6 +927,8 @@ blog-spotify-honk-dataset-migrations-part-4,
 blog-spotify-honk-feedback-loops-verifiers-judge,
 blog-stackoverflow-iusztin-inside-a-software-factory,
 blog-thoughtworks-elliott-judgment-checkpoints,
-docs-ghaw-patterns-linter-factory*
+blog-yegge-shape-of-things-to-come-continuous-thunderdome,
+docs-ghaw-patterns-linter-factory,
+paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production*
 
 *Last updated: 2026-12-08*
