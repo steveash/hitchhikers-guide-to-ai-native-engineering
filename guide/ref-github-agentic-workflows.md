@@ -313,6 +313,42 @@ a worker can run again if it dies after applying one. Review your retry
 assumptions."
 [source: blog-ghaw-weekly-2026-11-30, Claim 7] [emerging]
 
+**In the v1.4.8 stable release (2026-12-05).** The release notes cover
+v1.2.2 to v1.4.8 and confirm the defaults above for stable users: "Safe
+outputs now fail closed when authorization can’t be established." Also,
+`pull_request_target` admits only same-repository PRs. They add:
+[source: blog-ghaw-release-notes-v1-4-8, Claim 9] [emerging]
+
+- `gh aw validate --authorization-policy` checks the authorization policy
+  against the Git objects at the candidate commit, and compares the
+  candidate lock file with a recomputed one to catch a stale lock.
+  [source: blog-ghaw-release-notes-v1-4-8, Claim 9] [emerging]
+- Provider-hosted search and fetch are off by default. They "run on provider
+  infrastructure", not from the sandbox, so the sandbox's network allowlist
+  does not cover them; they take their own allowlist and use limit:
+
+  ```yaml
+  engine: claude
+  network:
+    allowed: [defaults]
+    hosted-web:
+      allowed: [docs.github.com]
+      max-uses: 5
+  ```
+  [source: blog-ghaw-release-notes-v1-4-8, Claim 14, Concrete Artifacts] [settled]
+- Automated review of a cautioned PR can request changes under an identity
+  separate from the PR author, set as exactly one of `github-token` or
+  `github-app` under `safe-outputs.create-pull-request.review`, with no
+  fallback to the author's credentials: "A different token minted for the
+  same App is still the same identity."
+  [source: blog-ghaw-release-notes-v1-4-8, Claim 10] [emerging]
+- The work queue moves to protocol v5, with one attempt and no retries by
+  default; v4 ledgers fail with `unsupported_protocol` until reset. "If you
+  enable retries, make worker effects idempotent: effects are applied before
+  the ledger records completion, so an interrupted attempt can repeat an
+  effect."
+  [source: blog-ghaw-release-notes-v1-4-8, Claim 16] [emerging]
+
 **What the vendor rates as enforced.** The SSDF mapping sorts the 42 tasks
 of NIST SSDF v1.1 into Enforced (8), Supported (25), Evidence (5) and
 Organizational (4), and "A mapping MUST NOT assign Enforced to a control that
@@ -590,6 +626,21 @@ often than small ones. [editorial]
 - The community factory above runs `gh aw logs --outcomes` after every agent
   run and publishes the result to a dashboard (2026-11-06).
   [source: blog-ghaw-ecosystem-spotlight-factory, Claim 9] [anecdotal]
+  By v1.4.8 (2026-12-05) the flag is `--adoption`, alongside `--delivery`:
+  "A green run doesn’t tell you whether the agent opened a PR, or whether
+  anyone accepted it." Automation merges are recorded as automation
+  decisions, not human approvals.
+  [source: blog-ghaw-release-notes-v1-4-8, Claim 11] [emerging]
+
+  ```
+  gh aw logs weekly-research --delivery --json
+  gh aw logs weekly-research --adoption --json
+  ```
+  [source: blog-ghaw-release-notes-v1-4-8, Concrete Artifacts] [emerging]
+- `gh aw value WORKFLOW` (v1.4.8) reports retained lifecycle observations
+  read-only, and the notes warn against reading them as value: "For example,
+  a merged PR alone doesn’t establish that a workflow saved time."
+  [source: blog-ghaw-release-notes-v1-4-8, Claim 12] [emerging]
 
 **The merged session trace.** From the Unified Agent Session Specification
 (v1.2.0, Draft, published 2026-10-02, read 2026-10-03). The conclusion job
@@ -794,6 +845,26 @@ Every applied choice is also written as a `model.resolution` record, only
 after the choice has been applied.
 [source: docs-ghaw-automatic-model-selection-specification, Claim 13] [emerging]
 
+**In the v1.4.8 stable release (2026-12-05).** The cost-goal default now
+applies to stable users: "Eligible workflows on GitHub Copilot inference
+that don’t specify a model or routing now route with a cost goal by
+default." `gh aw audit` shows the routed model.
+[source: blog-ghaw-release-notes-v1-4-8, Claim 6] [settled]
+Adaptive routing (Experimental) learns from an LLM routing judge's verdict on
+each run: "A run can pass mechanically and still count against a model if
+the routing judge finds that the agent didn’t do the work." The notes give
+no accuracy figure for the judge.
+[source: blog-ghaw-release-notes-v1-4-8, Claim 5] [emerging]
+Its observe mode "records what live learning would have chosen but keeps
+ordinary routing in charge":
+
+```yaml
+model: router
+model-routing:
+  learning: observe
+```
+[source: blog-ghaw-release-notes-v1-4-8, Claim 4, Concrete Artifacts] [emerging]
+
 **Rule**: Where a workflow's cost or output must be predictable, pin its
 model or set `model-routing: false`; to try routing, run it in observe mode
 first.
@@ -806,6 +877,7 @@ blog-ghaw-agent-of-the-day-2026-08-25,
 blog-ghaw-connectors-integration-point,
 blog-ghaw-ecosystem-spotlight-factory,
 blog-ghaw-ecosystem-spotlight-oblt-aw,
+blog-ghaw-release-notes-v1-4-8,
 blog-ghaw-weekly-2026-11-30,
 docs-ghaw-automatic-model-selection-specification,
 docs-ghaw-chatops,
@@ -821,4 +893,4 @@ docs-ghaw-sharing-workflows,
 docs-ghaw-ssdf-mapping-specification,
 docs-ghaw-unified-agent-session-specification*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-10*

@@ -182,6 +182,38 @@ checks are, the easier it is for Claude to self-verify."
 [source: blog-anthropic-getting-started-with-loops, Claims 2, 10] [emerging]
 [Verification](verification.md) covers what to check.
 
+### Long turns cost your focus (one practitioner's hypothesis)
+
+Kent Beck argues that tools are moving toward longer autonomous turns and
+that the human's flow pays for it: "We’re currently trying to get the genie
+to do more work even at the expense of longer turns." He lists the
+thresholds he has in mind, without citing a source for them:
+
+```
+0.1 seconds of delay is instantaneous
+1 second makes it easy to stay on task
+10 seconds makes it easy to lose your train of thought
+1 minute & you’re doom scrolling
+```
+[source: blog-kentbeck-human-need-flow, Claims 1, 2] [anecdotal]
+
+He proposes tracking the distribution of turn lengths, not the mean ("Don’t
+tell me about average turn length! Not without telling me about the
+distribution of turn lengths, anyway."), and judging the agent's questions
+too: "We aren’t allowed to make turn length shorter by asking dumber
+questions." His suggested first experiment is one line in the prompt:
+"Never take a turn longer than X. If you exceed X, stop, discard any partial
+work, and ask me for help." He reports no results from it.
+[source: blog-kentbeck-human-need-flow, Claims 5, 6, 8] [anecdotal]
+Whether a model can time itself and stop reliably is untested; a limit
+enforced by the harness is more likely to hold. [editorial]
+
+**Rule**: If long turns are breaking your concentration during attended
+work, try a turn-length cap and look at the slowest turns rather than the
+average. Treat it as an experiment: the idea is one practitioner's and has
+not been measured.
+[source: blog-kentbeck-human-need-flow, Claims 5, 8] [anecdotal]
+
 ### For a bug you can observe but not yet explain, evidence before code
 
 For bugs, Cindy Sridharan reverses the explore step: "having an agent start
@@ -498,6 +530,7 @@ blog-anthropic-how-contain-claude,
 blog-anthropic-session-management-1m-context,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-fowler-fragments-2026-10-21,
+blog-kentbeck-human-need-flow,
 blog-pragmaticengineer-orosz-horthy-context-engineering,
 blog-pragmaticengineer-orosz-loop-engineering,
 blog-pragmaticengineer-orosz-pocock-ai-skills,
@@ -508,4 +541,4 @@ blog-thoughtworks-sonawane-context-rot-in-ai-agents,
 practitioner-dadlerj-tin,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-10*

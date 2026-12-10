@@ -840,6 +840,15 @@ configuration, so the results show what a well-informed agent can do, not
 what an unaided one will find.
 [source: blog-openai-securing-frontier-training-environment, Claim 6] [emerging]
 
+A model provider's own web tools are a route the sandbox never sees. GitHub
+Agentic Workflows' v1.4.8 release notes: "Unlike requests made from the
+sandbox, provider-hosted search and fetch run on provider infrastructure."
+The release turns them off by default and gives them a separate domain list
+and use limit ([tool notes](ref-github-agentic-workflows.md#security-defaults-and-their-limits)).
+[source: blog-ghaw-release-notes-v1-4-8, Claim 14] [settled]
+Any harness whose model can call a provider-side search or fetch tool has
+the same gap. [editorial]
+
 **Rule**: When you list what a sandbox may reach, test each allowed service
 (metrics, logging, auth, DNS) as a possible route to the internet, not only
 the sandbox's own network, and keep re-checking that the firewall and
@@ -1079,7 +1088,20 @@ article's answer:
   what actually happened."
   [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 8] [emerging]
 
-The example is a business-process agent, not a coding agent. [editorial]
+A shipped product puts a person in the same position. Intuit's QuickBooks
+plugin for Claude can write to the general ledger, and "Claude does the
+work, and you review and approve changes before they're saved."
+[source: blog-anthropic-quickbooks-in-claude-plugin, Claim 2] [emerging]
+It adds two controls around that approval. "A traceable ID links each change
+to the conversation behind it, so you can see what Claude proposed and what
+you approved." Rules the agent is taught are gated too: "You approve each
+rule before it's used."
+[source: blog-anthropic-quickbooks-in-claude-plugin, Claims 3, 4] [emerging]
+The announcement does not say how the approval gate is implemented or how
+it behaves on failure, and gives no error rates.
+[source: blog-anthropic-quickbooks-in-claude-plugin, Source Context] [emerging]
+
+Both examples are business-process agents, not coding agents. [editorial]
 
 **Rule**: For a tool that changes something outside the sandbox, decide in
 code whether the model may call it, re-check any approval inside the tool at
@@ -1232,10 +1254,12 @@ blog-anthropic-enterprise-guide-securing-coding-agents,
 blog-anthropic-getting-started-claude-code-mods,
 blog-anthropic-how-contain-claude,
 blog-anthropic-llms-secure-source-code,
+blog-anthropic-quickbooks-in-claude-plugin,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-claude-dev-claude-code-in-the-cloud,
 blog-cursor-agent-autonomy-auto-review,
 blog-fowler-prakash-long-horizon-agents-durable-execution,
+blog-ghaw-release-notes-v1-4-8,
 blog-ghuntley-answer-to-ai-is-engineering,
 blog-google-agent-anomaly-detection,
 blog-latentspace-ainews-coxon-cyber-incident-fallout,
@@ -1269,4 +1293,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-10*
