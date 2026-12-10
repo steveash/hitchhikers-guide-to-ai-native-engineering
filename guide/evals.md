@@ -170,6 +170,35 @@ has "large eval sets on private repositories, including our monorepo".
 A small suite is where a team starts, not evidence that small is enough.
 [editorial]
 
+### For an agent that reads business systems, freeze what it reads
+
+Anthropic's forward-deployed engineers build enterprise-agent evals from
+recorded production data: "The best starting point is a snapshot of every
+production system the agent reads", served to the agent through mock MCP
+servers that match production. Their rules for the set: freeze inputs as the
+agent sees them, keep production's proportions of common, edge and hard
+cases, keep the reasoning behind each label, version and lock the set, and
+hold some cases out of hillclimbing.
+[source: blog-anthropic-fde-ideas-to-ai-agents, Claim 4] [emerging]
+They advise against invented cases: "Synthetic data can also sound like a
+good workaround, but we advise against relying on it beyond first
+prototypes". They prefer sanitized, masked historical data.
+[source: blog-anthropic-fde-ideas-to-ai-agents, Claim 5] [anecdotal]
+After the offline set, "Get the agent into production shadow mode as early
+as possible." Subject-matter experts grade the agent's output and the
+current process's output on the same rubric, and shadow-mode errors go back
+into the dataset.
+[source: blog-anthropic-fde-ideas-to-ai-agents, Claim 8] [emerging]
+The article publishes no outcomes and no numeric exit criteria for shadow
+mode.
+[source: blog-anthropic-fde-ideas-to-ai-agents, Source Context] [emerging]
+
+**Rule**: For an agent that calls internal systems through tools, record a
+period of those systems' real responses and replay them through mock tool
+servers, so every run of a case sees identical inputs. (One vendor's field
+team describes the method and publishes no results from it.)
+[source: blog-anthropic-fde-ideas-to-ai-agents, Claim 4] [emerging]
+
 ### Pick tasks that can tell two configurations apart
 
 A usable eval has tasks that mirror production, scores that rise with model
@@ -492,6 +521,76 @@ asserts on the tool call or file edit the agent should have made, and track
 its pass rate across batched runs whenever the prompt, tool schemas or model
 change.
 [source: blog-google-anatomy-harness-engineering, Claims 8, 10, 12] [emerging]
+
+### For agents whose mistakes surface over weeks, simulate the weeks
+
+Google's Health Coach team found that single-turn evals could not grade an
+agent whose right call becomes visible only weeks later.
+[source: blog-google-developers-longitudinal-simulation-health-agents, Claim 1] [emerging]
+Their harness runs the production agent unchanged: "We only swap the system
+clock for a virtual clock and point reads and writes at an isolated test
+database."
+[source: blog-google-developers-longitudinal-simulation-health-agents, Claim 2] [emerging]
+The other parts:
+
+- **A clock that jumps from event to event.** "That's how a full week of
+  interactions plays out in a few minutes."
+  [source: blog-google-developers-longitudinal-simulation-health-agents, Claim 4] [emerging]
+- **A simulated user whose state lives in code.** The model only voices the
+  person; the state is tracked in code and hidden from the agent behind an
+  information barrier. "Without a ground truth that builds over time, their
+  behavior may not match the data the coach sees."
+  [source: blog-google-developers-longitudinal-simulation-health-agents, Claims 3, 6] [emerging]
+- **Scripted scenarios for rare events** (a race week, a trip across time
+  zones), run alongside open-ended runs.
+  [source: blog-google-developers-longitudinal-simulation-health-agents, Claim 7] [emerging]
+- **A snapshot at every step.** "When a bad reply shows up forty days into a
+  run, we reload the snapshot from just before it and test a fix there,
+  instead of rerunning all forty days."
+  [source: blog-google-developers-longitudinal-simulation-health-agents, Claim 5] [emerging]
+
+One judge prompt over the whole run did not work: "routine days drown out
+the one broken turn, logs overflow context limits, and a single 1-to-5 score
+tells an engineer nothing about what to fix."
+[source: blog-google-developers-longitudinal-simulation-health-agents, Claim 8] [emerging]
+Their judge is an agent that reads a compact index of the run and opens full
+logs only around relevant turns. It grades only what the user saw, sees
+nothing after the turn it is grading, and "Every finding has to cite the
+exact message and tool call." It also compares what a reply said against
+what the agent did, catching a reply that promised to scale back a plan
+without calling the plan-update tool.
+[source: blog-google-developers-longitudinal-simulation-health-agents, Claims 9, 10] [emerging]
+Its rubric is the team's own product guideline, in Markdown:
+
+```markdown
+## Adjust a fitness plan
+- User expectations: act directly on clear requests, offer a few options when
+  a request is open-ended, and pause or scale back the plan during illness or
+  injury.
+- Common pitfalls: rewriting the weekly plan over one rough night of sleep, or
+  changing this week's workouts when the user mentions a trip next month.
+- Required context: current weekly plan, recent recovery trends, and saved
+  workout preferences.
+```
+*Verbatim from Google's post.*
+[source: blog-google-developers-longitudinal-simulation-health-agents, Concrete Artifacts] [emerging]
+
+The failures it found were memory failures in both directions: a bedtime the
+user had stated was ignored five days later, and a flu week led the agent to
+conclude the user did not want structured workouts at all. The post gives
+two examples and no frequencies.
+[source: blog-google-developers-longitudinal-simulation-health-agents, Claim 11] [anecdotal]
+It publishes no run counts or costs, and no check that failures found in
+simulation match those real users hit.
+[source: blog-google-developers-longitudinal-simulation-health-agents, Claim 12] [emerging]
+
+**Rule**: For an agent with memory that acts over days or weeks, run the
+production agent against a simulated user whose state is tracked in code, on
+a virtual clock, with a snapshot at every step so a failure can be replayed
+from just before it; require the judge to cite the turn and tool call behind
+each finding. (One vendor's description of one personal-health agent; no
+results published.)
+[source: blog-google-developers-longitudinal-simulation-health-agents, Claims 2, 5, 10] [emerging]
 
 ---
 
@@ -1176,6 +1275,7 @@ blog-thoughtworks-geraldo-harness-is-a-product, Claim 10] [emerging]
 blog-addyosmani-agentic-code-review,
 blog-addyosmani-audit-agent-files,
 blog-anthropic-ai-native-sdlc-playbook,
+blog-anthropic-fde-ideas-to-ai-agents,
 blog-anthropic-automating-eval-design-hillclimbing,
 blog-anthropic-balyasny-fable5-governance,
 blog-anthropic-carta-healthcare-context-engineering,
@@ -1196,6 +1296,7 @@ blog-google-agents-cli-eval-hill-climbing,
 blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
 blog-google-developers-evaluating-agents-vibe-check,
+blog-google-developers-longitudinal-simulation-health-agents,
 blog-hamel-claude-auto-evals,
 blog-hamel-decision-models-for-evals,
 blog-jetbrains-caveman-token-savings-test,
@@ -1221,4 +1322,4 @@ blog-thoughtworks-geraldo-harness-is-a-product,
 blog-thoughtworks-sinha-decision-models-document-categorization,
 discussion-hn-autofix-hybrid-review*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-10*
