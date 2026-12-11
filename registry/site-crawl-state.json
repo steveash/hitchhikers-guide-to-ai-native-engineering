@@ -1508,9 +1508,13 @@
       "https://github.github.com/gh-aw/specs/lock-file-header-specification": {
         "status": "rejected",
         "screened_at": "2026-12-10T06:22:56.199594+00:00"
+      },
+      "https://github.github.com/gh-aw/specs/bundled-detection-engine-specification": {
+        "status": "rejected",
+        "screened_at": "2026-12-11T06:22:24.622117+00:00"
       }
     },
-    "last_scan": "2026-12-10T06:22:56.199612+00:00"
+    "last_scan": "2026-12-11T06:22:24.622133+00:00"
   },
   "humanlayer": {
     "urls": {
@@ -1657,7 +1661,7 @@
         "screened_at": "2026-11-05T06:08:22.420631+00:00"
       }
     },
-    "last_scan": "2026-12-10T06:22:58.050588+00:00"
+    "last_scan": "2026-12-11T06:22:26.233993+00:00"
   },
   "cognition": {
     "urls": {
@@ -2458,6 +2462,6 @@
         "filed_at": "2026-12-05T06:08:27.866059+00:00"
       }
     },
-    "last_scan": "2026-12-10T06:22:59.253679+00:00"
+    "last_scan": "2026-12-11T06:22:27.382541+00:00"
   }
 }
