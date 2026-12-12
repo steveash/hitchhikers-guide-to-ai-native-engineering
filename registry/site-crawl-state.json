@@ -1514,7 +1514,7 @@
         "screened_at": "2026-12-11T06:22:24.622117+00:00"
       }
     },
-    "last_scan": "2026-12-11T06:22:24.622133+00:00"
+    "last_scan": "2026-12-12T06:19:42.923162+00:00"
   },
   "humanlayer": {
     "urls": {
@@ -1661,7 +1661,7 @@
         "screened_at": "2026-11-05T06:08:22.420631+00:00"
       }
     },
-    "last_scan": "2026-12-11T06:22:26.233993+00:00"
+    "last_scan": "2026-12-12T06:19:44.613652+00:00"
   },
   "cognition": {
     "urls": {
@@ -2460,8 +2460,82 @@
         "screened_at": "2026-12-05T06:08:25.757657+00:00",
         "issue": 5115,
         "filed_at": "2026-12-05T06:08:27.866059+00:00"
+      },
+      "https://cognition.com/agent-memory-repo": {
+        "status": "filed",
+        "screened_at": "2026-12-12T06:19:49.719155+00:00",
+        "issue": 5566,
+        "filed_at": "2026-12-12T06:19:51.941860+00:00"
+      },
+      "https://cognition.com/events/citi-dinner-10-07-26": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719174+00:00"
+      },
+      "https://cognition.com/events/cognition-america-latina-09-16-26": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719176+00:00"
+      },
+      "https://cognition.com/events/cognition-cigna-dinner-11-19-26": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719177+00:00"
+      },
+      "https://cognition.com/events/cognition-fiserv-dinner-09-23-26": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719179+00:00"
+      },
+      "https://cognition.com/events/devin-101-08-26-26": {
+        "status": "filed",
+        "screened_at": "2026-12-12T06:19:49.719180+00:00",
+        "issue": 5567,
+        "filed_at": "2026-12-12T06:20:38.924537+00:00"
+      },
+      "https://cognition.com/events/devin-201-09-02-26": {
+        "status": "filed",
+        "screened_at": "2026-12-12T06:19:49.719181+00:00",
+        "issue": 5568,
+        "filed_at": "2026-12-12T06:21:26.027187+00:00"
+      },
+      "https://cognition.com/events/future-of-software-engineering-10-08-26": {
+        "status": "filed",
+        "screened_at": "2026-12-12T06:19:49.719182+00:00",
+        "issue": 5569,
+        "filed_at": "2026-12-12T06:22:12.871136+00:00"
+      },
+      "https://cognition.com/events/gc-cognition-dinner-11-12-26": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719183+00:00"
+      },
+      "https://cognition.com/events/patching-critical-vulnerabilities-10-26-26": {
+        "status": "filed",
+        "screened_at": "2026-12-12T06:19:49.719185+00:00",
+        "issue": 5570,
+        "filed_at": "2026-12-12T06:22:59.853019+00:00"
+      },
+      "https://cognition.com/events/reinvent-after-hours": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719186+00:00"
+      },
+      "https://cognition.com/events/scaling-ai-12-14-26": {
+        "status": "pending",
+        "screened_at": "2026-12-12T06:19:49.719187+00:00"
+      },
+      "https://cognition.com/legal/app-terms": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719188+00:00"
+      },
+      "https://cognition.com/legal/doordash-integration": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719189+00:00"
+      },
+      "https://cognition.com/legal/pilot-terms": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719190+00:00"
+      },
+      "https://cognition.com/legal/stripe-integration": {
+        "status": "rejected",
+        "screened_at": "2026-12-12T06:19:49.719191+00:00"
       }
     },
-    "last_scan": "2026-12-11T06:22:27.382541+00:00"
+    "last_scan": "2026-12-12T06:19:49.719192+00:00"
   }
 }

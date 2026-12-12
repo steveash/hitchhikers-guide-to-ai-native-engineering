@@ -1,6 +1,6 @@
 # Guide Dashboard
 
-_Generated 2026-12-11 (UTC) by `scripts/generate_dashboard.py`._
+_Generated 2026-12-12 (UTC) by `scripts/generate_dashboard.py`._
 
 Content metrics for the living guide, plus pipeline health (see
 [Pipeline health](#pipeline-health) below). Refreshed daily by
@@ -55,14 +55,14 @@ days ago. `n/a` means the repo (or this chapter) is younger than a week.
 
 | Page | Section | Citations | Newest source | Stale citations |
 |---|---|---|---|---|
-| `guide/context.md` | Principle 6: Scope Context per Query | 4 | 2026-04-08 (247d) | 100% |
-| `guide/ref-other-harnesses.md` | Compaction Quality Varies by Harness | 10 | 2026-08-05 (128d) | 70% |
-| `guide/verification.md` | Architectural Verification: Separate Reasoning from Computation | 4 | 2026-04-30 (225d) | 0% |
-| `guide/ref-other-harnesses.md` | Cursor Bugbot Effort Levels | 4 | 2026-05-11 (214d) | 0% |
+| `guide/context.md` | Principle 6: Scope Context per Query | 4 | 2026-04-08 (248d) | 100% |
+| `guide/ref-other-harnesses.md` | Compaction Quality Varies by Harness | 10 | 2026-08-05 (129d) | 70% |
+| `guide/verification.md` | Architectural Verification: Separate Reasoning from Computation | 4 | 2026-04-30 (226d) | 0% |
+| `guide/ref-other-harnesses.md` | Cursor Bugbot Effort Levels | 4 | 2026-05-11 (215d) | 0% |
 
 ## Coverage candidates
 
-Phrases that recur in the titles and claim headings of source notes published in the last 180 days (1112 notes, 276 of them cited somewhere in the guide) and that the guide rarely uses. These are leads, not findings: the list includes product names and topics the guide covers under other words. The Gardener triages it weekly against `docs/GUIDE-STRUCTURE.md`; a maintainer decides whether a real gap needs a new section or page. Silence a phrase with `guide.coverage.ignore_terms` in `hitchhiker.config.json`.
+Phrases that recur in the titles and claim headings of source notes published in the last 180 days (1109 notes, 274 of them cited somewhere in the guide) and that the guide rarely uses. These are leads, not findings: the list includes product names and topics the guide covers under other words. The Gardener triages it weekly against `docs/GUIDE-STRUCTURE.md`; a maintainer decides whether a real gap needs a new section or page. Silence a phrase with `guide.coverage.ignore_terms` in `hitchhiker.config.json`.
 
 | Phrase | Recent notes | Of those, cited | Uses in guide | Newest example |
 |---|---|---|---|---|
@@ -91,9 +91,9 @@ Workflow and queue status, regenerated with the table above.
 
 | Signal | Value |
 |---|---|
-| Last guide content change | 2026-12-10 (1d ago) |
-| Last release | guide-2026-12-06 · 2026-12-06 (5d ago) |
-| Smith backlog (source notes not yet synthesized) | 10 (baseline 2026-12-09 (2d ago); 25 per run) |
+| Last guide content change | 2026-12-10 (2d ago) |
+| Last release | guide-2026-12-06 · 2026-12-06 (6d ago) |
+| Smith backlog (source notes not yet synthesized) | 13 (baseline 2026-12-09 (3d ago); 25 per run) |
 | Open PRs (Smith in flight / needs-human / total) | 0 / 2 / 4 |
 | Smith PRs abandoned after a retry | 1 |
 | Ledger decisions awaiting Gardener review | 21 |
@@ -102,27 +102,27 @@ Workflow and queue status, regenerated with the table above.
 
 | Workflow | Last meaningful run | Last success | Failure streak |
 |---|---|---|---|
-| Daily Scanner | success · 2026-12-10 (1d ago) | 2026-12-10 (1d ago) | 0 |
-| Source Processing Pipeline | success · 2026-12-11 (0d ago) | 2026-12-11 (0d ago) | 0 |
-| Batch Miner | success · 2026-12-11 (0d ago) | 2026-12-11 (0d ago) | 0 |
-| Smith synthesis | success · 2026-12-11 (0d ago) | 2026-12-11 (0d ago) | 0 |
-| Assayer (PR gate) | success · 2026-12-10 (1d ago) | 2026-12-10 (1d ago) | 0 |
+| Daily Scanner | success · 2026-12-11 (1d ago) | 2026-12-11 (1d ago) | 0 |
+| Source Processing Pipeline | success · 2026-12-12 (0d ago) | 2026-12-12 (0d ago) | 0 |
+| Batch Miner | success · 2026-12-12 (0d ago) | 2026-12-12 (0d ago) | 0 |
+| Smith synthesis | success · 2026-12-12 (0d ago) | 2026-12-12 (0d ago) | 0 |
+| Assayer (PR gate) | success · 2026-12-11 (1d ago) | 2026-12-11 (1d ago) | 0 |
 | Contradiction Resolver | — | none in last 60 runs | 0 |
-| Weekly Gardener | success · 2026-12-06 (5d ago) | 2026-12-06 (5d ago) | 0 |
-| Herald weekly changelog | success · 2026-12-06 (5d ago) | 2026-12-06 (5d ago) | 0 |
-| Quartermaster (backlog) | success · 2026-12-07 (4d ago) | 2026-12-07 (4d ago) | 0 |
+| Weekly Gardener | success · 2026-12-06 (6d ago) | 2026-12-06 (6d ago) | 0 |
+| Herald weekly changelog | success · 2026-12-06 (6d ago) | 2026-12-06 (6d ago) | 0 |
+| Quartermaster (backlog) | success · 2026-12-07 (5d ago) | 2026-12-07 (5d ago) | 0 |
 
 ### Issue queues
 
-Open issues: **96**
+Open issues: **102**
 
 | Queue | Open | Oldest |
 |---|---|---|
 | Intake: awaiting pre-screen | 0 | — |
-| Intake: passed pre-screen, awaiting triage | 0 | — |
-| Intake: queued for mining | 3 | 2026-12-11 (0d ago) |
+| Intake: passed pre-screen, awaiting triage | 1 | 2026-12-12 (0d ago) |
+| Intake: queued for mining | 8 | 2026-12-12 (0d ago) |
 | Intake: stuck (sweep gave up) | 0 | — |
 | Contradiction: awaiting assessment | 0 | — |
-| Contradiction: awaiting approval | 5 | 2026-07-12 (152d ago) |
-| Contradiction: approved, awaiting resolution PR | 85 | 2026-05-11 (214d ago) |
-| Other | 3 | 2026-08-06 (127d ago) |
+| Contradiction: awaiting approval | 5 | 2026-07-12 (153d ago) |
+| Contradiction: approved, awaiting resolution PR | 85 | 2026-05-11 (215d ago) |
+| Other | 3 | 2026-08-06 (128d ago) |
