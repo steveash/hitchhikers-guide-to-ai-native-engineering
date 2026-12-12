@@ -20,7 +20,7 @@
   "scenes": [
     {
       "id": "title",
-      "narration": "Top of the ladder: Software Factories, lit and dark.",
+      "narration": "Top of the ladder: Software Factories, where agents do most of the building. Lit factories keep a human reading the output where judgment matters. Dark ones don't.",
       "visual": {
         "type": "title_card",
         "kicker": "Ways of working",
@@ -102,7 +102,7 @@
     },
     {
       "id": "evidence",
-      "narration": "The evidence backs lit factories, with a review gate tiered by risk. Dark ones for product code? Self-reports, and two first-hand dark runs, both abandoned. [sighs] Lights back on.",
+      "narration": "The evidence backs lit factories, with a review gate tiered by risk. Dark ones for product code? Self-reports, and two first-hand dark runs, both abandoned. So for now, keep the lights on.",
       "visual": {
         "type": "big_number",
         "value": 2,

@@ -19,7 +19,7 @@
     },
     {
       "id": "leaderboards",
-      "narration": "First, public benchmark scores don't transfer. One blind audit found sixty-three percent of successful fixes were simply looked up. [chuckles] Use a leaderboard to shortlist, nothing more.",
+      "narration": "First, public benchmark scores don't transfer. One blind audit found sixty-three percent of successful fixes were simply looked up. Use a leaderboard to shortlist, nothing more.",
       "visual": {
         "type": "big_number",
         "value": 63,
@@ -60,7 +60,7 @@
     },
     {
       "id": "monday",
-      "narration": "[cheerfully] Try this Monday: collect twenty real tasks, hand-grade a few transcripts, and re-run whenever the model or harness changes.",
+      "narration": "Try this Monday: collect twenty real tasks, hand-grade a few transcripts, and re-run whenever the model or harness changes.",
       "visual": {
         "type": "bullets",
         "heading": "Try this Monday",

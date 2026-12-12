@@ -20,7 +20,7 @@
   "scenes": [
     {
       "id": "title",
-      "narration": "Next up: Context Engineering, which treats the context window as a budget.",
+      "narration": "Next up: Context Engineering. The context window is everything the model can see at once, and this chapter treats it as a budget.",
       "visual": {
         "type": "title_card",
         "kicker": "Foundations",
@@ -41,7 +41,7 @@
     },
     {
       "id": "compact",
-      "narration": "So don't wait for automatic compaction, the harness summarizing your session at its dumbest moment. Compact yourself when a sub-task ends, and say what comes next.",
+      "narration": "So don't wait for automatic compaction, the harness summarizing your session at the worst moment. Compact yourself when a sub-task ends, and say what comes next.",
       "visual": {
         "type": "before_after",
         "chapter": "Context Engineering",
@@ -53,7 +53,7 @@
     },
     {
       "id": "subagent",
-      "narration": "Messy exploration? Ask: will I need this output again, or just the conclusion? Just the conclusion? Hand it to a subagent. Its own fresh window, and one line back.",
+      "narration": "Messy exploration? Ask: will I need this output again, or just the conclusion? Just the conclusion? Hand it to a subagent, a helper agent with its own fresh window, and get one line back.",
       "visual": {
         "type": "flow_diagram",
         "title": "Isolate exploration",
@@ -92,7 +92,7 @@
     },
     {
       "id": "monday",
-      "narration": "[cheerfully] Monday: open a fresh session and cut what's loaded but unused. New task, new session. And anything that must survive goes in a file.",
+      "narration": "Monday: open a fresh session and cut what's loaded but unused. New task, new session. And anything that must survive goes in a file.",
       "visual": {
         "type": "bullets",
         "heading": "Try this Monday",

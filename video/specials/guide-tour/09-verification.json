@@ -112,7 +112,7 @@
     },
     {
       "id": "monday",
-      "narration": "Try this Monday. Cap agent review-and-fix loops at three rounds; one PR went over fifty rounds overnight. [chuckles] And read the test changes before the code.",
+      "narration": "Try this Monday. Cap agent review-and-fix loops at three rounds; one PR went over fifty rounds overnight. And read the test changes before the code.",
       "visual": {
         "type": "bullets",
         "heading": "Try this Monday",

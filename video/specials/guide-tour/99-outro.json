@@ -13,7 +13,7 @@
     },
     {
       "id": "bookmarks",
-      "narration": "Two more pages worth bookmarking. The tool notes, where the version-specific details live. And What We No Longer Recommend: a log of advice the guide has changed its mind about. [chuckles] Yes, it admits when it was wrong.",
+      "narration": "Two more pages worth bookmarking. The tool notes, where the version-specific details live. And What We No Longer Recommend: a log of advice the guide has changed its mind about. Yes, it admits when it was wrong.",
       "visual": {
         "type": "bullets",
         "heading": "Two pages worth bookmarking",
@@ -25,7 +25,7 @@
     },
     {
       "id": "outro",
-      "narration": "The guide changes every week, and every update gets a short catch-up video like this one. So stay calm, keep your towel handy, and go read a chapter. [cheerfully] Or don't. I'll be here.",
+      "narration": "The guide changes every week, and every update gets a short catch-up video like this one. So stay calm, keep your towel handy, and go read a chapter. [warmly] Or don't. I'll be here.",
       "visual": {
         "type": "outro",
         "headline": "Happy hitchhiking!",
