@@ -645,6 +645,30 @@ LLM than handing it a pile of OpenAPI JSON definitions."
 [source: blog-simonwillison-jeremy-morrell-extensible-software, Claim 10]
 [emerging]
 
+If you do use the proxy pattern, a hidden key can still be misused. Google's
+AX (a developer preview, v0.4.0) declares the swap in a Gateway manifest,
+and a no-agent probe task confirms it: the sandbox sees
+`GEMINI_API_KEY in this sandbox: placeholder`, a call to the allowed host
+returns `HTTP 200`, and an unlisted host fails to resolve.
+
+```yaml
+kind: Gateway
+spec:
+  egress:
+    - https:
+        hostnames: ["generativelanguage.googleapis.com"]
+        effects:
+          replaceHeaders:
+            - header: x-goog-api-key
+              credentialUri: "ate-secret://k8s.io/default/default/gemini-api/api-key"
+```
+
+[source: blog-google-run-ai-agents-on-kubernetes-with-ax, Claims 3, 4; Concrete Artifacts] [emerging]
+The authors state the limit: "The sandbox holds only a placeholder, but its
+requests still spend the key's quota." They recommend a dedicated key per
+agent.
+[source: blog-google-run-ai-agents-on-kubernetes-with-ax, Claim 9] [emerging]
+
 When the agent itself must authenticate, keep the long-lived key outside the
 sandbox. In Vercel's reference for running Cursor cloud agents in Vercel
 Sandbox (September 2026), the control plane holds the service-account key and
@@ -694,6 +718,10 @@ Where the agent needs a credential of its own, give it a short-lived token
 scoped to the requesting user, never the service key. (Documented for one
 vendor's Cursor integration; no failure data.)
 [source: blog-vercel-cursor-cloud-agents-vercel-sandbox, Claim 5] [emerging]
+Where a proxy swaps in a key the agent never sees, give each agent its own
+key, so that misuse can be traced to it and revoked without stopping the
+others.
+[source: blog-google-run-ai-agents-on-kubernetes-with-ax, Claim 9] [emerging]
 
 ### Files cross the boundary twice: pin what goes in, check what comes back
 
@@ -1262,6 +1290,7 @@ blog-fowler-prakash-long-horizon-agents-durable-execution,
 blog-ghaw-release-notes-v1-4-8,
 blog-ghuntley-answer-to-ai-is-engineering,
 blog-google-agent-anomaly-detection,
+blog-google-run-ai-agents-on-kubernetes-with-ax,
 blog-latentspace-ainews-coxon-cyber-incident-fallout,
 blog-latentspace-ainews-fearing-rsi-pace-letter,
 blog-openai-hf-incident-road-ahead,
@@ -1293,4 +1322,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-12*

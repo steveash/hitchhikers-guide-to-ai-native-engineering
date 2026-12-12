@@ -817,6 +817,19 @@ The run recovered only after an offline pass (Anthropic calls it dreaming)
 re-read the session transcripts and corrected the note. "The transcript gave
 Claude a ground truth to validate its memory against."
 [source: blog-anthropic-components-of-agent-memory, Claim 7] [anecdotal]
+Cognition's open Agent Memory Repo spec makes that check possible for each
+fact. Every entry is one line that carries a link to the session it came
+from:
+
+```
+- Payments and website share a 2026-10-15 launch deadline [source: https://example.com/sessions/102; added: 2026-09-03]
+```
+
+Its consolidation agent is told to "Merge duplicates, remove outdated
+entries, and check sources to resolve contradictions." The spec is
+vendor-published and reports no results.
+[source: docs-cognition-agent-memory-repo, Claim 3; Concrete Artifacts] [emerging]
+[source: docs-cognition-agent-memory-repo, Claim 5] [anecdotal]
 
 The part of memory that is injected into every session has to stay small,
 with details demoted to linked files, for the reasons in Principle 1. The
@@ -838,6 +851,9 @@ Read the memory directory on a schedule, delete what the agent could look up
 again, and correct or remove any note you know to be wrong before the next
 session inherits it.
 [source: blog-anthropic-components-of-agent-memory, Claims 5, 6, 7] [anecdotal]
+Have each note record the session it came from, so that you or a cleanup
+agent can check it against its source.
+[source: docs-cognition-agent-memory-repo, Claim 3] [emerging]
 
 ### Reference documents: link read-only, do not let the agent write the copy
 
@@ -1012,11 +1028,26 @@ of services still using Log4j versions earlier than 2.17. Group the results
 by repository and detected version."
 [source: blog-sourcegraph-chan-migrations-less-context, Concrete Artifacts] [settled]
 
+On small tasks the trade goes the other way. Thoughtworks compared plain MCP
+tool calls with code mode (a search tool plus a run-code tool) on a mock
+build platform, using three multi-step questions. Code mode over a typed
+Python SDK "cost about 75% less, needed about 73% fewer tool calls and sent
+about 98% less data back into the conversation." It was also about 46%
+cheaper than code mode over an MCP server.
+[source: blog-thoughtworks-soni-mcp-code-mode-over-sdk, Claims 5, 6] [emerging]
+But "a task that needed only a few calls cost about 80% more with code mode
+than with plain MCP."
+[source: blog-thoughtworks-soni-mcp-code-mode-over-sdk, Claim 9] [emerging]
+The post reports relative figures only, with no absolute costs, latencies
+or accuracy.
+
 **Rule**: When the answer is an aggregate over many files or records, have
 the agent compute it in an execution step and read only the result. Check
 the result against a subset whose answer you already know, because no source
 here measures completeness.
 [source: blog-sourcegraph-chan-migrations-less-context, Claims 3, 4] [emerging]
+For a task that needs only a few tool calls, call the tools directly.
+[source: blog-thoughtworks-soni-mcp-code-mode-over-sdk, Claim 9] [emerging]
 
 ### Quiet the commands the agent runs
 
@@ -1172,10 +1203,12 @@ blog-thebatch-issue-370-shaping-build-astra-fable-transcription,
 blog-thoughtworks-malykhin-quantifying-ai-adoption,
 blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
 blog-thoughtworks-sonawane-context-rot-in-ai-agents,
+blog-thoughtworks-soni-mcp-code-mode-over-sdk,
 blog-thoughtworks-wang-context-development-lifecycle,
+docs-cognition-agent-memory-repo,
 failure-cursor-ultra-billing-cache-explosion,
 failure-decker-4hr-session-loss,
 failure-htdt-godogen-game-generation,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-12*
