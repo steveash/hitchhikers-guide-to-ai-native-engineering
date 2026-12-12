@@ -186,6 +186,7 @@ jobs:
           echo "Changed source notes:"
           printf '  %s\n' $CHANGED
 
+          python3 scripts/evidence_gaps.py $CHANGED > "$RUNNER_TEMP/smith-evidence-gaps.txt"
           AFFECTED=$(python3 scripts/smith_batch.py route "$RUNNER_TEMP/smith-routes.json" $CHANGED)
           echo "Affected chapters: ${AFFECTED:-<none — new source, Smith will scan all chapters>}"
 
@@ -378,6 +379,15 @@ jobs:
             Read the per-note routes. For each note without a match, use
             docs/GUIDE-STRUCTURE.md to identify candidate pages and read them
             and their sticky notes, even if another note already has matches.
+
+            For substantive changes to a primary source note, compare its title,
+            aliases, product or study and claims with the excerpts in
+            `$RUNNER_TEMP/smith-evidence-gaps.txt`. Include matching sections
+            among the candidate pages even when they never cited the new note.
+            Check the actual passage and the note: a similarly named paper,
+            a different product version, or another secondary account may
+            leave the question open. Reconcile a resolved gap and any table
+            or checklist repeating it under the normal materiality rules.
 
             Before any no-PR exit, write `$RUNNER_TEMP/smith-no-change.json`
             as a JSON object keyed by every input source-note path, with a

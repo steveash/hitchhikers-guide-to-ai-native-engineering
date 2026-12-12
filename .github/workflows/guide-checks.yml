@@ -4,6 +4,9 @@ on:
     paths:
       - 'guide/*.md'
       - 'scripts/*.py'
+      - 'evals/editorial/**'
+      - 'agents/ASSAYER.md'
+      - 'EDITORIAL-CONSTITUTION.md'
       - '.github/workflows/guide-checks.yml'
       - '.github/workflows/smith-on-source-merge.yml'
       - '.github/workflows/gardener.yml'
@@ -17,7 +20,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 -m unittest discover -s scripts -p 'test_uplift_checks.py'
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - run: python3 scripts/eval_editorial.py --check-fixtures
       - name: Validate citations in changed guide pages
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
