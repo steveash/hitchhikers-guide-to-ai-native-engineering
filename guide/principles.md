@@ -64,6 +64,28 @@ rise, we haven't saved human time, we've only moved it." Its reported
 results are self-measured, with no absolute numbers.
 [source: blog-claude-dev-claude-code-team-code-review, Claim 1] [emerging]
 
+A December follow-up on the same review pipeline publishes numbers:
+
+```
+Month   Merged changes   Reverts per 1,000 merged changes
+Jun     13,362           4.9
+Jul     13,098           3.6
+Aug     30,527           2.5
+Sep     58,235           1.6
+Oct     100,788          1.6
+```
+
+Fix-forwards are not counted as reverts, and nothing was held constant, so
+the table shows quality holding while volume grew. It does not show what
+caused it.
+[source: blog-claude-dev-hegazy-prs-doubled-every-45-days, Claim 10; Concrete Artifacts] [emerging]
+"By early November, 96% of our changes
+across our web and desktop, mobile and CLI repos went in with one human or
+fewer, and about a third went in with no human review at all, where policy
+allows."
+The one human is usually the person who instructed Claude.
+[source: blog-claude-dev-hegazy-prs-doubled-every-45-days, Claim 6] [emerging]
+
 How to write the tiers and enforce them is in
 [Verification](verification.md#tier-human-review-by-blast-radius).
 
@@ -90,6 +112,17 @@ Claude Code team writes: "We don't yet have circuit breakers that tighten
 approval when those numbers move; engineers here want them before more code
 moves to zero-human merges."
 [source: blog-claude-dev-claude-code-team-code-review, Claim 14] [anecdotal]
+The December follow-up describes what the team built in the meantime: a
+daily "outer loop" that reviews outcomes, runs the evals against baselines,
+and updates the risk classifiers. "We have established eval baselines that
+tell us when there is a problem. When there is, we go look at the problem and
+update our classifiers."
+[source: blog-claude-dev-hegazy-prs-doubled-every-45-days, Claim 10] [emerging]
+That is a daily check by people, not the automatic tightening the October
+post wanted. [editorial]
+The tooling did not settle trust: engineers kept blocking on reviews after
+zero-human approval was enabled.
+[source: blog-claude-dev-hegazy-prs-doubled-every-45-days, Claim 9] [anecdotal]
 
 Removing human review altogether has one dated failure report. Dex Horthy's
 team stopped reviewing AI-written code in July 2025; four months later
@@ -480,6 +513,7 @@ blog-anthropic-human-agent-teams,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-claude-dev-building-effective-agent-automations,
 blog-claude-dev-claude-code-team-code-review,
+blog-claude-dev-hegazy-prs-doubled-every-45-days,
 blog-pragmaticengineer-orosz-code-review-approaches,
 blog-pragmaticengineer-orosz-horthy-context-engineering,
 blog-pragmaticengineer-orosz-loop-engineering,
@@ -496,4 +530,4 @@ paper-lulla-agentsmd-efficiency,
 practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-12*

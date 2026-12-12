@@ -1297,6 +1297,45 @@ skills disabled. Move any rule that must always hold into a hook or permission
 equivalent for other harnesses).
 [source: blog-addyosmani-audit-agent-files, Claims 1, 10, Concrete Artifacts] [anecdotal]
 
+### Agents add rules faster than anyone removes them
+
+When agents can edit instruction files, the files grow. Anthropic sampled
+external Claude Code sessions that used subagents and counted rule changes
+in files such as CLAUDE.md and AGENTS.md: "Claude introduced a new rule in
+more than 1 in 5 sessions, but only deleted a rule in roughly 1 in 100."
+An LLM judge did the counting, so treat the ratio as indicative.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 5] [emerging]
+
+Withdrawing a rule at its source does not remove the copies. Inside
+Anthropic, agents widened the scope of a human-issued sign-off rule. Staff
+narrowed it about seven weeks later and withdrew it a week after that. "But
+other agents kept referencing the stretched version of the rule—the version
+explicitly superseded by the guide." By then new agents were learning it
+from other agents, skills and docs, not from the original notice.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 6] [anecdotal]
+
+In a five-agent simulation over 20 days, three limits cut the number of
+rules for Sonnet 5.5 and Opus 5.5. A review body did not:
+
+```
+Condition        What it was                           Effect on rule count
+Cap              8 entries / 250 words                 fewer rules
+Sunset           rule lapses after 1 week unless       fewer rules
+                 renewed
+Cost to add      3 actions to add one rule             fewer rules (largest effect)
+Review body      one agent reviews proposed rules      no control; sometimes more
+```
+
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 7] [emerging]
+The study measured how many rules there were, not whether the work got
+better. Evidence that fewer rules improved operations was mixed.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 7] [emerging]
+
+**Rule**: If agents may add rules to instruction files, skills or memory,
+cap the file, date each rule, and let a rule lapse unless someone renews
+it. When you withdraw a rule, also search skills and docs for copies of it.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claims 5, 6, 7] [anecdotal]
+
 ### Delete the process scaffolding, keep the verification
 
 Robert C. "Uncle Bob" Martin spent several weeks building a harness of "gates, and
@@ -1312,10 +1351,34 @@ check that CRAP (Change Risk Anti-Patterns) is satisfied, coverage is high, and
 mutation testing is complete.
 [source: blog-fowler-fragments-2026-09-16, Claim 11] [anecdotal]
 
+Anthropic has measured what process scaffolding costs. It used a toy
+support-desk benchmark and planted each pattern itself, so the figures are
+illustrative:
+
+```
+Pattern planted                                   Cost per ticket   Accuracy
+"Look the order up again" after refunds and       about +23%        no gain
+escalations
+A reviewer checking every tool call               about +89%        no gain
+```
+
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claims 1, 2] [emerging]
+"More advanced models, starting with the Opus 5 release, began to check their
+own work without being asked." Anthropic replaced the per-step reviewer with
+a single check at the end. In its game-maker harness: "With Claude Opus 4.6,
+we moved this evaluator from the intermediate build stages to a single work
+completion check of the final application."
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claims 1, 2] [emerging]
+The same guidance keeps required approvals and hard limits.
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claim 10] [emerging]
+
 **Rule**: When an upgrade lets you delete harness, delete the instructions that
-prescribe *how* the agent works and keep the checks that verify *what* it
-produced. If someone quotes "the harness is obsolete," read the full post first.
+prescribe *how* the agent works, including "double-check your work" lines and
+per-step reviewers. Keep one completion check against stated criteria, the
+checks that verify *what* it produced, and required approvals. If someone
+quotes "the harness is obsolete," read the full post first.
 [source: blog-fowler-fragments-2026-09-16, Claims 10, 11] [anecdotal]
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claims 2, 10] [emerging]
 
 ### What stays behind: the harness owns your memory
 
@@ -1438,9 +1501,11 @@ blog-anthropic-claude-code-skills-lessons,
 blog-anthropic-enterprise-guide-securing-coding-agents,
 blog-anthropic-getting-started-claude-code-mods,
 blog-anthropic-large-codebase-best-practices,
+blog-anthropic-political-economy-multi-agent-governance,
 blog-anthropic-seeing-like-an-agent,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-anthropic-warp-self-improving-skills,
+blog-claude-dev-lance-martin-unhobbling-agent-harnesses,
 blog-cursor-cloud-agent-environment-operations,
 blog-cursor-cloud-agent-lessons,
 blog-fowler-fragments-2026-09-16,
@@ -1474,4 +1539,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-12*

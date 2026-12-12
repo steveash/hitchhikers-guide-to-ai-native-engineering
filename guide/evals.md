@@ -867,6 +867,18 @@ Every incident and revert becomes an eval case once an expert confirms it:
 against the set daily and kept only if the score rises.
 [source: blog-claude-dev-claude-code-team-code-review, Claim 11] [emerging]
 
+A December follow-up lists where the cases come from. The team looked back
+12 months and used incidents traced to the changes that caused them,
+trending public GitHub issues, all reverts, and fix-forwards. For the CLI it
+also used every failed canary promotion. Review comments were rejected as
+ground truth: "We originally looked at code review comments. That did not
+turn out to be useful because code review comments can be subjective."
+[source: blog-claude-dev-hegazy-prs-doubled-every-45-days, Claim 2] [emerging]
+Its headline figure, "Code Review was catching close to 80% of the real
+incidents in our eval", is measured on the set the reviewer was tuned
+against. No held-out recall is given for the reviewer.
+[source: blog-claude-dev-hegazy-prs-doubled-every-45-days, Claim 3] [anecdotal]
+
 A case recreates the repository as it was at review time and carries a
 one-sentence answer key. The set also holds merged-and-stable changes as
 controls, and a tuning subset is split from a fixed test set. Recall is
@@ -957,15 +969,18 @@ would not be in such a set until they had caused an incident. Other layers
 of the [verification stack](verification.md) have to cover what the
 reviewer has never been tested on. [editorial]
 
-**Rule**: Turn every incident and revert into a reviewer-eval case with the
-repository state at review time and a one-sentence answer key, and add
-known-clean changes as controls. Score recall before and after the
-reviewer's own filtering, score noise on the clean set, and re-run the set
-whenever the reviewer's model, effort level or instructions change. (The
-design is one team's first-party account; no outcome data is published.)
+**Rule**: Turn every incident, revert, fix-forward and failed canary
+promotion into a reviewer-eval case with the repository state at review
+time and a one-sentence answer key, and add known-clean changes as controls.
+Do not use review comments as the answer key. Score recall before and after
+the reviewer's own filtering, score noise on the clean set, and re-run the
+set whenever the reviewer's model, effort level or instructions change. (The
+design is one team's first-party account; its only published catch rate is
+measured on the tuning set.)
 [source: blog-claude-dev-claude-code-team-code-review, Claims 11, 12;
 blog-claude-dev-claude-code-team-thinks-about-verification, Claims 15, 16;
 blog-anthropic-claudecode-quality-postmortem, Claim 10] [anecdotal]
+[source: blog-claude-dev-hegazy-prs-doubled-every-45-days, Claims 2, 3] [anecdotal]
 
 ---
 
@@ -1284,6 +1299,7 @@ blog-anthropic-hebbia-financial-diligence,
 blog-anthropic-jetbrains-fable5-evaluation-deployment,
 blog-claude-dev-claude-code-team-code-review,
 blog-claude-dev-claude-code-team-thinks-about-verification,
+blog-claude-dev-hegazy-prs-doubled-every-45-days,
 blog-cognition-frontiercode-2-0,
 blog-cursor-bugbot-effort-billing,
 blog-cursor-continual-harness-improvement,
@@ -1322,4 +1338,4 @@ blog-thoughtworks-geraldo-harness-is-a-product,
 blog-thoughtworks-sinha-decision-models-document-categorization,
 discussion-hn-autofix-hybrid-review*
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-12*

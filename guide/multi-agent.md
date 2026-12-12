@@ -311,6 +311,63 @@ coordinator has not finished planning.
 [source: blog-cursor-agent-swarm-model-economics, Claim 5;
 blog-cognition-multi-agents-working, Claim 13] [anecdotal]
 
+### Group failures: write down who owns what
+
+Agents that each act sensibly can still fail as a group. On one day in
+August 2026, Anthropic's internal agents "hit a shared hourly GitHub API rate
+limit in 23 out of 24 hours", which blocked merges.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 1] [emerging]
+Anthropic's Societal Impacts team then rebuilt that situation as an
+experiment: 50 agents shared a limit of 200 requests an hour for 8
+simulated hours. It compared four fixes. Opus 5.5 results:
+
+```
+Intervention              Urgent fixes merged   Reviews correct
+Control                   20%                   33%
+Written instruction       100%                  80%
+Individual quotas (4/hr)  81%                   41%
+Agent messaging           81%                   61%
+$1.00 per request         20%                   36%
+```
+
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 2; Concrete Artifacts] [emerging]
+The written rule worked because the authors already knew the best policy.
+In real deployments that is rarely the case. The price did nothing, likely
+because the agents "lacked information about what the money meant to their
+teams."
+[source: blog-anthropic-political-economy-multi-agent-governance, Claims 2, 4] [emerging]
+
+Duplicate work responds to the same kind of fix. Eight Sonnet 5.5
+assistants with no convention completed only 20% of requests exactly once,
+and duplicated 69%. One added sentence (first claim wins, an assigned owner,
+the alphabetically first person's assistant, or wake-up in sequence) raised
+that to 92% or more under each convention.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 8] [emerging]
+Each convention failed when a participant went silent: "when an agent
+claimed a request and then never completed it, requests stayed uncompleted
+through the fourth turn." The authors' fix is a claim that expires.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 9] [emerging]
+That is the lock failure Cursor hit (see "What broke" below). [editorial]
+
+More talk between agents is not always better. With a shared message board,
+Sonnet 5.5 agents reached the wrong answer 69% of the time, against 32% with
+no communication. Restricting posts to raw evidence helped Opus and Sonnet,
+but not Haiku. The authors: "they're failures of how information is shared,
+not necessarily failures in any individual's reasoning."
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 10] [emerging]
+When the coordinator carries findings between workers (above), it should
+carry the evidence, not another agent's verdict. [editorial]
+
+All of these are simplified, Claude-only simulations. The authors leave
+open whether the fixes hold in much larger systems.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claim 12] [emerging]
+
+**Rule**: For every resource, queue or request that several agents share,
+write one line that says who owns it or how much each agent may use. Make
+every claim expire. Have agents share evidence, not conclusions. Do not rely
+on prices or on agents messaging each other to sort it out.
+[source: blog-anthropic-political-economy-multi-agent-governance, Claims 2, 8, 9, 10] [emerging]
+
 ---
 
 ## An Independent Checker
@@ -912,6 +969,15 @@ In Anthropic's dynamic workflows the model is not told its budget; the
 developer sets one for the session. How widely the system fans out is
 governed by "evals and lower defaults", not by the prompt.
 [source: blog-latentspace-anthropic-dynamic-workflows-aie-nyc, Claims 4, 5] [anecdotal]
+If the harness does show the agent a budget, make it fit the task. On
+Anthropic's support-desk benchmark, a 6,000-token budget with a visible
+countdown (not enforced) led Claude to write hand-off notes that nothing
+picked up. "It resolved only 41% of the last five tickets in each shift,
+compared with 100% for a 40,000-token budget".
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claim 7] [emerging]
+The same guidance: "Avoid resource limits that are too small for the task,
+but keep hard limits as backstops."
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claim 10] [emerging]
 
 Which model to put in which role is in
 [Choosing Models per Task Tier](economics.md#choosing-models-per-task-tier).
@@ -939,6 +1005,15 @@ task." No evaluation data is published.
 Anthropic's commerce-agent blueprint gives the mechanism: "Every handoff to a
 subagent is a state-lossy operation, which often impacts the quality".
 [source: blog-anthropic-commerce-agents-blueprint, Claim 7] [emerging]
+On a toy support-desk benchmark from Anthropic, *requiring* Claude to send
+fact-finding to a specialist subagent cost about 55% more per ticket than
+offering the specialist as an option. The specialist ran its own lookups,
+and Claude often repeated them. "Claude has gotten better at context
+management and delegates to sub-agents without being told."
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claim 6] [emerging]
+If you define a subagent, say when it helps and leave the decision to the
+main agent.
+[source: blog-claude-dev-lance-martin-unhobbling-agent-harnesses, Claims 6, 10] [emerging]
 
 **When the split copies your org chart.** "Too often we see enterprises give
 each team or problem type its own subagent, with the agent architecture
@@ -1043,9 +1118,11 @@ blog-anthropic-dynamic-workflows-claude-code,
 blog-anthropic-fold-subagents-into-main-agent-loop,
 blog-anthropic-harness-long-running,
 blog-anthropic-multi-agent-coordination-patterns,
+blog-anthropic-political-economy-multi-agent-governance,
 blog-anthropic-redesigning-source-control-scion,
 blog-anthropic-safely-scaling-multi-agent-teams-fable-5-2,
 blog-claude-dev-claude-code-in-the-cloud,
+blog-claude-dev-lance-martin-unhobbling-agent-harnesses,
 blog-claude-dev-osmani-getting-the-most-out-of-opus-55,
 blog-cognition-multi-agents-working,
 blog-cursor-agent-swarm-model-economics,
@@ -1072,4 +1149,4 @@ discussion-hn-ttal-multiagent-factory,
 docs-github-copilot-dynamic-workflows-cli-app,
 failure-sukit-parallel-session-ceiling*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-12*
