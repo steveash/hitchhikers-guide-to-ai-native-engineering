@@ -6,7 +6,7 @@ author: Andrew Ng / DeepLearning.AI (editorial + reporting)
 date_published: 2026-04-17
 date_extracted: 2026-04-20
 last_checked: 2026-04-20
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#236"
 ---

@@ -207,7 +207,7 @@ fixture."
 **The pattern**: Identify the 2-5 mistakes your agent makes repeatedly. Write
 a one-line rule for each. Skip everything your linter already catches.
 [source: practitioner-nikolays-postgres-dba,
-practitioner-mikelane-pytest-test-categories] [emerging]
+practitioner-mikelane-pytest-test-categories] [stale]
 
 Anthropic states the same idea as a maintenance trigger: "When Claude makes
 a mistake twice, the correction goes into CLAUDE.md."
@@ -727,7 +727,7 @@ decision covered in [Guardrails](guardrails.md).
 The Claude Code team frames its tool-design heuristic as "see like an
 agent": shape commands and tools to the model's actual cognitive patterns,
 not to human intuitions about what a tool should look like.
-[source: blog-anthropic-seeing-like-an-agent, Claim 12] [emerging]
+[source: blog-anthropic-seeing-like-an-agent, Claim 12] [stale]
 For command and skill authors the consequence is that the agent sees names,
 frontmatter and argument hints, not the body. A `/checkout` command gets
 reached for at the right moment. The same body under `/utility-3` is
@@ -743,28 +743,28 @@ The post documents three anti-patterns from Claude Code's own history:
   and an optional `questions` parameter, and the model could not reliably
   tell "give me a plan" from "ask me questions about the plan" in the same
   call. The fix was a dedicated `AskUserQuestion` tool with one purpose.
-  [source: blog-anthropic-seeing-like-an-agent, Claim 1] [emerging]
+  [source: blog-anthropic-seeing-like-an-agent, Claim 1] [stale]
 - **Format instructions for structured output.** Asking in prose for
   bullet-pointed questions with bracketed alternatives was unreliable: the
   model appended sentences, dropped options, or abandoned the structure.
   Typed tool calls succeed where format instructions fail.
-  [source: blog-anthropic-seeing-like-an-agent, Claims 2, 4] [emerging]
+  [source: blog-anthropic-seeing-like-an-agent, Claims 2, 4] [stale]
 - **Over-scaffolding capable models.** A 5-turn `TodoWrite` system reminder
   designed for goal-anchoring became a constraint on Opus 4.5, which treated
   the todo list as rigid and refused to modify the plan when circumstances
   changed.
-  [source: blog-anthropic-seeing-like-an-agent, Claims 5, 7] [emerging]
+  [source: blog-anthropic-seeing-like-an-agent, Claims 5, 7] [stale]
 
 The author's evaluation signal is "Claude seemed to like calling this tool".
 Watch how often the agent reaches for a new command without being prompted.
-[source: blog-anthropic-seeing-like-an-agent, Claim 3] [emerging]
+[source: blog-anthropic-seeing-like-an-agent, Claim 3] [stale]
 
 **Rule**: Name commands so the domain is obvious from the name alone. Use a
 typed tool call (or a frontmatter-typed slash command) whenever the agent
 needs to produce structured output on demand — never a prose format
 instruction. At each model upgrade, audit the harness for components built to
 compensate for limitations the new model no longer has.
-[source: blog-anthropic-seeing-like-an-agent, Claims 4, 7, 12] [emerging]
+[source: blog-anthropic-seeing-like-an-agent, Claims 4, 7, 12] [stale]
 
 ### What goes in the body
 
@@ -1217,7 +1217,7 @@ deterministic and how much gets handed to the agent."
 
 That audit has two outputs, not one. The first — delete scaffolding built
 for a limitation the model no longer has — is the seeing-like-an-agent case
-[source: blog-anthropic-seeing-like-an-agent, Claim 7] [emerging]. The
+[source: blog-anthropic-seeing-like-an-agent, Claim 7] [stale]. The
 second is to *expose* logic the harness used to hardcode, as a tool the
 agent now drives. Cursor's multi-repo handling is the concrete before/after:
 
