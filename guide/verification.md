@@ -114,9 +114,7 @@ gate an edit, a commit or the end of a turn. How hooks are configured, and
 permissions as the stricter alternative, are in [Guardrails](guardrails.md).
 
 Not every hook enforces. A hook that blocks the action is deterministic; a
-hook that injects a reminder is still advice, and one practitioner reports
-"Claude occasionally still ignores hooks as well" for that kind.
-[source: failure-claudemd-ignored-compaction, Lesson 3] [stale]
+hook that injects a reminder is still advice.
 Anthropic's own taxonomy draws the same line inside the hook types: all are
 triggered deterministically, but the prompt and agent types "use Claude's
 judgment rather than a set of rules to determine the output."
@@ -131,11 +129,9 @@ where 90% is not enough. [editorial]
 
 #### The compaction failure mode
 
-Practitioner reports from September 2025 to March 2026 describe compliance
-with instruction-file rules dropping after the harness compacts a long
-session.
-[source: failure-claudemd-ignored-compaction, Lesson 2;
-failure-hooks-enforcement-2k, Lesson 2] [stale]
+Practitioner reports from March 2026 describe compliance with
+instruction-file rules dropping after the harness compacts a long session.
+[source: failure-hooks-enforcement-2k, Lesson 2] [stale]
 
 Earlier editions of this guide explained that as the rules themselves being
 summarized away. That explanation is out of date for at least one harness.
@@ -429,13 +425,8 @@ Five forms of separation appear in the sources, cheapest first:
   description full of gaps exposes stubs. This is a cheap check for faked
   features on a low-stakes project. It does not look for logic errors.
   [editorial]
-- **A judge that sees the running output and not the code.** The Godogen
-  game-generation pipeline added a vision model that sees only screenshots
-  from the running engine. It caught floating objects, z-fighting and physics
-  explosions that the code-writing agent, looking at code that compiled, kept
-  missing.
-  [source: failure-htdt-godogen-game-generation, Lesson 4] [stale]
-  Ramp does the same for web changes: an agent writes throwaway tests for
+- **A judge that sees the running output and not the code.** Ramp does this
+  for web changes: an agent writes throwaway tests for
   each PR, runs them against staging and reports with screenshots and video.
   "Its system prompt is deliberately adversarial and does not take the
   developer’s word about what should work."
@@ -576,7 +567,7 @@ established.)
 ### Tell the reviewer what failure looks like here
 
 A reviewer with no local instructions falls back on generic findings. The
-sources describe five ways to aim it.
+sources describe four ways to aim it.
 
 **Write a reviewer instruction file per code area.** On the Claude Code team
 code owners write one (they call it `REVIEW.md`). Good ones "say what failure
@@ -599,11 +590,6 @@ express the guard (a migration linter), write that instead. [editorial]
 factory, "Agents work in the product repository and cannot edit the policies
 or the verifier. The controller reads policy at a pinned commit".
 [source: blog-ghaw-ecosystem-spotlight-factory, Claim 4] [emerging]
-
-**For security review, run static analysis first** and give its findings to
-the AI reviewer as anchors. This compensates for the recall gaps of an
-LLM-only pass.
-[source: discussion-hn-autofix-hybrid-review, Claims 1, 3] [stale]
 
 **Spend review depth where failures cost most.** Cursor's Bugbot exposes an
 effort setting, and Cursor reports: "From our internal runs, Bugbot with high
@@ -1564,10 +1550,7 @@ blog-sourcegraph-ship-show-ask-pr-routing,
 blog-spotify-honk-feedback-loops-verifiers-judge,
 blog-thebatch-gpt55-hallucination-kimi-k26,
 blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention,
-discussion-hn-autofix-hybrid-review,
-failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
-failure-htdt-godogen-game-generation,
 failure-jepsen-particledb-llm-assisted-database,
 paper-meta-radar-automating-low-risk-code-review,
 paper-pereira-cr-bench-v2-ai-code-review-agents,

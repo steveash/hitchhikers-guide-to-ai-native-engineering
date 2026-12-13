@@ -49,7 +49,6 @@ first:
 | Corrections typed in chat | The current turn | Anything after compaction |
 
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claims 2, 7, 9, 10, 11, 12; blog-primeradiant-external-sandboxes-coding-agents, Claims 2, 7; blog-anthropic-steering-claude-code-mechanisms, Claims 7, 13] [emerging]
-[source: failure-claudemd-ignored-compaction, Lessons 1, 3, 5] [stale]
 
 The ordering and the CI row are ours; the sources state the individual
 cells. Earlier versions of this chapter labelled the first three layers
@@ -63,7 +62,7 @@ instruction file. "Always use conventional commit messages" belongs in a
 hook that validates the format, or in CI. Keep the instruction file for what
 the model needs to *understand*: the reasons behind decisions, architectural
 context, and preferences where imperfect compliance is acceptable.
-[source: failure-claudemd-ignored-compaction, Lesson 5; failure-hooks-enforcement-2k, Lesson 3] [stale]
+[source: failure-hooks-enforcement-2k, Lesson 3] [stale]
 Anthropic's own guidance says the same in two documents: "When there's
 something that absolutely must not happen, an instruction is the wrong
 tool."
@@ -141,8 +140,7 @@ Details for Claude Code are in the
 
 A two-list instruction file (MUST ALWAYS, MUST NEVER) has no place for
 operations that are fine in one context and dangerous in another. A third
-tier, "ask first", covers them.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4 (Good Spec)] [stale]
+tier, "ask first", covers them. [editorial]
 
 ```markdown
 ## Agent Boundaries
@@ -163,9 +161,6 @@ tier, "ask first", covers them.
 - Bypass CI checks or pre-commit hooks
 ```
 
-Osmani attributes the framework to GitHub's analysis of more than 2,500
-agent configuration files.
-[source: blog-addyosmani-code-agent-orchestra, Linked Source 4] [stale]
 Written in an instruction file, the three tiers are advice. Their value is
 as a sorting exercise: each line then moves to the mechanism that enforces
 it, "always" to an allow rule or a hook, "ask first" to an ask rule, "never"
@@ -279,13 +274,8 @@ classifier sees them.
 [source: blog-cursor-agent-autonomy-auto-review, Claims 9, 11] [emerging]
 
 Both vendors measure their own product. What the classifier misses is
-documented too. At launch in March 2026, Anthropic reported that the full
-pipeline let through 17% of a set of 52 real overeager actions, and wrote:
-"This is not a drop-in replacement for careful human review on high-stakes
-infrastructure".
-[source: blog-anthropic-claude-code-auto-mode, Claims 2, 10] [stale]
-An independent break of the mode is under "An auto-approval classifier is
-not the sandbox" below.
+documented too: an independent break of the mode is under "An auto-approval
+classifier is not the sandbox" below.
 
 The teams Anthropic profiled running auto mode in production keep fixed
 rules underneath it:
@@ -335,10 +325,7 @@ agent never invokes them.
 [source: practitioner-dadlerj-tin] [anecdotal]
 
 The second job is to refuse. A hook that runs before a tool call can block
-the call, and that is the guardrail use. The community failure reports draw
-the line this way: hooks that block are deterministic, hooks that only
-inject advice are not.
-[source: failure-claudemd-ignored-compaction, Lesson 3] [stale]
+the call, and that is the guardrail use.
 
 ### What to block, and where
 
@@ -1238,8 +1225,8 @@ profiled for this chapter have no `.claude/settings.json`. NetPace's "TDD is
 non-negotiable" is enforced by prose alone, and the agent can skip it.
 [source: practitioner-frankray78-netpace, practitioner-nikolays-postgres-dba, practitioner-mikelane-pytest-test-categories, practitioner-supabase-supabase-js] [anecdotal]
 Every prohibition in those repos depends on the model's compliance, which
-the community failure reports describe as advisory by design.
-[source: failure-claudemd-ignored-compaction, Lessons 1, 5; failure-hooks-enforcement-2k, Lesson 1] [stale]
+a community failure report describes as advisory by design.
+[source: failure-hooks-enforcement-2k, Lesson 1] [stale]
 
 **Prompt-only containment.** Anthropic's procurement rubric lists the weak
 answers to "how is the agent contained?" verbatim: "Our system prompt
@@ -1266,17 +1253,15 @@ not the sandbox".
 something if it were ignored once, ask whether a permission rule, a hook or
 the sandbox can enforce it, and move it there. Prose is the place for what
 cannot be enforced any other way.
-[source: failure-claudemd-ignored-compaction, Lesson 5] [stale]
+[source: blog-anthropic-steering-claude-code-mechanisms, Claim 13] [settled]
 
 ---
 
 *Sources for this chapter:
-blog-addyosmani-code-agent-orchestra,
 blog-anthropic-ai-native-sdlc-playbook,
 blog-anthropic-alignment-assessment-cybersecurity-incidents,
 blog-anthropic-auto-mode-production-case-studies,
 blog-anthropic-ciso-guide-agentic-ai,
-blog-anthropic-claude-code-auto-mode,
 blog-anthropic-claude-code-skills-lessons,
 blog-anthropic-enterprise-guide-securing-coding-agents,
 blog-anthropic-getting-started-claude-code-mods,
@@ -1313,7 +1298,6 @@ docs-ghaw-unified-agent-session-specification,
 docs-github-copilot-app-local-sandboxing,
 docs-github-copilot-app-opentelemetry,
 docs-github-copilot-enterprise-agent-operations-permissions,
-failure-claudemd-ignored-compaction,
 failure-hooks-enforcement-2k,
 practitioner-dadlerj-tin,
 practitioner-frankray78-netpace,

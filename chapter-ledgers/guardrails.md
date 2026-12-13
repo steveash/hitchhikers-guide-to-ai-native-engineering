@@ -30,3 +30,24 @@ default cap; treat that as equally provisional.
 ## Entries
 
 _None yet._
+
+### 2026-12-13 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/49090798835)
+- **Removed**: `failure-claudemd-ignored-compaction` — `status: stale`, community reports from 2025-09 to 2026-03; each of its five uses was graded `[stale]`. The layer table and the prose-versus-enforcement passages already rest on `blog-anthropic-enterprise-guide-securing-coding-agents` and `blog-anthropic-steering-claude-code-mechanisms` (current, first-party), and `failure-hooks-enforcement-2k` still carries the practitioner evidence. The "hooks that block vs hooks that advise" sentence in §Hooks was dropped; the closing anti-pattern Rule now cites steering Claim 13, which this chapter already quotes for the same point.
+- **Why**: The chapter was at its cap of 50. This was the stale citation with the most redundant coverage.
+- **Prior decisions consulted**: none in this ledger. Consistent with the context and teams PRUNEs (2026-12-06), which moved this note's enforcement material here; Guardrails keeps `failure-hooks-enforcement-2k` as the practitioner source for it.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-13 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/49090798835)
+- **Removed**: `blog-addyosmani-code-agent-orchestra` — `status: stale` March 2026 roundup cited through a second-hand "Linked Source" for the always/ask-first/never tiers. The attribution sentence ("GitHub's analysis of more than 2,500 agent configuration files") was dropped. The third-tier sentence is now marked `[editorial]`; the ask tier itself is backed by the allow/ask/deny section and the enterprise guide's Claim 8 test in the next paragraph.
+- **Why**: Stale and second-hand, with the substance covered by current first-party sources in the same section.
+- **Prior decisions consulted**: the 2026-12-06 SWAPs in principles, interactive-sessions, teams and verification each removed this roundup for the same reason (stale, second-hand). This prune applies that precedent here.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-13 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/49090798835)
+- **Removed**: `blog-anthropic-claude-code-auto-mode` — `status: stale`, March 2026 launch post. Its only use was the launch-time 17% miss figure on 52 actions. It is superseded by the August 2026 controlled-study figures (enterprise guide, Claim 7) in the same paragraph, and by the independent break the text already points to (`blog-simonwillison-breaking-auto-mode`).
+- **Why**: Stale numbers for an earlier version of the same classifier, with current and independent evidence alongside. The chapter now stands at 47 of 50, leaving headroom for the Smith.
+- **Prior decisions consulted**: the two PRUNEs above (same run).
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)

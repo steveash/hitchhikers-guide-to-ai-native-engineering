@@ -35,11 +35,11 @@ default cap; treat that as equally provisional.
 - **Added**: `blog-openai-notion-codex-case-study`
 - **Why**: Both backed the same point, that unfamiliar code can be handed over when the task has a check. The Notion note (2026-06) states the three inputs explicitly (codebase, description, a way to verify); the Willison note (2026-04) is a single-session anecdote about exploring one repository.
 - **Prior decisions consulted**: none (first entry)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — both notes are current, but the Notion case study (2026-06) states the codebase/description/verification inputs directly while the Willison note was a single-session anecdote; the replacement is cited here 3×.
 
 ### 2026-12-06 · PRUNE
 - **By**: maintainer (2026-12 content revision)
 - **Removed**: `practitioner-dadlerj-tin`
 - **Why**: Its only use was a sentence saying none of six practitioner profiles used the Ralph Loop, with tin's auto-commit hook as a partial case. The Ralph Loop section was rewritten around native goal loops, and the note is graded stale and has no claim on delegation.
 - **Prior decisions consulted**: the SWAP entry above, written in the same revision; no conflict
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — `practitioner-dadlerj-tin` is stale and its only use was a sentence about the Ralph Loop section that was rewritten; the note stays cited in Guardrails, which owns its hook material.

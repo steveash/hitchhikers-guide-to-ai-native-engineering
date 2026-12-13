@@ -35,4 +35,4 @@ default cap; treat that as equally provisional.
 - **Added**: `blog-anthropic-enterprise-guide-securing-coding-agents`, `blog-anthropic-ai-native-sdlc-playbook`
 - **Why**: The removed note was a third-party reading of Claude Code's source from early 2026 and was the only basis for the "deny / check / prompt" permission levels and the "outer overrides inner" hierarchy. That model does not match Anthropic's own description and was withdrawn. The permission section now rests on Anthropic's enterprise security guide (2026-11-23) for rule types, evaluation order and managed settings, and on the SDLC playbook's managed-settings sample (2026-08-21) for example rules and keys.
 - **Prior decisions consulted**: none (first entry)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — the removed note is archived (site returning 403) and its permission model contradicted Anthropic's own description; the enterprise security guide (2026-11-23) and SDLC playbook (2026-08-21) are current first-party sources and are cited 13× and 6×.

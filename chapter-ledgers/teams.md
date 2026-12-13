@@ -44,7 +44,7 @@ default cap; treat that as equally provisional.
   debugging-score breakdown, the 40%/65% thresholds) were dropped, not
   re-attributed.
 - **Prior decisions consulted**: none (first entry)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — both removed citations were stale (the March 2026 roundup and a stale practitioner profile); the two Osmani notes are current, report the same trial and back the corrections item via Claim 10; details only the old roundup had were dropped rather than re-attributed.
 
 ### 2026-12-06 · PRUNE
 - **By**: maintainer (2026-12 content revision)
@@ -59,4 +59,4 @@ default cap; treat that as equally provisional.
   for length. The page stands at 38 of 40 sources after 19 additions.
 - **Prior decisions consulted**: the SWAP entry above, written in the same
   revision; no earlier entries exist
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — the Faros and failure-report material is still cited in `guide/economics.md` and `guide/guardrails.md`, which own those topics; the four notes are stale or a profile, and the cut item was a length trim.

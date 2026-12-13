@@ -35,11 +35,11 @@ default cap; treat that as equally provisional.
 - **Added**: `blog-pragmaticengineer-orosz-roi-of-ai-spend`
 - **Why**: The survey (Jan–Feb 2026, stale) was cited only for the staff+ adoption gap behind "allocate licenses by verification capacity". The section now frames allocation as budget tiers instead of seats, and the October 2026 27-company spend data (spend by seniority, caps, PR volume against velocity) supports the same point with current evidence.
 - **Prior decisions consulted**: none (first entry)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — the survey is `status: stale` (Jan–Feb 2026); `blog-pragmaticengineer-orosz-roi-of-ai-spend` (October 2026, current) is cited 19× and supports the budget-tier framing with newer data.
 
 ### 2026-12-06 · PRUNE
 - **By**: maintainer (2026-12 content revision)
 - **Removed**: `practitioner-getsentry-sentry`, `docs-github-copilot-pr-review-metrics`
 - **Why**: The Sentry skill was a passing example in the quality-metrics layer, cited without a claim number, and was cut when that list was compressed. The Copilot PR-review metric fields (April 2026, stale) are tool-version facts that belong in a tool-notes page, and the subsection was removed from the chapter; the earlier text is in git history (`guide/economics.md` before this revision, "Available measurement primitives (enterprise GitHub)").
 - **Prior decisions consulted**: the SWAP entry above (same revision; no earlier entries)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — both removed notes are stale; the Copilot PR-review metric fields stay cited in `guide/ref-other-harnesses.md`, the tool-notes page for version-specific facts.

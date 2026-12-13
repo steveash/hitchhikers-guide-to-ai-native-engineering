@@ -37,7 +37,7 @@ default cap; treat that as equally provisional.
   on a prompt read out of a leaked source file. Published guidance (Claim 7,
   check the evidence a subagent returns) now carries the same point.
 - **Prior decisions consulted**: none (first entry)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — the removed note is stale and rested on a leaked internal prompt; the added Osmani/Claude note is current, published guidance, and is cited for the same coordinator point.
 
 ### 2026-12-06 · PRUNE
 - **By**: maintainer (2026-12 content revision)
@@ -47,4 +47,4 @@ default cap; treat that as equally provisional.
   instead of repeating it.
 - **Prior decisions consulted**: the SWAP entry above, written in the same
   revision; no earlier entries
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — `blog-cursor-cfo-council` is current but its model-routing cost material now lives in `guide/economics.md`, which cites it 8×; this page links there.

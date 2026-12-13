@@ -34,4 +34,4 @@ default cap; treat that as equally provisional.
 - **Removed**: `failure-alex000kim-claudecode-source-leak`, `failure-claudemd-ignored-compaction`, `practitioner-getsentry-sentry`, `practitioner-supabase-supabase-js`
 - **Why**: The chapter was rebuilt around tool-independent principles. The source-leak note described Claude Code's internal cache handling, a tool-version detail now cited in `guide/ref-claude-code.md`. The other three were cited only as cross-references to instruction-file and permission material that `harness.md` and `guardrails.md` own.
 - **Prior decisions consulted**: none (first entry)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — all four removed notes are stale profiles or stale failure reports; the source-leak detail is cited in `guide/ref-claude-code.md` and the other three remain in `guide/harness.md` / `guide/guardrails.md`, so the cross-references point to pages that hold the evidence.
