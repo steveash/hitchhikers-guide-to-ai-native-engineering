@@ -38,4 +38,4 @@ default cap; treat that as equally provisional.
   `blog-thoughtworks-nandyala-pani-engineering-the-harness`). The TDD-loop
   material it carries belongs to `guide/verification.md`.
 - **Prior decisions consulted**: none (first entry)
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — the removed note is current but its only use here was TDD-loop material that Verification owns and still cites; the rewritten passage rests on `blog-anthropic-steering-claude-code-mechanisms` (current, 16 citations) and the Thoughtworks harness note, both present.

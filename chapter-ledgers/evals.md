@@ -37,4 +37,18 @@ _None yet._
 - **Added**: `paper-zhang-stop-comparing-agents-without-disclosing-harness`, `paper-yao-harness-bench-model-harness-pairs`
 - **Why**: The papers now have notes. They identify the experiment that compared rankings and the model and task subset for the Harness-Bench scores.
 - **Prior decisions consulted**: No earlier swaps or prunes in this ledger.
-- **Review**: pending
+- **Review**: upheld 2026-12-13 by gardener — the two removed Latent Space items are newsletter summaries of the papers; the paper notes (`paper-zhang-…`, `paper-yao-…`) are the primary sources for the same comparisons and are cited in their place.
+
+### 2026-12-13 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/49090798835)
+- **Removed**: `discussion-hn-autofix-hybrid-review` — `status: stale` (2025-12). Its only use was the DeepSource recall bullet in §What the published numbers do and do not say, which the text itself called vendor-run and several model generations old. The bullet was removed; the section's other reviewer figures and its argument (measure on your own history) stand.
+- **Why**: The chapter was at its cap of 50. This is a stale figure for outdated models, with current figures beside it.
+- **Prior decisions consulted**: the 2026-12-07 SWAP (newsletter items replaced by primary papers) and security's 2026-12-06 SWAP, which removed this same note as an outdated vendor recall figure.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-13 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/49090798835)
+- **Removed**: `blog-anthropic-carta-healthcare-context-engineering` — `status: stale` (April 2026), a clinical extraction pipeline rather than a coding agent, as the text noted. The prompt/context/retrieval paragraph under **Harness** was removed. The Rule it co-cited still rests on `blog-anthropic-automating-eval-design-hillclimbing` Claims 2, 14.
+- **Why**: Stale and out of domain, and the Rule is supported without it. The chapter now stands at 48 of 50.
+- **Prior decisions consulted**: the PRUNE above and the 2026-12-07 SWAP; no conflict. The note stays cited in `guide/context.md` and `guide/teams.md`.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)

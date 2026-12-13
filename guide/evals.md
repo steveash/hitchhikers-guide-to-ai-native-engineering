@@ -763,12 +763,6 @@ it works. [editorial]
 The corpus holds several reviewer figures. They measure different things and
 cannot be ranked against each other.
 
-- **Recall on known vulnerabilities.** A December 2025 benchmark run by
-  DeepSource on more than 200 real JS/TS vulnerabilities put Claude Code's
-  security review at 88.89% precision and 48.78% recall: few false alarms,
-  and more than half of the known vulnerabilities missed. The benchmark is
-  vendor-run and the models are several generations old.
-  [source: discussion-hn-autofix-hybrid-review, Claim 2] [stale]
 - **Mixed vendor figures.** Osmani's June 2026 round-up sets side by side
   CodeRabbit at "around 49% precision" on one benchmark, which he calls
   independent, Greptile at "around an 82% bug-catch rate against
@@ -1122,17 +1116,6 @@ first time a low public score traced back to "a generic harness that dropped
 reasoning messages."
 [source: blog-openai-arc-agi-3-two-settings, Claim 9] [anecdotal]
 
-Within the harness, Carta Healthcare's clinical-extraction team separates
-three causes so that each failure points at a component: "When something
-underperforms, you can trace it back to a specific prompt, a context issue,
-or a retrieval gap rather than staring at an aggregate score wondering what
-went wrong."
-[source: blog-anthropic-carta-healthcare-context-engineering, Claim 5] [stale]
-A prompt failure calls for a prompt revision, a context failure for a change
-to what the agent is shown for that query, and a retrieval failure for a fix
-to which documents are surfaced. The source is an extraction pipeline, not
-a coding agent, and dates from April 2026. [editorial]
-
 **Model.** Some failures are the model at the edge of what it can do, and
 more instructions will not help. In the context-file ablation, "the near
 misses usually came down to implementation judgment, and more repository
@@ -1148,7 +1131,6 @@ timeout or missing artifact, while having different causal mechanisms."
 failing transcripts and label each one grader, task, harness or model. Fix
 the eval defects first, then re-score.
 [source: blog-anthropic-automating-eval-design-hillclimbing, Claims 2, 14] [anecdotal]
-[source: blog-anthropic-carta-healthcare-context-engineering, Claims 5, 6] [stale]
 
 ---
 
@@ -1293,7 +1275,6 @@ blog-anthropic-ai-native-sdlc-playbook,
 blog-anthropic-fde-ideas-to-ai-agents,
 blog-anthropic-automating-eval-design-hillclimbing,
 blog-anthropic-balyasny-fable5-governance,
-blog-anthropic-carta-healthcare-context-engineering,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-hebbia-financial-diligence,
 blog-anthropic-jetbrains-fable5-evaluation-deployment,
@@ -1335,7 +1316,6 @@ blog-simonwillison-datasette-agent-dspy-prompt-eval,
 blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product,
-blog-thoughtworks-sinha-decision-models-document-categorization,
-discussion-hn-autofix-hybrid-review*
+blog-thoughtworks-sinha-decision-models-document-categorization*
 
 *Last updated: 2026-12-12*
