@@ -6,7 +6,7 @@ author: Less Wright, Federico Cassano & Zhiyuan Zhang (Cursor)
 date_published: 2026-04-06
 date_extracted: 2026-04-20
 last_checked: 2026-04-20
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#207"
 ---
