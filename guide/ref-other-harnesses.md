@@ -285,6 +285,33 @@ All figures are Cursor's own, without a published method.
   amazingly well" with this yet.
   [source: blog-ronacher-what-is-codemode, Claims 8, 9] [emerging]
 
+### GitHub Copilot
+
+- **Programmatic tool calling (public preview, changelog 2026-12-10;
+  checked 2026-12-13).** The model writes a short JavaScript program, run by
+  a `run_program` tool, that chains tool calls, loops over items and returns
+  only the final result. GitHub publishes no token, latency or accuracy
+  figures for it.
+  [source: docs-github-copilot-programmatic-tool-calling, Claims 1, 2] [anecdotal]
+  Programs run in a restricted JavaScript environment with no filesystem,
+  network or shell access beyond Copilot's existing tools. GitHub says
+  permission prompts, hooks and sandbox settings still apply to the program
+  and to every tool call inside it, but it does not demonstrate this.
+  [source: docs-github-copilot-programmatic-tool-calling, Claims 3, 4] [anecdotal]
+  It is off by default and turned on separately on each surface. It is open
+  to all plans, and Business and Enterprise access follows organization
+  Copilot policies.
+  [source: docs-github-copilot-programmatic-tool-calling, Claims 5, 6] [settled]
+
+  ```
+  Copilot CLI (v1.0.123+):      /settings programmaticToolCalling on   (then restart)
+  GitHub Copilot app (v1.7.0+): Settings -> Experimental -> "Programmatic tool calling" (new sessions)
+  VS Code (v1.150.0+):          chat.copilot.programmaticToolCalling.enabled   (new and resumed sessions)
+  Copilot SDK (v2.0.11+):       tools.programmaticToolCalling.enabled = true   (session options)
+  ```
+  *Reformatted from the GitHub changelog.*
+  [source: docs-github-copilot-programmatic-tool-calling, Concrete Artifacts]
+
 ---
 
 ## Goal Modes
@@ -744,10 +771,11 @@ docs-github-copilot-enterprise-strict-known-marketplaces,
 docs-github-copilot-features-default-enablement,
 docs-github-copilot-impact-dashboard-feature-engagement,
 docs-github-copilot-pr-review-metrics,
+docs-github-copilot-programmatic-tool-calling,
 docs-github-copilot-strict-plugin-only-customization,
 docs-github-copilot-usage-metrics-ai-credits-per-user,
 docs-github-copilot-usage-metrics-server-side-telemetry,
 docs-github-copilot-vs-june-2026,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-14*

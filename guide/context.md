@@ -1005,7 +1005,7 @@ returns only the result. "The context window sees the answer, not the
 transcript."
 [source: blog-thoughtworks-wang-context-development-lifecycle, Claim 10] [emerging]
 
-Three independent implementations exist:
+Four independent implementations exist:
 
 - Anthropic's programmatic tool calling "processes tool results in a
   code-execution sandbox, rather than returning them raw to the model," with
@@ -1021,6 +1021,12 @@ Three independent implementations exist:
   search within Codemode." Its author says MCP servers work "not amazingly
   well" with it yet.
   [source: blog-ronacher-what-is-codemode, Claims 8, 9] [emerging]
+- GitHub Copilot's programmatic tool calling has the model write a short
+  JavaScript program that chains tool calls and returns only the final
+  result. It is in preview and off by default, and GitHub publishes no
+  performance figures. Settings and versions are in the
+  [other-harnesses notes](ref-other-harnesses.md#github-copilot).
+  [source: docs-github-copilot-programmatic-tool-calling, Claims 1, 2] [anecdotal]
 
 The task shape this fits is a count, a ranking or an inventory over many
 items. Sourcegraph's example prompt: "Across all repositories, create a CSV
@@ -1206,9 +1212,10 @@ blog-thoughtworks-sonawane-context-rot-in-ai-agents,
 blog-thoughtworks-soni-mcp-code-mode-over-sdk,
 blog-thoughtworks-wang-context-development-lifecycle,
 docs-cognition-agent-memory-repo,
+docs-github-copilot-programmatic-tool-calling,
 failure-cursor-ultra-billing-cache-explosion,
 failure-decker-4hr-session-loss,
 failure-htdt-godogen-game-generation,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-12*
+*Last updated: 2026-12-14*
