@@ -1324,9 +1324,31 @@ Invariant: the total is always 10,000, including under injected faults
 *Condensed from Allen's interview in The Pragmatic Engineer.*
 [source: blog-pragmaticengineer-orosz-allen-software-correctness, Claim 7] [settled]
 
-Huntley and Allen both work for Antithesis, which sells this kind of
-testing, and neither source measures it on agent-written code. Allen's interview does not discuss
-agents at all. [editorial]
+Allen works for Antithesis, which sells this kind of testing. Huntley worked
+there for five months and, by his December 2026 post, had left for Shopify.
+[source: blog-ghuntley-agony-loops-verifying-software, Source Context]
+Neither source measures property testing on agent-written code, and Allen's
+interview does not discuss agents at all. [editorial]
+
+Huntley's later post assigns the work differently: the human supplies the
+invariant, because "these models currently suck at writing properties."
+His example invariant is that a payment is charged once and refunded once.
+[source: blog-ghuntley-agony-loops-verifying-software, Claim 4] [anecdotal]
+The agent then builds a property catalog with vendor skill packs and writes
+the tests, under a prompt that forbids it from fixing what it finds:
+
+```
+Utilize the antithesis-research skill and generate a property catalog. Use as many agents as you desire to create the catalog and when the catalog exists create property based tests in [Hegel|Bombadil] using the [Hegel|Bombadil] skill packs. Do not fix problems surfaced by authoring the property based tests but instead create a report in markdown one per issue detected in faults/<issue-name>.md.
+```
+*Huntley's short prompt, verbatim.*
+[source: blog-ghuntley-agony-loops-verifying-software, Claims 5, 7] [anecdotal]
+
+The report-only clause keeps the agent from making a failing property pass
+by editing the test or the code. A human reads each fault file and decides
+what happens next. [editorial] The post reports no faults found, no bug
+counts, and no assessment of catalog quality, and the skill packs come from
+Huntley's former employer.
+[source: blog-ghuntley-agony-loops-verifying-software, Claims 5, 6] [anecdotal]
 
 A fuzz harness can also miss a whole class of bug because of how it feeds
 inputs. Go checks a slice expression "against the slice's
@@ -1362,6 +1384,9 @@ catch before you trust a clean fuzz or property run.
 [source: blog-ghuntley-answer-to-ai-is-engineering, Claim 15;
 blog-pragmaticengineer-orosz-allen-software-correctness, Claim 6;
 blog-google-go-bugs-fuzzing-misses-gemini-z3, Claim 4] [emerging]
+Name the domain invariant yourself, and tell a fault-finding agent to report
+failures rather than fix them.
+[source: blog-ghuntley-agony-loops-verifying-software, Claims 4, 7] [anecdotal]
 
 ### A ported test suite passes while production disagrees
 
@@ -1533,6 +1558,7 @@ blog-fowler-vaccari-tests-as-data,
 blog-ghaw-agent-of-the-day-2026-08-25,
 blog-ghaw-agent-of-the-day-2026-11-24,
 blog-ghaw-ecosystem-spotlight-factory,
+blog-ghuntley-agony-loops-verifying-software,
 blog-ghuntley-answer-to-ai-is-engineering,
 blog-google-go-bugs-fuzzing-misses-gemini-z3,
 blog-pragmaticengineer-kakkar-two-eras-of-shipping,
@@ -1560,4 +1586,4 @@ practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-14*

@@ -1124,6 +1124,36 @@ the moment it acts, and pass an idempotency key taken from the business
 object rather than the attempt.
 [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claims 1, 6, 9] [emerging]
 
+### An agent that changes the network can cut off its own model
+
+The agent's reasoning runs at the model provider, so a change to the network
+it is working on can strand it mid-task. Armin Ronacher, debugging his home
+router with his terminal agent: "having it mess with the router often means
+that it loses connection to the token source, as it needs an internet
+connection to work."
+[source: blog-ronacher-debugging-routers, Claim 2] [anecdotal]
+His fix is a second network path that carries the agent's internet traffic,
+while the device under repair stays reachable on the first: "the Mac uses
+the phone for internet access but can still talk to the router over Wi-Fi."
+[source: blog-ronacher-debugging-routers, Claim 3] [anecdotal]
+
+```
+System Settings → Network → Set Service Order
+  drag "iPhone USB" above "Wi-Fi" (or whatever you use)
+```
+*Ronacher's macOS setup, from "Debugging Routers".*
+[source: blog-ronacher-debugging-routers, Concrete Artifacts]
+
+He says the agent can also set up this routing itself once told what is
+going on. [source: blog-ronacher-debugging-routers, Claim 4] [anecdotal]
+That is the step most likely to cut the link, so set the second path up by
+hand first. [editorial] The evidence is one practitioner's home network.
+
+**Rule**: Before an agent changes network, VPN or firewall settings on the
+machine it runs from, give its model traffic a separate path from the one
+being changed.
+[source: blog-ronacher-debugging-routers, Claim 3] [anecdotal]
+
 ### Audit what the agent did, not whether it succeeded
 
 The fourth question, observability, needs a different signal from task success.
@@ -1283,6 +1313,7 @@ blog-openai-model-misalignment-reporting-framework,
 blog-openai-pacing-model-development-cyber-capabilities,
 blog-openai-securing-frontier-training-environment,
 blog-primeradiant-external-sandboxes-coding-agents,
+blog-ronacher-debugging-routers,
 blog-simonwillison-breaking-auto-mode,
 blog-simonwillison-gemini-hacked-three-companies,
 blog-simonwillison-jeremy-morrell-extensible-software,
@@ -1306,4 +1337,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-12*
+*Last updated: 2026-12-14*
