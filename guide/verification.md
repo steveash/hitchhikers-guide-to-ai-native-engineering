@@ -1183,10 +1183,11 @@ for the fix.
 [source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 7] [emerging]
 
 **Mitigation**: Check completion against the code and the run records, not
-the agent's report. Where agents work in separate worktrees, check the
-shared branch, and count a task done only when two independent signals
-agree on the same commit.
-[source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 7] [emerging]
+the agent's report. Where agents work in separate worktrees, one option is
+to check the shared branch rather than the agent's worktree. Vizcaino goes
+further and marks a task done only when two independent signals agree on
+the same code; this is one team's practice with no measured result.
+[source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 7] [anecdotal]
 A hook at the end of the turn can scan modified files for stub markers and
 block; the practitioner quoted at the start of this section built
 `no_mock_code.py` for this.

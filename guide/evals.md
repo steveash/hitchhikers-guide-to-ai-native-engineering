@@ -353,13 +353,15 @@ much rather see the code or the judge prompt so I can understand whats
 being created."
 [source: blog-hamel-claude-auto-evals, Claim 7] [anecdotal]
 
-Agreement with your labels is the wrong measure of an LLM judge when
-failures are rare. Google's Cloud AI team gives the arithmetic: "if only 2
+When failures are rare in your labeled set, agreement with your labels
+alone can hide a judge that misses every failure. Google's Cloud AI team
+gives the arithmetic: "if only 2
 of 20 sessions fail, a judge that passes all 20 still agrees with your labels
 90% of the time while missing both failures."
 [source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 4] [settled]
-Their own travel-agent rubric shows why the two numbers have to be read
-separately:
+Their travel-agent rubric illustrates this in one 24-session case study
+(19 labeled sessions, 2 failures); the counts are from that case, not a
+benchmark:
 
 ```
 v1: 1 of 2 failures caught, 17 of 17 passes kept.
@@ -376,9 +378,10 @@ on Google's own evaluation service:
 - **Take labels from a domain expert.** "Get those labels from a domain or
   subject-matter expert, not from another model."
   [source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 5] [emerging]
-- **Rerun the judge unchanged before you edit its rubric.** The v1 rerun
-  above missed the same session, which showed the rubric, not judge
-  randomness, was at fault: "Before editing a rubric, the skill reruns the
+- **In this case, a rerun of the unchanged judge separated rubric gaps
+  from judge noise.** The v1 rerun above missed the same session, which
+  pointed to the rubric rather than judge randomness. Google's skill does
+  this as a step: "Before editing a rubric, the skill reruns the
   metric unchanged to separate rubric gaps from judge randomness."
   [source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 9] [emerging]
   A judge that writes fresh rubrics on every run is noisy by design: Google's
