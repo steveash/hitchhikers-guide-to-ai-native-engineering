@@ -173,6 +173,7 @@ stay in this file with their original ID.
 | C-089 | Codex outcome tracking: lines-of-code share as a legitimate metric (OpenAI) vs. named vanity metric (Faros) | 2026-09-26 | resolved | unresolved |
 | C-090 | Pacing AI regulation: cross-lab "Pace" letter vs. Socher's "regulating intelligence is like regulating thought" | 2026-09-28 | resolved | debated |
 | C-091 | AI coding velocity gain: decays to zero by month 3 (Miller et al., Cursor) vs. persists across four months (Murphy-Hill et al., Claude Code/Copilot CLI) | 2026-12-06 | resolved | unresolved |
+| C-092 | Specs as source of truth (Exact/Cheever) vs. specs-as-complete-design is Waterfall, design judged against code (Thoughtworks) | 2026-12-16 | resolved | unresolved |
 
 ---
 
@@ -3456,3 +3457,35 @@ Note on the Assayer's assessment: it was written when Side B's source note was n
 ### Citation in the guide
 
 Do not state either "velocity gains decay to zero" or "velocity gains persist" as a general claim. Scope each: cite Miller Claim 4 to Cursor in OSS repos, volume metrics, as `[settled]` within that scope; cite Murphy-Hill to agentic CLI tools at one enterprise, merged PRs, as `[emerging]`. Ch05 §Measuring AI ROI may keep the recommendation of a measurement window of at least 3-6 months, citing Miller Claims 1 and 4, as an evidence-based precaution and not as proof that gains always fade. Ch05 §Team Adoption should not predict decay or persistence for agentic CLI tools; if it is mentioned, flag it as "contested, pending re-assessment" and cite #5278. Miller's persistent-complexity findings (Claims 2-3) are unaffected and remain citable.
+
+## C-092: Specs as the source of truth (Exact/Cheever) vs. specs-as-complete-design is Waterfall and design must be judged against code (Thoughtworks)
+
+- **Filed**: 2026-12-16 by Miner agent
+- **Issue**: #5665
+- **Resolved**: 2026-12-16
+- **Verdict**: unresolved
+- **Affected guide sections**: software-factories, principles, verification
+
+### Side A
+- **Source**: [blog-pragmaticengineer-exact-deepdive-new-language](source-notes/blog-pragmaticengineer-exact-deepdive-new-language.md)
+- **Claim**: Roughly 2,000 cross-linked markdown LLP docs are "the actual source code of Exact", and agents rewrote the app from scratch from them (Claim 6; LLP structure in Claim 5).
+- **Evidence**: Founder-reported (Cheever) account relayed by the Pragmatic Engineer. It covers a single project, the Exact 2 rewrite over a couple of months, and is partially paywalled. The article also says the RFCs "are revised when implementation hits problems", so the specs are not frozen upfront.
+- **Confidence**: anecdotal
+
+### Side B
+- **Source**: [blog-thoughtworks-servile-design-code-for-humans](source-notes/blog-thoughtworks-servile-design-code-for-humans.md)
+- **Claim**: A spec precise enough to remove ambiguity becomes code in a worse, more ambiguous language (Claim 7). Treating an upfront spec as the complete design is "Waterfall", and design must be judged against the actual code (Claim 9).
+- **Evidence**: Reasoned argument with historical grounding (Dijkstra 1978, Reeves 1992) and the author's own maintenance experience. It has not been tested empirically. Claim 8, on agent non-determinism, supports the argument but is not itself the Waterfall claim.
+- **Confidence**: emerging
+
+### Resolution
+
+Unresolved. The Assayer did not choose a winner. Side B is verified in its source note: Claims 7 and 9 say that an ambiguity-free spec becomes code in a worse language, and that treating an upfront spec as the complete design is Waterfall, so design must be judged against the code. Side A is a single founder-reported, partially paywalled project, at best `anecdotal`. The Assayer assessed it when the Side A note was not yet in the corpus. The note has since merged and records the claim (Claim 6) as the filer described it.
+
+The two may not be incompatible. Servile criticizes a frozen upfront spec treated as the complete design. Exact's RFCs are reportedly revised when implementation hits problems, which resembles Reeves' "design refined through coding". Servile's "a spec precise enough is code" also accepts the premise of Exact's "the docs are the source code". Untested variables: whether humans review the generated code, project scale (solo, about 3 months vs. long-lived team systems), and time horizon (decay over years vs. reported success at about three months).
+
+`debated` is the likely eventual outcome, or the entry may be narrowed to a difference in framing. What would change this verdict: a fuller reading of the Exact article showing whether the specs are iteratively revised from the code and whether humans review it, or an independent spec-as-source case study or failure report at larger scale or longer horizon.
+
+### Citation in the guide
+
+Do not state either "specs are the source of truth humans maintain" or "specs-as-complete-design is Waterfall" as an established general rule. Cite Servile Claims 7 and 9 as `[emerging]`, attributed to the author's argument. Cite the Exact note's Claim 6 as `[anecdotal]`, scoped to one founder-built project. Where the guide discusses spec-driven approaches (software-factories, principles, verification), present the spec-as-artifact view with its caveats: a spec precise enough to be unambiguous becomes code, and design still needs to be judged against the implementation. Flag the section as "contested, pending re-assessment" and cite #5665.
