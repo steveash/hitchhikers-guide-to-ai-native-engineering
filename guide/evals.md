@@ -370,7 +370,7 @@ v2: 2 of 2 failures caught, 15 of 17 passes kept.
 v3: 2 of 2 failures caught, 17 of 17 passes kept.
 ```
 *Google Developers Blog, "Tuning evaluation metrics to your agent's domain".*
-[source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Concrete Artifacts] [settled]
+[source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Concrete Artifacts] [anecdotal]
 
 The same post adds three habits for judges, from one 24-session case study
 on Google's own evaluation service:
