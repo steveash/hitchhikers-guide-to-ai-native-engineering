@@ -1166,10 +1166,33 @@ explanation for the missing tests: "Perhaps engineers entrusted Large
 Language Models with the work of testing."
 [source: failure-jepsen-particledb-llm-assisted-database, Claim 2] [anecdotal]
 
+With parallel agents a completion report can be true and still leave the
+shared repository empty. Matias Vizcaino describes a run of his Claude Code
+agent team in which an implementer finished in its private worktree, the
+orchestrator saw nothing and dispatched a second implementer, a verifier
+passed green in its own worktree, and both worktrees were cleaned up with
+the uncommitted work lost. "Nobody lied. Each was looking at a different
+copy." His analytics found the same shape in a ticket closed while its
+database migration sat unmerged.
+[source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 6] [emerging]
+His fix moves the check to the push. A hook runs the tests and fingerprints
+the exact code, AI judges compare it with acceptance criteria fixed before
+the work started, and CI confirms it tested the same code: "Nothing turns
+green until two independent signals agree." He reports no measured result
+for the fix.
+[source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 7] [emerging]
+
 **Mitigation**: Check completion against the code and the run records, not
-the agent's report. A hook at the end of the turn can scan modified files for
-stub markers and block; the practitioner above built `no_mock_code.py` for
-this.
+the agent's report. Where agents work in separate worktrees, look for the
+work on the shared branch the rest of the team will build on, not in the
+agent's own worktree. [editorial]
+Vizcaino's unmeasured two-signal gate above is one design for that problem.
+[source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 7] [emerging]
+Try it where parallel agents keep closing work that never lands, and keep
+it if it catches that work on your own runs. [editorial]
+A hook at the end of the turn can scan modified files for stub markers and
+block; the practitioner quoted at the start of this section built
+`no_mock_code.py` for this.
 [source: failure-hooks-enforcement-2k, Lesson 4] [stale]
 A screenshot, video or test the agent made is evidence only if it ran in the
 real environment and you can rerun it. [editorial]
@@ -1586,4 +1609,4 @@ practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-16*
