@@ -193,11 +193,30 @@ The article publishes no outcomes and no numeric exit criteria for shadow
 mode.
 [source: blog-anthropic-fde-ideas-to-ai-agents, Source Context] [emerging]
 
+A December 2026 post from the same team says where the cases come from:
+the business process the agent will join. In its accounts-payable example
+each invoice exception is investigated and resolved in the same system, so
+"Every closed case is a worked example, so the test set grows from a few
+handwritten test cases to a representative sample without a redesign." The
+post's guard against leakage: "When you run the agent on these examples,
+hide each case's resolution and anything recorded after it, so the agent
+can't look up the answer."
+[source: blog-anthropic-infrastructure-agent-build-production-ready-stack, Claim 4] [emerging]
+The same post recommends "building the harness on synthetic data in parallel
+with work on the rest of the stack."
+[source: blog-anthropic-infrastructure-agent-build-production-ready-stack, Claim 12] [emerging]
+That does not reverse the advice against synthetic cases above: synthetic
+data tests the plumbing, and the closed real cases produce the score.
+[editorial]
+
 **Rule**: For an agent that calls internal systems through tools, record a
 period of those systems' real responses and replay them through mock tool
-servers, so every run of a case sees identical inputs. (One vendor's field
-team describes the method and publishes no results from it.)
-[source: blog-anthropic-fde-ideas-to-ai-agents, Claim 4] [emerging]
+servers, so every run of a case sees identical inputs. Where the cases are
+closed business cases, hide each case's resolution and everything recorded
+after it. (One vendor's field team describes the method and publishes no
+results from it.)
+[source: blog-anthropic-fde-ideas-to-ai-agents, Claim 4;
+blog-anthropic-infrastructure-agent-build-production-ready-stack, Claim 4] [emerging]
 
 ### Pick tasks that can tell two configurations apart
 
@@ -334,12 +353,52 @@ much rather see the code or the judge prompt so I can understand whats
 being created."
 [source: blog-hamel-claude-auto-evals, Claim 7] [anecdotal]
 
+Agreement with your labels is the wrong measure of an LLM judge when
+failures are rare. Google's Cloud AI team gives the arithmetic: "if only 2
+of 20 sessions fail, a judge that passes all 20 still agrees with your labels
+90% of the time while missing both failures."
+[source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 4] [settled]
+Their own travel-agent rubric shows why the two numbers have to be read
+separately:
+
+```
+v1: 1 of 2 failures caught, 17 of 17 passes kept.
+v1 rerun: 1 of 2 failures caught, 17 of 17 passes kept.
+v2: 2 of 2 failures caught, 15 of 17 passes kept.
+v3: 2 of 2 failures caught, 17 of 17 passes kept.
+```
+*Google Developers Blog, "Tuning evaluation metrics to your agent's domain".*
+[source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Concrete Artifacts] [settled]
+
+The same post adds three habits for judges, from one 24-session case study
+on Google's own evaluation service:
+
+- **Take labels from a domain expert.** "Get those labels from a domain or
+  subject-matter expert, not from another model."
+  [source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 5] [emerging]
+- **Rerun the judge unchanged before you edit its rubric.** The v1 rerun
+  above missed the same session, which showed the rubric, not judge
+  randomness, was at fault: "Before editing a rubric, the skill reruns the
+  metric unchanged to separate rubric gaps from judge randomness."
+  [source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 9] [emerging]
+  A judge that writes fresh rubrics on every run is noisy by design: Google's
+  built-in one changed its verdict on 7 of 24 sessions across identical runs,
+  against 1 of 24 for the fixed checks.
+  [source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claims 6, 7] [anecdotal]
+- **Re-grade the labeled set before you change the judge's model.** "Before
+  switching judge models, re-grade your labeled traces so a change in the
+  judge doesn't look like a regression in the agent."
+  [source: blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 8] [emerging]
+
 **Rule**: Before using a score to make any decision, grade a sample of
 transcripts by hand and compare your verdicts with the grader's, whether the
-grader is a script or an LLM judge. Fix the grader until they agree.
+grader is a script or an LLM judge. Fix the grader until they agree, and
+report failures caught and passes kept as two numbers, not one agreement
+rate.
 [source: blog-anthropic-automating-eval-design-hillclimbing, Claim 8;
 blog-simonwillison-datasette-agent-dspy-prompt-eval, Claims 4, 5;
-blog-google-developers-evaluating-agents-vibe-check, Claim 11] [emerging]
+blog-google-developers-evaluating-agents-vibe-check, Claim 11;
+blog-google-developers-tuning-evaluation-metrics-agent-domain, Claim 4] [emerging]
 
 ### If the grader is a classifier, tune its threshold and check calibration
 
@@ -1318,4 +1377,4 @@ blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product,
 blog-thoughtworks-sinha-decision-models-document-categorization*
 
-*Last updated: 2026-12-12*
+*Last updated: 2026-12-16*

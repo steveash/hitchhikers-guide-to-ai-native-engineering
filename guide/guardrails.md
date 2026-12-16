@@ -72,12 +72,23 @@ rare and the hook makes them close to impossible."
 [source: blog-anthropic-ai-native-sdlc-playbook, Claim 7] [settled]
 Note "close to impossible", not "impossible". [editorial]
 
-The one before/after measurement cited in this chapter is small and old.
-Christopher Montes measured about 60% compliance with his CLAUDE.md rules,
-rising to over 90% after he deployed a four-layer hook system. It is one
-practitioner's self-reported figure from March 2026, and a second
-practitioner built a similar system without publishing a number.
+The measurements cited in this chapter are practitioners' own, from their
+own projects. Christopher Montes measured about 60% compliance with his
+CLAUDE.md rules, rising to over 90% after he deployed a four-layer hook
+system. It is one practitioner's self-reported figure from March 2026, and a
+second practitioner built a similar system without publishing a number.
 [source: failure-hooks-enforcement-2k, Lesson 3] [stale]
+Matias Vizcaino of Thoughtworks logged six months of his own Claude Code
+agent teams on his side projects with an analytics tool he built, Ana. His prose rules held about as often: "Written down,
+plain guards like that held 85% to 95% of the time. On ambiguous rules, or
+deep into a long context, less." The average hid where the breaks landed.
+His file-size rule held for 94% of files, but the files that broke it held a
+third of all the code.
+[source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 3] [emerging]
+Code did better than prose in his one before/after comparison: "When we
+replaced one written rule with code, a script that keeps each worktree up to
+date, Ana recorded worktree problems half as often."
+[source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 5] [emerging]
 
 **Rule**: Put anything that must never happen in the highest layer that can
 express it, and do not rely on one layer alone: back permission rules and
@@ -377,6 +388,13 @@ The playbook's worked example of a deploy-gate hook is in the
   net, not a permission system. It reads the command text, so $(…), aliases
   and scripts that call rm get past it."
   [source: blog-anthropic-getting-started-claude-code-mods, Claim 10] [emerging]
+- **That the rule it checks is the rule you meant.** Vizcaino's pre-write
+  hook refused a 951-line file, and the agent split it. A 306-line HTML file
+  with seven screenshots pasted in as text (longest line 228,624
+  characters, 1.3 MB in all) passed, because the hook counted lines, not
+  size. His conclusion: "You can harden what you care about, but rarely to
+  100%, because you cannot predict everything your agents will do."
+  [source: blog-thoughtworks-vizcaino-what-agents-do-when-youre-not-looking, Claim 4] [emerging]
 - **That nobody replaced it.** Hooks in a project file can be edited by
   anyone with commit access, and plugins can add their own. Organization
   settings can restrict hooks to the managed set.
@@ -1337,4 +1355,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-16*
