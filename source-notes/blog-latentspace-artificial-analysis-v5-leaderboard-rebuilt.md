@@ -80,7 +80,7 @@ issue: "#5693"
 ### Claim 10: An independent evaluator should not sell training data or environments to labs
 - **Evidence**: AA says it declines a large market because of the incentive conflict and has been asked by labs.
 - **Confidence**: settled (as AA's stated policy; the principle is widely accepted)
-- **Quote**: "We, we are trying to run our lane of being the absolute best independent AI benchmarking company in the world."
+- **Quote**: "We are, we are trying to run our lane of being the absolute best independent AI benchmarking company in the world."
 - **Our assessment**: Notable that revenue is still from labs paying for private pre-release testing, a different but real conflict that the episode only partly addresses. Readers should weigh AA's metrics knowing this.
 
 ### Claim 11: Rubric-based LLM judging can use a cheap model when validated, avoiding self-preference
