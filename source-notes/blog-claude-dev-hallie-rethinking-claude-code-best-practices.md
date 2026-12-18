@@ -56,7 +56,7 @@ issue: "#5710"
 ### Claim 6: Old broad "allow" rules bypass the classifier, so audit them
 - **Evidence**: Mechanism: `Bash(git push *)` also matches `git push --force`, so it runs without the classifier. Very broad rules (`Bash(*)`, `Bash(python*)`) are ignored by auto mode; specific ones still count. `autoMode.classifyAllShell` sends every shell command to the classifier.
 - **Confidence**: settled (documented product behaviour)
-- **Quote**: "A rule like Bash(git push *) also matches git push --force , so that usually just runs without the classifier ever seeing it."
+- **Quote**: "A rule like Bash(git push *) also matches git push --force, so that usually just runs without the classifier ever seeing it."
 - **Our assessment**: Concrete, actionable, and likely absent from older guide advice on "don't ask again" allowlists.
 
 ### Claim 7: autoMode is configured in plain language with four buckets, and `$defaults` must be kept
@@ -86,7 +86,7 @@ issue: "#5710"
 ### Claim 11: Cloud sessions are the strongest isolation for long unattended runs, with four environment settings
 - **Evidence**: Fresh repo copy, survives a closed laptop, no local `.env` or SSH keys, GitHub token added after the request leaves the machine. Settings table: network access (None/Limited/Full, Limited default), setup script (cached if under ~five minutes), environment variables (Claude can read, so no real secrets), network secrets (key added after the request leaves, Claude never sees it). Mitigations for what leaves: smallest-scope keys, protected default branch, uncheck "Allow package managers" for private code because "anyone can upload to some of the hosts on the default list". Caveats: plan requirements; not available with API key, cloud providers, ZDR or customer-managed keys; `~/.claude/settings.json` (and so autoMode) does not come along.
 - **Confidence**: emerging
-- **Quote**: "That's a cloud session , which lets you run Claude on its own machine with a fresh copy of your repo."
+- **Quote**: "That's a cloud session, which lets you run Claude on its own machine with a fresh copy of your repo."
 - **Our assessment**: Extends the cloud-sessions field-guide note (proxy-held credential, per-task VM) with the network-secrets model and the package-host exfiltration caveat, which look new.
 
 ### Claim 12: Write acceptance tests first, review them, and protect them with an Edit deny rule
@@ -223,7 +223,7 @@ Other artifacts in the article: a command to list ignored files holding secrets 
 
 ## Extraction Notes
 
-- Full article read via a direct HTML fetch and text conversion (the fetch tool's summary was not used for quotes). All quotes were checked against that text, with spacing artifacts from HTML conversion (e.g. stray spaces before commas inside inline code) preserved only where inside inline code.
+- Full article read via a direct HTML fetch and text conversion (the fetch tool's summary was not used for quotes). All quotes were checked against that text, with spacing artifacts from HTML conversion (italic/bold/inline-code spans leave stray spaces before punctuation; those were normalized to the rendered page text).
 - Linked sub-pages (auto mode classifier deep dive, August auto-mode study, docs pages, Addy Osmani's test-types post) were not followed; the 89%/14% study figures are second-hand.
 - Video demos in the page are not captured; the "IMPORTANT hurts" claim rests on a described demo only.
 - Related claude.dev posts listed at the bottom (PRs doubled, Unhobbling, verification) are already in the corpus.
