@@ -173,6 +173,44 @@ continues the wider rollout "when things are stable". No outcome data is
 given.
 [source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 6] [anecdotal]
 
+OpenAI's Performance Factory (own blog, 2026-11) is the most detailed
+account of this loop in the corpus, and it is still lit. [editorial]
+Agents investigate a latency
+regression and propose a fix, an engineer reviews and deploys it, and an
+agent then checks recovery against the baseline: "If there’s no
+improvement, the agent records what happened and sends the regression back
+for investigation."
+[source: blog-openai-performance-factory-keeps-chatgpt-fast, Claims 8, 9] [emerging]
+
+```
+Detected [System] -> Find root cause [Agent] -> Propose fix [Agent]
+  -> Review & deploy [Engineer] -> Verify recovery [Agent] -> Resolved
+  (still regressed? back to investigation)
+```
+[source: blog-openai-performance-factory-keeps-chatgpt-fast, Concrete Artifacts] [emerging]
+
+The design choices follow from failures the team reports. "Early on, agents
+sometimes stopped at the first plausible explanation they found", so a
+separate Codex session now tries to disprove each diagnosis.
+[source: blog-openai-performance-factory-keeps-chatgpt-fast, Claim 6] [emerging]
+"Getting fixes right has been harder than finding the cause", so fixes get
+the same adversarial review and an engineer decides what merges.
+[source: blog-openai-performance-factory-keeps-chatgpt-fast, Claim 8] [emerging]
+Task state is stored on the task, "outside of any one agent’s context", and
+a task waiting for review or a deployment sleeps until an event such as a
+review comment or failed CI wakes it.
+[source: blog-openai-performance-factory-keeps-chatgpt-fast, Claims 2, 3] [emerging]
+The one quality figure is self-graded: "In a manual review of 100 root cause
+suggestions, we graded 70% as accurate, with 30% needing further refinement
+or not fully establishing causality."
+[source: blog-openai-performance-factory-keeps-chatgpt-fast, Claim 7] [anecdotal]
+
+**Rule**: In a production-feedback loop, have a second agent try to
+disprove the diagnosis, keep a person on the fix, and have an agent check
+after deploy that the metric recovered, sending the task back if it did not.
+(One company's account of one workflow, performance regressions.)
+[source: blog-openai-performance-factory-keeps-chatgpt-fast, Claims 6, 8, 9] [emerging]
+
 ---
 
 ## Lit Versus Dark: Decide Per Loop

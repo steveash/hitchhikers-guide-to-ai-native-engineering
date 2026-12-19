@@ -178,6 +178,18 @@ numbered pitfalls with the wrong command next to the right one
 The format matters less than the three parts tin shows: the rule, a concrete
 right and wrong, and the failure it prevents. [editorial]
 
+Anthropic's December 2026 Claude Code playbook says emphatic wording now
+backfires: "If you keep pushing newer
+models as hard as before, it can even work against you." Its example is
+"IMPORTANT: always use the auth helper", which the model then applied in
+places it was never meant for. The playbook's fix is to write the rule as a
+plain sentence that gives its reason. The evidence is one described demo,
+comparing Opus 5.5 with Opus 4.5, with no measurement.
+[source: blog-claude-dev-hallie-rethinking-claude-code-best-practices, Claim 2] [anecdotal]
+When you copy the examples above, keep the reason and drop the capitals:
+tin's entry already states its reason, and its heading and bold add nothing
+to it. [editorial]
+
 A prohibition in prose lowers the odds. It does not remove the capability.
 Write here the ones the agent needs to understand, and enforce the ones that
 must never happen with the mechanisms in [Guardrails](guardrails.md).

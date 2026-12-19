@@ -642,6 +642,62 @@ often than small ones. [editorial]
   a merged PR alone doesn’t establish that a workflow saved time."
   [source: blog-ghaw-release-notes-v1-4-8, Claim 12] [emerging]
 
+**The `gen_ai.*` shape changed in v1.4.15 (pre-release, 2026-12-18; read
+2026-12-19).** The built-in export now uses the current OpenTelemetry GenAI
+conventions by default. A workflow picks this up when you upgrade gh-aw and
+recompile it, so for a while a fleet sends both shapes.
+[source: blog-ghaw-v1-4-15-opentelemetry-genai-defaults, Claim 1] [settled]
+[source: docs-ghaw-opentelemetry-genai-migration, Claim 2] [settled]
+The `gh-aw.*` attributes and `gh_aw.*` metrics in the tables above are
+unchanged.
+[source: docs-ghaw-opentelemetry-genai-migration, Claim 7] [settled]
+Four of the changes break existing queries without raising an error: [editorial]
+
+- **Cost.** `gen_ai.usage.input_tokens` now includes cache-read and
+  cache-write tokens: "don’t add cache counts to it again."
+  `gen_ai.usage.total_tokens` is gone, with "No replacement; add the token
+  components you need".
+  [source: docs-ghaw-opentelemetry-genai-migration, Claims 5, 6] [settled]
+- **Success alerts.** Successful spans from the JavaScript runtime are now
+  `UNSET`, not `OK`, so a check that requires `OK` stops matching
+  successful runs.
+  [source: blog-ghaw-v1-4-15-opentelemetry-genai-defaults, Claim 6] [settled]
+- **Trace joins.** The agent span is now `invoke_agent <workflow>`, kind
+  `INTERNAL`, and a sibling of the conclusion span instead of its child.
+  [source: docs-ghaw-opentelemetry-genai-migration, Claim 3] [settled]
+- **History.** "Historical exports are not rewritten when the producer
+  changes modes." A query over a range that spans the cutover has to match
+  both shapes and "pick one name per record rather than adding the earlier
+  and current values together."
+  [source: blog-ghaw-v1-4-15-opentelemetry-genai-defaults, Claim 9] [settled]
+  [source: docs-ghaw-opentelemetry-genai-migration, Claim 9] [emerging]
+
+The Go work-queue exporter and the MCP Gateway are outside the change, so
+you will see mixed shapes even after every workflow is recompiled.
+[source: blog-ghaw-v1-4-15-opentelemetry-genai-defaults, Claim 4] [settled]
+The deprecated fallback restores the earlier shape for the JavaScript
+runtime; set it in the same recompile to avoid a gap:
+
+```yaml
+---
+on: workflow_dispatch
+env:
+  OTEL_SEMCONV_STABILITY_OPT_IN: gen_ai_compat
+---
+```
+[source: docs-ghaw-opentelemetry-genai-migration, Claim 8, Concrete Artifacts] [settled]
+
+Renamed keys include `gen_ai.system` → `gen_ai.provider.name` (with some
+values changed, e.g. `github_models` → `github`). Upstream the conventions
+"are still experimental", so the names may change again.
+[source: docs-ghaw-opentelemetry-genai-migration, Claims 5, 10] [settled]
+
+**Rule**: Before recompiling on v1.4.15 or later, search your dashboards
+for cost formulas that add cache tokens to input tokens, for `OK`-status
+success checks and for parent-child joins on the agent span, and fix them
+or set `gen_ai_compat` in the same recompile.
+[source: docs-ghaw-opentelemetry-genai-migration, Claims 2, 3, 4, 6, 8] [settled]
+
 **The merged session trace.** From the Unified Agent Session Specification
 (v1.2.0, Draft, published 2026-10-02, read 2026-10-03). The conclusion job
 folds agent, MCP gateway, firewall, safe-output, grader and eval evidence
