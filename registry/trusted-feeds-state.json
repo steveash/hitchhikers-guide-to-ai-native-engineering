@@ -200,8 +200,11 @@
         "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
         "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
         "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
+        "https://simonwillison.net/2026/Dec/14/refactoring-tables/",
         "https://simonwillison.net/2026/Dec/14/sarah-drasner/",
         "https://simonwillison.net/2026/Dec/14/sqlite-utils/",
+        "https://simonwillison.net/2026/Dec/15/datasette-secrets/",
+        "https://simonwillison.net/2026/Dec/15/hn-50906511/",
         "https://simonwillison.net/2026/Dec/2/datasette-charts/",
         "https://simonwillison.net/2026/Dec/2/datasette/",
         "https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
@@ -758,7 +761,7 @@
         "https://simonwillison.net/2026/Sep/9/terence-tao/",
         "https://simonwillison.net/guides/agentic-engineering-patterns/adding-a-new-content-type/#atom-everything"
       ],
-      "last_scan": "2026-12-18T06:06:34.781048+00:00"
+      "last_scan": "2026-12-19T06:09:25.998882+00:00"
     },
     "armin-ronacher": {
       "seen": [
@@ -802,7 +805,7 @@
         "https://lucumr.pocoo.org/2026/9/5/latent-powers/",
         "https://lucumr.pocoo.org/2026/9/7/astra-why/"
       ],
-      "last_scan": "2026-12-18T06:06:36.989690+00:00"
+      "last_scan": "2026-12-19T06:09:28.115273+00:00"
     },
     "github-changelog": {
       "seen": [
@@ -839,7 +842,7 @@
         "69d7c7e5f4b5380001c805e3",
         "69da3347f4b5380001c807c4"
       ],
-      "last_scan": "2026-12-18T06:08:59.761158+00:00"
+      "last_scan": "2026-12-19T06:11:50.437275+00:00"
     },
     "github-copilot": {
       "seen": [
@@ -1217,9 +1220,12 @@
         "https://github.blog/changelog/2026-12-16-code-scanning-automatic-triggers-for-full-repo-ai-scans-public-preview",
         "https://github.blog/changelog/2026-12-16-enterprise-teams-now-support-up-to-15000-members",
         "https://github.blog/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga",
-        "https://github.blog/changelog/2026-12-16-github-copilot-in-xcode-now-in-stable-ga"
+        "https://github.blog/changelog/2026-12-16-github-copilot-in-xcode-now-in-stable-ga",
+        "https://github.blog/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server",
+        "https://github.blog/changelog/2026-12-17-pull-request-overview-page-improvements-public-preview",
+        "https://github.blog/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles"
       ],
-      "last_scan": "2026-12-18T06:08:57.333121+00:00"
+      "last_scan": "2026-12-19T06:11:48.162286+00:00"
     },
     "anthropic-engineering": {
       "seen": [
@@ -1254,7 +1260,7 @@
         "https://www.anthropic.com/research/confidential-inference-trusted-vms",
         "https://www.anthropic.com/research/migrating-api-to-rust"
       ],
-      "last_scan": "2026-12-18T06:09:01.805777+00:00"
+      "last_scan": "2026-12-19T06:11:52.465652+00:00"
     },
     "claude-blog": {
       "seen": [
@@ -1512,6 +1518,7 @@
         "https://claude.com/blog/new-in-claude-managed-agents",
         "https://claude.com/blog/new-ways-to-build-with-claude-on-aws",
         "https://claude.com/blog/observability-for-developers-building-connectors",
+        "https://claude.com/blog/offer-zero-data-retention-with-enterprise-frontier-safeguards",
         "https://claude.com/blog/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development",
         "https://claude.com/blog/optimize-code-performance-quickly",
         "https://claude.com/blog/opus-4-6-finance",
@@ -1545,6 +1552,7 @@
         "https://claude.com/blog/structured-outputs-on-the-claude-developer-platform",
         "https://claude.com/blog/subagents-in-claude-code",
         "https://claude.com/blog/t-rowe-price-brings-more-of-claude-to-its-investment-process",
+        "https://claude.com/blog/talk-instead-of-type",
         "https://claude.com/blog/team-plan-and-ios",
         "https://claude.com/blog/the-advisor-strategy",
         "https://claude.com/blog/the-ai-native-sdlc-playbook",
@@ -1554,6 +1562,7 @@
         "https://claude.com/blog/the-founders-playbook",
         "https://claude.com/blog/the-full-claude-desktop-experience-on-aws-google-cloud-and-microsoft-foundry",
         "https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models",
+        "https://claude.com/blog/the-path-to-an-ai-native-sdlc-where-and-how-to-start",
         "https://claude.com/blog/think-through-hard-problems-in-voice-mode",
         "https://claude.com/blog/token-saving-updates",
         "https://claude.com/blog/tool-use-ga",
@@ -1625,7 +1634,7 @@
         "https://www.anthropic.com/research/migrating-api-to-rust",
         "https://www.anthropic.com/research/multi-agent-governance"
       ],
-      "last_scan": "2026-12-18T06:11:22.338376+00:00"
+      "last_scan": "2026-12-19T06:14:12.215208+00:00"
     },
     "cursor-blog": {
       "seen": [
@@ -1704,7 +1713,7 @@
         "https://cursor.com/blog/warp-decode",
         "https://cursor.com/blog/wayfair"
       ],
-      "last_scan": "2026-12-18T06:11:24.416823+00:00"
+      "last_scan": "2026-12-19T06:14:14.241210+00:00"
     },
     "the-batch": {
       "seen": [
@@ -2467,7 +2476,7 @@
         "https://www.deeplearning.ai/the-batch/issue-xvi",
         "https://www.deeplearning.ai/the-batch/issue-xvi/"
       ],
-      "last_scan": "2026-12-18T06:11:26.462560+00:00"
+      "last_scan": "2026-12-19T06:14:16.275445+00:00"
     },
     "github-agentic-workflows": {
       "seen": [
@@ -2599,9 +2608,10 @@
         "https://github.github.com/gh-aw/blog/2026-12-02-agent-of-the-day/",
         "https://github.github.com/gh-aw/blog/2026-12-05-release-notes-v1-4-8/",
         "https://github.github.com/gh-aw/blog/2026-12-14-weekly-update/",
+        "https://github.github.com/gh-aw/blog/2026-12-18-agent-of-the-day/",
         "https://github.github.com/gh-aw/blog/2026-12-18-opentelemetry-genai-semantic-conventions/"
       ],
-      "last_scan": "2026-12-18T06:12:14.593572+00:00"
+      "last_scan": "2026-12-19T06:15:04.344437+00:00"
     },
     "sourcegraph": {
       "seen": [
@@ -2640,6 +2650,7 @@
         "http://localhost:5174/blog/why-coding-agents-fail-large-codebases",
         "http://localhost:5174/blog/why-sourcegraph-and-amp-are-becoming-independent-companies",
         "http://localhost:5174/blog/why-your-migration-tools-are-failing-your-engineers",
+        "https://sourcegraph.com/blog/14-cves-an-hour",
         "https://sourcegraph.com/blog/a-new-era-for-sourcegraph-the-intelligence-layer-for-ai-coding-agents-and-developers",
         "https://sourcegraph.com/blog/a-smarter-way-to-run-code-migrations-with-less-llm-context",
         "https://sourcegraph.com/blog/agentic-batch-changes-pricing",
@@ -2659,6 +2670,7 @@
         "https://sourcegraph.com/blog/detection-in-one-repo-isnt-a-security-posture",
         "https://sourcegraph.com/blog/dotnet-framework-aspnet-cve-2026-142748-find-affected-apps",
         "https://sourcegraph.com/blog/episode-3-revenge-of-the-react-vulnerabilities",
+        "https://sourcegraph.com/blog/escape2shell-cve-2026-128988-find-php-shell-escaping",
         "https://sourcegraph.com/blog/find-and-migrate-rsa-across-your-codebase",
         "https://sourcegraph.com/blog/from-slack-ops-to-programmatic-siem-triage",
         "https://sourcegraph.com/blog/how-our-support-engineers-use-deep-search-to-investigate-customer-issues-faster",
@@ -2692,7 +2704,7 @@
         "https://sourcegraph.com/blog/why-your-migration-tools-are-failing-your-engineers",
         "https://sourcegraph.com/blog/your-mcp-server-has-a-user-experience"
       ],
-      "last_scan": "2026-12-18T06:13:49.016917+00:00"
+      "last_scan": "2026-12-19T06:16:38.383972+00:00"
     },
     "martin-fowler": {
       "seen": [
@@ -2780,7 +2792,7 @@
         "tag:martinfowler.com,2026-11-18:Data-Contracts",
         "tag:martinfowler.com,2026-12-17:Owning-the-story-and-outsourcing-visuals-to-AI"
       ],
-      "last_scan": "2026-12-18T06:14:37.555065+00:00"
+      "last_scan": "2026-12-19T06:16:40.485656+00:00"
     },
     "openai-news": {
       "seen": [
@@ -2837,6 +2849,7 @@
         "https://openai.com/business/customer-stories/holidays-extras-codex",
         "https://openai.com/business/customer-stories/revolut",
         "https://openai.com/business/customer-stories/shield",
+        "https://openai.com/business/customer-stories/sumitomo-life",
         "https://openai.com/business/enabling-a-data-driven-workforce-webinar",
         "https://openai.com/business/fine-tuning-gpt-4o-webinar",
         "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents",
@@ -2849,11 +2862,14 @@
         "https://openai.com/business/guides-and-resources/staying-ahead-in-the-age-of-ai",
         "https://openai.com/business/guides-and-resources/the-state-of-enterprise-ai-2025-report",
         "https://openai.com/business/learn/automate-complex-workflows-with-openai-o3",
+        "https://openai.com/business/learn/codex-security-plugin-demo",
         "https://openai.com/business/learn/collaborate-and-write-with-gpt-4o",
         "https://openai.com/business/learn/connect-internal-knowledge-from-google-drive",
         "https://openai.com/business/learn/create-on-brand-visuals-with-image-generation",
         "https://openai.com/business/learn/creating-a-contextual-workspace-in-chatgpt",
+        "https://openai.com/business/learn/daybreak-blue-onboarding-demo",
         "https://openai.com/business/learn/delegate-work-to-chatgpt-agent",
+        "https://openai.com/business/learn/deploying-daybreak-red",
         "https://openai.com/business/learn/enabling-a-data-driven-workforce-webinar",
         "https://openai.com/business/learn/fine-tuning-gpt-4o-webinar",
         "https://openai.com/business/learn/gpt-5-our-best-model-for-work",
@@ -2863,6 +2879,7 @@
         "https://openai.com/business/learn/new-in-chatgpt-for-business-april-updates-2025",
         "https://openai.com/business/learn/new-in-chatgpt-for-work-march-updates-2025",
         "https://openai.com/business/learn/personalize-chatgpt-with-custom-instructions",
+        "https://openai.com/business/learn/pr-scans-demo",
         "https://openai.com/business/learn/prototyping-with-canvas-in-chatgpt",
         "https://openai.com/business/learn/shipping-code-to-your-ide-with-chatgpt",
         "https://openai.com/business/learn/strategic-planning-with-chatgpt",
@@ -3453,6 +3470,7 @@
         "https://openai.com/index/how-enterprises-put-ai-to-work",
         "https://openai.com/index/how-news-organizations-are-using-ai",
         "https://openai.com/index/how-openai-is-approaching-2024-worldwide-elections",
+        "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast",
         "https://openai.com/index/how-people-are-using-chatgpt",
         "https://openai.com/index/how-should-ai-systems-behave",
         "https://openai.com/index/how-the-voices-for-chatgpt-were-chosen",
@@ -3557,6 +3575,7 @@
         "https://openai.com/index/introducing-intelligence-age",
         "https://openai.com/index/introducing-life-sci-bench",
         "https://openai.com/index/introducing-lockdown-mode-and-elevated-risk-labels-in-chatgpt",
+        "https://openai.com/index/introducing-medchembench",
         "https://openai.com/index/introducing-mentalhealthbench",
         "https://openai.com/index/introducing-new-capabilities-to-gpt-rosalind",
         "https://openai.com/index/introducing-nextgenai",
@@ -4122,6 +4141,7 @@
         "https://openai.com/index/the-next-evolution-of-the-agents-sdk",
         "https://openai.com/index/the-next-phase-of-education-for-countries",
         "https://openai.com/index/the-power-of-continuous-learning",
+        "https://openai.com/index/the-silent-consensus",
         "https://openai.com/index/the-state-of-enterprise-ai-2025-report",
         "https://openai.com/index/the-work-now-within-reach",
         "https://openai.com/index/thinking-with-images",
@@ -4215,7 +4235,7 @@
         "https://openai.com/openai-o1-contributions",
         "https://openai.com/signals/research/2026q1-update"
       ],
-      "last_scan": "2026-12-18T06:16:12.133161+00:00"
+      "last_scan": "2026-12-19T06:18:14.297542+00:00"
     },
     "pragmatic-engineer": {
       "seen": [
@@ -4306,7 +4326,7 @@
         "https://newsletter.pragmaticengineer.com/p/why-rust-is-different-with-alice",
         "https://newsletter.pragmaticengineer.com/p/windows-and-ai"
       ],
-      "last_scan": "2026-12-18T06:17:00.431420+00:00"
+      "last_scan": "2026-12-19T06:18:16.387464+00:00"
     },
     "jetbrains-ai": {
       "seen": [
@@ -4348,7 +4368,7 @@
         "https://blog.jetbrains.com/?post_type=kotlin&p=759663",
         "https://blog.jetbrains.com/?post_type=platform&p=749238"
       ],
-      "last_scan": "2026-12-18T06:17:02.552893+00:00"
+      "last_scan": "2026-12-19T06:18:18.507341+00:00"
     },
     "google-developers": {
       "seen": [
@@ -4424,6 +4444,7 @@
         "https://developers.googleblog.com/gemini-4-argon-for-robotics/",
         "https://developers.googleblog.com/gemini-hydrogen-for-robotics/",
         "https://developers.googleblog.com/gemma-4-12b-the-developer-guide/",
+        "https://developers.googleblog.com/go-agentic-across-robotics-domains-with-gemini-helium-and-google-antigravity/",
         "https://developers.googleblog.com/google-ai-edge-with-embeddinggemma-2/",
         "https://developers.googleblog.com/heygen-x-google-cloud-bringing-avatar-iv-to-tpus/",
         "https://developers.googleblog.com/hill-climbing-agent-quality-with-agents-cli-evaluation/",
@@ -4464,6 +4485,7 @@
         "https://developers.googleblog.com/scaling-real-time-ai-agents-with-session-aware-load-balancing/",
         "https://developers.googleblog.com/securing-machine-to-machine-access-to-gemini-enterprise-agents/",
         "https://developers.googleblog.com/securing-your-agents-a-hands-on-guide-to-agent-anomaly-detection/",
+        "https://developers.googleblog.com/self-evolving-ai-in-practice-six-emerging-enterprise-patterns/",
         "https://developers.googleblog.com/smaller-apps-and-faster-gpu-inference-with-litert-in-google-play-services/",
         "https://developers.googleblog.com/step-by-step-guide-build-a-voice-agent-that-never-goes-silent-using-adk/",
         "https://developers.googleblog.com/streaming-comes-to-api-gateway-real-time-and-ai-ready-apis-without-changing-your-spec/",
@@ -4488,7 +4510,7 @@
         "https://developers.googleblog.com/why-go-is-an-ideal-language-for-ai-assisted-software-engineering/",
         "https://developers.googleblog.com/why-we-built-adk-20/"
       ],
-      "last_scan": "2026-12-18T06:18:36.929057+00:00"
+      "last_scan": "2026-12-19T06:19:52.546838+00:00"
     },
     "kent-beck": {
       "seen": [
@@ -4543,7 +4565,7 @@
         "https://newsletter.kentbeck.com/p/you-dont-get-paid-for-what-you-did",
         "https://newsletter.kentbeck.com/p/you-dont-get-to-create-anything-6cb"
       ],
-      "last_scan": "2026-12-18T06:19:25.266767+00:00"
+      "last_scan": "2026-12-19T06:19:54.634995+00:00"
     },
     "geoffrey-huntley": {
       "seen": [
@@ -4581,7 +4603,7 @@
         "6af4bee4749278000157e09c",
         "6b13609dd708740001f09cfd"
       ],
-      "last_scan": "2026-12-18T06:19:27.378235+00:00"
+      "last_scan": "2026-12-19T06:19:56.714444+00:00"
     },
     "hamel-husain": {
       "seen": [
@@ -4604,7 +4626,7 @@
         "https://hamel.dev/blog/posts/prompt/",
         "https://hamel.dev/blog/posts/revenge/"
       ],
-      "last_scan": "2026-12-18T06:20:15.690658+00:00"
+      "last_scan": "2026-12-19T06:19:58.845380+00:00"
     },
     "thoughtworks": {
       "seen": [
@@ -6108,6 +6130,7 @@
         "https://www.thoughtworks.com/insights/blog/generative-ai/rag-virtual-assistant-application",
         "https://www.thoughtworks.com/insights/blog/generative-ai/reasoning-level-accuracy-without-the-reasoning-cost",
         "https://www.thoughtworks.com/insights/blog/generative-ai/reckoning-generative-ai-uncanny-valley",
+        "https://www.thoughtworks.com/insights/blog/generative-ai/recpt-itemized-receipt-for-carbon-cost-of-enterprise-ai",
         "https://www.thoughtworks.com/insights/blog/generative-ai/regenerating-your-tech-strategy-for-genai",
         "https://www.thoughtworks.com/insights/blog/generative-ai/reimagining-api-modernization-with-deterministic-ai-assisted-engineering",
         "https://www.thoughtworks.com/insights/blog/generative-ai/renting-the-frontier--owning-the-core-ip--how-we-cut-ai-forecast",
@@ -7098,6 +7121,7 @@
         "https://www.thoughtworks.com/insights/blog/technology-radar-big-picture",
         "https://www.thoughtworks.com/insights/blog/technology-radar-vol-17-whats-moved-trial",
         "https://www.thoughtworks.com/insights/blog/technology-resources-and-support-nonprofits",
+        "https://www.thoughtworks.com/insights/blog/technology-strategy/2026-holiday-reads",
         "https://www.thoughtworks.com/insights/blog/technology-strategy/7-trends-transforming-tech",
         "https://www.thoughtworks.com/insights/blog/technology-strategy/How-to-make-your-next-Black-Friday-stress-free",
         "https://www.thoughtworks.com/insights/blog/technology-strategy/Insights-top-picks-from-2024",
@@ -7440,7 +7464,7 @@
         "https://www.thoughtworks.com/insights/blog/youre-invited-discuss-future-internet",
         "https://www.thoughtworks.com/insights/blog/zhong-tai-radical-approach-enterprise-it"
       ],
-      "last_scan": "2026-12-18T06:20:17.934334+00:00"
+      "last_scan": "2026-12-19T06:20:01.028362+00:00"
     },
     "addy-osmani": {
       "seen": [
@@ -7466,7 +7490,7 @@
         "https://addyosmani.com/blog/practical-loop-engineering/",
         "https://addyosmani.com/blog/software-factories/"
       ],
-      "last_scan": "2026-12-18T06:20:20.080232+00:00"
+      "last_scan": "2026-12-19T06:20:03.086236+00:00"
     },
     "latent-space": {
       "seen": [
@@ -7610,6 +7634,7 @@
         "urn:latent-space:post:pod_ep_01a248d3-1efc-74ce-a997-6bbad7e2a971",
         "urn:latent-space:post:post_16b7c005-6ab8-4b06-8b1e-8f29a24d706e",
         "urn:latent-space:post:post_16c84c46-b1fe-478a-8919-437f0bb0ddf7",
+        "urn:latent-space:post:post_1866c78e-ba56-4c8d-83d6-57bf78bfd069",
         "urn:latent-space:post:post_1866fd28-0c9b-4270-b4c4-208e0ee9626e",
         "urn:latent-space:post:post_211d308e-4494-4480-adc1-9d69c85efd19",
         "urn:latent-space:post:post_3049d28e-7e21-4f4e-9f4b-ff63b89ebd0d",
@@ -7643,7 +7668,7 @@
         "urn:latent-space:post:post_fcc20518-eac9-4dc4-adce-9fbb651c1af9",
         "urn:latent-space:post:post_fd221542-e3ff-41a0-bb96-ef372fda447e"
       ],
-      "last_scan": "2026-12-18T06:20:22.306513+00:00"
+      "last_scan": "2026-12-19T06:20:05.348486+00:00"
     },
     "vercel": {
       "seen": [
@@ -8565,6 +8590,7 @@
         "https://vercel.com/changelog/deepseek-v4-flash-with-vision-now-available-on-ai-gateway",
         "https://vercel.com/changelog/deepseek-v4-on-ai-gateway",
         "https://vercel.com/changelog/deepseek-v4-pro-now-runs-updated-weights-on-ai-gateway",
+        "https://vercel.com/changelog/delete-run-data-workflow-sdk",
         "https://vercel.com/changelog/dependencies-can-now-be-installed-with-a-custom-command",
         "https://vercel.com/changelog/deploy-cursor-origin-repositories-with-vercel-in-public-beta",
         "https://vercel.com/changelog/deploy-hono-backends-with-zero-configuration",
@@ -9704,7 +9730,7 @@
         "https://vercel.com/changelog/zero-configuration-support-for-nitro",
         "https://vercel.com/changelog/zero-data-retention-no-prompt-training-on-ai-gateway"
       ],
-      "last_scan": "2026-12-18T06:20:24.528798+00:00"
+      "last_scan": "2026-12-19T06:20:07.455387+00:00"
     },
     "mattwood": {
       "seen": [
@@ -9751,8 +9777,8 @@
         "https://mattwood.blog/essays/2026/08/the-unit-of-return/",
         "https://mattwood.blog/essays/2026/08/the-wicked-frontier/"
       ],
-      "last_scan": "2026-12-18T06:20:26.745328+00:00"
+      "last_scan": "2026-12-19T06:20:09.951672+00:00"
     }
   },
-  "last_scan": "2026-12-18T06:20:26.745344+00:00"
+  "last_scan": "2026-12-19T06:20:09.951682+00:00"
 }
