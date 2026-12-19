@@ -52,3 +52,11 @@ _None yet._
 - **Why**: Stale and out of domain, and the Rule is supported without it. The chapter now stands at 48 of 50.
 - **Prior decisions consulted**: the PRUNE above and the 2026-12-07 SWAP; no conflict. The note stays cited in `guide/context.md` and `guide/teams.md`.
 - **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-19 · SWAP
+- **By**: smith (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/50504016491)
+- **Removed**: `blog-thoughtworks-sinha-decision-models-document-categorization` — one `[anecdotal]` sentence (Claim 9, a six-document test) illustrating how close a threshold can sit to the answers in §decision-model thresholds. The surrounding argument rests on `blog-hamel-decision-models-for-evals` (Claims 3, 7) and loses nothing a reader acts on.
+- **Added**: `blog-google-chrysalis-part2-self-evolving-enterprise-patterns` — Claim 2 `[emerging]`: a 47%–68% pass-rate spread over 20 runs of one unchanged skill on 89 Terminal-Bench 2.0 tasks, the first suite-level noise figure in §Repeat each task; Claim 4 `[anecdotal]`: a harm-ceiling promotion gate that rejected a +23-point candidate, a guard §Self-improvement loops did not have.
+- **Why**: The chapter is at its cap of 50. A six-document illustration is weaker than a quantified suite-level noise measurement plus a new promotion gate for self-improving harnesses.
+- **Prior decisions consulted**: 2026-12-07 SWAP (newsletter items replaced by primary papers) and the two 2026-12-13 PRUNEs (stale, out-of-domain notes). This follows the same rule: drop the thinnest single-use illustration for evidence that adds something the chapter lacks. No earlier decision concerned either note.
+- **Review**: pending
