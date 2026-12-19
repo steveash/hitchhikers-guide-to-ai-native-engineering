@@ -284,6 +284,18 @@ The run-to-run standard deviation for that model on that task was 0.075,
 larger than the gap between the best and worst GPT conditions he tested.
 [source: blog-danluu-agentic-test-processes-llm-benchmarks, Claims 7, 8] [emerging]
 
+The spread holds at suite level. Google scored one unchanged skill 20 times
+on Terminal-Bench 2.0: "Across 20 measurements of the same unchanged skill
+on the 89 tasks of Terminal-Bench 2.0, the pass rate ranged from about 47%
+to 68%, so one run could not rank two candidates."
+[source: blog-google-chrysalis-part2-self-evolving-enterprise-patterns, Claim 2] [emerging]
+The same post reports an evolved skill "lifting Terminal-Bench 2.0 pass
+rates by ~5% over a hand-written baseline that matched using no skill", and
+gives no run count or variance for that figure.
+[source: blog-google-chrysalis-part2-self-evolving-enterprise-patterns, Claim 1] [anecdotal]
+Against a 21-point spread, a 5-point gain reported without repeated or
+paired runs is not yet a result. [editorial]
+
 Sample size sets what the suite can claim. Sourcegraph's power analysis,
 which the post does not publish, found a 40-task pilot good only for
 exposing integration failures and direction: "roughly 80 paired tasks was
@@ -451,10 +463,6 @@ for Perplexity and 29 for Liquid d1-ultra, no threshold met both minimums.
 For those splits the authors' own run fell back to the unconstrained F1
 optimum, where the prompt above says to report the failure instead.
 [source: blog-hamel-decision-models-for-evals, Claim 3, Concrete Artifacts] [emerging]
-Thoughtworks' six-document test of the Laya decision model shows how close
-a threshold can sit to the answers: at a 0.55 cutoff, one correct answer
-scored 0.553 and the one wrong answer scored 0.106.
-[source: blog-thoughtworks-sinha-decision-models-document-categorization, Claim 9] [anecdotal]
 
 A tuned threshold does not make the score a probability. In one bin of Clef
 Flash traces, the model "had an average predicted failure probability of
@@ -1323,6 +1331,16 @@ who approves what ships:
    instruction can pass both sets and still be brittle or wasteful.
    [source: blog-langchain-better-harness-evals, Claims 6, 10] [emerging]
 
+A higher score can hide one harmful miss, so Google keeps harm separate from
+the headline number. Its promotion rule has three gates: the candidate beats
+the current version on the same batch of cases, wins again on fresh cases,
+and passes sealed cases under preset ceilings on harm. In a worked example
+(a fictional bank's card-dispute agent, mock data, a simulated customer
+played by a model from a different family), a candidate 23 points above a
+64% baseline on 100 sealed cases was rejected: "The candidate skipped a
+required escalation in 1 of 30 cases and crossed its ceiling."
+[source: blog-google-chrysalis-part2-self-evolving-enterprise-patterns, Claim 4, Concrete Artifacts] [anecdotal]
+
 **Rule**: Let an agent propose harness changes only if you already have an
 eval with a held-out split that the agent can neither read nor modify, and a
 person who reviews each proposed change as a pull request. Discount any
@@ -1358,6 +1376,7 @@ blog-ghaw-ecosystem-spotlight-review-council,
 blog-google-agents-cli-eval-hill-climbing,
 blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
+blog-google-chrysalis-part2-self-evolving-enterprise-patterns,
 blog-google-developers-evaluating-agents-vibe-check,
 blog-google-developers-longitudinal-simulation-health-agents,
 blog-hamel-claude-auto-evals,
@@ -1381,7 +1400,6 @@ blog-pragmaticengineer-orosz-gill-software-factories-code-review,
 blog-simonwillison-datasette-agent-dspy-prompt-eval,
 blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
-blog-thoughtworks-geraldo-harness-is-a-product,
-blog-thoughtworks-sinha-decision-models-document-categorization*
+blog-thoughtworks-geraldo-harness-is-a-product*
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-19*
