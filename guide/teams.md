@@ -705,6 +705,12 @@ explanation request is no guarantee.
 The habit both results support is to generate first and then check your own
 understanding against the code, rather than delegating the task outright or
 asking for summaries in place of reading. [editorial]
+Kent Beck gives one prompt for that check: "I tell the genie to form a
+mental model of what I understand & what I don’t & to ask me questions that
+will refine that model." He reports "good experiences" but no results, and
+says the weakness is that it is an extra step people skip once the feature
+is done.
+[source: blog-kentbeck-human-need-mastery, Claim 3] [anecdotal]
 
 **3. Review each file instead of accepting everything.** In the agent
 study, users who accepted the agent's edits one file at a time scored 0.777
@@ -992,6 +998,38 @@ strong checks already in place. The sequence below is gated on conditions,
 not dates: move to the next step when the exit check passes, whether that
 takes a week or a quarter. [editorial]
 
+**Before Step 1: find where work waits, and set two targets.** Anthropic's
+adoption guide (2026-12-17, vendor) says: "Find the stage where work waits
+the longest, fix it with one team, then move to the next one."
+[source: blog-anthropic-ai-native-sdlc-where-to-start, Claim 1] [emerging]
+It measures the wait per stage from one to three months of tracker, CI and
+PR history, with deploy split into CI, review and release:
+
+```
+Stage            | Measure the time from...                                      | Data source
+Plan             | Request created -> requirements approved                      | Tracker
+Design           | Requirements approved -> spec approved                        | Tracker or design docs
+Build and test   | Ready to build -> PR ready for review                         | Tracker and PR history
+Deploy: CI       | CI triggered -> final result, including queue time and reruns | CI history
+Deploy: review   | PR ready for review -> required approvals complete            | PR history
+Deploy: release  | PR merged -> live in production                               | PR history and deployment logs
+Maintain         | Problem detected -> fix live in production                    | Incident tracker and deployment logs
+```
+[source: blog-anthropic-ai-native-sdlc-where-to-start, Claim 13, Concrete Artifacts] [emerging]
+
+Anthropic's guide then pairs one speed number with one quality number, "the second
+ensures additional speed doesn't come from reducing the integrity of the
+final output".
+[source: blog-anthropic-ai-native-sdlc-where-to-start, Claim 6] [emerging]
+Its example target: "In the next 30 days, median days from ticket to deploy
+will be decreased from 20 to 15 with no increase in regression rate
+(reverted PRs divided by total merged PRs)."
+[source: blog-anthropic-ai-native-sdlc-where-to-start, Claim 7] [anecdotal]
+
+**Rule**: Before choosing tools, measure the wait at each stage for one
+team, and write the goal as a speed target with a revert-rate floor.
+[source: blog-anthropic-ai-native-sdlc-where-to-start, Claims 1, 6, 13] [emerging]
+
 **Step 1: Checks a machine can run.**
 - Lint, format, typecheck and tests run from documented commands, and the
   suite is fast and stable enough to run on every agent change.
@@ -1023,6 +1061,9 @@ takes a week or a quarter. [editorial]
   [source: blog-cursor-better-models-ambitious-work, Claim 2] [stale]
 - *Exit check*: revert and incident rates are no worse than before, and a
   baseline for the measures in [Economics](economics.md) exists. [editorial]
+  Anthropic's guide sets the same gate for adding teams: "add more teams if
+  you hit your speed target while keeping reverts flat."
+  [source: blog-anthropic-ai-native-sdlc-where-to-start, Claim 17] [emerging]
 
 **Step 4: Widen to the team.**
 - Spread by demonstration: leaders using the tool, pilots as champions,

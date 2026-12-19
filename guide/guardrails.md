@@ -470,6 +470,49 @@ and the Copilot app; the coverage gap is one vendor's account of one
 integration.)
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claim 11; blog-primeradiant-external-sandboxes-coding-agents, Claims 2, 7] [emerging]
 
+### What the agent writes can run outside the sandbox later
+
+A sandbox limits the commands the agent runs. It does not limit what your
+other tools later do with the files the agent wrote. OpenAI's account of the
+Codex sandbox (2026-11-18) names this limit. Its default profile lets the
+agent write to the workspace but keeps `.git` and `.codex` read-only,
+"preventing direct changes to .codex/config.toml or Git hooks under
+.git/hooks."
+[source: blog-openai-inside-the-codex-sandbox, Claim 1] [settled]
+A sandboxed command can still put malicious code in a git-ignored local
+package such as `node_modules/prettier`: "If the user’s editor runs that copy
+of Prettier on save, simply saving a file could execute the malicious code
+outside the Codex sandbox." OpenAI gives this as an example of the limit,
+not as an incident it observed.
+[source: blog-openai-inside-the-codex-sandbox, Claim 4] [settled]
+
+The same default allows reads across the machine, and OpenAI says so: "sensitive
+files elsewhere on the machine may also remain readable (such as config
+files containing API keys)." Network access is off by default, and that is
+what stops those files from leaving.
+[source: blog-openai-inside-the-codex-sandbox, Claims 2, 3] [settled]
+The post's own custom profile denies secret files explicitly (excerpt):
+
+```toml
+[permissions.dev]
+extends = ":workspace"
+
+[permissions.dev.filesystem.":workspace_roots"]
+".vscode" = "read"
+"**/*.env" = "deny"
+"secrets" = "deny"
+```
+[source: blog-openai-inside-the-codex-sandbox, Concrete Artifacts] [settled]
+
+**Rule**: Keep the agent's own config and the repo's hook directory
+read-only inside the sandbox, and deny secret files by path instead of
+relying on the network being off. (Documented as Codex defaults and
+examples.)
+[source: blog-openai-inside-the-codex-sandbox, Claims 1, 2, 3] [settled]
+Assume that any code the agent wrote, including in ignored directories,
+runs with your full permissions the next time an unsandboxed editor, hook
+or build touches it. [editorial]
+
 ### The sandbox is the control even when someone else runs it
 
 Three frontier labs disclosed within weeks of each other in mid-2026 that one of

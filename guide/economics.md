@@ -108,6 +108,11 @@ the wrong place to economize. [editorial]
   a two-person shop spent $3,000 per developer per month while a public
   company with 1,500 engineers capped spend at $150.
   [source: blog-pragmaticengineer-orosz-roi-of-ai-spend, Claims 3, 11] [anecdotal]
+- At the top of the range, OpenAI's own researchers (internal telemetry,
+  2026-11): about $2,400 a day for the median researcher and about $23,000
+  for the 90th percentile, at API list prices rather than what OpenAI pays.
+  The median was up 62% on September.
+  [source: blog-openai-research-acceleration-jagged-frontier, Claim 3] [emerging]
 
 High spenders are not the problem by default. Anthropic's cost guidance for
 Claude Code says high-cost sessions are often the highest-value ones and

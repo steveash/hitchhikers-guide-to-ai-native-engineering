@@ -67,6 +67,37 @@ not run in Copilot CLI or on GitHub.com, where agent skills do.
 The matrix will change as preview features reach general availability;
 re-check it before relying on a cell. [editorial]
 
+**Personal customizations in cloud sessions (changelog 2026-12-17, read
+2026-12-19).** Until this change, personal customizations in `~/.copilot`
+worked only locally, and skills and agents defined in a repository reached
+cloud sessions for that repository only.
+[source: docs-github-copilot-dotfiles-cloud-customizations, Claim 3] [settled]
+"You can now bring your personal skills, custom agents, and custom
+instructions into Copilot in the cloud by pushing them to your dotfiles
+repository." They go in a `.copilot` directory in that repository, with the
+same folder layout as the local one, and "follow you across cloud sessions,
+no matter which client you use to start them, including github.com and
+GitHub Mobile."
+[source: docs-github-copilot-dotfiles-cloud-customizations, Claims 1, 2, 4, 5] [settled]
+
+```
+<dotfiles-repo>/.copilot/   # same layout as your local ~/.copilot
+```
+[source: docs-github-copilot-dotfiles-cloud-customizations, Concrete Artifacts] [settled]
+
+- Sync is opt-in: select the dotfiles repository in Copilot cloud settings
+  and enable "Sync your customizations to the cloud". Check the result on
+  the Customize page's Installed tab.
+  [source: docs-github-copilot-dotfiles-cloud-customizations, Claims 6, 7] [settled]
+- "This is available now on github.com and GitHub Enterprise Cloud, and will
+  be supported in GitHub Enterprise Server 3.25."
+  [source: docs-github-copilot-dotfiles-cloud-customizations, Claim 8] [settled]
+- The changelog names skills, agents and instructions only. It does not say
+  whether hooks or MCP servers sync, how personal and repository
+  customizations take precedence, or whether `strictPluginOnlyCustomization`
+  (below) blocks synced files.
+  [source: docs-github-copilot-dotfiles-cloud-customizations, Source Context, Cross-References] [settled]
+
 ---
 
 ## Compaction Triggers by Harness
