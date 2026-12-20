@@ -2,40 +2,6 @@
   "items": [
     {
       "scanner": "failures",
-      "queued_at": "2026-12-18T06:21:18.352805+00:00",
-      "payload": {
-        "result": {
-          "source": "hn",
-          "title": "Show HN: Rayline routes Claude Code subagents to on-device and cheaper models",
-          "url": "https://rayline.ai/",
-          "hn_url": "https://news.ycombinator.com/item?id=48448372",
-          "points": 11,
-          "num_comments": 9,
-          "author": "davidvgilmore",
-          "created_at": "2026-06-08T17:32:42Z",
-          "snippet": "Hi HN,<p>I\u2019m one of the builders of Rayline.<p>Rayline is a Claude Code compatible LLM gateway. It intercepts and overrides claude code\u2019s internal routing and lets you route subagent calls to different models instead. For example, you can run the main agent on Opus, some subagents on cloud-hosted open models, and other subagents on-device.<p>We\u2019ve seen others implement routing for claude code as tools the agent can invoke. In our experience, that doesn\u2019t work well because it requires the main ag"
-        }
-      }
-    },
-    {
-      "scanner": "failures",
-      "queued_at": "2026-12-18T06:21:18.353563+00:00",
-      "payload": {
-        "result": {
-          "source": "hn",
-          "title": "Show HN: Zigzag, a native Mac browser for people leaving Arc",
-          "url": "https://github.com/ZigaoWang/zigzag",
-          "hn_url": "https://news.ycombinator.com/item?id=50496787",
-          "points": 123,
-          "num_comments": 78,
-          "author": "ZigaoWang",
-          "created_at": "2026-11-14T13:17:10Z",
-          "snippet": "Hello HN! I am Zigao, a high school student from Shanghai. I am new to HN so hello to y\u2019all!<p>I used Arc everyday, and I never had any issues with it. So when The Browser Company announced that they will shut down Arc on Dec 22 I was devastated. I don\u2019t want to switch back to boring tabs along the top. Everything else i\u2019ve tried is either a Chromium fork or an AI integrated browser that I don\u2019t want. Therefore, I\u2019ve been building my own browser for the last three weeks. Its name is Zigzag, a fr"
-        }
-      }
-    },
-    {
-      "scanner": "failures",
       "queued_at": "2026-12-18T06:21:18.354163+00:00",
       "payload": {
         "result": {
@@ -2409,82 +2375,6 @@
           "author": "isaacschepp",
           "created_at": "2026-05-21T18:26:48Z",
           "body_snippet": "## Context\n\nGLX currently runs **two** link-checking paths backed by **two** bespoke shell scripts:\n\n- `check-links.yml` \u2192 `scripts/check-links.sh` \u2014 internal/relative markdown links, on every PR.\n- `lychee.yml` \u2192 `scripts/extract-external-urls.sh` + `lychee` \u2014 external `https?://` links, weekly.\n\nTwo problems with the status quo:\n\n1. Both shell scripts carry the **same** code-block-aware `awk` extractor, and that extractor depends on a GNU-awk-only construct that breaks `make check-links` outsi"
-        }
-      }
-    },
-    {
-      "scanner": "trusted",
-      "queued_at": "2026-12-19T06:20:01.024462+00:00",
-      "payload": {
-        "feed": {
-          "id": "thoughtworks",
-          "url": "https://www.thoughtworks.com/rss/insights.xml",
-          "source_type": "blog-post",
-          "description": "Thoughtworks Insights \u2014 AI-native engineering building blocks, agentic SDLC, vendor-neutral",
-          "max_per_run": 2
-        },
-        "entry": {
-          "id": "https://www.thoughtworks.com/insights/blog/generative-ai/recpt-itemized-receipt-for-carbon-cost-of-enterprise-ai",
-          "title": "RECPT: An itemized receipt for the carbon cost of enterprise AI",
-          "url": "https://www.thoughtworks.com/insights/blog/generative-ai/recpt-itemized-receipt-for-carbon-cost-of-enterprise-ai",
-          "published": "Mon Nov 23 00:00:00 UTC 2026"
-        }
-      }
-    },
-    {
-      "scanner": "trusted",
-      "queued_at": "2026-12-19T06:20:01.026488+00:00",
-      "payload": {
-        "feed": {
-          "id": "thoughtworks",
-          "url": "https://www.thoughtworks.com/rss/insights.xml",
-          "source_type": "blog-post",
-          "description": "Thoughtworks Insights \u2014 AI-native engineering building blocks, agentic SDLC, vendor-neutral",
-          "max_per_run": 2
-        },
-        "entry": {
-          "id": "https://www.thoughtworks.com/insights/blog/technology-strategy/2026-holiday-reads",
-          "title": "2026 Holiday Reads",
-          "url": "https://www.thoughtworks.com/insights/blog/technology-strategy/2026-holiday-reads",
-          "published": "Fri Dec 18 00:00:00 UTC 2026"
-        }
-      }
-    },
-    {
-      "scanner": "trusted",
-      "queued_at": "2026-12-19T06:20:05.346744+00:00",
-      "payload": {
-        "feed": {
-          "id": "latent-space",
-          "url": "https://www.latent.space/feed",
-          "source_type": "blog-post",
-          "description": "Latent Space (swyx) \u2014 AI engineering essays/interviews; daily AINews is broad aggregation",
-          "max_per_run": 1
-        },
-        "entry": {
-          "id": "urn:latent-space:post:post_1866c78e-ba56-4c8d-83d6-57bf78bfd069",
-          "title": "[AINews] Top 100 Papers of 2026 and  NeurIPS 2026 field report",
-          "url": "https://latent.space/p/ainews-top-100-papers-of-2026-and-neurips-2026-field-report/",
-          "published": "Tue, 08 Dec 2026 04:26:52 GMT"
-        }
-      }
-    },
-    {
-      "scanner": "trusted",
-      "queued_at": "2026-12-19T06:20:07.453465+00:00",
-      "payload": {
-        "feed": {
-          "id": "vercel",
-          "url": "https://vercel.com/atom",
-          "source_type": "blog-post",
-          "description": "Vercel \u2014 agent infrastructure (AI SDK, Sandbox, harness adapters); changelog-heavy",
-          "max_per_run": 1
-        },
-        "entry": {
-          "id": "https://vercel.com/changelog/delete-run-data-workflow-sdk",
-          "title": "Delete a run's data on demand in Workflow SDK",
-          "url": "https://vercel.com/changelog/delete-run-data-workflow-sdk",
-          "published": "2026-11-24T05:00:00.000Z"
         }
       }
     },
