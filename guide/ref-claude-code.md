@@ -521,7 +521,7 @@ Two cases need care:
   [source: docs-claude-code-context-window, Claims 2, 3, 4] [settled]
 
 The conversation itself is replaced by a summary (2026-04-15).
-[source: blog-anthropic-session-management-1m-context, Claim 6] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 6] [emerging]
 
 Two items rest only on older sources:
 
@@ -649,14 +649,14 @@ the full command set.
 | `/mcp` | Turns an MCP server off for the session | 2026-08-14 |
 | `/model`, `/effort` | Set the model and the effort level; changing either mid-session can cost the prompt cache (see [Prompt Cache](#prompt-cache-layers-lifetime-and-what-breaks-it)) | 2026-08-14 |
 
-[source: blog-anthropic-session-management-1m-context, Claims 2, 5, 6, 7, 11] [settled]
+[source: blog-anthropic-session-management-1m-context, Claims 2, 5, 6, 7, 11] [emerging]
 [source: blog-anthropic-maximizing-session-value, Claims 5, 12 and Concrete Artifacts] [settled]
 [source: blog-anthropic-getting-started-with-loops, Claim 7] [settled]
 
 Rewinding lets you pick the point to return to. Anthropic's example is to
 "rewind to just after the file reads, and re-prompt with what you learned",
 so the reads stay in context and the failed attempt does not (2026-04-15).
-[source: blog-anthropic-session-management-1m-context, Claim 4] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 4] [emerging]
 
 Commands covered in other sections: `/doctor` under
 [Instruction Files](#instruction-files-claudemd-agentsmd-and-rules),
@@ -704,7 +704,7 @@ Ways to get back to an earlier state, with the date of each source:
 
 - **Rewind (2026-04-15).** `/rewind`, or Esc pressed twice, returns to an
   earlier message; see [Session Commands](#session-commands).
-  [source: blog-anthropic-session-management-1m-context, Claims 2, 5] [settled]
+  [source: blog-anthropic-session-management-1m-context, Claims 2, 5] [emerging]
 - **Name a session before clearing it (2026-08-14).** "'/rename' before you
   '/clear' if you'll want the session back later."
   [source: blog-anthropic-maximizing-session-value, Claim 12] [settled]
@@ -738,7 +738,7 @@ When and why to compact is in
 
 **Window size (2026-04-15).** "Claude Code has a context window of one
 million tokens."
-[source: blog-anthropic-session-management-1m-context, Claim 12] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 12] [emerging]
 
 **Current trigger (docs checked 2026-12-06).** On the native-1M models covered by the model-config page, `auto` sets a 400K window and typically triggers compaction near 367K. Some sessions run past that point. An idle session can compact below its configured size.
 [source: docs-claude-code-model-config-context-window, Claims 1, 2, 9, 11] [settled]

@@ -51,7 +51,7 @@ The second half of that sentence is the larger cost. Rahul Garg's version:
 Anthropic's Claude Code team calls the effect context rot: "model performance
 degrades as context grows because attention gets spread across more tokens,
 and older, irrelevant content starts to distract from the current task."
-[source: blog-anthropic-session-management-1m-context, Claim 1] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 1] [emerging]
 
 A larger window does not remove it. A Thoughtworks write-up puts the
 distinction in one line: "Capacity and relevance are different problems."
@@ -469,7 +469,7 @@ control.
 
 Compaction replaces the conversation so far with a summary of it. "It's
 lossy, but you didn't have to write anything yourself."
-[source: blog-anthropic-session-management-1m-context, Claim 6] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 6] [emerging]
 Every harness does some form of it when the window fills. The decision that
 is yours is whether it happens at a moment and with a focus you chose.
 [editorial]
@@ -482,7 +482,7 @@ message is "now fix that other warning we saw in bar.ts," and the warning is
 not in the summary because the session was about something else. And the
 timing is the worst available: "due to context rot, the model is at its least
 intelligent point when compacting."
-[source: blog-anthropic-session-management-1m-context, Claim 8] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 8] [emerging]
 
 What gets lost is reasoning more than facts. One developer, four hours into
 an auth refactor in February 2026, described the result of a silent automatic
@@ -511,10 +511,10 @@ The current evidence supports compacting on purpose. [editorial]
 Anthropic's remedy for bad automatic compaction is to do it yourself, sooner,
 with a description of the work ahead: "With one million context, you have
 more time to /compact proactively with a description of what you want to do."
-[source: blog-anthropic-session-management-1m-context, Claim 9] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 9] [emerging]
 The summarizer accepts instructions. Anthropic's example is "focus on the
 auth refactor, drop the test debugging."
-[source: blog-anthropic-session-management-1m-context, Claim 7] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 7] [emerging]
 
 On timing, one research result is worth knowing because it yields a rule.
 SelfCompact gave small open models a compaction tool plus criteria for when
@@ -535,18 +535,18 @@ working in a fuller window.
 
 The other deliberate option is to clear and carry forward a brief you wrote:
 "It's more work, but the resulting context is what you decided was relevant."
-[source: blog-anthropic-session-management-1m-context, Claim 6] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 6] [emerging]
 Anthropic's default between tasks is the clean start: "when you start a new
 task, you should also start a new session," with the exception of closely
 related follow-on work such as "writing the documentation for a feature you
 just implemented."
-[source: blog-anthropic-session-management-1m-context, Claim 3] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 3] [emerging]
 
 **Rule**: Compact at the end of a sub-task, before the window is crowded,
 and tell the summarizer what you will do next and what it may drop. Start a
 new session for a new task.
 [source: blog-anthropic-session-management-1m-context, Claims 3, 7, 9;
-blog-thebatch-issue-370-shaping-build-astra-fable-transcription, Claim 15] [emerging]
+blog-thebatch-issue-370-shaping-build-astra-fable-transcription, Claim 15] [stale]
 Leave automatic compaction switched on as the fallback. [editorial]
 
 ### The summary is an instruction the model writes to itself
@@ -895,7 +895,7 @@ is a different subject, covered in [Multi-Agent](multi-agent.md). [editorial]
 
 The test Anthropic's engineers use: "will I need this tool output again, or
 just the conclusion?"
-[source: blog-anthropic-session-management-1m-context, Claim 10] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 10] [emerging]
 A subagent "runs in its own fresh context window, and the only thing that
 returns to your main session is the subagent's final message."
 [source: blog-anthropic-steering-claude-code-mechanisms, Claim 6] [settled]

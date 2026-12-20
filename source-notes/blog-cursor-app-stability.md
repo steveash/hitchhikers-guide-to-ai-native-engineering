@@ -6,7 +6,7 @@ author: "Andrew Chan & Kevin Nguyen (Cursor)"
 date_published: 2026-04-21
 date_extracted: 2026-04-23
 last_checked: 2026-04-23
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#318"
 ---

@@ -252,12 +252,12 @@ injection attempts in issue descriptions, comments, or pull request content."
 The safe pattern routes user content through a sanitization step before it
 reaches the agent. The anti-pattern is interpolating a raw event field such as
 `github.event.comment.body` directly into the agent's instructions.
-[source: docs-ghaw-chatops, Claims 5, 7] [settled]
+[source: docs-ghaw-chatops, Claims 5, 7] [emerging]
 
 **Rule**: Never interpolate raw user-submitted event fields into agent
 instructions. Route user content through a sanitization layer first, and give
 the workflow no outbound channel it does not need.
-[source: docs-ghaw-chatops, Claim 7] [settled]
+[source: docs-ghaw-chatops, Claim 7] [emerging]
 
 ### Fork pull requests and `pull_request_target`
 

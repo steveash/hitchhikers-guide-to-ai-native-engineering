@@ -6,7 +6,7 @@ author: GitHub (official changelog)
 date_published: 2026-04-20
 date_extracted: 2026-04-21
 last_checked: 2026-04-21
-status: current
+status: stale
 confidence_overall: settled
 issue: "#289"
 ---

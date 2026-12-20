@@ -6,7 +6,7 @@ author: "Thariq Shihipar (Anthropic technical staff, Claude Code team)"
 date_published: 2026-04-15
 date_extracted: 2026-04-22
 last_checked: 2026-04-22
-status: current
+status: stale
 confidence_overall: settled
 issue: "#316"
 ---

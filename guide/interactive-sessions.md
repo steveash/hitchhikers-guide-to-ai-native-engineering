@@ -27,7 +27,7 @@ Anthropic's Claude Code team: "Our general rule of thumb is when you start
 a new task, you should also start a new session." The exception is a
 related task that still needs the context, such as writing the
 documentation for a feature you just implemented.
-[source: blog-anthropic-session-management-1m-context, Claim 3] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 3] [emerging]
 
 ### State the task before the first tool call
 
@@ -265,7 +265,7 @@ After any turn you have five moves, and continuing is only one of them.
 | A new task | Clear | You write down what carries forward and start clean |
 | The next step produces output you only need the conclusion of | Subagent | The intermediate output stays in the child's context |
 
-[source: blog-anthropic-session-management-1m-context, Claims 2, 7] [settled]
+[source: blog-anthropic-session-management-1m-context, Claims 2, 7] [emerging]
 
 Rewinding is the one people skip. The example from the same post: "Claude
 reads five files, tries an approach, and it doesn't work. Your instinct may
@@ -273,7 +273,7 @@ be to type 'that didn't work, try X instead.' But the better move may be to
 rewind to just after the file reads, and re-prompt with what you learned.
 'Don't use approach A, the foo module doesn't expose that—go straight to
 B.'"
-[source: blog-anthropic-session-management-1m-context, Claim 4] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 4] [emerging]
 Correcting in place leaves the failed attempt in context, and Horthy argues
 the argument itself becomes the pattern: "Model makes a mistake → user
 'yells' → model keeps making mistakes".
@@ -288,12 +288,12 @@ One of the post's prompts:
  how it implemented the auth flow, then implement it yourself in the
  same way"
 ```
-[source: blog-anthropic-session-management-1m-context, Claim 10] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 10] [emerging]
 [Multi-Agent](multi-agent.md) covers subagents used for more than this.
 
 **Rule**: After a turn that went wrong, pick one of the four moves other
 than Continue before you type a correction.
-[source: blog-anthropic-session-management-1m-context, Claims 2, 4] [settled]
+[source: blog-anthropic-session-management-1m-context, Claims 2, 4] [emerging]
 
 ---
 
@@ -303,7 +303,7 @@ Long sessions degrade. The Claude Code team's name for it is context rot:
 "model performance degrades as context grows because attention gets spread
 across more tokens, and older, irrelevant content starts to distract from
 the current task."
-[source: blog-anthropic-session-management-1m-context, Claim 1] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 1] [emerging]
 A larger window postpones this and does not remove it: "A long context
 window allows a model to process more information, but it doesn't guarantee
 that all of it will be used equally well."
@@ -338,7 +338,7 @@ was the guide's own estimate, and no source note supports a turn threshold.
 We have withdrawn it.
 [editorial]
 It also dates from a smaller context window than current harnesses offer.
-[source: blog-pragmaticengineer-orosz-loop-engineering, Claim 4; blog-anthropic-session-management-1m-context, Claim 12] [emerging]
+[source: blog-pragmaticengineer-orosz-loop-engineering, Claim 4; blog-anthropic-session-management-1m-context, Claim 12] [stale]
 The rules of thumb practitioners publish are stated in tokens used and
 scale with the window: "the less of the context window that is used, the
 better the outcomes are."
@@ -378,18 +378,18 @@ if it causes the agent to repeat work."
 When rewinding, you can have the agent write this itself, as "a message to
 the previous iteration of Claude from its future self that tried something
 and it didn't work."
-[source: blog-anthropic-session-management-1m-context, Claim 5] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 5] [emerging]
 
 **Choose between clearing and compacting on purpose.** Compaction is
 "lossy, but you didn't have to write anything yourself". Clearing and
 writing your own brief is "more work, but the resulting context is what you
 decided was relevant."
-[source: blog-anthropic-session-management-1m-context, Claim 6] [settled]
+[source: blog-anthropic-session-management-1m-context, Claim 6] [emerging]
 If you compact, do it before the window fills and say what comes next.
 Automatic compaction goes wrong "when the model can't predict the direction
 your work is going", and it fires when "the model is at its least
 intelligent point".
-[source: blog-anthropic-session-management-1m-context, Claims 8, 9] [settled]
+[source: blog-anthropic-session-management-1m-context, Claims 8, 9] [emerging]
 
 **For work that spans sessions, keep the state in a file.** Horthy's
 version: "take a long and noisy context, compress it into a Markdown
