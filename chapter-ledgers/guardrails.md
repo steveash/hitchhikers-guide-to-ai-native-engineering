@@ -51,3 +51,17 @@ _None yet._
 - **Why**: Stale numbers for an earlier version of the same classifier, with current and independent evidence alongside. The chapter now stands at 47 of 50, leaving headroom for the Smith.
 - **Prior decisions consulted**: the two PRUNEs above (same run).
 - **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-20 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/50605374260)
+- **Removed**: `blog-ghuntley-answer-to-ai-is-engineering` — one `[anecdotal]` quote ("remove its ability to do it") opening §Least Agency. It made the same point as the Thoughtworks quote that follows (`blog-thoughtworks-nandyala-pani-engineering-the-harness`, Claim 5), which now supports the section's opening sentence alone.
+- **Why**: The chapter was at its cap of 50 again. This was an anecdotal duplicate of a stronger citation in the next sentence.
+- **Prior decisions consulted**: the three 2026-12-13 PRUNEs (stale notes with redundant coverage). That run kept `failure-hooks-enforcement-2k` as the practitioner source for enforcement, and it is kept again: it carries the only measured compliance figure (about 60% to over 90%). The stale March 2026 practitioner profiles (Sentry, tin, NetPace and others) were also left in place. They are the only support for §Three permission setups from real repos, which already flags their age, and removing them would mean restructuring, not minimal rewording.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-20 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/50605374260)
+- **Removed**: `blog-anthropic-llms-secure-source-code` — one `[anecdotal]` use (Claim 3), a cross-reference paragraph pointing to the same incident in `guide/security.md`, which cites this note nine times. The finding it echoed is already carried here by the Meta Muse Spark report and Anthropic's own assessment of its four evaluation incidents, cited in the adjacent sentences. The paragraph was removed.
+- **Why**: A duplicate of evidence another chapter owns, with the point covered here. The chapter now stands at 48 of 50, leaving headroom for the Smith.
+- **Prior decisions consulted**: the PRUNE above (same run) and the 2026-12-13 PRUNEs; consistent with them.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)

@@ -183,11 +183,6 @@ read. In Kiran Prakash's stock-replenishment example a supplier email says
 from the manager, and the price ceiling is checked in code, so the email
 "approves nothing; at most it raises the price".
 [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 12] [emerging]
-GitHub Agentic Workflows' draft connector specification states the same rule
-for write targets: "IDs returned by a read MUST NOT become write authority
-automatically." It is design intent for an experimental feature; see the
-[gh-aw tool notes](ref-github-agentic-workflows.md#connectors-experimental).
-[source: docs-ghaw-connector-specification, Claim 4] [emerging]
 
 **4. Check each action against what the user asked for.** A separate judge
 that sees the user's request and the proposed tool call, and treats tool
@@ -287,10 +282,8 @@ The changelog does not say which public repositories count as affected.
    with an event policy; "You can scope the policy to specific workflow files."
    [source: docs-github-changelog-pull-request-target-enforcement, Claims 4, 5] [settled]
 
-gh-aw applies its own default on top: fork PRs are off, `pull_request_target`
-admits same-repository PRs only, and forks must be listed one by one
-([tool notes](ref-github-agentic-workflows.md#security-defaults-and-their-limits)).
-[source: blog-ghaw-weekly-2026-11-30, Claim 4] [emerging]
+For gh-aw's own defaults on top of this, see the
+[tool notes](ref-github-agentic-workflows.md#security-defaults-and-their-limits).
 
 **Rule**: Give an agent that reads fork PRs no repository secrets; where
 `pull_request_target` is unavoidable, allow it for that one workflow file only.
@@ -1191,7 +1184,6 @@ blog-cursor-rollouts-security-reviewer,
 blog-cursor-security-agents,
 blog-cursor-security-incident-update,
 blog-fowler-prakash-long-horizon-agents-durable-execution,
-blog-ghaw-weekly-2026-11-30,
 blog-google-agent-anomaly-detection,
 blog-google-agent-anomaly-detection-benchmarks,
 blog-google-semantic-governance-intent-hijacking-agentdojo,
@@ -1215,7 +1207,6 @@ blog-thebatch-issue-373-glm53-exploitbench-mimo-gemini-live-deepseek-cache,
 blog-thoughtworks-attackers-targeting-ai-tools,
 blog-vercel-everything-hackable-will-get-hacked,
 docs-ghaw-chatops,
-docs-ghaw-connector-specification,
 docs-ghaw-memory-ops,
 docs-github-changelog-pull-request-target-enforcement,
 docs-github-copilot-client-telemetry-identity-capture-classes,
