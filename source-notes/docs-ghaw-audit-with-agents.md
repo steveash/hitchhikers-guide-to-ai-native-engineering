@@ -6,7 +6,7 @@ author: GitHub Agentic Workflows team (official guides documentation)
 date_published: null
 date_extracted: 2026-04-21
 last_checked: 2026-04-21
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#294"
 ---

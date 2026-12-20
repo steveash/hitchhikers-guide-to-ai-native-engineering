@@ -263,21 +263,21 @@ ChatOps pattern page, read 2026-05-01.
   through a step the platform provides, not from the raw event payload. The
   documented usage:
   `Analyze this content: "${{ steps.sanitized.outputs.text }}"`
-  [source: docs-ghaw-chatops, Claim 5] [settled]
+  [source: docs-ghaw-chatops, Claim 5] [emerging]
 - **What the step removes.** "Sanitization filters unauthorized mentions,
   malicious links, and excessive content while preserving essential
   information." The page does not publish the filtering rules, so treat the
   step as a reduction in risk and keep the workflow's permissions narrow.
-  [source: docs-ghaw-chatops, Claim 6] [emerging]
+  [source: docs-ghaw-chatops, Claim 6] [stale]
 - **What it does not replace.** "Treat user-provided content as untrusted.
   Design workflows to resist prompt injection attempts in issue
   descriptions, comments, or pull request content."
-  [source: docs-ghaw-chatops, Claim 7] [settled]
+  [source: docs-ghaw-chatops, Claim 7] [emerging]
 - **Who can trigger.** "By default, workflows restrict execution to users
   with admin, maintainer, or write permissions." The page warns: "Avoid
   `roles: all` in public repositories as any authenticated user could
   trigger workflows."
-  [source: docs-ghaw-chatops, Claims 3, 4] [settled]
+  [source: docs-ghaw-chatops, Claims 3, 4] [emerging]
 
 The anti-pattern is interpolating a raw field such as
 `github.event.comment.body` into the agent's instructions. [editorial]
