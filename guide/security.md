@@ -870,6 +870,7 @@ OpenAI reached the same conclusion from its kernel work in November 2026:
 "Vulnerability discovery is becoming easier to scale, but prioritization and
 validation remain operational bottlenecks."
 [source: blog-openai-thousand-fewer-paths-to-root, Claim 1] [emerging]
+
 Anthropic's Glasswing counts as of December 5, 2026: 60,727 candidate
 vulnerabilities surfaced, 5,279 reported, 1,424 patched.
 [source: blog-anthropic-seven-security-projects-defenders, Claim 6] [emerging]
@@ -887,12 +888,13 @@ hours of work from days of waiting.
 [source: blog-anthropic-seven-security-projects-defenders, Claim 7] [emerging]
 
 **Rule**: Before turning on aggressive AI scanning, confirm your
-verification, triage and patch pipeline can absorb the finding volume: measure
-disclosure-to-verified-fix time on recent critical vulnerabilities, and find
-where the waiting is. A scan that outpaces remediation produces a backlog, not
-security.
+verification, triage and patch pipeline can absorb the finding volume. A scan
+that outpaces remediation produces a backlog, not security.
 [source: blog-anthropic-llms-secure-source-code, Claims 1, 12] [emerging]
-[source: blog-anthropic-seven-security-projects-defenders, Claim 7] [emerging]
+One practitioner suggests a diagnostic for that check: map
+disclosure-to-verified-fix time on recent critical vulnerabilities to see
+where the waiting is. No evidence yet shows teams that skip it fare worse.
+[source: blog-anthropic-seven-security-projects-defenders, Claim 7] [anecdotal]
 
 ### How to run discovery and verification
 
@@ -1069,13 +1071,16 @@ review against the PRs that introduced your last 10 vulnerabilities and count
 what a required review would have caught. He publishes no catch rate.
 [source: blog-anthropic-seven-security-projects-defenders, Claim 9] [emerging]
 
-**Rule**: Backtest a security review agent on the PRs behind your past
-vulnerabilities, then run it in shadow or advisory mode until it shows a
-stable signal, and only then make it blocking, with a logged exception path.
-The same staging applies to any agent-blocking control.
-[source: blog-cursor-security-agents, Claim 4] [stale]
-[source: blog-google-semantic-governance-intent-hijacking-agentdojo, Claim 11;
+**Rule**: Run a security agent or agent-blocking control in shadow or
+advisory mode until it shows a stable signal, and only then make it blocking,
+with a logged exception path.
+[source: blog-cursor-security-agents, Claim 4;
+blog-google-semantic-governance-intent-hijacking-agentdojo, Claim 11;
 blog-anthropic-seven-security-projects-defenders, Claim 9] [emerging]
+Optionally, one practitioner suggests backtesting a review agent on the PRs
+behind your past vulnerabilities first, as a rough estimate of its payoff; it
+is untested as a prerequisite.
+[source: blog-anthropic-seven-security-projects-defenders, Claim 9] [anecdotal]
 
 ---
 
@@ -1195,12 +1200,11 @@ evidence. [editorial]
       Find-and-Fix Loop)
 - [ ] A protocol-layer mitigation can ship before a fix PR opens. (§The fix PR
       is now the disclosure)
-- [ ] The disclosure-to-verified-fix time for recent critical
-      vulnerabilities is measured before scanning is scaled up. (§Discovery
-      is cheap)
-- [ ] New security agents are backtested on the PRs behind past
-      vulnerabilities; they and other blocking controls start in shadow mode
-      and gate only with a logged exception path. (§Gradual trust rollout)
+- [ ] The patch pipeline can absorb the finding volume before scanning is
+      scaled up (optional diagnostic: disclosure-to-verified-fix time on
+      recent critical vulnerabilities). (§Discovery is cheap)
+- [ ] New security agents and blocking controls start in shadow mode and
+      gate only with a logged exception path. (§Gradual trust rollout)
 
 ---
 
