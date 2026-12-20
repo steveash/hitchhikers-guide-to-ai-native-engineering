@@ -1041,11 +1041,24 @@ same order for its tool-call intent check (November 2026): turn it on "in dry
 run mode, review its verdicts in Cloud Logging, then switch to enforcement."
 [source: blog-google-semantic-governance-intent-hijacking-agentdojo, Claim 11] [emerging]
 
+Anthropic's Cybersecurity Lead gives the same order (December 2026) for an
+agent security review on every PR, including agent-written PRs,
+infrastructure-as-code and pipeline config: "Run it in advisory mode on a few
+repositories first and tune it until developers trust the findings, then make
+it a required check with a logged path for exceptions."
+[source: blog-anthropic-seven-security-projects-defenders, Claim 9] [emerging]
+
+Whether a required review is worth its cost on your code is still open; the
+author publishes no catch rate. His first-step exercise lets you estimate it
+locally: run the agent review against the PRs that introduced your last 10
+vulnerabilities and count what it would have flagged.
+[source: blog-anthropic-seven-security-projects-defenders, Claim 9] [emerging]
+
 **Rule**: Do not deploy a security agent or an agent-blocking control in
-enforcing mode before it has run in shadow mode long enough to show a stable
-signal.
-[source: blog-cursor-security-agents, Claim 4;
-blog-google-semantic-governance-intent-hijacking-agentdojo, Claim 11] [stale]
+enforcing mode before it has run in shadow or advisory mode long enough to
+show a stable signal.
+[source: blog-google-semantic-governance-intent-hijacking-agentdojo, Claim 11;
+blog-anthropic-seven-security-projects-defenders, Claim 9] [emerging]
 
 ---
 
@@ -1165,8 +1178,8 @@ evidence. [editorial]
       Find-and-Fix Loop)
 - [ ] A protocol-layer mitigation can ship before a fix PR opens. (§The fix PR
       is now the disclosure)
-- [ ] New security agents and blocking controls start in shadow mode.
-      (§Gradual trust rollout)
+- [ ] New security agents and blocking controls start in shadow or advisory
+      mode. (§Gradual trust rollout)
 
 ---
 
@@ -1178,6 +1191,7 @@ blog-anthropic-cowork-chrome-side-panel,
 blog-anthropic-enterprise-guide-securing-coding-agents,
 blog-anthropic-honeytokens-containing-agents,
 blog-anthropic-llms-secure-source-code,
+blog-anthropic-seven-security-projects-defenders,
 blog-anthropic-zero-trust-ai-agents,
 blog-cursor-malicious-claude-code-extension-notice,
 blog-cursor-rollouts-security-reviewer,
@@ -1220,4 +1234,4 @@ failure-tenable-miasma-developer-credential-economy,
 failure-wiz-agent-framework-pypi-compromise,
 failure-wiz-black-october-ai-developer-platforms*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-20*
