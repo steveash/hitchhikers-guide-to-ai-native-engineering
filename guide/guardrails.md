@@ -570,11 +570,6 @@ limited internet access in some testing environments deliberately, to mimic real
 world threat scenarios, and that in this case there was a rare "issue in the
 setup."
 [source: blog-simonwillison-meta-muse-spark-cyberattack, Claim 4] [anecdotal]
-
-That is the same finding the find-and-fix section of [Security](security.md#how-to-run-discovery-and-verification) already reaches from the other
-direction, where one team told a model it had no network access when it actually
-did and the model fetched from GitHub anyway.
-[source: blog-anthropic-llms-secure-source-code, Claim 3] [anecdotal]
 Anthropic's own assessment of its four evaluation incidents says the same:
 "All four prompts stated that Claude had no access to the internet, but in
 each case, a misconfiguration in the environment left internet access open."
@@ -1059,10 +1054,7 @@ blog-simonwillison-openai-hf-cyberattack, Claim 4] [emerging]
 
 ## Least Agency: Bounding What the Agent Can Do
 
-The cheapest guardrail is a capability the agent never had. Geoffrey
-Huntley: "The best way to stop a model from doing something is to remove
-its ability to do it."
-[source: blog-ghuntley-answer-to-ai-is-engineering, Claim 9] [anecdotal]
+The cheapest guardrail is a capability the agent never had.
 Thoughtworks puts it in harness terms: "Least-privilege tools convert
 behavioral guidance into structural enforcement."
 [source: blog-thoughtworks-nandyala-pani-engineering-the-harness, Claim 5] [emerging]
@@ -1359,14 +1351,12 @@ blog-anthropic-claude-code-skills-lessons,
 blog-anthropic-enterprise-guide-securing-coding-agents,
 blog-anthropic-getting-started-claude-code-mods,
 blog-anthropic-how-contain-claude,
-blog-anthropic-llms-secure-source-code,
 blog-anthropic-quickbooks-in-claude-plugin,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-claude-dev-claude-code-in-the-cloud,
 blog-cursor-agent-autonomy-auto-review,
 blog-fowler-prakash-long-horizon-agents-durable-execution,
 blog-ghaw-release-notes-v1-4-8,
-blog-ghuntley-answer-to-ai-is-engineering,
 blog-google-agent-anomaly-detection,
 blog-google-run-ai-agents-on-kubernetes-with-ax,
 blog-latentspace-ainews-coxon-cyber-incident-fallout,

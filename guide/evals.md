@@ -716,13 +716,6 @@ measures having code rather than finding it."
 A vendor publishing a flat result for its own product is unusual, which is
 a reason to weight this comparison above most. [editorial]
 
-**Whole products.** Composio ran one model through three agent harnesses:
-"similar success rates but very different speed/cost profiles: Kimi Code
-22/28, Hermes 21/28, Claude Code 20/28, with Hermes fastest and Kimi Code
-cheapest/token-most-efficient." The figures reach the corpus through a
-daily digest; the method behind them has not been checked.
-[source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claim 12] [emerging]
-
 ### Some harness changes move correctness a great deal
 
 **Debated: does the harness move task success?** Other same-model
@@ -985,12 +978,6 @@ raised a bug that the author then fixed before merge, and later fix PRs
 traced back to the PR that introduced the bug. Its authors recommend
 building such a benchmark from your own repository's history.
 [source: paper-yang-crbugbench-lights-off-software-factory, Claim 11, Concrete Artifacts] [emerging]
-
-The practice is not limited to large teams. A small open-source reviewer
-workflow gates its own releases the same way: "Releases are tagged only when
-an eval run on golden pull requests passes. The fixtures carry planted
-defects and even a prompt injection on purpose."
-[source: blog-ghaw-ecosystem-spotlight-review-council, Claim 6] [anecdotal]
 
 ### Measure noise on known-clean changes
 
@@ -1283,11 +1270,6 @@ independent account of such a loop running in production over time.
 
 What is claimed:
 
-- "Cline reported that Kimi K3 spent 17 hours recursively improving the
-  Cline harness, raising Terminal Bench performance from 77.5% to 88.8%
-  while reducing run cost from $79 to $49.8." This is a vendor figure
-  relayed by a digest; the method behind it has not been checked.
-  [source: blog-latentspace-ainews-finance-vertical-aie-nyc, Claim 13] [emerging]
 - A 2026 practitioner retreat reported that "The best-performing teams do
   not hand-write their harnesses. They let agents fail, run a 'learn' skill
   that reflects on each session and proposes harness edits and treat the
@@ -1372,7 +1354,6 @@ blog-cursor-reward-hacking-benchmarks,
 blog-danluu-agentic-test-processes-llm-benchmarks,
 blog-fowler-fragments-2026-07-21,
 blog-fowler-jain-are-harnesses-worth-the-cost,
-blog-ghaw-ecosystem-spotlight-review-council,
 blog-google-agents-cli-eval-hill-climbing,
 blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
@@ -1386,7 +1367,6 @@ blog-jetbrains-kotlin-benchmark-2-closed-source,
 blog-jetbrains-ponytail-token-savings-test,
 blog-jetbrains-rtk-token-savings-test,
 blog-langchain-better-harness-evals,
-blog-latentspace-ainews-finance-vertical-aie-nyc,
 paper-zhang-stop-comparing-agents-without-disclosing-harness,
 paper-yao-harness-bench-model-harness-pairs,
 paper-pereira-cr-bench-v2-ai-code-review-agents,
