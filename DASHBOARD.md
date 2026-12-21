@@ -1,6 +1,6 @@
 # Guide Dashboard
 
-_Generated 2026-12-20 (UTC) by `scripts/generate_dashboard.py`._
+_Generated 2026-12-21 (UTC) by `scripts/generate_dashboard.py`._
 
 Content metrics for the living guide, plus pipeline health (see
 [Pipeline health](#pipeline-health) below). Refreshed daily by
@@ -8,23 +8,23 @@ Content metrics for the living guide, plus pipeline health (see
 
 | Chapter | Sources / cap | Ledger reviews pending | Oldest source | Newest source | Recent sources | Aging sections | Stale % | Lines (Δ7d) |
 |---|---|---|---|---|---|---|---|---|
-| `guide/principles.md` | 32/50 | — | 2026-01-28 (`paper-lulla-agentsmd-efficiency`) | 2026-12-08 | 7 | 0 of 6 | 67% | 533 (+0) |
-| `guide/harness.md` | 47/50 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 2026-12-16 | 11 | 1 of 10 | 66% | 1554 (+12) |
+| `guide/principles.md` | 32/50 | — | 2026-01-28 (`paper-lulla-agentsmd-efficiency`) | 2026-12-08 | 7 | 0 of 6 | 74% | 533 (+0) |
+| `guide/harness.md` | 47/50 | — | 2025-09-17 (`failure-claudemd-ignored-compaction`) | 2026-12-16 | 11 | 1 of 10 | 68% | 1554 (+12) |
 | `guide/context.md` | 42/50 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 2026-12-11 | 14 | 1 of 7 | 59% | 1221 (+7) |
-| `guide/guardrails.md` | 50/50 ⚠ | — | 2026-03-28 (`failure-hooks-enforcement-2k`) | 2026-12-15 | 18 | 0 of 6 | 50% | 1403 (+78) |
-| `guide/interactive-sessions.md` | 19/50 | — | 2026-04-15 (`blog-anthropic-session-management-1m-context`) | 2026-12-08 | 5 | 0 of 6 | 61% | 544 (+0) |
+| `guide/guardrails.md` | 48/50 | — | 2026-03-28 (`failure-hooks-enforcement-2k`) | 2026-12-15 | 16 | 0 of 6 | 50% | 1393 (+84) |
+| `guide/interactive-sessions.md` | 19/50 | — | 2026-04-15 (`blog-anthropic-session-management-1m-context`) | 2026-12-08 | 5 | 0 of 6 | 72% | 544 (+0) |
 | `guide/delegation.md` | 38/50 | — | 2026-02-26 (`blog-cursor-third-era`) | 2026-11-23 | 7 | 0 of 6 | 81% | 958 (+0) |
-| `guide/multi-agent.md` | 41/50 | — | 2026-01-14 (`blog-cursor-scaling-long-running-autonomous-coding`) | 2026-12-09 | 13 | 0 of 10 | 53% | 1152 (+0) |
+| `guide/multi-agent.md` | 41/50 | — | 2026-01-14 (`blog-cursor-scaling-long-running-autonomous-coding`) | 2026-12-09 | 12 | 0 of 10 | 53% | 1152 (+0) |
 | `guide/software-factories.md` | 41/50 | — | 2025-12-09 (`blog-spotify-honk-feedback-loops-verifiers-judge`) | 2026-12-08 | 16 | 0 of 8 | 39% | 998 (+38) |
-| `guide/verification.md` | 49/50 | — | 2025-12-09 (`blog-spotify-honk-feedback-loops-verifiers-judge`) | 2026-12-15 | 22 | 1 of 7 | 47% | 1612 (+32) |
-| `guide/evals.md` | 50/50 ⚠ | 1 | 2026-03-24 (`paper-zhang-c-crab-code-review-agent-benchmark`) | 2026-12-18 | 22 | 0 of 8 | 44% | 1405 (+64) |
-| `guide/security.md` | 50/50 ⚠ | — | 2026-01-14 (`failure-cursor-allowlist-env-var-bypass-cve-2026-22708`) | 2026-12-03 | 23 | 0 of 6 | 42% | 1232 (+0) |
+| `guide/verification.md` | 49/50 | — | 2025-12-09 (`blog-spotify-honk-feedback-loops-verifiers-judge`) | 2026-12-15 | 22 | 1 of 7 | 47% | 1612 (+49) |
+| `guide/evals.md` | 48/50 | — | 2026-03-24 (`paper-zhang-c-crab-code-review-agent-benchmark`) | 2026-12-18 | 21 | 0 of 8 | 45% | 1385 (+64) |
+| `guide/security.md` | 49/50 | — | 2026-01-14 (`failure-cursor-allowlist-env-var-bypass-cve-2026-22708`) | 2026-12-18 | 22 | 0 of 6 | 42% | 1237 (+5) |
 | `guide/economics.md` | 47/50 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 2026-12-03 | 14 | 0 of 9 | 61% | 1215 (+5) |
-| `guide/teams.md` | 46/50 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 2026-12-17 | 11 | 0 of 9 | 65% | 1167 (+41) |
-| `guide/ref-claude-code.md` | 45/50 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 2026-12-04 | 12 | 1 of 18 | 55% | 1344 (+0) |
+| `guide/teams.md` | 46/50 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 2026-12-17 | 11 | 0 of 9 | 67% | 1167 (+41) |
+| `guide/ref-claude-code.md` | 45/50 | — | 2025-12-27 (`blog-sankalp-claude-code-20`) | 2026-12-04 | 12 | 1 of 18 | 57% | 1344 (+0) |
 | `guide/ref-other-harnesses.md` | 30/50 | — | 2026-03-04 (`research-wasnotwas-context-compaction`) | 2026-12-17 | 10 | 2 of 10 | 60% | 812 (+59) |
 | `guide/ref-github-agentic-workflows.md` | 23/50 | — | 2026-08-25 (`blog-ghaw-agent-of-the-day-2026-08-25`) | 2026-12-18 | 12 | 0 of 10 (3 lack publication dates) | 39% | 952 (+56) |
-| `guide/no-longer-recommended.md` | 30/50 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 2026-11-23 | 7 | — | 63% | 569 (+0) |
+| `guide/no-longer-recommended.md` | 30/50 | — | 2025-11-06 (`paper-miller-speed-cost-quality`) | 2026-11-23 | 7 | — | 70% | 569 (+0) |
 
 **Source cap**: each chapter's movable cap is recorded in its ledger 
 (`chapter-ledgers/`). Chapters at the cap are marked ⚠; there the 
@@ -54,22 +54,22 @@ days ago. `n/a` means the repo (or this chapter) is younger than a week.
 
 | Page | Section | Citations | Newest source | Stale citations |
 |---|---|---|---|---|
-| `guide/context.md` | Principle 6: Scope Context per Query | 4 | 2026-04-08 (256d) | 100% |
-| `guide/ref-other-harnesses.md` | Compaction Quality Varies by Harness | 10 | 2026-08-05 (137d) | 70% |
-| `guide/harness.md` | Keeping Rules in Force Through a Long Session | 4 | 2026-06-18 (185d) | 50% |
-| `guide/ref-claude-code.md` | Where Customization Lives | 10 | 2026-06-18 (185d) | 10% |
-| `guide/verification.md` | Architectural Verification: Separate Reasoning from Computation | 4 | 2026-04-30 (234d) | 0% |
-| `guide/ref-other-harnesses.md` | Cursor Bugbot Effort Levels | 4 | 2026-05-11 (223d) | 0% |
+| `guide/context.md` | Principle 6: Scope Context per Query | 4 | 2026-04-08 (257d) | 100% |
+| `guide/ref-other-harnesses.md` | Compaction Quality Varies by Harness | 10 | 2026-08-05 (138d) | 70% |
+| `guide/harness.md` | Keeping Rules in Force Through a Long Session | 4 | 2026-06-18 (186d) | 50% |
+| `guide/ref-claude-code.md` | Where Customization Lives | 10 | 2026-06-18 (186d) | 10% |
+| `guide/verification.md` | Architectural Verification: Separate Reasoning from Computation | 4 | 2026-04-30 (235d) | 0% |
+| `guide/ref-other-harnesses.md` | Cursor Bugbot Effort Levels | 4 | 2026-05-11 (224d) | 0% |
 
 ## Coverage candidates
 
-Phrases that recur in the titles and claim headings of source notes published in the last 180 days (1105 notes, 283 of them cited somewhere in the guide) and that the guide rarely uses. These are leads, not findings: the list includes product names and topics the guide covers under other words. The Gardener triages it weekly against `docs/GUIDE-STRUCTURE.md`; a maintainer decides whether a real gap needs a new section or page. Silence a phrase with `guide.coverage.ignore_terms` in `hitchhiker.config.json`.
+Phrases that recur in the titles and claim headings of source notes published in the last 180 days (1105 notes, 282 of them cited somewhere in the guide) and that the guide rarely uses. These are leads, not findings: the list includes product names and topics the guide covers under other words. The Gardener triages it weekly against `docs/GUIDE-STRUCTURE.md`; a maintainer decides whether a real gap needs a new section or page. Silence a phrase with `guide.coverage.ignore_terms` in `hitchhiker.config.json`.
 
 | Phrase | Recent notes | Of those, cited | Uses in guide | Newest example |
 |---|---|---|---|---|
 | open-weight models | 38 | 8 | 3 | `blog-thoughtworks-moore-singleton-mahajani-strategic-capability-ownership` |
 | chatgpt work | 21 | 1 | 0 | `blog-openai-gilbert-tobin-ceo-qa-nickless` |
-| reasoning traces | 20 | 1 | 0 | `blog-latentspace-naiveai-speed-verbosity-review` |
+| reasoning traces | 21 | 1 | 0 | `blog-openai-combatting-adversarial-distillation` |
 | local models | 13 | 2 | 0 | `blog-simonwillison-datasette-llama-server-local-llms` |
 | copilot model | 12 | 0 | 0 | `docs-github-copilot-oct2026-model-deprecations` |
 | claude cowork | 11 | 2 | 0 | `blog-anthropic-cowork-chat-merger` |
@@ -85,6 +85,7 @@ Workflow and queue status, regenerated with the table above.
 
 ### Alerts
 
+- ⚠ **Contradiction Resolver** has failed 3 run(s) in a row.
 - ⚠ 1 Smith PR(s) labeled `synthesis-abandoned`: their notes failed review twice.
 - ⚠ 2 open PR(s) labeled `needs-human`.
 
@@ -92,38 +93,38 @@ Workflow and queue status, regenerated with the table above.
 
 | Signal | Value |
 |---|---|
-| Last guide content change | 2026-12-19 (1d ago) |
-| Last release | guide-2026-12-13 · 2026-12-13 (7d ago) |
-| Smith backlog (source notes not yet synthesized) | 0 (baseline 2026-12-19 (1d ago); 25 per run) |
+| Last guide content change | 2026-12-20 (1d ago) |
+| Last release | guide-2026-12-20 · 2026-12-20 (1d ago) |
+| Smith backlog (source notes not yet synthesized) | 0 (baseline 2026-12-20 (1d ago); 25 per run) |
 | Open PRs (Smith in flight / needs-human / total) | 0 / 2 / 4 |
 | Smith PRs abandoned after a retry | 1 |
-| Ledger decisions awaiting Gardener review | 1 |
+| Ledger decisions awaiting Gardener review | 0 |
 
 ### Workflows
 
 | Workflow | Last meaningful run | Last success | Failure streak |
 |---|---|---|---|
-| Daily Scanner | success · 2026-12-19 (1d ago) | 2026-12-19 (1d ago) | 0 |
-| Source Processing Pipeline | success · 2026-12-20 (0d ago) | 2026-12-20 (0d ago) | 0 |
-| Batch Miner | success · 2026-12-20 (0d ago) | 2026-12-20 (0d ago) | 0 |
-| Smith synthesis | success · 2026-12-20 (0d ago) | 2026-12-20 (0d ago) | 0 |
-| Assayer (PR gate) | success · 2026-12-19 (1d ago) | 2026-12-19 (1d ago) | 0 |
-| Contradiction Resolver | failure · 2026-12-20 (0d ago) | none in last 60 runs | 1 |
-| Weekly Gardener | success · 2026-12-13 (7d ago) | 2026-12-13 (7d ago) | 0 |
-| Herald weekly changelog | success · 2026-12-13 (7d ago) | 2026-12-13 (7d ago) | 0 |
-| Quartermaster (backlog) | success · 2026-12-14 (6d ago) | 2026-12-14 (6d ago) | 0 |
+| Daily Scanner | success · 2026-12-20 (1d ago) | 2026-12-20 (1d ago) | 0 |
+| Source Processing Pipeline | success · 2026-12-21 (0d ago) | 2026-12-21 (0d ago) | 0 |
+| Batch Miner | success · 2026-12-21 (0d ago) | 2026-12-21 (0d ago) | 0 |
+| Smith synthesis | success · 2026-12-21 (0d ago) | 2026-12-21 (0d ago) | 0 |
+| Assayer (PR gate) | success · 2026-12-20 (1d ago) | 2026-12-20 (1d ago) | 0 |
+| Contradiction Resolver | failure · 2026-12-21 (0d ago) | none in last 60 runs | 3 🔴 |
+| Weekly Gardener | success · 2026-12-20 (1d ago) | 2026-12-20 (1d ago) | 0 |
+| Herald weekly changelog | success · 2026-12-20 (1d ago) | 2026-12-20 (1d ago) | 0 |
+| Quartermaster (backlog) | success · 2026-12-14 (7d ago) | 2026-12-14 (7d ago) | 0 |
 
 ### Issue queues
 
-Open issues: **104**
+Open issues: **99**
 
 | Queue | Open | Oldest |
 |---|---|---|
 | Intake: awaiting pre-screen | 0 | — |
 | Intake: passed pre-screen, awaiting triage | 0 | — |
-| Intake: queued for mining | 8 | 2026-12-20 (0d ago) |
+| Intake: queued for mining | 3 | 2026-12-21 (0d ago) |
 | Intake: stuck (sweep gave up) | 0 | — |
 | Contradiction: awaiting assessment | 0 | — |
-| Contradiction: awaiting approval | 5 | 2026-07-12 (161d ago) |
-| Contradiction: approved, awaiting resolution PR | 86 | 2026-05-11 (223d ago) |
-| Other | 5 | 2026-08-06 (136d ago) |
+| Contradiction: awaiting approval | 5 | 2026-07-12 (162d ago) |
+| Contradiction: approved, awaiting resolution PR | 86 | 2026-05-11 (224d ago) |
+| Other | 5 | 2026-08-06 (137d ago) |
