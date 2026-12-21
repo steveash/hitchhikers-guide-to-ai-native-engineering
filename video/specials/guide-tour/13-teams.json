@@ -101,7 +101,7 @@
     },
     {
       "id": "comprehension",
-      "narration": "[curious] The quiet cost is comprehension debt. In one trial, juniors learning a library with AI scored fifty percent on a quiz. By hand? Sixty-seven.",
+      "narration": "The quiet cost is comprehension debt: the gap between the code your team owns and the code it understands. In one trial, juniors learning a library with AI scored fifty percent on a quiz. By hand? Sixty-seven.",
       "visual": {
         "type": "big_number",
         "value": 50,

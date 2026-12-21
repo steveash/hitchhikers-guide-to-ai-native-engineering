@@ -44,9 +44,11 @@ what a harness is and what `[stale]` means. They're busy and want to catch up:
 *what changed, why it matters to them, and whether they need to re-read
 anything*. Never explain the guide from scratch.
 
-The narrator is the little yellow pocket guide-device in the corner of every
-scene: an upbeat, slightly cheeky friend who reads the changelog so you don't
-have to. Think: a fun colleague catching you up over coffee.
+The narrator is the guide's robot hitchhiker (from the logo) in the corner of
+every scene: a warm, upbeat friend who reads the changelog so you don't have
+to. Think: a fun colleague catching you up over coffee. **Steady energy, not
+hype.** Interested and friendly, never breathless, never exasperated: no
+sighing at the material, no eye-rolling at readers or sources.
 
 - **Conversational and specific.** "Verification picked up a new kill-criteria
   rule: three failed iterations and you hand it back to a human." Not "Several
@@ -69,10 +71,12 @@ have to. Think: a fun colleague catching you up over coffee.
 ### ElevenLabs audio tags
 
 Narration is voiced by ElevenLabs (v3 or v4), which performs inline tags in square
-brackets. Use them **sparingly** (about one every two or three scenes) where they
-make a line land: `[excited]`, `[laughs]`, `[chuckles]`, `[whispers]`,
-`[sighs]`, `[sarcastic]`, `[curious]`, `[cheerfully]`, `[dramatically]`,
-`[short pause]`. Tags go only in `narration`, never in on-screen text. No
+brackets. The voice already performs every tag strongly, so use them
+**rarely**: at most two or three per episode. Stick to `[short pause]`,
+`[warmly]` and, once at most, `[cheerfully]`. **Don't use** `[excited]`,
+`[sighs]`, `[sarcastic]`, `[dramatically]`, `[whispers]`, `[laughs]` or
+`[chuckles]`: they come out over the top or exasperated. Let the wording carry
+the energy instead. Tags go only in `narration`, never in on-screen text. No
 SSML (`<break>` etc.). Ellipses and em dashes also shape the delivery.
 
 ## Episode structure

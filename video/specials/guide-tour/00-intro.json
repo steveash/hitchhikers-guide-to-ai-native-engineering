@@ -9,12 +9,12 @@
   "scenes": [
     {
       "id": "cold-open",
-      "narration": "[excited] Ninety thousand words. Thirteen chapters. Over three hundred sources. [short pause] Or... [whispers] thirteen minutes with me.",
+      "narration": "Ninety thousand words. Thirteen chapters. Over three hundred sources. [short pause] Or thirteen minutes with me.",
       "visual": {"type": "cold_open", "headline": "The whole guide in thirteen minutes", "subline": "no reading required", "emoji": "📖"}
     },
     {
       "id": "title",
-      "narration": "This is the Hitchhiker's Guide to AI-Native Engineering: a living, opinionated handbook for building software with AI coding agents, rewritten every week as the field moves.",
+      "narration": "This is the Hitchhiker's Guide to AI-Native Engineering: a living, opinionated handbook for building software with AI coding agents. An agent is a model that works in a loop: it reads your code, runs commands, and makes changes on its own. The guide is rewritten every week as the field moves.",
       "visual": {"type": "title_card", "logo": true, "kicker": "The Guide Tour", "title": "AI-Native Engineering", "subtitle": "A living handbook for building software with AI agents"}
     },
     {
