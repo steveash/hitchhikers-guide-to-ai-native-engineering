@@ -1234,6 +1234,20 @@ scheduled run: "A nightly run against a stable regression dataset catches
 drift from model updates." The post reports no incident it caught.
 [source: blog-google-agents-cli-eval-hill-climbing, Claim 5] [anecdotal]
 
+The model can also change for a single request. With Opus 5.6 and Sonnet 5.6
+(2026-12-21), Anthropic's safety classifiers "will redirect a potentially
+harmful query to a less capable model and notify the user."
+[source: blog-anthropic-claude-opus-5-6-and-sonnet-5-6, Claim 2] [settled]
+Its apps do this automatically; on the API a developer has to enable it.
+[source: blog-anthropic-claude-opus-5-6-and-sonnet-5-6, Claim 3] [emerging]
+Security and cryptography tasks are among the categories covered, and
+Anthropic expects false positives: "We would rather start too strict, and
+narrow the safeguards as we reduce false positives over time".
+[source: blog-anthropic-claude-opus-5-6-and-sonnet-5-6, Claims 2, 4] [anecdotal]
+If your suite has such tasks, record which model served each response and
+report redirected runs separately. Otherwise the score mixes two models.
+[editorial]
+
 Forced changes are the harder case. [Teams](teams.md), under "Model
 Deprecation Is a Recurring Governance Event", documents models retired on
 weeks of notice and, once, with the notice published after the retirement.
@@ -1341,6 +1355,7 @@ blog-anthropic-ai-native-sdlc-playbook,
 blog-anthropic-fde-ideas-to-ai-agents,
 blog-anthropic-automating-eval-design-hillclimbing,
 blog-anthropic-balyasny-fable5-governance,
+blog-anthropic-claude-opus-5-6-and-sonnet-5-6,
 blog-anthropic-claudecode-quality-postmortem,
 blog-anthropic-hebbia-financial-diligence,
 blog-anthropic-jetbrains-fable5-evaluation-deployment,
@@ -1382,4 +1397,4 @@ blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product*
 
-*Last updated: 2026-12-19*
+*Last updated: 2026-12-24*

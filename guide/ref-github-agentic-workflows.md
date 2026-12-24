@@ -349,6 +349,24 @@ outputs now fail closed when authorization can’t be established." Also,
   effect."
   [source: blog-ghaw-release-notes-v1-4-8, Claim 16] [emerging]
 
+**Breaking changes in v1.5.0 (2026-12-18).** From the weekly update of
+2026-12-21, which gives no rationale for them.
+
+| Change | What to do |
+|---|---|
+| `allowed-branches: ["*"]` on `create-pull-request` "now rejects names containing /" | Use `"**"`, or list the patterns you need |
+| "if gh_aw_version is set in aw.json, the CLI stops when its version falls outside the range" | Check the range before upgrading the CLI |
+| `gh aw value` attributes work by `overlap: changed_files` | Pin `overlap: workflow` to keep the old rule; otherwise value figures before and after the upgrade are not comparable |
+
+[source: blog-ghaw-weekly-2026-12-21, Claims 1, 2] [emerging]
+[source: blog-ghaw-weekly-2026-12-21, Claim 3] [anecdotal]
+
+The same release adds `create-pull-request-artifact` (public preview), which
+"publishes versioned Markdown or HTML review evidence without giving the
+agent job a write credential". Your account must have GitHub's Pull Request
+Artifacts preview enabled.
+[source: blog-ghaw-weekly-2026-12-21, Claim 5] [emerging]
+
 **What the vendor rates as enforced.** The SSDF mapping sorts the 42 tasks
 of NIST SSDF v1.1 into Enforced (8), Supported (25), Evidence (5) and
 Organizational (4), and "A mapping MUST NOT assign Enforced to a control that
@@ -637,6 +655,13 @@ often than small ones. [editorial]
   gh aw logs weekly-research --adoption --json
   ```
   [source: blog-ghaw-release-notes-v1-4-8, Concrete Artifacts] [emerging]
+- A successful run can also deliver to a different place. In one `avenger` run
+  (2026-12-20) the declared pull request became an issue: "Logs flag
+  fallback_used: true, so the pull request did not open as expected and the
+  work landed as an issue instead." The post does not say why.
+  [source: blog-ghaw-agent-of-the-day-2026-12-21, Claim 1] [anecdotal]
+  If a downstream step waits for the PR, check that field as well as the run
+  status. [editorial]
 - `gh aw value WORKFLOW` (v1.4.8) reports retained lifecycle observations
   read-only, and the notes warn against reading them as value: "For example,
   a merged PR alone doesn’t establish that a workflow saved time."
@@ -901,6 +926,11 @@ Every applied choice is also written as a `model.resolution` record, only
 after the choice has been applied.
 [source: docs-ghaw-automatic-model-selection-specification, Claim 13] [emerging]
 
+From v1.5.0 (2026-12-18), "routed workflows record the model they would have
+used without routing, so cost estimates compare the same requests." The post
+reports no savings figures.
+[source: blog-ghaw-weekly-2026-12-21, Claim 6] [anecdotal]
+
 **In the v1.4.8 stable release (2026-12-05).** The cost-goal default now
 applies to stable users: "Eligible workflows on GitHub Copilot inference
 that don’t specify a model or routing now route with a cost goal by
@@ -930,11 +960,13 @@ first.
 
 *Sources for this chapter:
 blog-ghaw-agent-of-the-day-2026-08-25,
+blog-ghaw-agent-of-the-day-2026-12-21,
 blog-ghaw-connectors-integration-point,
 blog-ghaw-ecosystem-spotlight-factory,
 blog-ghaw-ecosystem-spotlight-oblt-aw,
 blog-ghaw-release-notes-v1-4-8,
 blog-ghaw-weekly-2026-11-30,
+blog-ghaw-weekly-2026-12-21,
 docs-ghaw-automatic-model-selection-specification,
 docs-ghaw-chatops,
 docs-ghaw-connector-specification,
@@ -949,4 +981,4 @@ docs-ghaw-sharing-workflows,
 docs-ghaw-ssdf-mapping-specification,
 docs-ghaw-unified-agent-session-specification*
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-24*

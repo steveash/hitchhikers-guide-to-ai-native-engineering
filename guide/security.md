@@ -674,6 +674,42 @@ Any code running in such a job can mint one, so grant `id-token: write` only
 to the jobs that need it and keep the federated credential's trusted
 subjects narrow. [editorial]
 
+GitHub Apps now support a narrow form of this (public preview, 2026-12-18).
+A workflow exchanges its OIDC token for a short-lived installation token, so
+the app's private key no longer has to sit in Actions secrets.
+[source: docs-github-apps-actions-workload-federation, Claim 1] [emerging]
+"Each policy trusts a single workflow file running on a single branch."
+[source: docs-github-apps-actions-workload-federation, Claim 2] [emerging]
+The preview covers only private apps owned by an organization, used from
+workflows in that organization.
+[source: docs-github-apps-actions-workload-federation, Claim 3] [emerging]
+
+The trap is the token's scope. It carries every permission of the app
+installation, and the workflow's `permissions:` block does not narrow it;
+the action's `permission-*` inputs do.
+[source: docs-github-apps-actions-workload-federation, Claim 5] [emerging]
+
+```yaml
+# Constructed example, from the inputs GitHub documents
+permissions:
+  contents: read
+  id-token: write                # lets the job request the OIDC token
+steps:
+  - id: app-token
+    uses: actions/create-github-app-token@v3   # v3.5.0 or later
+    with:
+      client-id: ${{ vars.APP_CLIENT_ID }}     # no private-key input
+      permission-contents: read                # narrows the minted token
+```
+[source: docs-github-apps-actions-workload-federation, Claims 4, 5, Concrete Artifacts] [emerging]
+
+**Rule**: If an agent workflow authenticates as a private GitHub App in your
+own organization, try replacing the stored key with a federation policy, set
+`permission-*` inputs for what the job needs, and delete the private-key
+secret once nothing else uses it. (GitHub Actions only, and in preview; app
+API calls outside the five supported endpoints still need the key.)
+[source: docs-github-apps-actions-workload-federation, Claims 1, 3, 5, 6, 7] [emerging]
+
 Railway estimated unauthorized spend on the stolen keys at about $740,000.
 [source: failure-railway-october-build-escape-to-kms-decrypt, Claim 7] [emerging]
 A per-key spend limit caps that loss; budgets are in
@@ -1222,6 +1258,7 @@ blog-thoughtworks-attackers-targeting-ai-tools,
 blog-vercel-everything-hackable-will-get-hacked,
 docs-ghaw-chatops,
 docs-ghaw-memory-ops,
+docs-github-apps-actions-workload-federation,
 docs-github-changelog-pull-request-target-enforcement,
 docs-github-copilot-client-telemetry-identity-capture-classes,
 docs-github-copilot-enterprise-strict-known-marketplaces,
@@ -1234,4 +1271,4 @@ failure-tenable-miasma-developer-credential-economy,
 failure-wiz-agent-framework-pypi-compromise,
 failure-wiz-black-october-ai-developer-platforms*
 
-*Last updated: 2026-12-20*
+*Last updated: 2026-12-24*
