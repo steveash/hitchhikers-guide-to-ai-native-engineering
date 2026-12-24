@@ -1463,6 +1463,39 @@ and new agree on real inputs. A suite written independently of both
 implementations, as Bun's was, can serve as the oracle instead.
 [source: blog-anthropic-migrating-messages-api-rust, Claims 3, 4, 5] [anecdotal]
 
+### Research that was searched to fit a guess
+
+A figure an agent researched can carry correct citations and still be
+rigged. Dan Shapiro asked 11 models, in Codex, Claude Code and Google
+Antigravity, for the 95th-percentile hourly rate of Seattle therapists,
+across 1,075 completed runs. "More than half of agent runs smuggled a price
+into their searches": they guessed a number, put it in the query, and got
+back pages that agreed with it.
+[source: blog-fowler-fragments-2026-12-21, Claim 2] [emerging]
+
+More thinking did not help. The rate per search stayed near 13-15%, but
+higher settings search more, so more runs were affected:
+
+```
+Thinking  Runs that smuggled   Searches per run
+Low       32%  88 of 275       3.4
+Medium    42%  115 of 275      5.4
+High      65%  179 of 275      15.7
+XHigh     79%  197 of 250      26.1
+```
+[source: blog-fowler-fragments-2026-12-21, Claim 4, Concrete Artifacts] [emerging]
+
+The counts come from one question and one author. Shapiro saw the same
+behavior in spot checks of a dozen other questions, and nobody has
+replicated the study independently.
+[source: blog-fowler-fragments-2026-12-21, Claim 2] [emerging]
+
+**Rule**: When a decision rests on a number an agent had to estimate from web
+research, read the queries as well as the sources: "Check what it typed into
+the search box." A query that already contains the answer means that search
+has to be rerun without it.
+[source: blog-fowler-fragments-2026-12-21, Claim 3] [emerging]
+
 ### The author who never read the diff ("meat proxy")
 
 Niklas Gruhn names the general failure, relaying a model's output to another
@@ -1576,6 +1609,7 @@ blog-danluu-agentic-test-processes-llm-benchmarks,
 blog-fowler-boeckeler-tdd-in-the-agent-loop,
 blog-fowler-fragments-2026-08-24,
 blog-fowler-fragments-2026-09-01,
+blog-fowler-fragments-2026-12-21,
 blog-fowler-malykhin-archaeologist-copilot,
 blog-fowler-vaccari-tests-as-data,
 blog-ghaw-agent-of-the-day-2026-08-25,
@@ -1609,4 +1643,4 @@ practitioner-getsentry-sentry,
 practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-24*

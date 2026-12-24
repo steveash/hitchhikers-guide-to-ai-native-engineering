@@ -1158,7 +1158,25 @@ article's answer:
   what actually happened."
   [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claim 8] [emerging]
 
-A shipped product puts a person in the same position. Intuit's QuickBooks
+The caller's authority also has to come from somewhere the model cannot
+write. In a Google-internal supply-chain agent, the user's access tier is set
+at sign-on and read from session state inside the tool. It is not a tool
+argument, so the model has no way to pass a higher one, and the generated SQL
+is parsed and checked before it runs:
+[source: blog-google-adk-mcp-data-center-supply-chain, Claim 4] [emerging]
+
+```python
+def execute_validated_sql(sql: str, tool_context: ToolContext) -> dict:
+    # Populated at the entry-boundary SSO gate, never selectable by the model
+    user_tier = tool_context.state["user_tier"]
+    safe_sql = ast_translator.qualify_and_guard(sql, tier=user_tier)
+    return warehouse_client.query(safe_sql)
+```
+*Excerpt from Google's post, docstring removed. The helpers are stubs, and
+the post does not say what the guard rejects.*
+[source: blog-google-adk-mcp-data-center-supply-chain, Claim 4, Concrete Artifacts] [emerging]
+
+A shipped product puts a person in the approving position. Intuit's QuickBooks
 plugin for Claude can write to the general ledger, and "Claude does the
 work, and you review and approve changes before they're saved."
 [source: blog-anthropic-quickbooks-in-claude-plugin, Claim 2] [emerging]
@@ -1171,13 +1189,16 @@ The announcement does not say how the approval gate is implemented or how
 it behaves on failure, and gives no error rates.
 [source: blog-anthropic-quickbooks-in-claude-plugin, Source Context] [emerging]
 
-Both examples are business-process agents, not coding agents. [editorial]
+All three examples are business-process agents, not coding agents. [editorial]
 
 **Rule**: For a tool that changes something outside the sandbox, decide in
 code whether the model may call it, re-check any approval inside the tool at
 the moment it acts, and pass an idempotency key taken from the business
 object rather than the attempt.
 [source: blog-fowler-prakash-long-horizon-agents-durable-execution, Claims 1, 6, 9] [emerging]
+Read the user's identity and access level from the session, never from an
+argument the model fills in.
+[source: blog-google-adk-mcp-data-center-supply-chain, Claim 4] [emerging]
 
 ### An agent that changes the network can cut off its own model
 
@@ -1357,6 +1378,7 @@ blog-claude-dev-claude-code-in-the-cloud,
 blog-cursor-agent-autonomy-auto-review,
 blog-fowler-prakash-long-horizon-agents-durable-execution,
 blog-ghaw-release-notes-v1-4-8,
+blog-google-adk-mcp-data-center-supply-chain,
 blog-google-agent-anomaly-detection,
 blog-google-run-ai-agents-on-kubernetes-with-ax,
 blog-latentspace-ainews-coxon-cyber-incident-fallout,
@@ -1390,4 +1412,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-24*

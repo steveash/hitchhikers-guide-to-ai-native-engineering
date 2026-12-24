@@ -1129,11 +1129,17 @@ Fowler: "While we don't know for certain which hypothesis will win out,
 pursuing the idea that quality helps both humans and AI is perfectly
 reasonable."
 [source: blog-thoughtworks-murray-fowler-quality-is-speed, Claim 5] [anecdotal]
+One small experiment points toward yes on cost. Zied Guesmi gave Claude the
+same five tasks on a clean and a messy variant of one app: "On messy code, a
+run uses 31% more tokens on average and makes 54% more tool calls." This
+reaches the corpus through Fowler's link blog, which gives no variance and
+does not define "messy", so do not use the percentages as a forecast.
+[source: blog-fowler-fragments-2026-12-21, Claim 1] [anecdotal]
 The one controlled result in this chapter is about prose (instruction files
 changed how agents worked, not whether they got the task right), and no
 source here runs the equivalent test for scoped tests, linters in the loop,
 or a one-command setup. [editorial]
-Google's distraction figures are the nearest thing to a measurement, and they
+Google's distraction figures are the largest measurement here, and they
 are observational, from one company's monorepo, and about cost in the
 sessions that detoured, not task success. Google reports no before-and-after
 distraction rate for its cleanup.
@@ -1521,6 +1527,7 @@ blog-claude-dev-lance-martin-unhobbling-agent-harnesses,
 blog-cursor-cloud-agent-environment-operations,
 blog-cursor-cloud-agent-lessons,
 blog-fowler-fragments-2026-09-16,
+blog-fowler-fragments-2026-12-21,
 blog-fowler-generated-glossary,
 blog-humanlayer-show-me-skill,
 blog-humanlayer-writing-a-good-claude-md,
@@ -1551,4 +1558,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-12*
+*Last updated: 2026-12-24*

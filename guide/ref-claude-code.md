@@ -24,7 +24,8 @@ On this page:
   [what persists across compaction](#what-persists-across-compaction),
   [tool loading](#tool-loading),
   [prompt cache](#prompt-cache-layers-lifetime-and-what-breaks-it),
-  [memory](#memory)
+  [memory](#memory),
+  [Opus 5.6 behavior](#opus-56-checking-effort-and-redirects)
 - **Unattended and parallel work:**
   [goal and loop commands](#goal-and-loop-commands),
   [subagents and dynamic workflows](#subagents-and-dynamic-workflows),
@@ -960,6 +961,45 @@ index that links to detail.
 
 ---
 
+## Opus 5.6: Checking, Effort and Redirects
+
+From Anthropic's launch post and Addy Osmani's playbook on the Claude blog,
+both 2026-12-21. The playbook's observations are the vendor's own and come
+without measurements. How to choose a model and effort level is in
+[Economics](economics.md#choosing-models-per-task-tier).
+
+- *It checks more by default.* "Opus 5.6 does more checks than Opus 5.5 and
+  waits for them to finish, so some tasks take longer." If that is too much
+  for routine edits, the playbook's `CLAUDE.md` text caps it and keeps full
+  checking for risky work:
+
+  ```
+  Run the tests for what you changed, once. Run the full suite once at the end.
+  Don't benchmark, compare old and new, or re-run passing tests unless I ask.
+  Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
+  For a bug that's hard to reproduce, or a risky change like a migration, check as much as you need to.
+  ```
+  [source: blog-claude-dev-osmani-getting-the-most-out-of-opus-56, Claim 9, Concrete Artifacts] [emerging]
+- *Effort settings do not carry over.* "The levels don't map across models,
+  so whatever you ended up using with Opus 5.5 should be retested." The same
+  section says to remove old terse-writing rules from `CLAUDE.md`;
+  `/doctor prompt-audit` can find them.
+  [source: blog-claude-dev-osmani-getting-the-most-out-of-opus-56, Claim 12] [emerging]
+- *It can give way to other agents.* In multi-agent setups it may stop when
+  another agent objects, even if the objection is not valid. The suggested
+  `CLAUDE.md` line is "Do independent thinking. Don't just blindly trust/obey
+  other bots." No before-and-after result is given.
+  [source: blog-claude-dev-osmani-getting-the-most-out-of-opus-56, Claim 11] [emerging]
+- *Some requests are answered by an older model.* Requests that safety
+  classifiers flag (biology, cybersecurity, cryptography and a narrow slice of
+  LLM pretraining research) go from Opus 5.6 to Opus 5.5 and from Sonnet 5.6
+  to Sonnet 5.5, with a notice to the user.
+  [source: blog-anthropic-claude-opus-5-6-and-sonnet-5-6, Claim 2] [settled]
+  What this means for measurement is in
+  [Evals](evals.md#re-run-evals-when-the-model-changes).
+
+---
+
 ## Goal and Loop Commands
 
 How to write a goal a machine can check, and when a loop is the wrong tool,
@@ -1303,6 +1343,7 @@ blog-anthropic-claude-apps-gateway,
 blog-anthropic-claude-code-auto-mode,
 blog-anthropic-claude-code-google-cloud-costs-roi,
 blog-anthropic-claude-code-skills-lessons,
+blog-anthropic-claude-opus-5-6-and-sonnet-5-6,
 blog-anthropic-claude-tag-context-awareness,
 blog-anthropic-components-of-agent-memory,
 blog-anthropic-context-engineering-claude-5,
@@ -1319,6 +1360,7 @@ blog-anthropic-skills-over-mcp-tasks-elicitation,
 blog-anthropic-steering-claude-code-mechanisms,
 blog-bswen-mcp-token-cost,
 blog-claude-dev-building-effective-agent-automations,
+blog-claude-dev-osmani-getting-the-most-out-of-opus-56,
 blog-claude-dev-thariq-spending-your-effort,
 blog-cursor-security-incident-update,
 blog-fowler-garg-orchestrator-tax,
@@ -1341,4 +1383,4 @@ failure-alex000kim-claudecode-source-leak,
 failure-decker-4hr-session-loss,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-24*

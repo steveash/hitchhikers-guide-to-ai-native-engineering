@@ -88,6 +88,17 @@ Both are self-reports with no method or task mix. If they hold for you,
 the largest line in the bill is the one that makes the output usable, and
 the wrong place to economize. [editorial]
 
+The checks can also cost more than the model. Cate Huston is CTO of Twill,
+which had two engineers and an intern in July and August: "In September, our CI
+spend was higher than our AI spend, in part thanks to the Max subscription,
+which wouldn’t have been the case on API metered usage."
+[source: blog-pragmaticengineer-orosz-essay-challenge-category-winners-part2, Claims 4, 6] [anecdotal]
+No dollar amounts are given. If your agents run on flat-rate plans, put CI on
+the same report as model spend before deciding which one to cut; ways to
+reduce the CI side are in
+[Verification](verification.md#plan-ci-capacity-for-agent-volume-and-select-tests).
+[editorial]
+
 ### Spend is concentrated in a few people and workloads
 
 - Cursor's usage logs: p99 developers produced 46 times more AI-assisted
@@ -1189,6 +1200,7 @@ blog-latentspace-ainews-reality-checks-gas-town-astra-cost,
 blog-mattwood-unit-of-return,
 blog-metr-uplift-update-experiment-redesign,
 blog-openai-1password-codex-case-study,
+blog-pragmaticengineer-orosz-essay-challenge-category-winners-part2,
 blog-pragmaticengineer-orosz-roi-of-ai-spend,
 blog-pragmaticengineer-orosz-ubers-ai-infra-from-the-inside,
 blog-simonwillison-fable-end-free-lunch,
@@ -1212,4 +1224,4 @@ paper-miller-speed-cost-quality,
 paper-murphy-hill-microsoft-cli-agents-adoption-impact,
 research-anthropic-ai-transforming-work*
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-24*
