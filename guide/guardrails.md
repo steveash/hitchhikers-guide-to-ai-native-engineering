@@ -287,7 +287,9 @@ classifier sees them.
 
 Both vendors measure their own product. What the classifier misses is
 documented too: an independent break of the mode is under "An auto-approval
-classifier is not the sandbox" below.
+classifier is not the sandbox" below. How to test a classifier of your own
+before it gates tool calls is in
+[Evals](evals.md#if-the-classifier-gates-tool-calls-count-both-kinds-of-error).
 
 The teams Anthropic profiled running auto mode in production keep fixed
 rules underneath it:
@@ -1412,4 +1414,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-26*
