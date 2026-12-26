@@ -879,6 +879,35 @@ the usage spike was deliberate, or if it was a runaway agent." It has also
 "found bugs in our infra this way".
 [source: blog-thoughtworks-omahony-feature-token-budgets, Claim 8a] [emerging]
 
+A cap can also stop a run before it has saved anything. A scheduled GitHub
+Agentic Workflows job that clusters issues into a ranked queue hit its budget
+of 500 model calls on two consecutive days (2026-12-24 and 25). Each run used
+about 1.5M tokens, and neither published any output.
+[source: failure-ghaw-issue-clustering-budget-exhaustion, Claims 1, 2, 4] [anecdotal]
+"When the budget runs out midstream, the ranked list never gets written, and
+the operator is left with the same pile they started with." The post does not
+establish why the runs needed so many calls. It suggests, without having
+tested it, "A checkpoint that saves a partial queue before the final ranking".
+[source: failure-ghaw-issue-clustering-budget-exhaustion, Claims 8, 9, 10] [anecdotal]
+
+For a job of that shape, the brief could say:
+
+```
+Take at most 40 unprocessed issues per run.
+After each batch of 10, append the results to queue-partial.json,
+with the IDs you processed.
+Write the final ranking last. If queue-partial.json exists at the
+start, continue from it.
+```
+*Constructed example; the batch sizes are placeholders. The file must live
+somewhere that survives the run.* [editorial]
+
+**Rule**: If a capped run produces its result only at the end, have it save
+partial results as it goes. Treat repeated cap hits as a sign that the
+workload and the cap no longer match, and find out which one to change.
+(Drawn from one workflow; the checkpoint is a proposal, not a tested fix.)
+[source: failure-ghaw-issue-clustering-budget-exhaustion, Claims 2, 8, 9] [anecdotal]
+
 Ceilings on credentials and budgets by team are covered in
 [Economics](economics.md). None of these stops replaces the sandbox. After
 incidents that included the split token above, OpenAI added a monitor that
@@ -953,6 +982,7 @@ blog-thoughtworks-omahony-feature-token-budgets,
 discussion-hn-agentic-coding-jobs,
 docs-github-copilot-cli-sdk-session-credit-limits,
 failure-alex000kim-claudecode-source-leak,
+failure-ghaw-issue-clustering-budget-exhaustion,
 practitioner-frankray78-netpace*
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-26*

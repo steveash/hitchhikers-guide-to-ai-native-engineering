@@ -755,6 +755,33 @@ the same team, and say in the report that this is weaker: it will credit AI
 with changes caused by new hires, on-call rotations or a refactoring
 sprint. [editorial]
 
+### Record the baseline before the tool arrives
+
+Before-and-after needs a "before", and most teams notice too late that they
+have none. [editorial] Nikunj Gupta of Thoughtworks: "Recording work is cheap.
+Recreating a record afterward cannot be done." His advice is to start
+recording three workflows that AI has not reached yet.
+[source: blog-thoughtworks-gupta-everyone-has-ai-nobody-can-price-it, Claim 11] [anecdotal]
+
+One delivery team he worked with did it by adding a column to a board it
+already used, holding what each story actually took in the same unit as its
+estimate:
+
+| | Estimated before AI | Actual |
+|---|---|---|
+| One feature, 10 stories | 50 points | 35 points |
+
+*The 35 is Gupta's hypothetical, not a result.* He limits what the column can
+show: "Estimates drift once everyone knows they are being compared against
+actuals, so treat what follows as a directional signal about whether work
+changed rather than as a financial figure."
+[source: blog-thoughtworks-gupta-everyone-has-ai-nobody-can-price-it, Claim 4] [anecdotal]
+
+**Rule**: Before AI reaches a workflow, start recording what each unit of
+work actually takes, in the unit you already estimate in. Use the difference
+to see whether work changed, not to calculate a return.
+[source: blog-thoughtworks-gupta-everyone-has-ai-nobody-can-price-it, Claims 4, 11] [anecdotal]
+
 Do not rank individuals. Individual output under AI is extremely skewed
 (Cursor's p99 developer merges 15 times as many PRs a week as the median),
 so an individual ranking mostly reports who the heavy users are.
@@ -1148,6 +1175,10 @@ This sequence is the guide's synthesis of the sections above. [editorial]
    [source: blog-anthropic-claude-code-google-cloud-costs-roi, Claim 2] [anecdotal]
 6. **Count never-attempted work separately**, so that it neither inflates
    the throughput figure nor gets lost.
+7. **Say where the freed time went**: the next story, an earlier release
+   date, a smaller budget line, or nowhere anyone can name. "Saving time is
+   not the same as creating value."
+   [source: blog-thoughtworks-gupta-everyone-has-ai-nobody-can-price-it, Claim 5] [emerging]
 
 Then read the result:
 
@@ -1208,6 +1239,7 @@ blog-simonwillison-fable-judgement,
 blog-simonwillison-james-shore-maintenance-costs,
 blog-simonwillison-llm-anthropic-031,
 blog-simonwillison-uber-caps-usage,
+blog-thoughtworks-gupta-everyone-has-ai-nobody-can-price-it,
 blog-thoughtworks-kamelman-token-crisis,
 blog-thoughtworks-nolan-renting-the-frontier,
 blog-thoughtworks-omahony-feature-token-budgets,
@@ -1224,4 +1256,4 @@ paper-miller-speed-cost-quality,
 paper-murphy-hill-microsoft-cli-agents-adoption-impact,
 research-anthropic-ai-transforming-work*
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-26*

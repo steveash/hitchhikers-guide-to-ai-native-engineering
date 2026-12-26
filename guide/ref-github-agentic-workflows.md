@@ -871,6 +871,19 @@ A per-run AI-credit budget also exists: the telemetry reference above
 exposes `gh-aw.max_ai_credits` and `gh-aw.max_ai_credits_exceeded`. No
 source note here documents the frontmatter key that sets it. [editorial]
 
+**The model-call cap is approximate.** Runs can also carry a budget of LLM
+invocations. Two runs of `aw-issue-clustering` (2026-12-24 and 25; the post
+gives no gh-aw version) stopped at 506 and 504 calls against a budget of 500.
+[source: failure-ghaw-issue-clustering-budget-exhaustion, Claim 2] [anecdotal]
+The stop shows up as a failure of the "Execute GitHub Copilot CLI" step in
+the agent job.
+[source: failure-ghaw-issue-clustering-budget-exhaustion, Claim 6] [anecdotal]
+The agent's GitHub access was read-only and the write permissions sat in
+later jobs, which published nothing after the failure.
+[source: failure-ghaw-issue-clustering-budget-exhaustion, Claims 4, 7] [anecdotal]
+How to keep such a run from losing its work is in
+[Delegation](delegation.md#in-the-budget-spend-caps-and-spike-breakers).
+
 ---
 
 ## Model Selection and Routing
@@ -979,6 +992,7 @@ docs-ghaw-patterns-linter-factory,
 docs-ghaw-rate-limiting-controls,
 docs-ghaw-sharing-workflows,
 docs-ghaw-ssdf-mapping-specification,
-docs-ghaw-unified-agent-session-specification*
+docs-ghaw-unified-agent-session-specification,
+failure-ghaw-issue-clustering-budget-exhaustion*
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-26*

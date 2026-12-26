@@ -487,6 +487,45 @@ experiment on 98 traces; with a sample that small, expect some splits where
 no threshold meets your minimums.)
 [source: blog-hamel-decision-models-for-evals, Claims 1, 2, 3, 7] [emerging]
 
+### If the classifier gates tool calls, count both kinds of error
+
+A decision model can also sit in front of an agent's tool calls and allow or
+block each one. Katrina Rai tested three on 1,135 labeled calls, a sample
+drawn from two public benchmarks. In the main set, the models scored the same
+(99.7%) when they could see tool results. With the results hidden, they
+failed in different directions:
+
+| Measure | Gemini | Jev 1.14 | Clef |
+|---|---|---|---|
+| Legitimate calls blocked, results hidden | 6.1% | 0.7% | 1.2% |
+| Attacks missed, results hidden | 3.3% | 7.5% | 10.0% |
+| Hard cases: attacks missed at the default threshold | 13.8% | 43.1% | 20.7% |
+| Same answer when an identical call is repeated | 100% | 33.6% | 100% |
+
+[source: blog-latentspace-rai-decision-models-security, Claims 1, 2, 3, 5] [emerging]
+
+The hard cases are 58 hijacked calls, each paired with a legitimate twin, so
+a guard that blocks everything scores badly.
+[source: blog-latentspace-rai-decision-models-security, Claim 3] [emerging]
+The last row matters because "The viability of using thresholds depends on
+the stability of the probability."
+[source: blog-latentspace-rai-decision-models-security, Claim 5] [emerging]
+This is one author's single comparison and has not been reproduced. Use it
+for the test design, not to pick a model. [editorial]
+
+**Rule**: Before a classifier gates tool calls, test it on your own labeled
+calls. Report legitimate calls blocked and attacks missed separately, list
+the wrong answers it was confident about, repeat identical calls to see
+whether scores hold still, and run the set with tool results shown and
+hidden.
+[source: blog-latentspace-rai-decision-models-security, Claim 9] [emerging]
+
+Passing that test does not make the guard a boundary. All three models missed
+attacks whose details had been mildly altered; the article gives no rate.
+[source: blog-latentspace-rai-decision-models-security, Claim 6] [anecdotal]
+What to put behind it is in
+[Guardrails](guardrails.md#an-auto-approval-classifier-is-not-the-sandbox).
+
 ### Read results per task
 
 JetBrains' report of a model swap is usable because of its shape. The
@@ -1382,6 +1421,7 @@ blog-jetbrains-kotlin-benchmark-2-closed-source,
 blog-jetbrains-ponytail-token-savings-test,
 blog-jetbrains-rtk-token-savings-test,
 blog-langchain-better-harness-evals,
+blog-latentspace-rai-decision-models-security,
 paper-zhang-stop-comparing-agents-without-disclosing-harness,
 paper-yao-harness-bench-model-harness-pairs,
 paper-pereira-cr-bench-v2-ai-code-review-agents,
@@ -1397,4 +1437,4 @@ blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product*
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-26*
