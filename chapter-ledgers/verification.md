@@ -72,3 +72,17 @@ default cap; treat that as equally provisional.
 - **Why**: Redundant with a current source. The chapter now stands at 47 of 50.
 - **Prior decisions consulted**: the two PRUNEs above (same run) and the 2026-12-06 entries. The stale practitioner profiles in Layer 3 and the Sentry review-skepticism example were kept because no other citation covers them.
 - **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-27 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/52085526973)
+- **Removed**: `practitioner-mikelane-pytest-test-categories` — its one use here was graded `[stale]`: an example of pre-commit linting in an ~8-star repository, under Layer 1. The example was dropped; the general sentence it illustrated stays, now marked `[editorial]`.
+- **Why**: The chapter was at its cap of 50. The layer's Rule rests on `blog-anthropic-steering-claude-code-mechanisms` (Claim 14), and its account of a working gate on Ramp's (`blog-pragmaticengineer-orosz-inside-ramps-ai-transformation`, Claim 4), so a stale small-repository example adds nothing a reader acts on. The note stays cited in other pages.
+- **Prior decisions consulted**: all 2026-12-06 entries and the three 2026-12-13 PRUNEs. The last of those kept the stale profiles in Layer 3 and the Sentry example for lack of other coverage; it did not mention this Layer 1 profile.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-27 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/52085526973)
+- **Removed**: `practitioner-frankray78-netpace` — `status: stale`, one use: a weekly CodeQL scan in a ~10-star repository, under Layer 3. The sentence was removed, and "security scans" came out of the CI row of the summary table because nothing else in the chapter supported it.
+- **Why**: The next-weakest stale citation. The Layer 3 argument (CI runs more than local hooks do) keeps the `postgres_dba` version matrix as its example. The chapter now stands at 48 of 50.
+- **Prior decisions consulted**: the 2026-12-13 PRUNE that kept the Layer 3 profiles "because no other citation covers them". This entry departs from it for NetPace only: the chapter is back at its cap, and the claim was an aside, so it was dropped rather than left unsupported. `practitioner-nikolays-postgres-dba` and `practitioner-getsentry-sentry` stay for the reason given then.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)

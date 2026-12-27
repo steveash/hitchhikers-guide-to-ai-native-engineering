@@ -28,16 +28,8 @@ Each has its own section below. [editorial]
 
 ### Why offense got cheaper
 
-In April 2026 Anthropic's security team, citing internal research from Project
-Glasswing and Claude Mythos Preview, made a dated forecast:
-
-> "Within the next 24 months, vast numbers of bugs that sat unnoticed in code,
-> possibly for years, will be found by AI models and chained into working
-> exploits."
-> [source: blog-anthropic-ai-accelerated-offense, Claim 1] [stale]
-
-That is one vendor's forecast and it is eight months old. What has been
-measured or reported since points the same way:
+What has been measured or reported since April 2026 points to cheaper offense:
+[editorial]
 
 - **Generally available models reached the research-preview level.** In April
   2026 the UK AI Security Institute placed publicly available GPT-5.5 at 71.4%
@@ -867,10 +859,6 @@ identifiable to the sites it visits.
 
 ## The Find-and-Fix Loop and Defensive Use of Agents
 
-Anthropic's April 2026 advice put one action first: "If you implement one
-thing from this section, implement this: scan your code for vulnerabilities
-using AI before it ships."
-[source: blog-anthropic-ai-accelerated-offense, Claim 6] [anecdotal]
 Vercel describes the cadence it runs: "full deepsec reviews across
 mission-critical repositories every quarter and whenever a stronger model
 becomes available, in addition to automated security reviews on every pull
@@ -887,8 +875,7 @@ harnesses of different maturity, so the ratio is not a clean model comparison.
 
 **Rule**: Run the class of tools an attacker would use against your own code
 before it ships, on every PR and again in full when a stronger model arrives.
-[source: blog-anthropic-ai-accelerated-offense, Claim 6;
-blog-vercel-everything-hackable-will-get-hacked, Claim 10] [anecdotal]
+[source: blog-vercel-everything-hackable-will-get-hacked, Claim 10] [anecdotal]
 
 Anthropic's security research team published how to run the scan: a six-step
 loop (threat model → sandbox → discovery → verification → triage → patching).
@@ -1035,21 +1022,14 @@ alongside their call sites, and check every `$`-anchored security regex for
 
 ### Standing agents: a security reviewer and an alert triager
 
-**A dedicated security reviewer, separate from general code review.** Cursor's
-internal security review agent was prompt-tuned to specific threat models,
-gated CI independently from code-quality review, and ran on 3,000+ internal
-PRs per week.
-[source: blog-cursor-security-agents, Claims 5, 9] [stale]
-The product Cursor shipped from it in September 2026 "reads code the way a
+**A dedicated security reviewer, separate from general code review.** The
+one Cursor shipped in September 2026 "reads code the way a
 security engineer does: where does user input enter, where does it end up".
 [source: blog-cursor-rollouts-security-reviewer, Claim 5] [emerging]
-Both are the vendor describing itself; neither publishes a detection rate.
+This is the vendor describing itself; it publishes no detection rate.
 [editorial]
 
-**A model at the front of the alert queue.** Human-only SOCs sample alerts
-under fatigue; a triage agent that looks at every alert means none goes
-uninvestigated.
-[source: blog-anthropic-ai-accelerated-offense, Claim 7] [stale]
+**A model at the front of the alert queue.**
 Anthropic's own deployment, CLUE, reduced the false positive rate on triaged
 alerts from approximately 33% to 7% and recovered an estimated 1,870
 analyst-hours in 30 days; each disposition carries a confidence score.
@@ -1061,24 +1041,17 @@ measure it before deploying AI triage.
 
 ### Gradual trust rollout: shadow → inform → gate
 
-Cursor rolled its security review agent out in three stages (March 2026):
-
-1. **Shadow.** The agent sends its findings to a private channel watched by
-   the security team. Nothing appears on the PR.
-2. **Inform.** "Once we were confident it was identifying genuine issues, we
-   turned on PR commenting." Engineers can address or dismiss; nothing blocks.
-3. **Gate.** Findings can block the merge.
-
-[source: blog-cursor-security-agents, Claim 4] [stale]
+In shadow, findings go only to the security team; in inform, they appear on
+the PR but block nothing; in gate, they can block the merge. [editorial]
 
 A gate calibrated to nothing produces dismissed findings, and dismissed
-findings teach the team to ignore the agent. [editorial] Google recommends the
-same order for its tool-call intent check (November 2026): turn it on "in dry
-run mode, review its verdicts in Cloud Logging, then switch to enforcement."
+findings teach the team to ignore the agent. [editorial] Google recommends
+starting without enforcement for its tool-call intent check (November 2026):
+turn it on "in dry run mode, review its verdicts in Cloud Logging, then switch to enforcement."
 [source: blog-google-semantic-governance-intent-hijacking-agentdojo, Claim 11] [emerging]
 
-Anthropic's Cybersecurity Lead gives the same order (December 2026) for an
-agent security review on every PR, including agent-written PRs,
+Anthropic's Cybersecurity Lead recommends advisory before required (December
+2026) for an agent security review on every PR, including agent-written PRs,
 infrastructure-as-code and pipeline config: "Run it in advisory mode on a few
 repositories first and tune it until developers trust the findings, then make
 it a required check with a logged path for exceptions."
@@ -1221,7 +1194,6 @@ evidence. [editorial]
 
 *Sources for this chapter:
 blog-anthropic-agent-observability-claude-platform,
-blog-anthropic-ai-accelerated-offense,
 blog-anthropic-bow-cybersecurity-clue,
 blog-anthropic-cowork-chrome-side-panel,
 blog-anthropic-enterprise-guide-securing-coding-agents,
@@ -1231,7 +1203,6 @@ blog-anthropic-seven-security-projects-defenders,
 blog-anthropic-zero-trust-ai-agents,
 blog-cursor-malicious-claude-code-extension-notice,
 blog-cursor-rollouts-security-reviewer,
-blog-cursor-security-agents,
 blog-cursor-security-incident-update,
 blog-fowler-prakash-long-horizon-agents-durable-execution,
 blog-google-agent-anomaly-detection,

@@ -58,3 +58,17 @@ default cap; treat that as equally provisional.
 - **Why**: Redundant echo of a point already supported, duplicated on the tool page. The chapter now stands at 48 of 50.
 - **Prior decisions consulted**: the PRUNE above (same run) and the two earlier SWAPs; consistent with them.
 - **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-27 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/52085526973)
+- **Removed**: `blog-cursor-security-agents` — `status: stale` (March 2026), two `[stale]` uses. The internal-reviewer figures (Claims 5, 9) were removed, leaving Cursor's shipped reviewer (`blog-cursor-rollouts-security-reviewer`, Claim 5). The cited three-stage list under §Gradual trust rollout (Claim 4) was reduced to a one-sentence `[editorial]` definition of the stage names; the heading is unchanged because `guide/no-longer-recommended.md` links to it.
+- **Why**: The chapter was at its cap of 50. Current sources now carry the rollout: dry run before enforcement (`blog-google-semantic-governance-intent-hijacking-agentdojo`, Claim 11) and advisory before required (`blog-anthropic-seven-security-projects-defenders`, Claim 9). The section's Rule already cites those two and not this note.
+- **Prior decisions consulted**: the first 2026-12-20 PRUNE kept this note as the only support for the shadow → inform → gate rollout. That has changed: `blog-anthropic-seven-security-projects-defenders` (published 2026-12-18) has since been added to the section. Also the 2026-12-06 SWAP, which brought in the shipped-reviewer note that remains.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-27 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/52085526973)
+- **Removed**: `blog-anthropic-ai-accelerated-offense` — `status: stale` (April 2026), three uses, all removed: the 24-month forecast opening §Why offense got cheaper (Claim 1), the scan-before-ship advice (Claim 6), and one sentence on alert triage (Claim 7).
+- **Why**: The forecast is superseded by the dated evidence listed directly under it (AISI, the GLM-5.3 analysis, Railway). The scanning Rule still rests on Vercel's stated practice (`blog-vercel-everything-hackable-will-get-hacked`, Claim 10) and stays `[anecdotal]`; alert triage rests on the CLUE deployment (`blog-anthropic-bow-cybersecurity-clue`). The chapter now stands at 48 of 50.
+- **Prior decisions consulted**: the first 2026-12-20 PRUNE kept this note because removing the forecast was judged to need restructuring. This entry departs from that: one lead-in sentence replaces the forecast, and the evidence bullets stand unchanged. Also the PRUNE above (same run) and the 2026-12-08 SWAP (a stale note gives way to current evidence for the same point).
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)

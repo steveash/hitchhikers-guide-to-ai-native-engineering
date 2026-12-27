@@ -84,9 +84,7 @@ Layer 5  Human review          placed by risk tier
 ### Layer 1: Deterministic Tools
 
 Linters, formatters, type checkers and test suites catch mechanical errors
-with no human attention. `pytest-test-categories` runs isort, ruff, mypy and
-tox as pre-commit hooks, so an agent cannot commit code that fails them.
-[source: practitioner-mikelane-pytest-test-categories] [stale]
+with no human attention. [editorial]
 
 The suite has to be fast and trustworthy for an agent to iterate against it.
 Ramp built its quality gates (static analysis, unit tests, an end-to-end
@@ -180,10 +178,7 @@ PostgreSQL 13, 14, 15, 16, 17, 18.
 [source: practitioner-nikolays-postgres-dba] [stale]
 
 A version matrix catches agent-written code that uses a feature newer than
-the oldest version you support. NetPace adds a weekly CodeQL security scan
-alongside its PR build-and-test gate, which catches a class of issue that
-neither the agent nor a reviewer is looking for.
-[source: practitioner-frankray78-netpace] [stale]
+the oldest version you support. [editorial]
 
 **Rule**: Add CI gates on pull requests before you add agents. Without them
 an agent produces untested code at volume.
@@ -1582,7 +1577,7 @@ above; the CI and unrelated-changes lines are ordinary review practice.
 |-------|------|---------|----------------|
 | 1. Deterministic tools | No attention | Format, lint, type errors, failing tests | Anything nobody wrote a check for |
 | 2. Hooks | Setup once | Skipped checks, forgotten rules | Advice-only hooks are still ignored sometimes |
-| 3. CI | Minutes, and capacity | Regressions in a clean environment, version and security scans | Untested behavior, oversized or over-complex diffs |
+| 3. CI | Minutes, and capacity | Regressions in a clean environment and on other versions | Untested behavior, oversized or over-complex diffs |
 | 4. AI review | Tokens | Bugs across several lenses, before a person looks | A large share of real defects; interaction bugs |
 | 5. Human review | Highest | Whether to build it, the approach, risk and accountability | Volume: it must be placed by tier |
 
@@ -1638,9 +1633,7 @@ failure-jepsen-particledb-llm-assisted-database,
 paper-meta-radar-automating-low-risk-code-review,
 paper-pereira-cr-bench-v2-ai-code-review-agents,
 paper-yang-crbugbench-lights-off-software-factory,
-practitioner-frankray78-netpace,
 practitioner-getsentry-sentry,
-practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba*
 
 *Last updated: 2026-12-24*
