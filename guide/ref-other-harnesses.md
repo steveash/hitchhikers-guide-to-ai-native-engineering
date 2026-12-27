@@ -306,7 +306,7 @@ All figures are Cursor's own, without a published method.
 - **Model switch mid-chat (2026-04-30).** "Switching means a cache miss and
   a slower, more expensive first turn." Cursor has tried summarizing the
   conversation at the moment of the switch to reduce the penalty.
-  [source: blog-cursor-continual-harness-improvement, Claim 10] [emerging]
+  [source: blog-cursor-continual-harness-improvement, Claim 10] [stale]
 
 ### Pi
 

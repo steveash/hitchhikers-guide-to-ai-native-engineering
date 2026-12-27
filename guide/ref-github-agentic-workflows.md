@@ -34,7 +34,7 @@ rests on one parameter: "MultiRepoOps workflows use the `target-repo`
 parameter on safe outputs to create issues, pull requests, and comments in
 external repositories." "Without `target-repo`, these safe outputs operate
 on the repository where the workflow is running."
-[source: docs-ghaw-multi-repo-ops, Claims 1, 2] [settled]
+[source: docs-ghaw-multi-repo-ops, Claims 1, 2] [emerging]
 
 The page names three topologies:
 
@@ -44,7 +44,7 @@ The page names three topologies:
 | Upstream-to-downstream | "Main repo propagates changes using `create-pull-request` with `target-repo` per downstream" | Shared-library updates, patch rollouts |
 | Org-wide broadcast | "Single workflow creates issues in many repos up to the configured `max` limit" | Announcements and policy notices |
 
-[source: docs-ghaw-multi-repo-ops, Claims 4, 5, 6] [settled]
+[source: docs-ghaw-multi-repo-ops, Claims 4, 5, 6] [emerging]
 
 The "Fits" column is ours. For a broadcast limited to three issue creations, a destination list of two repositories permits writes only within those two, subject to the token’s permissions. Set the action count and the destinations separately. [editorial]
 
@@ -52,7 +52,7 @@ A related sharing guide (read 2026-05-02) adds that a cross-repository
 write must also list its targets: "Cross-repository operations require
 appropriate GitHub token permissions and explicit `allowed-repos`
 declarations."
-[source: docs-ghaw-sharing-workflows, Claim 7] [settled]
+[source: docs-ghaw-sharing-workflows, Claim 7] [emerging]
 
 ### Tokens for cross-repository access
 
@@ -60,16 +60,16 @@ declarations."
   2026-05-03). "When reading from repositories other than the workflow's
   repository, you must configure additional authentication. The default
   `GITHUB_TOKEN` only has access to the current repository."
-  [source: docs-ghaw-multi-repo-ops, Claim 3] [settled]
+  [source: docs-ghaw-multi-repo-ops, Claim 3] [emerging]
 - **Three ways to add access.** "Use a PAT, GitHub App token, or the magic
   secret `GH_AW_GITHUB_MCP_SERVER_TOKEN`." The page does not explain how the
   magic secret is scoped or set up; it defers to a reference page that the
   source note did not read.
-  [source: docs-ghaw-multi-repo-ops, Claim 9] [emerging]
+  [source: docs-ghaw-multi-repo-ops, Claim 9] [stale]
 - **A GitHub App installation token is the documented preference over a
   PAT**, for "Per-job minting" and "Automatic revocation after job
   completion", along with finer-grained permissions and better attribution.
-  [source: docs-ghaw-multi-repo-ops, Claim 8] [settled]
+  [source: docs-ghaw-multi-repo-ops, Claim 8] [emerging]
 
 The page does not say what a read against another repository returns when
 only the default token is present. The source note's reading is that the
@@ -92,7 +92,7 @@ token.
 - The MultiRepoOps pattern page (read 2026-05-03): "If you only need to read
   from one repo and write to another, scope your PAT to have read access on
   the source and write access only on target repositories."
-  [source: docs-ghaw-multi-repo-ops, Claim 7] [settled]
+  [source: docs-ghaw-multi-repo-ops, Claim 7] [emerging]
 
 Neither page refers to the other, and the corpus does not show which is
 newer guidance; the dates above are when each was read. Take the working
@@ -102,7 +102,7 @@ YAML from the example page and the token scope from the pattern page.
 **Rule**: Split a cross-repository PAT by direction: read on the source,
 write only on the targets. Treat a single broad `repo` scope in an example
 as a getting-started shortcut.
-[source: docs-ghaw-multi-repo-ops, Claim 7; docs-ghaw-multi-repo-feature-sync, Claim 8] [settled]
+[source: docs-ghaw-multi-repo-ops, Claim 7; docs-ghaw-multi-repo-feature-sync, Claim 8] [emerging]
 
 ---
 
@@ -121,8 +121,8 @@ of it emerging because the guide flags the CLI as subject to change.
 | Restrict | `private: true` in frontmatter | "`private: true` in frontmatter prevents installation into external repositories" |
 | Reproduce | `gh aw compile`, `.lock.yml`, `.github/aw/imports/` | Remote imports resolve to exact commit SHAs recorded in `.lock.yml`, with a cache by SHA; together this "guarantees reproducibility across runs regardless of upstream branch changes" |
 
-[source: docs-ghaw-sharing-workflows, Claims 1, 3, 4, 10] [emerging]
-[source: docs-ghaw-sharing-workflows, Claim 5] [settled]
+[source: docs-ghaw-sharing-workflows, Claims 1, 3, 4, 10] [stale]
+[source: docs-ghaw-sharing-workflows, Claim 5] [emerging]
 
 ### Reference types
 
@@ -133,7 +133,7 @@ of it emerging because the guide flags the CLI as subject to change.
 | Branch | `@develop` | Follows the branch head |
 | SHA pin | `@abc123def` | Never moves |
 
-[source: docs-ghaw-sharing-workflows, Claim 2] [emerging]
+[source: docs-ghaw-sharing-workflows, Claim 2] [stale]
 
 `@v1.2.0` and `@v1` look alike and behave in opposite ways. Our advice,
 which the guide does not state as a rule: exact tags or SHA pins for
@@ -149,7 +149,7 @@ developing a workflow. [editorial]
 4. Versions anchored by repository tags
 5. `private: true` on internal-only workflows
 
-[source: docs-ghaw-sharing-workflows, Claim 8] [emerging]
+[source: docs-ghaw-sharing-workflows, Claim 8] [stale]
 
 This is design guidance from the gh-aw team. The guide reports no adoption
 at scale. Distribution (how a workflow definition reaches a repository) is
@@ -159,7 +159,7 @@ is the section above. [editorial]
 **Rule**: Commit the `.lock.yml` and the import cache, as you would a
 package lock file, and mark internal workflows `private: true` until you
 mean to publish them.
-[source: docs-ghaw-sharing-workflows, Claims 4, 5] [emerging]
+[source: docs-ghaw-sharing-workflows, Claims 4, 5] [stale]
 
 ### A fleet example: elastic/oblt-aw
 
@@ -263,7 +263,7 @@ ChatOps pattern page, read 2026-05-01.
   through a step the platform provides, not from the raw event payload. The
   documented usage:
   `Analyze this content: "${{ steps.sanitized.outputs.text }}"`
-  [source: docs-ghaw-chatops, Claim 5] [emerging]
+  [source: docs-ghaw-chatops, Claim 5] [stale]
 - **What the step removes.** "Sanitization filters unauthorized mentions,
   malicious links, and excessive content while preserving essential
   information." The page does not publish the filtering rules, so treat the
@@ -272,12 +272,12 @@ ChatOps pattern page, read 2026-05-01.
 - **What it does not replace.** "Treat user-provided content as untrusted.
   Design workflows to resist prompt injection attempts in issue
   descriptions, comments, or pull request content."
-  [source: docs-ghaw-chatops, Claim 7] [emerging]
+  [source: docs-ghaw-chatops, Claim 7] [stale]
 - **Who can trigger.** "By default, workflows restrict execution to users
   with admin, maintainer, or write permissions." The page warns: "Avoid
   `roles: all` in public repositories as any authenticated user could
   trigger workflows."
-  [source: docs-ghaw-chatops, Claims 3, 4] [emerging]
+  [source: docs-ghaw-chatops, Claims 3, 4] [stale]
 
 The anti-pattern is interpolating a raw field such as
 `github.event.comment.body` into the agent's instructions. [editorial]

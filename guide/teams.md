@@ -413,10 +413,10 @@ rather than by who tried it.
 A workflow that pins a model identifier has a shelf life of weeks. On May 1,
 2026 GitHub announced that GPT-5.2 and GPT-5.2-Codex would be deprecated in
 Copilot on June 1, about seven weeks after it added GPT-5.4.
-[source: docs-github-copilot-gpt52-deprecation, Claim 7] [emerging]
+[source: docs-github-copilot-gpt52-deprecation, Claim 7] [stale]
 Admin policy did not migrate by itself: administrators had to enable the
 replacement models before the cutover.
-[source: docs-github-copilot-gpt52-deprecation, Claim 5] [settled]
+[source: docs-github-copilot-gpt52-deprecation, Claim 5] [emerging]
 
 Notice can be zero. On May 7, 2026 GitHub published a changelog entry
 labelled "Retired" for Claude Sonnet 4, effective the previous day.
@@ -437,7 +437,7 @@ that moment."
 The standing advice from The Batch, after four flagship launches in about
 three months: "Developers should design their software stacks to swap models
 as easily as bumping a dependency."
-[source: blog-thebatch-gpt55-hallucination-kimi-k26, Claim 4] [emerging]
+[source: blog-thebatch-gpt55-hallucination-kimi-k26, Claim 4] [stale]
 Nadella says the same from the vendor side: keep "the harness, memory, and
 model" uncoupled "so that they can be changed with ease", and build private
 evals to choose and upgrade models.
@@ -453,7 +453,7 @@ second provider that you exercise on real work, so a retirement or outage is
 a configuration change.
 [source: docs-github-copilot-gpt52-deprecation, Claims 5, 7;
 docs-github-copilot-claude-sonnet4-deprecation, Claim 2;
-blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 4] [emerging]
+blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 4] [stale]
 
 ---
 

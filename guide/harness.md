@@ -838,10 +838,10 @@ to a tool-agnostic location.
 As of April 2026, GitHub Copilot in Visual Studio discovers skills from
 `.claude/skills/` and `.agents/skills/` alongside its own `.github/skills/`
 path.
-[source: docs-github-copilot-vs-april-2026, Claim 1] [settled]
+[source: docs-github-copilot-vs-april-2026, Claim 1] [emerging]
 That makes `.agents/skills/` a neutral place for skills that several agent
 clients should see.
-[source: docs-github-copilot-vs-april-2026, Claim 2] [emerging]
+[source: docs-github-copilot-vs-april-2026, Claim 2] [stale]
 GitHub's Copilot customization cheat sheet (read 2026-12-07) now lists all
 three as project skill locations for Copilot generally:
 `.github/skills/<skill-name>/SKILL.md, .claude/skills/<skill-name>/SKILL.md, or .agents/skills/<skill-name>/SKILL.md (project)`.
@@ -860,7 +860,7 @@ Xcode; portability covers the folder and `SKILL.md`, not tool-specific
 frontmatter). Use `.claude/skills/` for Claude Code-specific skills and
 `.github/skills/` for Copilot-native skills.
 [source: docs-github-copilot-customization-cheat-sheet, Claim 3 and Concrete Artifacts] [settled]
-[source: docs-github-copilot-vs-april-2026, Claim 2] [emerging]
+[source: docs-github-copilot-vs-april-2026, Claim 2] [stale]
 
 ### The portable core is skills and MCP servers — everything else is per-client
 

@@ -6,7 +6,7 @@ author: Anthropic (featuring Kostiantyn Vlasenko)
 date_published: 2026-05-01
 date_extracted: 2026-05-03
 last_checked: 2026-05-03
-status: current
+status: stale
 confidence_overall: anecdotal
 issue: "#497"
 ---

@@ -159,8 +159,8 @@ for the replacement is thin or self-reported, the entry says so. [editorial]
   is to compact yourself, sooner, with a description of the work ahead. The
   cost claim came from one March 2026 measurement of a compaction that
   discarded the prompt cache; Claude Code's compaction reuses it.
-  [source: blog-anthropic-session-management-1m-context, Claim 9] [emerging]
-  [source: blog-anthropic-prompt-caching-everything, Claim 11] [settled]
+  [source: blog-anthropic-session-management-1m-context, Claim 9] [stale]
+  [source: blog-anthropic-prompt-caching-everything, Claim 11] [emerging]
 - **Withdrawn**: 2026-12-06
 
 ### Hand off at 50-60% of the window
@@ -188,7 +188,7 @@ for the replacement is thin or self-reported, the entry says so. [editorial]
 - **Why**: *Tool change.* Claude Code sends MCP tools as name-only stubs and
   loads a schema when the model searches for it. The old numbers, one
   user's March 2026 measurement, still describe a client that loads eagerly.
-  [source: blog-anthropic-prompt-caching-everything, Claim 9] [settled]
+  [source: blog-anthropic-prompt-caching-everything, Claim 9] [emerging]
 - **Withdrawn**: 2026-12-06
 
 ### A three-to-four-hour session ceiling, and a backup cron job

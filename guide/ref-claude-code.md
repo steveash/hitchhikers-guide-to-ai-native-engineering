@@ -522,7 +522,7 @@ Two cases need care:
   [source: docs-claude-code-context-window, Claims 2, 3, 4] [settled]
 
 The conversation itself is replaced by a summary (2026-04-15).
-[source: blog-anthropic-session-management-1m-context, Claim 6] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 6] [stale]
 
 Two items rest only on older sources:
 
@@ -650,14 +650,14 @@ the full command set.
 | `/mcp` | Turns an MCP server off for the session | 2026-08-14 |
 | `/model`, `/effort` | Set the model and the effort level; changing either mid-session can cost the prompt cache (see [Prompt Cache](#prompt-cache-layers-lifetime-and-what-breaks-it)) | 2026-08-14 |
 
-[source: blog-anthropic-session-management-1m-context, Claims 2, 5, 6, 7, 11] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claims 2, 5, 6, 7, 11] [stale]
 [source: blog-anthropic-maximizing-session-value, Claims 5, 12 and Concrete Artifacts] [settled]
 [source: blog-anthropic-getting-started-with-loops, Claim 7] [settled]
 
 Rewinding lets you pick the point to return to. Anthropic's example is to
 "rewind to just after the file reads, and re-prompt with what you learned",
 so the reads stay in context and the failed attempt does not (2026-04-15).
-[source: blog-anthropic-session-management-1m-context, Claim 4] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 4] [stale]
 
 Commands covered in other sections: `/doctor` under
 [Instruction Files](#instruction-files-claudemd-agentsmd-and-rules),
@@ -705,7 +705,7 @@ Ways to get back to an earlier state, with the date of each source:
 
 - **Rewind (2026-04-15).** `/rewind`, or Esc pressed twice, returns to an
   earlier message; see [Session Commands](#session-commands).
-  [source: blog-anthropic-session-management-1m-context, Claims 2, 5] [emerging]
+  [source: blog-anthropic-session-management-1m-context, Claims 2, 5] [stale]
 - **Name a session before clearing it (2026-08-14).** "'/rename' before you
   '/clear' if you'll want the session back later."
   [source: blog-anthropic-maximizing-session-value, Claim 12] [settled]
@@ -739,7 +739,7 @@ When and why to compact is in
 
 **Window size (2026-04-15).** "Claude Code has a context window of one
 million tokens."
-[source: blog-anthropic-session-management-1m-context, Claim 12] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 12] [stale]
 
 **Current trigger (docs checked 2026-12-06).** On the native-1M models covered by the model-config page, `auto` sets a 400K window and typically triggers compaction near 367K. Some sessions run past that point. An idle session can compact below its configured size.
 [source: docs-claude-code-model-config-context-window, Claims 1, 2, 9, 11] [settled]
@@ -776,7 +776,7 @@ Earlier observations used different windows and releases:
 uses "the _exact same_ system prompt, user context, system context, and tool
 definitions as the parent conversation," so the summarizing request reads
 the parent's prompt cache instead of paying full price for the history.
-[source: blog-anthropic-prompt-caching-everything, Claim 11] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 11] [emerging]
 That saving exists only while the cache is warm (2026-08-14): "`/compact`
 before you take a break from your keyboard. The prompt cache expires after
 an hour, and summarizing a conversation is much cheaper while it's still
@@ -795,7 +795,7 @@ The principle is in
 model can 'discover' via tool search when needed." The source names no
 version, and does not say whether deferral can be switched off or how it
 behaves behind a gateway or a third-party model provider.
-[source: blog-anthropic-prompt-caching-everything, Claim 9] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 9] [emerging]
 
 **When deferral applies (changelog read 2026-12-07).** Tool search became
 the default in 2.1.7 (2026-01-14): "When MCP tool descriptions exceed 10%
@@ -835,7 +835,7 @@ plans and available to Team plans once an admin enables it."
 description: "we keep _all_ tools in the request at all times and use
 EnterPlanMode and ExitPlanMode as tools themselves." The reason is the
 prompt cache (next section).
-[source: blog-anthropic-prompt-caching-everything, Claim 8] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 8] [emerging]
 
 **System prompt size (2026-07-24).** Anthropic says it "removed over 80% of
 Claude Code's system prompt for models like Claude Opus 5 and Claude Fable 5
@@ -877,7 +877,7 @@ prompt is ordered for caching:
 | 3. Session context | Within a session | Per session |
 | 4. Conversation messages | Grows each turn | Every turn |
 
-[source: blog-anthropic-prompt-caching-everything, Claim 2] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 2] [emerging]
 
 **Prices (2026-08-14).** "Reading from the cache costs 0.1x the input
 price." Writing to it costs "a bit more than normal input, up to 2x," and
@@ -892,11 +892,11 @@ price." Writing to it costs "a bit more than normal input, up to 2x," and
 - *Switching model* (2026-04-30). At 100k tokens into a conversation it is
   "more expensive to switch to Haiku than to have Opus answer, because we
   would need to rebuild the prompt cache for Haiku."
-  [source: blog-anthropic-prompt-caching-everything, Claim 6] [settled]
+  [source: blog-anthropic-prompt-caching-everything, Claim 6] [emerging]
 - *Adding or removing tools mid-session* (2026-04-30). Because "tools are
   part of the cached prefix, adding or removing a tool invalidates the cache
   for the entire conversation."
-  [source: blog-anthropic-prompt-caching-everything, Claim 7] [settled]
+  [source: blog-anthropic-prompt-caching-everything, Claim 7] [emerging]
 - *Effort level: the sources conflict.* On 2026-08-14 Anthropic wrote: "Set
   your model and effort level before you start. Changing either one
   mid-conversation can bust your prompt cache." The same source lists fast
@@ -912,7 +912,7 @@ price." Writing to it costs "a bit more than normal input, up to 2x," and
 **Mid-session updates do not touch the system prompt (2026-04-30).** Changed
 information is sent as "a <system-reminder> tag in the next user message or
 tool result."
-[source: blog-anthropic-prompt-caching-everything, Claim 5] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 5] [emerging]
 
 **The harness controls caching (2026-03-31).** In Claude Code, where the
 cache breaks and which operations bypass it are handled by the harness's own
@@ -928,7 +928,7 @@ release.
 **Monitoring (2026-04-30).** The team treats the cache as a production
 metric: "we run alerts on our prompt cache hit rate and declare SEVs if
 they're too low."
-[source: blog-anthropic-prompt-caching-everything, Claim 12] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 12] [emerging]
 
 ---
 

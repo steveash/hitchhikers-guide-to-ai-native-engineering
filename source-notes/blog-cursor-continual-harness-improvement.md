@@ -6,7 +6,7 @@ author: "Stefan Heule & Jediah Katz (Cursor / Anysphere)"
 date_published: 2026-04-30
 date_extracted: 2026-05-03
 last_checked: 2026-05-03
-status: current
+status: stale
 confidence_overall: emerging
 issue: "#479"
 ---
