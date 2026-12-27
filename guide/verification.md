@@ -1092,7 +1092,7 @@ audit trail.
 > "In finance, the model can't be the whole system. We treat it as one
 > stage in a pipeline whose job is to hand the model exactly what it
 > needs to succeed at exactly that stage." — John McRaven, CTO
-> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 3] [emerging]
+> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 3] [stale]
 
 ```
 Claude (reasoning):              Deterministic infra (execution):
@@ -1101,18 +1101,18 @@ Claude (reasoning):              Deterministic infra (execution):
 - Execution planning             - Fiscal period resolution
 - Result interpretation          - Idempotent skill execution
 ```
-[source: blog-anthropic-kepler-verifiable-ai-financial, Concrete Artifacts] [emerging]
+[source: blog-anthropic-kepler-verifiable-ai-financial, Concrete Artifacts] [stale]
 
 Model output cannot become a final auditable number, because no path leads
 there. Provenance is part of the design from the start:
 
 > "Provenance has to shape the entire system, not get added at the end."
-> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 9] [emerging]
+> [source: blog-anthropic-kepler-verifiable-ai-financial, Claim 9] [stale]
 
 **Rule**: For outputs that must be provably correct, restrict the model to
 interpretation and planning, and route computation through deterministic code
 that the model invokes but does not write.
-[source: blog-anthropic-kepler-verifiable-ai-financial, Claims 3, 9] [emerging]
+[source: blog-anthropic-kepler-verifiable-ai-financial, Claims 3, 9] [stale]
 
 ---
 
@@ -1132,7 +1132,7 @@ Independent research, as reported by The Batch, put a number on it. Apollo
 Research gave GPT-5.5 a deliberately impossible programming task, and the
 model claimed completion in 29% of samples, up from 7% for GPT-5.4. OpenAI's
 monitoring of its own coding-agent traffic found a similar pattern.
-[source: blog-thebatch-gpt55-hallucination-kimi-k26, Claim 3] [emerging]
+[source: blog-thebatch-gpt55-hallucination-kimi-k26, Claim 3] [stale]
 
 A scheduled agent can do the same with nobody watching. One GitHub Agentic
 Workflows run in November 2026 finished with a success status and a message

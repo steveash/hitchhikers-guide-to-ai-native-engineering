@@ -51,7 +51,7 @@ The second half of that sentence is the larger cost. Rahul Garg's version:
 Anthropic's Claude Code team calls the effect context rot: "model performance
 degrades as context grows because attention gets spread across more tokens,
 and older, irrelevant content starts to distract from the current task."
-[source: blog-anthropic-session-management-1m-context, Claim 1] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 1] [stale]
 
 A larger window does not remove it. A Thoughtworks write-up puts the
 distinction in one line: "Capacity and relevance are different problems."
@@ -142,7 +142,7 @@ own skills that Claude Code could selectively call."
 Cursor describes the same direction of travel. Its harness used to inject
 the folder layout, semantically matched snippets and compressed files up
 front. "That is mostly long gone," replaced by context the model fetches.
-[source: blog-cursor-continual-harness-improvement, Claim 12] [emerging]
+[source: blog-cursor-continual-harness-improvement, Claim 12] [stale]
 
 ### Instructions: an index at the root, detail where it applies
 
@@ -184,7 +184,7 @@ its full schema only when the model goes looking for it:
 - Claude Code sends MCP tools as "lightweight stubs (just the tool name,
   with `defer_loading: true`) that the model can 'discover' via tool search
   when needed" (April 2026).
-  [source: blog-anthropic-prompt-caching-everything, Claim 9] [settled]
+  [source: blog-anthropic-prompt-caching-everything, Claim 9] [emerging]
 - Anthropic's figure for the technique, given in April and again in
   November 2026, is that it "can cut the context they use by over 85% in
   multi-server setups." No method is published.
@@ -218,7 +218,7 @@ session, any server you will not use in it.
 fresh-session context breakdown with and without a large server connected).
 If it does, connect what you use and switch off the rest per session.
 [source: blog-anthropic-prompt-caching-everything, Claim 9;
-blog-anthropic-maximizing-session-value, Claim 12] [settled]
+blog-anthropic-maximizing-session-value, Claim 12] [emerging]
 If it does not, every connected server is a fixed cost on every turn, and
 pruning servers comes first.
 [source: blog-bswen-mcp-token-cost, Claim 4] [stale]
@@ -303,13 +303,13 @@ tool-call errors and task results, not only the token count.
 Prompt caching is what makes long sessions affordable, and it works on
 prefixes. The Claude Code team's summary: "Prompt caching is a prefix match.
 Any change anywhere in the prefix invalidates everything after it."
-[source: blog-anthropic-prompt-caching-everything, Concrete Artifacts] [settled]
+[source: blog-anthropic-prompt-caching-everything, Concrete Artifacts] [emerging]
 At Anthropic's prices as of August 2026, a cached read costs a tenth of
 normal input.
 [source: blog-anthropic-maximizing-session-value, Claim 3] [settled]
 So the order of a prompt matters: "static content first, dynamic content
 last."
-[source: blog-anthropic-prompt-caching-everything, Claim 3] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 3] [emerging]
 
 Where the cached prefix ends is decided by the harness. Cursor describes
 placing explicit breakpoints "after stable layers of the request and before
@@ -325,11 +325,11 @@ whether you break the prefix. [editorial]
 The Claude Code team lists what broke its own cache in production: a detailed
 timestamp in the static prompt, tool definitions in a different order from
 one request to the next, and changed tool parameters.
-[source: blog-anthropic-prompt-caching-everything, Claim 4] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 4] [emerging]
 The most common cause they see elsewhere: "Changing the tool set in the
 middle of a conversation is one of the most common ways people break prompt
 caching."
-[source: blog-anthropic-prompt-caching-everything, Claim 7] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 7] [emerging]
 
 This is why on-demand loading (Principle 1) is built the way it is. Adding a
 tool's full definition to the tool list mid-session would break the cache, so
@@ -342,13 +342,13 @@ just edited, a new constraint), the pattern is to append it to the next
 message. The team's description of its own practice: "we add a
 <system-reminder> tag in the next user message or tool result with the
 updated information for the model, which helps preserve the cache."
-[source: blog-anthropic-prompt-caching-everything, Claim 5] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 5] [emerging]
 
 **Rule**: If you build or configure a harness, treat the system prompt and
 tool list as fixed for the life of a session. Deliver mid-session changes as
 messages. If you only use a harness, avoid adding or removing tools and
 servers partway through a long session.
-[source: blog-anthropic-prompt-caching-everything, Claims 5, 7] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claims 5, 7] [emerging]
 
 ### Trimming history every step breaks the cache too
 
@@ -401,11 +401,11 @@ The cache belongs to one model. "If you're 100k tokens into a conversation
 with Opus and want to ask a question that is fairly easy to answer, it would
 actually be more expensive to switch to Haiku than to have Opus answer,
 because we would need to rebuild the prompt cache for Haiku."
-[source: blog-anthropic-prompt-caching-everything, Claim 6] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 6] [emerging]
 Cursor reports the same on its stack: "Switching means a cache miss and a
 slower, more expensive first turn," and names the alternative, "a subagent,
 which starts from a fresh context window."
-[source: blog-cursor-continual-harness-improvement, Claims 10, 11] [emerging]
+[source: blog-cursor-continual-harness-improvement, Claims 10, 11] [stale]
 
 A switch down can also lose the reasoning so far, without an error. In
 Anthropic's November 2026 playbook, "A move down a tier loses the earlier
@@ -426,7 +426,7 @@ the cheaper model, or switch at a point where you are compacting or clearing
 anyway.
 [source: blog-anthropic-prompt-caching-everything, Claim 6;
 blog-cursor-continual-harness-improvement, Claims 10, 11;
-blog-cognition-devin-fusion, Claim 6] [emerging]
+blog-cognition-devin-fusion, Claim 6] [stale]
 
 ### Other settings and the clock
 
@@ -469,7 +469,7 @@ control.
 
 Compaction replaces the conversation so far with a summary of it. "It's
 lossy, but you didn't have to write anything yourself."
-[source: blog-anthropic-session-management-1m-context, Claim 6] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 6] [stale]
 Every harness does some form of it when the window fills. The decision that
 is yours is whether it happens at a moment and with a focus you chose.
 [editorial]
@@ -482,7 +482,7 @@ message is "now fix that other warning we saw in bar.ts," and the warning is
 not in the summary because the session was about something else. And the
 timing is the worst available: "due to context rot, the model is at its least
 intelligent point when compacting."
-[source: blog-anthropic-session-management-1m-context, Claim 8] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 8] [stale]
 
 What gets lost is reasoning more than facts. One developer, four hours into
 an auth refactor in February 2026, described the result of a silent automatic
@@ -511,10 +511,10 @@ The current evidence supports compacting on purpose. [editorial]
 Anthropic's remedy for bad automatic compaction is to do it yourself, sooner,
 with a description of the work ahead: "With one million context, you have
 more time to /compact proactively with a description of what you want to do."
-[source: blog-anthropic-session-management-1m-context, Claim 9] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 9] [stale]
 The summarizer accepts instructions. Anthropic's example is "focus on the
 auth refactor, drop the test debugging."
-[source: blog-anthropic-session-management-1m-context, Claim 7] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 7] [stale]
 
 On timing, one research result is worth knowing because it yields a rule.
 SelfCompact gave small open models a compaction tool plus criteria for when
@@ -535,12 +535,12 @@ working in a fuller window.
 
 The other deliberate option is to clear and carry forward a brief you wrote:
 "It's more work, but the resulting context is what you decided was relevant."
-[source: blog-anthropic-session-management-1m-context, Claim 6] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 6] [stale]
 Anthropic's default between tasks is the clean start: "when you start a new
 task, you should also start a new session," with the exception of closely
 related follow-on work such as "writing the documentation for a feature you
 just implemented."
-[source: blog-anthropic-session-management-1m-context, Claim 3] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 3] [stale]
 
 **Rule**: Compact at the end of a sub-task, before the window is crowded,
 and tell the summarizer what you will do next and what it may drop. Start a
@@ -576,7 +576,7 @@ Failed attempts are the most harmful thing to leave in a window. Cursor's
 harness team: "errors remain in context, wasting tokens and causing 'context
 rot,' where accumulated mistakes degrade the quality of the model's
 subsequent decisions."
-[source: blog-cursor-continual-harness-improvement, Claim 3] [emerging]
+[source: blog-cursor-continual-harness-improvement, Claim 3] [stale]
 Horthy's explanation is that the history is a pattern the model continues:
 after a run of mistake, correction, mistake, "the model calculates that the
 next most probable message is to make another mistake." His signal that a
@@ -610,11 +610,11 @@ discarded the prompt cache.
 That is the naive design, and the Claude Code team describes it as "exactly
 where the cost trap is": a separate summarize call with its own system
 prompt pays "the full, uncached input rate for the entire conversation."
-[source: blog-anthropic-prompt-caching-everything, Claim 10] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 10] [emerging]
 Their own compaction runs as a fork that keeps "the _exact same_ system
 prompt, user context, system context, and tool definitions as the parent
 conversation," so the summarizing call reads the parent's cache.
-[source: blog-anthropic-prompt-caching-everything, Claim 11] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 11] [emerging]
 
 So the cost depends on two things you can check: whether your harness's
 compaction shares the parent's cache, and whether that cache is still warm
@@ -895,7 +895,7 @@ is a different subject, covered in [Multi-Agent](multi-agent.md). [editorial]
 
 The test Anthropic's engineers use: "will I need this tool output again, or
 just the conclusion?"
-[source: blog-anthropic-session-management-1m-context, Claim 10] [emerging]
+[source: blog-anthropic-session-management-1m-context, Claim 10] [stale]
 A subagent "runs in its own fresh context window, and the only thing that
 returns to your main session is the subagent's final message."
 [source: blog-anthropic-steering-claude-code-mechanisms, Claim 6] [settled]
@@ -945,7 +945,7 @@ has the same prefix as the parent's last one, it also reads the parent's
 cache, and it has nothing to re-read. The Claude Code team states the
 requirement as a design rule, "Fork operations need to share the parent's
 prefix," and its compaction call is built that way (Principle 3).
-[source: blog-anthropic-prompt-caching-everything, Claim 11] [settled]
+[source: blog-anthropic-prompt-caching-everything, Claim 11] [emerging]
 
 Practitioners use the same idea by hand. HumanLayer's description: "Once I
 have accumulated high-quality context about the codebase and problem I'm

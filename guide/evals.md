@@ -1090,20 +1090,20 @@ proposed, we track what fraction of those remain in the user's codebase
 after fixed intervals of time." It needs no annotation, since the
 developer's decision to keep or revert is the ground truth. The cost is
 delay.
-[source: blog-cursor-continual-harness-improvement, Claim 1] [emerging]
+[source: blog-cursor-continual-harness-improvement, Claim 1] [stale]
 
 **LLM-as-judge satisfaction** has a model classify what the user did next:
 "A user moving on to the next feature is a strong signal the agent did its
 job, while a user pasting a stack trace is a reliable signal that it
 didn't." The judge fires within a session and Keep Rate arrives later, so
 the two work as a leading and a lagging indicator.
-[source: blog-cursor-continual-harness-improvement, Claim 2] [emerging]
+[source: blog-cursor-continual-harness-improvement, Claim 2] [stale]
 
 **Tool-call errors** are cheaper than either. Cursor classifies them, treats
 any unclassified error as a harness bug, and alerts when expected errors
 exceed a baseline computed "per-tool and per-model, because different models
 may mess up tool calls at different rates."
-[source: blog-cursor-continual-harness-improvement, Claims 5, 6] [emerging]
+[source: blog-cursor-continual-harness-improvement, Claims 5, 6] [stale]
 
 For the reviewer and the pipeline around it, the production signal is what
 escapes: "Revert and incident rates are the guardrail: if they rise, we
@@ -1138,7 +1138,7 @@ and one retention signal, and keep a feedback route that captures
 reproducible examples. Investigate a drop in either signal, or a cluster of
 reports, before changing anything else.
 [source: blog-cursor-continual-harness-improvement, Claims 1, 2;
-blog-anthropic-claudecode-quality-postmortem, Claim 13] [emerging]
+blog-anthropic-claudecode-quality-postmortem, Claim 13] [stale]
 
 ### Sweep production sessions for failure patterns, and verify each one
 
