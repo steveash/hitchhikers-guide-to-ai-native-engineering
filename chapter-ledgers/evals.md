@@ -74,3 +74,17 @@ _None yet._
 - **Why**: A single-use illustration with stronger coverage just above it. The chapter now stands at 48 of 50, leaving headroom for the Smith.
 - **Prior decisions consulted**: the 2026-12-19 SWAP, which removed a single-use `[anecdotal]` illustration on the same principle, and the PRUNE above (same run).
 - **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-27 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/52085526973)
+- **Removed**: `blog-google-agents-cli-eval-hill-climbing` — two `[anecdotal]` uses, both removed: the four-case staged vendor demo under §Read results per task (Claims 3, 4), and the nightly-run advice under §Re-Run Evals When the Model Changes (Claim 5), which reported no incident it had caught.
+- **Why**: The chapter was at its cap of 50, and the text itself said the demo "gives no rate". Reading results per task still rests on the JetBrains win/loss result (`blog-anthropic-jetbrains-fable5-evaluation-deployment`, Claims 2, 3), and scheduled runs on `blog-anthropic-ai-native-sdlc-playbook` (Claim 12).
+- **Prior decisions consulted**: the 2026-12-19 SWAP and the second 2026-12-20 PRUNE, which removed `[anecdotal]` illustrations covered by stronger sources; same rule here. No earlier entry concerns this note.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)
+
+### 2026-12-27 · PRUNE
+- **By**: gardener (run https://github.com/steveash/hitchhikers-guide-to-ai-native-engineering/actions/runs/52085526973)
+- **Removed**: `blog-pragmaticengineer-orosz-code-review-approaches` — one `[anecdotal]` use (Claim 4, WeTravel declining AI review because of noise). The paragraph was removed.
+- **Why**: The same claim and quotes are in `guide/verification.md` §Several finders, then verify or vote, which owns the adoption question. Here, reviewer noise is covered by §Measure noise on known-clean changes and by CR-Bench-v2's detection-versus-usefulness result. The chapter now stands at 48 of 50. This entry also completes the 2026-12-20 PRUNE of `blog-latentspace-ainews-finance-vertical-aie-nyc`: that prune removed the Composio paragraph but left its Kimi K3 row in the harness comparison table and the count "Three comparisons". The unsupported row is now removed and the count reads "Two".
+- **Prior decisions consulted**: all earlier entries, in particular the two 2026-12-20 PRUNEs (one corrected as described above) and security's 2026-12-20 PRUNE of a claim duplicated on the page that owns it. No earlier entry concerns this note.
+- **Review**: n/a (gardener decision; Assayer-reviewed in PR)

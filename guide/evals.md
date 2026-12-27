@@ -547,26 +547,6 @@ Those figures come from an undisclosed private suite, published on the model
 vendor's blog, with no task count and no independent reproduction. Copy the
 method; do not quote the percentages. [editorial]
 
-Google's Agents CLI walkthrough shows two changes with the same mean and
-different causes. Pasting in a system prompt written for another codebase
-and swapping to a cheaper model each moved the LLM judge's mean on four
-cases from 4.0 to 2.75 (scores 1 to 5):
-
-| Case | Baseline | Other codebase's prompt | Cheaper model |
-|---|---|---|---|
-| greeting | 5.0 | 4.0 | 5.0 |
-| sf_weather | 4.0 | 2.0 | 3.0 |
-| rome_weather | 2.0 | 2.0 | 2.0 |
-| off_topic | 5.0 | 3.0 | 1.0 |
-
-With the wrong prompt the agent "ignored the weather tool, hallucinated
-conditions". The cheaper model's loss sat mostly in the off-topic case,
-where it "refused with a hedge".
-[source: blog-google-agents-cli-eval-hill-climbing, Claims 3, 4] [anecdotal]
-This is a staged demo from the tool's vendor. With four cases, one case
-moves the mean by up to a full point, so it shows the method and gives no
-rate. [editorial]
-
 Freeze the task set while you tune: "Every time you add or remove a test,
 though, you invalidate your baseline: you cannot tell if a score changed
 because the agent got better or because the test suite moved."
@@ -722,7 +702,7 @@ spend hasn’t improved the product."
 
 ### Many harness changes move cost and speed, not correctness
 
-Three comparisons found a harness change that left task success where it
+Two comparisons found a harness change that left task success where it
 was.
 
 **Context files.** An ablation by Khatri, reported by Addy Osmani, ran two
@@ -803,7 +783,6 @@ Context-file strategy (17 tasks)    no measurable      fewer wasted test runs
 Structured retrieval (288 tasks)    unchanged          cost -15..-51% on broad-
                                                        search tasks, +$0.15 on
                                                        narrow ones
-Three products, Kimi K3 (28 tasks)  20, 21, 22 of 28   speed and cost differ
 GPT-5.6 Sol, ARC-AGI-3              13.3% -> 38.3%     6x fewer output tokens
 GPT-6 Astra, ARC-AGI-3              62.7% -> 99.9%     $26K -> $19K
 GLM-5.3-Flash (26 multimodal tasks) 52.9 to 76.7       harness varied
@@ -893,12 +872,6 @@ verification, and dogfooding."
 CodeRabbit, which sells AI review, reports that on one of its own products
 TLA+ "found race conditions that the code review overlooked."
 [source: blog-pragmaticengineer-orosz-gill-software-factories-code-review, Claim 4] [anecdotal]
-
-Noise is the other half. WeTravel "decided to not use AI for code reviews
-because of the amount of noise it generated", and a June 2026 re-evaluation
-"showed lots of improvement, but still not enough to justify adopting AI for
-the task."
-[source: blog-pragmaticengineer-orosz-code-review-approaches, Claim 4] [anecdotal]
 
 **Three independent benchmarks (March to November 2026).** All three score a
 reviewer on real, known defects rather than on comments a judge liked. Their
@@ -1268,12 +1241,7 @@ What to look at, beyond the pass rate:
 - **The reviewer.** Re-run the reviewer eval as well; see
   [Evaluating an AI Code Reviewer](#evaluating-an-ai-code-reviewer).
 
-Not every model change is announced to you. One vendor's guidance is a
-scheduled run: "A nightly run against a stable regression dataset catches
-drift from model updates." The post reports no incident it caught.
-[source: blog-google-agents-cli-eval-hill-climbing, Claim 5] [anecdotal]
-
-The model can also change for a single request. With Opus 5.6 and Sonnet 5.6
+The model can change for a single request. With Opus 5.6 and Sonnet 5.6
 (2026-12-21), Anthropic's safety classifiers "will redirect a potentially
 harmful query to a less capable model and notify the user."
 [source: blog-anthropic-claude-opus-5-6-and-sonnet-5-6, Claim 2] [settled]
@@ -1408,7 +1376,6 @@ blog-cursor-reward-hacking-benchmarks,
 blog-danluu-agentic-test-processes-llm-benchmarks,
 blog-fowler-fragments-2026-07-21,
 blog-fowler-jain-are-harnesses-worth-the-cost,
-blog-google-agents-cli-eval-hill-climbing,
 blog-google-aqua-ambient-quality-agent,
 blog-google-anatomy-harness-engineering,
 blog-google-chrysalis-part2-self-evolving-enterprise-patterns,
@@ -1430,7 +1397,6 @@ paper-zhang-c-crab-code-review-agent-benchmark,
 paper-parupudi-no-neutral-harness-fragility-grid,
 blog-lilianweng-harness-engineering-rsi,
 blog-openai-arc-agi-3-two-settings,
-blog-pragmaticengineer-orosz-code-review-approaches,
 blog-pragmaticengineer-orosz-gill-software-factories-code-review,
 blog-simonwillison-datasette-agent-dspy-prompt-eval,
 blog-simonwillison-gpt6-astra-launch,
