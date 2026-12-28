@@ -964,8 +964,9 @@ index that links to detail.
 ## Opus 5.6: Checking, Effort and Redirects
 
 From Anthropic's launch post and Addy Osmani's playbook on the Claude blog,
-both 2026-12-21. The playbook's observations are the vendor's own and come
-without measurements. How to choose a model and effort level is in
+both 2026-12-21, except the last item. The playbook's observations are the
+vendor's own and come without measurements. How to choose a model and effort
+level is in
 [Economics](economics.md#choosing-models-per-task-tier).
 
 - *It checks more by default.* "Opus 5.6 does more checks than Opus 5.5 and
@@ -997,6 +998,15 @@ without measurements. How to choose a model and effort level is in
   [source: blog-anthropic-claude-opus-5-6-and-sonnet-5-6, Claim 2] [settled]
   What this means for measurement is in
   [Evals](evals.md#re-run-evals-when-the-model-changes).
+- *A wider limit on pretraining research is announced.* Anthropic co-founder
+  Sam McCandlish, in a tweet quoted by Simon Willison on 2026-12-21: "Starting
+  with our next Opus model, we’ll block research on LLM pretraining."
+  Anthropic's own research models are exempt. The post does not say what
+  counts as pretraining research, or how the block relates to the redirect
+  above.
+  [source: blog-simonwillison-claude-56-sonnet-opus, Claims 1, 2] [emerging]
+  If your team does this work with Claude, try it on a second provider before
+  you move to the next Opus. [editorial]
 
 ---
 
@@ -1369,6 +1379,7 @@ blog-jetbrains-rtk-token-savings-test,
 blog-pragmaticengineer-orosz-loop-engineering,
 blog-primeradiant-external-sandboxes-coding-agents,
 blog-sankalp-claude-code-20,
+blog-simonwillison-claude-56-sonnet-opus,
 blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-fable-judgement,
 docs-claude-changelog-claude-code-reads-agents-md,
@@ -1383,4 +1394,4 @@ failure-alex000kim-claudecode-source-leak,
 failure-decker-4hr-session-loss,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-28*

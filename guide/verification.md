@@ -54,6 +54,17 @@ reviewer: bugs hide in the noise, approval becomes a stamp, comments arrive
 too late.
 [source: blog-thoughtworks-nandyala-pani-bounded-context-bounded-attention, Claim 6] [emerging]
 
+**Debated: is the slow part the reviewer or the machine?** The accounts above
+mostly point at human review. Armin Ronacher held that view early in 2026 and
+dropped it in December: "What holds us back now are our inefficient systems."
+Moving the work to cloud machines does not help, he says, because "it takes us
+minutes to verify instead of milliseconds where we want to land." He gives no
+measurements.
+[source: blog-ronacher-endings-and-beginnings, Claims 1, 2] [anecdotal]
+**Our take**: the answer differs by team, so measure yours. For last month's
+merged PRs, compare the time from push to green checks with the time from
+green checks to approval, and work on the longer one first. [editorial]
+
 Two responses fail. Reading every diff by hand at the old depth does not
 scale, and it decays into approval without reading (see
 [Anti-pattern: uniform review of everything](#anti-pattern-uniform-review-of-everything)).
@@ -1621,6 +1632,7 @@ blog-pragmaticengineer-orosz-gill-software-factories-code-review,
 blog-pragmaticengineer-orosz-inside-ramps-ai-transformation,
 blog-pragmaticengineer-orosz-openai-software-factory,
 blog-pragmaticengineer-orosz-state-of-tech-industry-2026,
+blog-ronacher-endings-and-beginnings,
 blog-simonwillison-condense-json-1-1,
 blog-simonwillison-gruhn-meat-proxy,
 blog-simonwillison-liteparse-browser,
@@ -1636,4 +1648,4 @@ paper-yang-crbugbench-lights-off-software-factory,
 practitioner-getsentry-sentry,
 practitioner-nikolays-postgres-dba*
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-28*
