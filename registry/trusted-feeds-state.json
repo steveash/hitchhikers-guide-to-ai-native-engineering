@@ -229,6 +229,9 @@
         "https://simonwillison.net/2026/Dec/2/datasette-charts/",
         "https://simonwillison.net/2026/Dec/2/datasette/",
         "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
+        "https://simonwillison.net/2026/Dec/21/artificial-analysis/",
+        "https://simonwillison.net/2026/Dec/21/claude-5-6/",
+        "https://simonwillison.net/2026/Dec/21/datasette-files/",
         "https://simonwillison.net/2026/Dec/21/safehttpx-evaluation/",
         "https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
         "https://simonwillison.net/2026/Dec/3/datasette-graphql/",
@@ -784,7 +787,7 @@
         "https://simonwillison.net/2026/Sep/9/terence-tao/",
         "https://simonwillison.net/guides/agentic-engineering-patterns/adding-a-new-content-type/#atom-everything"
       ],
-      "last_scan": "2026-12-27T06:06:20.771703+00:00"
+      "last_scan": "2026-12-28T06:08:24.993399+00:00"
     },
     "armin-ronacher": {
       "seen": [
@@ -799,6 +802,7 @@
         "https://lucumr.pocoo.org/2026/11/9/irontown/",
         "https://lucumr.pocoo.org/2026/12/12/debugging-routers/",
         "https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/",
+        "https://lucumr.pocoo.org/2026/12/27/endings-and-beginnings/",
         "https://lucumr.pocoo.org/2026/2/13/the-final-bottleneck/",
         "https://lucumr.pocoo.org/2026/2/9/a-language-for-agents/",
         "https://lucumr.pocoo.org/2026/3/20/some-things-just-take-time/",
@@ -828,7 +832,7 @@
         "https://lucumr.pocoo.org/2026/9/5/latent-powers/",
         "https://lucumr.pocoo.org/2026/9/7/astra-why/"
       ],
-      "last_scan": "2026-12-27T06:06:22.994342+00:00"
+      "last_scan": "2026-12-28T06:09:13.260539+00:00"
     },
     "github-changelog": {
       "seen": [
@@ -865,7 +869,7 @@
         "69d7c7e5f4b5380001c805e3",
         "69da3347f4b5380001c807c4"
       ],
-      "last_scan": "2026-12-27T06:07:13.966794+00:00"
+      "last_scan": "2026-12-28T06:09:18.151652+00:00"
     },
     "github-copilot": {
       "seen": [
@@ -1265,7 +1269,7 @@
         "https://github.blog/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains",
         "https://github.blog/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors"
       ],
-      "last_scan": "2026-12-27T06:07:11.506696+00:00"
+      "last_scan": "2026-12-28T06:09:15.749379+00:00"
     },
     "anthropic-engineering": {
       "seen": [
@@ -1300,7 +1304,7 @@
         "https://www.anthropic.com/research/confidential-inference-trusted-vms",
         "https://www.anthropic.com/research/migrating-api-to-rust"
       ],
-      "last_scan": "2026-12-27T06:07:16.018870+00:00"
+      "last_scan": "2026-12-28T06:09:20.224587+00:00"
     },
     "claude-blog": {
       "seen": [
@@ -1680,7 +1684,7 @@
         "https://www.anthropic.com/research/migrating-api-to-rust",
         "https://www.anthropic.com/research/multi-agent-governance"
       ],
-      "last_scan": "2026-12-27T06:07:18.067560+00:00"
+      "last_scan": "2026-12-28T06:09:22.414213+00:00"
     },
     "cursor-blog": {
       "seen": [
@@ -2522,7 +2526,7 @@
         "https://www.deeplearning.ai/the-batch/issue-xvi",
         "https://www.deeplearning.ai/the-batch/issue-xvi/"
       ],
-      "last_scan": "2026-12-27T06:07:22.259693+00:00"
+      "last_scan": "2026-12-28T06:09:26.564959+00:00"
     },
     "github-agentic-workflows": {
       "seen": [
@@ -2662,7 +2666,7 @@
         "https://github.github.com/gh-aw/blog/2026-12-24-agent-of-the-day/",
         "https://github.github.com/gh-aw/blog/2026-12-25-agent-of-the-day/"
       ],
-      "last_scan": "2026-12-27T06:07:24.516929+00:00"
+      "last_scan": "2026-12-28T06:09:29.220199+00:00"
     },
     "sourcegraph": {
       "seen": [
@@ -2755,7 +2759,7 @@
         "https://sourcegraph.com/blog/why-your-migration-tools-are-failing-your-engineers",
         "https://sourcegraph.com/blog/your-mcp-server-has-a-user-experience"
       ],
-      "last_scan": "2026-12-27T06:07:26.735873+00:00"
+      "last_scan": "2026-12-28T06:09:31.516386+00:00"
     },
     "martin-fowler": {
       "seen": [
@@ -2844,7 +2848,7 @@
         "tag:martinfowler.com,2026-11-18:Data-Contracts",
         "tag:martinfowler.com,2026-12-17:Owning-the-story-and-outsourcing-visuals-to-AI"
       ],
-      "last_scan": "2026-12-27T06:07:29.864065+00:00"
+      "last_scan": "2026-12-28T06:09:34.545995+00:00"
     },
     "openai-news": {
       "seen": [
@@ -2897,6 +2901,7 @@
         "https://openai.com/business/customer-stories/amplitude",
         "https://openai.com/business/customer-stories/blue-j",
         "https://openai.com/business/customer-stories/clay-plugins-openai",
+        "https://openai.com/business/customer-stories/godaddy",
         "https://openai.com/business/customer-stories/gondola",
         "https://openai.com/business/customer-stories/hebbia",
         "https://openai.com/business/customer-stories/holiday-extras-dots",
@@ -3701,6 +3706,7 @@
         "https://openai.com/index/jiostar-vijay-seshadri",
         "https://openai.com/index/john-deere-justin-rose",
         "https://openai.com/index/joint-statement-from-openai-and-microsoft",
+        "https://openai.com/index/joint-statement-post-quantum-cryptography",
         "https://openai.com/index/jukebox",
         "https://openai.com/index/jump-trading",
         "https://openai.com/index/k-12-educators-practical-skills",
@@ -4304,7 +4310,7 @@
         "https://openai.com/openai-o1-contributions",
         "https://openai.com/signals/research/2026q1-update"
       ],
-      "last_scan": "2026-12-27T06:09:04.132775+00:00"
+      "last_scan": "2026-12-28T06:11:09.086323+00:00"
     },
     "pragmatic-engineer": {
       "seen": [
@@ -4397,7 +4403,7 @@
         "https://newsletter.pragmaticengineer.com/p/why-rust-is-different-with-alice",
         "https://newsletter.pragmaticengineer.com/p/windows-and-ai"
       ],
-      "last_scan": "2026-12-27T06:09:06.328353+00:00"
+      "last_scan": "2026-12-28T06:11:11.279108+00:00"
     },
     "jetbrains-ai": {
       "seen": [
@@ -4440,7 +4446,7 @@
         "https://blog.jetbrains.com/?post_type=kotlin&p=759663",
         "https://blog.jetbrains.com/?post_type=platform&p=749238"
       ],
-      "last_scan": "2026-12-27T06:09:08.515152+00:00"
+      "last_scan": "2026-12-28T06:11:13.404741+00:00"
     },
     "google-developers": {
       "seen": [
@@ -4587,7 +4593,7 @@
         "https://developers.googleblog.com/why-go-is-an-ideal-language-for-ai-assisted-software-engineering/",
         "https://developers.googleblog.com/why-we-built-adk-20/"
       ],
-      "last_scan": "2026-12-27T06:09:10.805237+00:00"
+      "last_scan": "2026-12-28T06:11:15.777367+00:00"
     },
     "kent-beck": {
       "seen": [
@@ -4644,7 +4650,7 @@
         "https://newsletter.kentbeck.com/p/you-dont-get-paid-for-what-you-did",
         "https://newsletter.kentbeck.com/p/you-dont-get-to-create-anything-6cb"
       ],
-      "last_scan": "2026-12-27T06:09:12.966964+00:00"
+      "last_scan": "2026-12-28T06:11:18.009669+00:00"
     },
     "geoffrey-huntley": {
       "seen": [
@@ -4682,7 +4688,7 @@
         "6af4bee4749278000157e09c",
         "6b13609dd708740001f09cfd"
       ],
-      "last_scan": "2026-12-27T06:09:15.095294+00:00"
+      "last_scan": "2026-12-28T06:11:20.126367+00:00"
     },
     "hamel-husain": {
       "seen": [
@@ -4705,7 +4711,7 @@
         "https://hamel.dev/blog/posts/prompt/",
         "https://hamel.dev/blog/posts/revenge/"
       ],
-      "last_scan": "2026-12-27T06:09:17.291201+00:00"
+      "last_scan": "2026-12-28T06:11:22.375039+00:00"
     },
     "thoughtworks": {
       "seen": [
@@ -7547,7 +7553,7 @@
         "https://www.thoughtworks.com/insights/blog/youre-invited-discuss-future-internet",
         "https://www.thoughtworks.com/insights/blog/zhong-tai-radical-approach-enterprise-it"
       ],
-      "last_scan": "2026-12-27T06:09:19.577218+00:00"
+      "last_scan": "2026-12-28T06:11:24.605463+00:00"
     },
     "addy-osmani": {
       "seen": [
@@ -7573,7 +7579,7 @@
         "https://addyosmani.com/blog/practical-loop-engineering/",
         "https://addyosmani.com/blog/software-factories/"
       ],
-      "last_scan": "2026-12-27T06:09:21.726018+00:00"
+      "last_scan": "2026-12-28T06:11:26.727558+00:00"
     },
     "latent-space": {
       "seen": [
@@ -7716,6 +7722,7 @@
         "urn:latent-space:post:pod_ep_01a2423f-00a7-7042-b956-6713ad184f55",
         "urn:latent-space:post:pod_ep_01a248d3-1efc-74ce-a997-6bbad7e2a971",
         "urn:latent-space:post:pod_ep_01a2562a-96b4-76ce-93df-64ceb905e2a6",
+        "urn:latent-space:post:pod_ep_01a27bac-5d03-7344-8dac-17249e984ae7",
         "urn:latent-space:post:post_0e995492-33e0-404a-86df-4f14a17de875",
         "urn:latent-space:post:post_16b7c005-6ab8-4b06-8b1e-8f29a24d706e",
         "urn:latent-space:post:post_16c84c46-b1fe-478a-8919-437f0bb0ddf7",
@@ -7759,7 +7766,7 @@
         "urn:latent-space:post:post_fd221542-e3ff-41a0-bb96-ef372fda447e",
         "urn:latent-space:post:post_ff00c45e-4779-48bf-a627-fd8f6f585f5e"
       ],
-      "last_scan": "2026-12-27T06:10:10.127656+00:00"
+      "last_scan": "2026-12-28T06:12:15.586612+00:00"
     },
     "vercel": {
       "seen": [
@@ -9345,6 +9352,7 @@
         "https://vercel.com/changelog/qwen-3.6-plus-on-ai-gateway",
         "https://vercel.com/changelog/qwen3-coder-is-now-supported-in-vercel-ai-gateway",
         "https://vercel.com/changelog/qwen3-next-models-are-now-supported-in-vercel-ai-gateway",
+        "https://vercel.com/changelog/qwen4-35b-a3b-now-available-on-ai-gateway",
         "https://vercel.com/changelog/railway-integration-postgres-redis-mysql",
         "https://vercel.com/changelog/rate-limiting-now-available-on-hobby-with-higher-included-usage-on-pro",
         "https://vercel.com/changelog/react-server-components-security-update-dos-and-source-code-exposure",
@@ -9829,7 +9837,7 @@
         "https://vercel.com/changelog/zero-configuration-support-for-nitro",
         "https://vercel.com/changelog/zero-data-retention-no-prompt-training-on-ai-gateway"
       ],
-      "last_scan": "2026-12-27T06:10:58.533096+00:00"
+      "last_scan": "2026-12-28T06:13:03.988731+00:00"
     },
     "mattwood": {
       "seen": [
@@ -9876,8 +9884,8 @@
         "https://mattwood.blog/essays/2026/08/the-unit-of-return/",
         "https://mattwood.blog/essays/2026/08/the-wicked-frontier/"
       ],
-      "last_scan": "2026-12-27T06:11:01.057892+00:00"
+      "last_scan": "2026-12-28T06:13:06.162302+00:00"
     }
   },
-  "last_scan": "2026-12-27T06:11:01.057914+00:00"
+  "last_scan": "2026-12-28T06:13:06.162317+00:00"
 }
