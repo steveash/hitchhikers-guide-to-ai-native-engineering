@@ -794,6 +794,17 @@ narrowing the project, at a certain point, you and I go on vacation — what
 happens? It doesn't really solve every problem."
 [source: blog-latentspace-macmanus-prs-not-welcome, Claims 1, 11] [emerging]
 
+### No way in without an agent
+
+Armin Ronacher reports that some developers of entirely agent-made projects
+"don't even know how to contribute to their own code bases without the help of
+agents, as script runners, makefiles and build setups are no longer maintained
+or might not even exist." He names no projects.
+[source: blog-ronacher-endings-and-beginnings, Claim 7] [anecdotal]
+Keep one documented build command and one test command that a person can run,
+and have CI call those same commands, so that CI fails when they break.
+[editorial]
+
 ---
 
 ## The Skeptical Position, and Where the Evidence Stands
@@ -983,6 +994,7 @@ blog-pragmaticengineer-orosz-openai-software-factory,
 blog-pragmaticengineer-orosz-state-of-tech-industry-2026,
 blog-pragmaticengineer-orosz-what-is-a-software-factory,
 blog-ronacher-astra-why,
+blog-ronacher-endings-and-beginnings,
 blog-shopify-under-the-river-aquifer,
 blog-simonwillison-2026-in-llms-so-far,
 blog-simonwillison-aws-emulator,
@@ -995,4 +1007,4 @@ blog-yegge-shape-of-things-to-come-continuous-thunderdome,
 docs-ghaw-patterns-linter-factory,
 paper-chen-stratton-ai-in-the-firm-bottlenecks-software-production*
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-28*

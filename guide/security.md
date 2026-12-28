@@ -349,6 +349,57 @@ allowlist.
 [source: blog-anthropic-enterprise-guide-securing-coding-agents, Claim 9] [settled]
 [source: failure-cursor-allowlist-env-var-bypass-cve-2026-22708, Claims 2, 7, 8] [emerging]
 
+### If you build your own URL-fetch tool
+
+A tool that fetches whatever URL the model passes it can be steered, by
+injected text, at services only your server can reach (server-side request
+forgery). [editorial]
+Checking the hostname first is not enough. In a DNS rebinding attack, the
+attacker's DNS server "switches the response to something malicious in between
+your initial check and your final response."
+[source: blog-simonwillison-safehttpx-evaluation, Claim 1] [settled]
+
+The fix is to look the name up once, check the address, and connect to that
+same address. An evaluation of the Python library safehttpx 0.2.3, which
+Simon Willison had Codex run, gives this pattern:
+
+```python
+@asynccontextmanager
+async def stream(url):
+    url = httpx2.URL(url)
+    if url.scheme not in ("http", "https") or not url.host:
+        raise ValueError("Invalid URL")
+
+    ip = await safehttpx.async_validate_url(url.host)
+    transport = safehttpx.AsyncSecureTransport(ip)
+
+    async with httpx2.AsyncClient(transport=transport) as client:
+        async with client.stream("GET", url, follow_redirects=False) as response:
+            response.raise_for_status()
+            yield response
+```
+*From the evaluation report. This short version sets no limit on download
+size or total time; add both.*
+[source: blog-simonwillison-safehttpx-evaluation, Claim 2; Concrete Artifacts] [emerging]
+
+The library's own defaults still needed reading. Its GET helpers have "**no
+size limit**", and a 128 MiB response took about 345 MiB of memory. Hosts
+matched by its `domain_whitelist` option skip the address check. A name that
+resolves only to private addresses locally is looked up again through Google's
+DNS, which discloses the internal name.
+[source: blog-simonwillison-safehttpx-evaluation, Claims 3, 4, 7] [emerging]
+The report is AI-generated and its tests used simulated DNS and local servers,
+so it does not show how a live deployment behaves.
+[source: blog-simonwillison-safehttpx-evaluation, Source Context] [emerging]
+
+**Rule**: If you write a fetch tool for an agent, run it where the network
+blocks internal services and cloud metadata endpoints. Inside the tool,
+connect only to the address you checked, refuse redirects, and cap bytes and
+total time. (Tested on one Python library; harnesses' built-in fetch tools
+were not examined.)
+[source: blog-simonwillison-safehttpx-evaluation, Claim 6] [settled]
+[source: blog-simonwillison-safehttpx-evaluation, Claims 2, 4, 7; Concrete Artifacts] [emerging]
+
 ---
 
 ## The Developer Toolchain and Supply Chain
@@ -1173,6 +1224,9 @@ evidence. [editorial]
       tool definitions)
 - [ ] Command allowlists fail closed on anything the parser cannot classify
       and sit inside a sandbox. (§Shell execution attack surface)
+- [ ] Any URL-fetch tool you wrote is blocked from internal services at the
+      network level, connects only to the address it checked, and caps bytes
+      and time. (§If you build your own URL-fetch tool)
 - [ ] Dependency tooling has a release-age cooldown with a fast path for
       verified security fixes. (§Packages and the people who publish them)
 - [ ] AI provider keys are short-lived or origin-bound where possible, each
@@ -1222,6 +1276,7 @@ blog-simonwillison-openai-lockdown-mode,
 blog-simonwillison-prompt-injection-role-confusion,
 blog-simonwillison-rumour-of-a-bug,
 blog-simonwillison-rust-targeted-attacks,
+blog-simonwillison-safehttpx-evaluation,
 blog-simonwillison-wikimedia-rogue-openai-agents,
 blog-thebatch-issue-371-muse-security-navier-stokes-distillation,
 blog-thebatch-issue-373-glm53-exploitbench-mimo-gemini-live-deepseek-cache,
@@ -1242,4 +1297,4 @@ failure-tenable-miasma-developer-credential-economy,
 failure-wiz-agent-framework-pypi-compromise,
 failure-wiz-black-october-ai-developer-platforms*
 
-*Last updated: 2026-12-24*
+*Last updated: 2026-12-28*
