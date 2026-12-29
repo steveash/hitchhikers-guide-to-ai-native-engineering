@@ -38,7 +38,7 @@
     },
     {
       "id": "rewind",
-      "narration": "When a turn goes wrong, don't type 'that didn't work, try X.' [sighs] The failed attempt stays in context. Rewind to just before it, and re-prompt with what you learned.",
+      "narration": "When a turn goes wrong, don't type 'that didn't work, try X.' The failed attempt stays in context. Rewind to just before it, and re-prompt with what you learned.",
       "visual": {
         "type": "before_after",
         "chapter": "Interactive Sessions",

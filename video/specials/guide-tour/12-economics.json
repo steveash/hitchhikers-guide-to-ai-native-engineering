@@ -20,7 +20,7 @@
   "scenes": [
     {
       "id": "title",
-      "narration": "Part four: in an organisation. [cheerfully] First up, Economics. Or as you may know it: the bill.",
+      "narration": "Part four: in an organisation. First up, Economics. Or as you may know it: the bill.",
       "visual": {
         "type": "title_card",
         "kicker": "In an organisation",
@@ -30,7 +30,7 @@
     },
     {
       "id": "governance-order",
-      "narration": "Surprise: better models raise your token bill, because people hand them more work. So govern spend in order. Attribution first: every request traced to a person and a team. Then defaults, so the cheap model is the normal path. Limits come last, once you've seen a month of real usage.",
+      "narration": "Better models tend to raise your token bill, because people hand them more work. So govern spend in order. Attribution first: every request traced to a person and a team. Then defaults, so the cheap model is the normal path. Limits come last, once you've seen a month of real usage.",
       "visual": {
         "type": "flow_diagram",
         "title": "Govern spend in this order",

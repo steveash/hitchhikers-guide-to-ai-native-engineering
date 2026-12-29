@@ -38,7 +38,7 @@
     },
     {
       "id": "evidence",
-      "narration": "When it comes back, [chuckles] don't take its word for it. The agent that just wrote the change is a weak witness. Ask for the actual check output, a diff you can read, and a decision log.",
+      "narration": "When it comes back, don't take its word for it. The agent that just wrote the change is a weak witness. Ask for the actual check output, a diff you can read, and a decision log.",
       "visual": {
         "type": "before_after",
         "chapter": "Delegation",

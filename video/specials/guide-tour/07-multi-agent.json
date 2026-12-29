@@ -79,7 +79,7 @@
     },
     {
       "id": "isolation",
-      "narration": "Subagents, meaning helpers with their own context, are for isolation first, speed second. Their value is what they keep out of your main context.",
+      "narration": "Remember subagents? They're for isolation first, speed second. Their value is what they keep out of your main context.",
       "visual": {
         "type": "before_after",
         "chapter": "Multi-Agent Work",
@@ -92,7 +92,7 @@
     },
     {
       "id": "checker",
-      "narration": "Next, split the writer from the checker. [excited] Cognition's clean-context reviewer catches two bugs per pull request on average, and roughly fifty-eight percent are severe.",
+      "narration": "Next, split the writer from the checker. Cognition's clean-context reviewer catches two bugs per pull request on average, and roughly fifty-eight percent are severe.",
       "visual": {
         "type": "big_number",
         "value": 2,
@@ -102,7 +102,7 @@
     },
     {
       "id": "takeaway",
-      "narration": "As the Bun port put it: the implementer doesn't review, the reviewer doesn't implement. [chuckles] No grading your own homework.",
+      "narration": "As Jarred Sumner's port of Bun to Rust put it: the implementer doesn't review, the reviewer doesn't implement. No grading your own homework.",
       "visual": {
         "type": "quote",
         "text": "The implementer doesn't review. The reviewer doesn't implement.",

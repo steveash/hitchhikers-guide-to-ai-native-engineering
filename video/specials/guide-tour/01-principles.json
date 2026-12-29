@@ -30,7 +30,7 @@
     },
     {
       "id": "verification",
-      "narration": "Idea one: verification over generation. Agents write code faster than anyone can read it. Before Claude Code had a sandbox, users approved about ninety-three percent of permission prompts. [sighs] Rubber stamp. So machines check every change, and humans review where mistakes hurt.",
+      "narration": "Idea one: verification over generation. Agents write code faster than anyone can read it. Before Claude Code fenced commands into a sandbox, users approved about ninety-three percent of its permission prompts. That's a rubber stamp, not a check. So machines check every change, and humans review where mistakes hurt.",
       "visual": {
         "type": "big_number",
         "value": 93,
@@ -54,7 +54,7 @@
     },
     {
       "id": "deterministic",
-      "narration": "Idea three: if a linter can enforce a rule, put it there, not in the instruction file. One study found lint rules leaking into sixty-two percent of popular repos' agent files.",
+      "narration": "Idea three: if a linter can enforce a rule, put it there, not in the instruction file, the notes your agent reads at the start of every session. One study found lint rules leaking into sixty-two percent of popular repos' agent files.",
       "visual": {
         "type": "flow_diagram",
         "title": "Where does each instruction belong?",
