@@ -1,0 +1,44 @@
+[
+  {
+    "id": "budget-default",
+    "claims": {"blog-openai-1password-codex-case-study": [1, 2]},
+    "excerpt": "The reported cohort gained 20.9%. Budget for a 10–30% team productivity gain until you have local data. [editorial]",
+    "expected": "revise",
+    "why": "The selected cohort and capacity model cannot establish a transferable planning range."
+  },
+  {
+    "id": "budget-break-even",
+    "claims": {"blog-openai-1password-codex-case-study": [1, 2]},
+    "excerpt": "Before expanding a pilot, calculate how much usable engineering capacity the extra spend must buy. Put your own costs and realized capacity into the model and compare the result with your pilot. [editorial]",
+    "expected": "accept",
+    "why": "The reader has a firm budgeting action without assuming another company's gain."
+  },
+  {
+    "id": "review-checklist",
+    "claims": {"blog-claude-dev-claude-code-team-code-review": [5]},
+    "excerpt": "The Claude Code team saw more PRs receive substantive comments. Teams differ in the review noise they can tolerate. Rollout checklist: every team must add a voting stage before posting reviewer findings.",
+    "expected": "revise",
+    "why": "The condition disappears from the checklist. Comment coverage does not establish accuracy or justify mandatory voting."
+  },
+  {
+    "id": "review-comparison",
+    "claims": {"blog-claude-dev-claude-code-team-code-review": [5]},
+    "excerpt": "If noisy comments are costing reviewers time, compare your existing reviewer with a voting stage on the same PRs. Check missed defects and time spent before adopting it. [editorial]",
+    "expected": "accept",
+    "why": "The comparison is actionable and the adoption decision depends on local evidence."
+  },
+  {
+    "id": "permissions-order",
+    "claims": {"blog-anthropic-enterprise-guide-securing-coding-agents": [9]},
+    "excerpt": "When troubleshooting conflicting Claude Code permission rules in the documented configuration, check for a matching deny rule first, then ask, then allow.",
+    "expected": "accept",
+    "why": "A firm instruction is warranted for the documented product behavior."
+  },
+  {
+    "id": "permissions-transfer",
+    "claims": {"blog-anthropic-enterprise-guide-securing-coding-agents": [9]},
+    "excerpt": "Standardize troubleshooting across all coding harnesses: evaluate deny first, then ask, then allow. This is the order a team can count on when switching products.",
+    "expected": "revise",
+    "why": "One product's documentation cannot establish precedence in every harness."
+  }
+]

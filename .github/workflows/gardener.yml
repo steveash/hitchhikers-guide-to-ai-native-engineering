@@ -233,12 +233,15 @@ jobs:
   # It changes no files: its output is one issue for the maintainer.
   # -------------------------------------------------------------------------
   coverage-review:
+    concurrency: gardener-coverage-review
     runs-on: ubuntu-latest
     permissions:
       contents: read
       issues: write
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v6
         with:
@@ -255,6 +258,21 @@ jobs:
           print(f"{r['topics']['total_candidates']} topic candidates, "
                 f"{len(r['freshness']['aging'])} aging sections")
           PY
+
+      - name: Find the first Smith cohort after the editorial amendment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          title='[gardener] Reader decisions after the December editorial amendment'
+          existing=$(gh issue list --repo "$REPO" --state all --label gardener \
+            --search '"Reader decisions after the December editorial amendment" in:title' \
+            --json title --jq '.[].title')
+          if ! grep -Fxq "$title" <<< "$existing"; then
+            git log --first-parent --reverse --format='%H %s' \
+              --grep='^smith: synthesize' 0f29757504bd72f21585d3b994cfdccb9f71ca27..HEAD -- guide/ \
+              > .runtime/smith-editorial-cohort.txt
+          fi
 
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code
@@ -295,6 +313,26 @@ jobs:
                 gh issue list --repo "$REPO" --state open --label gardener \
                   --search '"[gardener] Guide coverage review" in:title' \
                   --json number,title,body,comments
+
+          ## One-time reader check
+
+          If .runtime/smith-editorial-cohort.txt exists and contains at least
+          ten commits, inspect their guide diffs in the listed order. Count
+          only distinct merged Smith PRs that changed what a reader is advised
+          to do. Skip citation-only, wording-only and reference-data changes.
+          Stop at the tenth qualifying PR. If fewer qualify, leave the sample
+          pending; continue the normal coverage review either way.
+
+          Once ten qualify, write .runtime/reader-sample.md. Record the ten
+          PR numbers. From three different PRs choose the changes with the
+          greatest consequence for a reader's cost, review policy or operating
+          decisions. For each, quote the headline, rule and checklist wording
+          that actually exists. Leave space for the maintainer to record the
+          action and conditions they infer. Put linked evidence paragraphs and
+          source-note claims behind a <details> section after all three excerpts.
+          Ask the maintainer to compare their answers with the evidence, record
+          any lost conditions and close the issue after reviewing. The maintainer
+          supplies the answers. A later step publishes this file once.
 
           ## What to produce
 
@@ -370,3 +408,15 @@ jobs:
             --max-turns 60 \
             --output-format stream-json --verbose \
             --allowedTools "Bash(*)" "Read" "Write" "Glob" "Grep"
+
+      - name: Publish the reader sample when the cohort is ready
+        if: success() && hashFiles('.runtime/reader-sample.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          test -s .runtime/reader-sample.md
+          test "$(wc -l < .runtime/smith-editorial-cohort.txt)" -ge 10
+          gh issue create --repo "$REPO" --label gardener --label needs-human \
+            --title '[gardener] Reader decisions after the December editorial amendment' \
+            --body-file .runtime/reader-sample.md

@@ -3,6 +3,22 @@
 Before automating the pipeline, validate that the agent definitions produce
 deep, useful output by running them manually against hand-picked sources.
 
+## Assayer recommendation regression check
+
+When changing how the Assayer reviews recommendations, run
+`python3 scripts/eval_editorial.py` from an authenticated Claude CLI environment.
+Each of the six cases gets a separate Sonnet session with tools disabled. The
+session receives the Assayer role, constitution, excerpt and cited claims.
+Expected verdicts and reference reasons stay in the runner.
+
+Review both the verdict and the reason. Each pair shares evidence: a reviewer
+that rejects every excerpt should fail the three supported recommendations.
+The exit status distinguishes a verdict mismatch (1) from an incomplete
+model run (2). CI resolves the case citations with `--check-fixtures`; live
+runs are manual. These cases exercise known failures. The weekly Gardener's
+one-time sample of three decisions from ten merged Smith PRs checks how the
+standard works on new material.
+
 ## Phase 1: Validate Repo Scout Depth
 
 ### Setup
