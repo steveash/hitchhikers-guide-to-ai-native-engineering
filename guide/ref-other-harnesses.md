@@ -20,6 +20,8 @@ On this page:
 - **Unattended work:**
   [goal modes](#goal-modes),
   [session and key spend limits](#session-and-key-spend-limits)
+- **Building your own agent:**
+  [Vercel AI SDK tool order and steering](#vercel-ai-sdk-71-tool-order-and-mid-run-steering)
 - **Review:** [Cursor Bugbot effort levels](#cursor-bugbot-effort-levels)
 - **Organization:**
   [Copilot usage metrics fields](#github-copilot-usage-metrics-fields),
@@ -341,7 +343,7 @@ All figures are Cursor's own, without a published method.
   Copilot SDK (v2.0.11+):       tools.programmaticToolCalling.enabled = true   (session options)
   ```
   *Reformatted from the GitHub changelog.*
-  [source: docs-github-copilot-programmatic-tool-calling, Concrete Artifacts]
+  [source: docs-github-copilot-programmatic-tool-calling, Concrete Artifacts] [settled]
 
 ---
 
@@ -432,6 +434,56 @@ vercel ai-gateway api-keys create --name <NAME> --budget <DOLLARS> --refresh-per
   `limitAmount`, `currentSpend`, `refreshPeriod` and `active` for a
   budgeted key.
   [source: blog-vercel-ai-gateway-api-key-budgets, Claim 8] [settled]
+
+---
+
+## Vercel AI SDK 7.1: Tool Order and Mid-Run Steering
+
+For teams building an agent on the SDK. From Vercel's release post
+(2026-12-03, read 2026-12-29), which reports no measurements.
+
+**Tool calls run concurrently unless you say otherwise.** "By default, AI SDK
+runs multiple tool calls in a step concurrently."
+[source: blog-vercel-ai-sdk-7-1-release, Claim 8] [settled]
+If the model asks for an edit and a read of the same file in one step, the
+read can run before the edit finishes. [editorial]
+A `toolCallConcurrency` of `1` runs the calls one at a time, in the order the
+model generated them:
+
+```ts
+const result = await generateText({
+  model, tools,
+  prompt: 'Update the file, then read it.',
+  toolCallConcurrency: 1,
+});
+```
+[source: blog-vercel-ai-sdk-7-1-release, Claim 8, Concrete Artifacts] [settled]
+
+**A correction sent mid-run waits for the current step.** The SDK has two
+ways to send one: "steer() adds a user message at the next step boundary
+without interrupting running tools. queue() holds a follow-up until the agent
+has finished its current task."
+[source: blog-vercel-ai-sdk-7-1-release, Claim 3] [emerging]
+Neither stops a tool that is already running, so an agent that can do damage
+needs a separate abort. [editorial]
+
+```ts
+const steering = experimental_createSteering();
+const result = streamText({ /* ... */ experimental_steering: steering });
+await steering.steer('I meant Paris, Texas.');          // next step boundary
+steering.queue('Then compare it with the weather in Austin.'); // after current task
+```
+[source: blog-vercel-ai-sdk-7-1-release, Concrete Artifacts] [emerging]
+
+The SDK's `HarnessAgent` wraps other vendors' coding agents behind one
+interface. The post describes mid-turn steering there for the Codex adapter
+only, so check for it before swapping one harness for another.
+[source: blog-vercel-ai-sdk-7-1-release, Claims 1, 2] [emerging]
+
+**Rule**: In an agent built on AI SDK 7.1, set `toolCallConcurrency: 1` when
+one tool call can depend on another's side effects. (Confirmed for this SDK
+only; check the default in any other.)
+[source: blog-vercel-ai-sdk-7-1-release, Claim 8] [settled]
 
 ---
 
@@ -773,7 +825,7 @@ recorded it:
 { "telemetry" : { "capture" : { "identity" : true } } }
 ```
 
-[source: docs-github-copilot-client-telemetry-identity-capture-classes, Concrete Artifacts]
+[source: docs-github-copilot-client-telemetry-identity-capture-classes, Concrete Artifacts] [emerging]
 What content capture can expose is in
 [Security](security.md#secrets-in-agent-configuration-memory-stores-and-session-logs).
 
@@ -793,6 +845,7 @@ blog-ronacher-what-is-codemode,
 blog-simonwillison-muse-code-spark-12,
 blog-thebatch-issue-370-shaping-build-astra-fable-transcription,
 blog-vercel-ai-gateway-api-key-budgets,
+blog-vercel-ai-sdk-7-1-release,
 docs-github-copilot-cli-agentic-customization-metrics,
 docs-github-copilot-cli-sdk-session-credit-limits,
 docs-github-copilot-client-telemetry-identity-capture-classes,
@@ -809,4 +862,4 @@ docs-github-copilot-usage-metrics-server-side-telemetry,
 docs-github-copilot-vs-june-2026,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-31*
