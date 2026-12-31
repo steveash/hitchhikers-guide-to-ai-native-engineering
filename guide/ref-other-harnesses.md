@@ -343,7 +343,7 @@ All figures are Cursor's own, without a published method.
   Copilot SDK (v2.0.11+):       tools.programmaticToolCalling.enabled = true   (session options)
   ```
   *Reformatted from the GitHub changelog.*
-  [source: docs-github-copilot-programmatic-tool-calling, Concrete Artifacts]
+  [source: docs-github-copilot-programmatic-tool-calling, Concrete Artifacts] [settled]
 
 ---
 
@@ -825,7 +825,7 @@ recorded it:
 { "telemetry" : { "capture" : { "identity" : true } } }
 ```
 
-[source: docs-github-copilot-client-telemetry-identity-capture-classes, Concrete Artifacts]
+[source: docs-github-copilot-client-telemetry-identity-capture-classes, Concrete Artifacts] [emerging]
 What content capture can expose is in
 [Security](security.md#secrets-in-agent-configuration-memory-stores-and-session-logs).
 
