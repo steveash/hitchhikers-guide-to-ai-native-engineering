@@ -662,6 +662,24 @@ often than small ones. [editorial]
   [source: blog-ghaw-agent-of-the-day-2026-12-21, Claim 1] [anecdotal]
   If a downstream step waits for the PR, check that field as well as the run
   status. [editorial]
+- The records of one run can disagree about whether a write happened. For two
+  `blog-auditor` runs (2026-11-25 and 2026-12-02), "The trace records the
+  create_discussion calls as incomplete, but the safe-output records show
+  success with discussion links."
+  [source: blog-ghaw-agent-of-the-day-2026-12-29, Claim 6] [anecdotal]
+  Before you re-run a workflow because its trace shows an incomplete write,
+  open the link in the safe-output record. A re-run could post a duplicate.
+  [editorial]
+- A failure label can name the step that reported a failure, not its cause.
+  The same workflow's next three weekly runs (2026-12-09, 12-16 and 12-23)
+  all failed as `driver_exit`, signalled by the conclusion job's "Handle
+  agent failure" step: "That step records the aftermath, not the cause."
+  [source: blog-ghaw-agent-of-the-day-2026-12-29, Claims 1, 2] [anecdotal]
+  The logs did not show what ended the agent job, and the structured audit
+  endpoint "returned an internal checkpoint error on every attempt".
+  [source: blog-ghaw-agent-of-the-day-2026-12-29, Claims 3, 5] [settled]
+  For a weekly workflow, alert on consecutive failures: three in a row here
+  meant three scheduled reports that never appeared. [editorial]
 - `gh aw value WORKFLOW` (v1.4.8) reports retained lifecycle observations
   read-only, and the notes warn against reading them as value: "For example,
   a merged PR alone doesn’t establish that a workflow saved time."
@@ -974,6 +992,7 @@ first.
 *Sources for this chapter:
 blog-ghaw-agent-of-the-day-2026-08-25,
 blog-ghaw-agent-of-the-day-2026-12-21,
+blog-ghaw-agent-of-the-day-2026-12-29,
 blog-ghaw-connectors-integration-point,
 blog-ghaw-ecosystem-spotlight-factory,
 blog-ghaw-ecosystem-spotlight-oblt-aw,
@@ -995,4 +1014,4 @@ docs-ghaw-ssdf-mapping-specification,
 docs-ghaw-unified-agent-session-specification,
 failure-ghaw-issue-clustering-budget-exhaustion*
 
-*Last updated: 2026-12-26*
+*Last updated: 2026-12-31*
