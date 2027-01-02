@@ -901,17 +901,19 @@ For an undocumented internal tool, the same method takes two sessions:
 2. Give a fresh session that document and the tool. Have it do real tasks
    and correct the document wherever the tool disagrees.
 
-[source: blog-ronacher-agents-dont-hallucinate, Concrete Artifacts] [anecdotal]
+Step 1 is Ronacher's own process
+[source: blog-ronacher-agents-dont-hallucinate, Concrete Artifacts] [anecdotal].
+Step 2 is our proposal for catching the errors he found, not something he
+reports doing. [editorial]
 
 It depends on the tool rejecting wrong guesses: "What makes this work is good
 error messages."
 [source: blog-ronacher-agents-dont-hallucinate, Claim 8] [emerging]
 Probe a copy or a sandbox if the tool can change anything. [editorial]
 
-**Rule**: Before you keep a reference document an agent worked out by trial
-and error, have a second session complete real tasks from it, and treat any
-statement no task exercised as unverified. (Shown by one author on his own
-toy language.)
+**Rule**: Treat any statement in an agent-written reference document that no
+real task exercised as unverified. One author showed this on his own toy
+language; a second session doing real tasks is one way to exercise it.
 [source: blog-ronacher-agents-dont-hallucinate, Claim 6] [anecdotal]
 
 ---

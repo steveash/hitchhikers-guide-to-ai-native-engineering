@@ -1007,7 +1007,8 @@ level is in
   [source: blog-simonwillison-claude-56-sonnet-opus, Claims 1, 2] [emerging]
   If your team does this work with Claude, try it on a second provider before
   you move to the next Opus. [editorial]
-- *It can over-apply rules, including its own.* Sholto Douglas of Anthropic,
+- *It can over-apply rules, including its own.* This item is one person's
+  comment, not launch material. Sholto Douglas of Anthropic,
   quoted by Simon Willison on 2026-12-26, calls 5.6 "too paranoid about
   rules, laws and guardrails" and says "we are making progress, but haven't
   fixed the issue yet."

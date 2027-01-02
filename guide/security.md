@@ -988,8 +988,9 @@ Its own post warns that "a single run is not a complete security assessment."
 [source: blog-openai-intuit-nightfalcon-security-review, Claim 8] [emerging]
 The harness is open source and supports Claude Code, Codex and Cursor.
 [source: blog-openai-intuit-nightfalcon-security-review, Claim 10] [emerging]
-To test the idea, run it on one multi-service application and count the
-confirmed findings your current scanner did not report. [editorial]
+These results are Intuit's own, on its own codebase. To test the idea on
+yours, run it on one multi-service application and count the confirmed
+findings your current scanner did not report. [editorial]
 
 Check how a result was reached, not only that it was reached. In an early
 OpenAI run, a tenth of the exploits reported as successful had reached root

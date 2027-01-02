@@ -1131,14 +1131,14 @@ The post gives no figures, and the results are one lab's own.
 Production data has a blind spot too: "Monitors may miss misbehavior, and
 blocking safeguards limit what we can learn about how models would act
 without them."
-[source: blog-openai-how-we-measure-alignment, Claim 9] [settled]
+[source: blog-openai-how-we-measure-alignment, Claim 9] [emerging]
 If a hook blocks `git push --force`, count the blocked attempts. A log of
 completed actions alone will show none. [editorial]
 
-**Rule**: Use an offline behavior eval to compare two models or harness
-versions, not to estimate how often a failure will happen in production.
+**Rule**: Treat an offline behavior eval's failure rate as unverified
+against production; in this one study, the ranking between models held.
 (One lab's finding, published without figures.)
-[source: blog-openai-how-we-measure-alignment, Claims 4, 5] [emerging]
+[source: blog-openai-how-we-measure-alignment, Claims 4, 5] [anecdotal]
 
 ### Sweep production sessions for failure patterns, and verify each one
 

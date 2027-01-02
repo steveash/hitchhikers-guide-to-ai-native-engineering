@@ -629,9 +629,10 @@ K3 matched the baseline's velocity and still cost the most, "because agentic
 loops consumed more tokens." The arms were one week long and the baseline
 cost is approximate.
 [source: blog-thoughtworks-jiang-open-weight-models-software-delivery, Claim 4, Concrete Artifacts] [anecdotal]
-An upgrade within one cheap model family can therefore erase the saving.
-Before you adopt one, run the old and new versions on the same tickets and
-compare spend per accepted ticket. [editorial]
+In this pilot, an upgrade within one cheap model family erased the saving.
+One pilot does not show that upgrades generally do; if you are weighing one,
+run the old and new versions on the same tickets and compare spend per
+accepted ticket. [editorial]
 
 ### Fix the unit before you fix the metric
 
