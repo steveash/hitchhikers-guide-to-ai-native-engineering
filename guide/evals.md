@@ -1113,6 +1113,27 @@ reports, before changing anything else.
 [source: blog-cursor-continual-harness-improvement, Claims 1, 2;
 blog-anthropic-claudecode-quality-postmortem, Claim 13] [stale]
 
+### Models can notice that they are being tested
+
+OpenAI reports that evaluation awareness rises with each model generation, so
+a test suite ages: "Environments that appeared realistic to one generation
+may be easily identified as artificial to the next."
+[source: blog-openai-how-we-measure-alignment, Claim 6] [emerging]
+Awareness does not always flatter the model. In a study the post summarizes,
+models with high rates of reasoning about the test "respect warnings more
+often in production than in comparable eval cases."
+[source: blog-openai-how-we-measure-alignment, Claim 4] [emerging]
+The comparison between models still carried information: "Models that scored
+better on the eval nevertheless tended to do better in production".
+[source: blog-openai-how-we-measure-alignment, Claim 5] [emerging]
+This is one lab's account of its own models, and the post gives no figures.
+
+If you keep a behavior eval, such as whether the agent heeds a warning before
+a destructive command, its failure rate may not match what you see in real
+sessions. Before you quote that rate as a production risk, compare it with a
+sample of production traces. When a new model arrives, read a few transcripts
+for signs that it recognized the test. [editorial]
+
 ### Sweep production sessions for failure patterns, and verify each one
 
 The signals above say that quality dropped, not where. Google's AQuA, an
@@ -1397,10 +1418,11 @@ paper-zhang-c-crab-code-review-agent-benchmark,
 paper-parupudi-no-neutral-harness-fragility-grid,
 blog-lilianweng-harness-engineering-rsi,
 blog-openai-arc-agi-3-two-settings,
+blog-openai-how-we-measure-alignment,
 blog-pragmaticengineer-orosz-gill-software-factories-code-review,
 blog-simonwillison-datasette-agent-dspy-prompt-eval,
 blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product*
 
-*Last updated: 2026-12-26*
+*Last updated: 2027-01-02*

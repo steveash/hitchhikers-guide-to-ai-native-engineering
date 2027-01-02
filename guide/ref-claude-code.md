@@ -964,8 +964,9 @@ index that links to detail.
 ## Opus 5.6: Checking, Effort and Redirects
 
 From Anthropic's launch post and Addy Osmani's playbook on the Claude blog,
-both 2026-12-21, except the last item. The playbook's observations are the
-vendor's own and come without measurements. How to choose a model and effort
+both 2026-12-21, except the last two items, which quote individual Anthropic
+staff. The playbook's observations are the vendor's own and come without
+measurements. How to choose a model and effort
 level is in
 [Economics](economics.md#choosing-models-per-task-tier).
 
@@ -1007,6 +1008,22 @@ level is in
   [source: blog-simonwillison-claude-56-sonnet-opus, Claims 1, 2] [emerging]
   If your team does this work with Claude, try it on a second provider before
   you move to the next Opus. [editorial]
+- *It can over-apply rules, including ones it wrote.* Sholto Douglas of
+  Anthropic, quoted by Simon Willison on 2026-12-26, calls 5.6 "too paranoid
+  about rules, laws and guardrails" and says "we are making progress, but
+  haven't fixed the issue yet." This is one person's comment, given without
+  data.
+  [source: blog-simonwillison-sholto-douglas-paranoid-rules, Claims 1, 2] [anecdotal]
+  It answered a user's unverified complaint that Opus 5.6 "silently removed
+  full protein sequences" from a training dataset.
+  [source: blog-simonwillison-sholto-douglas-paranoid-rules, Concrete Artifacts] [anecdotal]
+  Douglas suggests two workarounds, neither tested in the post: "regularly
+  clean out the rules it makes for itself", and "get it to check that it isn't
+  over-complying with some random constraint you mentioned in passing."
+  [source: blog-simonwillison-sholto-douglas-paranoid-rules, Claims 3, 4] [anecdotal]
+  If you see this, look first in the automatic [memory](#memory) directory for
+  one-off remarks saved as rules. When 5.6 transforms data, ask it to list what
+  it removed and why. [editorial]
 
 ---
 
@@ -1382,6 +1399,7 @@ blog-sankalp-claude-code-20,
 blog-simonwillison-claude-56-sonnet-opus,
 blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-fable-judgement,
+blog-simonwillison-sholto-douglas-paranoid-rules,
 docs-claude-changelog-claude-code-reads-agents-md,
 docs-claude-code-changelog,
 docs-claude-code-code-review,
@@ -1394,4 +1412,4 @@ failure-alex000kim-claudecode-source-leak,
 failure-decker-4hr-session-loss,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-28*
+*Last updated: 2027-01-02*
