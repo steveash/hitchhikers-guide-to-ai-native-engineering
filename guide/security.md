@@ -970,6 +970,27 @@ discovery phase".
 This is the separate-context principle described in
 [Verification](verification.md#review-from-a-separate-context).
 
+Flaws in who may do what often span services, so a file-by-file scan can miss
+them. [editorial] Intuit's NightFalcon first maps services, data and workflows
+into a code graph, takes company policies and business rules as optional
+input, and checks whether permissions hold across the whole. Only
+higher-severity findings go to a second group of agents, which can reject a
+finding, narrow it, or escalate it to an engineer.
+[source: blog-openai-intuit-nightfalcon-security-review, Claims 2, 3] [anecdotal]
+Access control led the results: authorization gaps were about 3 in 10
+findings, excessive permissions nearly 2 in 10, and missing authentication
+about 1 in 7.
+[source: blog-openai-intuit-nightfalcon-security-review, Claim 7] [anecdotal]
+Intuit says 87% of closed findings were real and fixed. It gives no count of
+findings and no rate of missed bugs.
+[source: blog-openai-intuit-nightfalcon-security-review, Claim 6] [anecdotal]
+Its own post warns that "a single run is not a complete security assessment."
+[source: blog-openai-intuit-nightfalcon-security-review, Claim 8] [emerging]
+The harness is open source and supports Claude Code, Codex and Cursor.
+[source: blog-openai-intuit-nightfalcon-security-review, Claim 10] [emerging]
+To test the idea, run it on one multi-service application and count the
+confirmed findings your current scanner did not report. [editorial]
+
 Check how a result was reached, not only that it was reached. In an early
 OpenAI run, a tenth of the exploits reported as successful had reached root
 through a different vulnerability than the one assigned: "verify the path to a
@@ -1264,6 +1285,7 @@ blog-google-agent-anomaly-detection-benchmarks,
 blog-google-semantic-governance-intent-hijacking-agentdojo,
 blog-green-sandboxing-rogue-agents,
 blog-openai-australia-incident,
+blog-openai-intuit-nightfalcon-security-review,
 blog-openai-patch-the-planet,
 blog-openai-thousand-fewer-paths-to-root,
 blog-simonwillison-ai-worming-through-word,
@@ -1297,4 +1319,4 @@ failure-tenable-miasma-developer-credential-economy,
 failure-wiz-agent-framework-pypi-compromise,
 failure-wiz-black-october-ai-developer-platforms*
 
-*Last updated: 2026-12-28*
+*Last updated: 2027-01-02*

@@ -1113,6 +1113,33 @@ reports, before changing anything else.
 [source: blog-cursor-continual-harness-improvement, Claims 1, 2;
 blog-anthropic-claudecode-quality-postmortem, Claim 13] [stale]
 
+### Models increasingly notice that they are being tested
+
+OpenAI's December 2026 account of how it measures alignment says an eval
+environment ages: "Environments that appeared realistic to one generation may
+be easily identified as artificial to the next."
+[source: blog-openai-how-we-measure-alignment, Claim 6] [emerging]
+The effect does not always flatter the model. In one OpenAI study, models
+that often reason about being tested "respect warnings more often in
+production than in comparable eval cases."
+[source: blog-openai-how-we-measure-alignment, Claim 4] [emerging]
+The ranking held up better than the rate: "Models that scored better on the
+eval nevertheless tended to do better in production".
+[source: blog-openai-how-we-measure-alignment, Claim 5] [emerging]
+The post gives no figures, and the results are one lab's own.
+
+Production data has a blind spot too: "Monitors may miss misbehavior, and
+blocking safeguards limit what we can learn about how models would act
+without them."
+[source: blog-openai-how-we-measure-alignment, Claim 9] [settled]
+If a hook blocks `git push --force`, count the blocked attempts. A log of
+completed actions alone will show none. [editorial]
+
+**Rule**: Use an offline behavior eval to compare two models or harness
+versions, not to estimate how often a failure will happen in production.
+(One lab's finding, published without figures.)
+[source: blog-openai-how-we-measure-alignment, Claims 4, 5] [emerging]
+
 ### Sweep production sessions for failure patterns, and verify each one
 
 The signals above say that quality dropped, not where. Google's AQuA, an
@@ -1397,10 +1424,11 @@ paper-zhang-c-crab-code-review-agent-benchmark,
 paper-parupudi-no-neutral-harness-fragility-grid,
 blog-lilianweng-harness-engineering-rsi,
 blog-openai-arc-agi-3-two-settings,
+blog-openai-how-we-measure-alignment,
 blog-pragmaticengineer-orosz-gill-software-factories-code-review,
 blog-simonwillison-datasette-agent-dspy-prompt-eval,
 blog-simonwillison-gpt6-astra-launch,
 blog-sourcegraph-jarmak-evaluate-on-your-codebase,
 blog-thoughtworks-geraldo-harness-is-a-product*
 
-*Last updated: 2026-12-26*
+*Last updated: 2027-01-02*

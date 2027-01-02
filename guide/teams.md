@@ -434,6 +434,19 @@ within hours, which worked only because the alternative already ran:
 that moment."
 [source: blog-thoughtworks-kamelman-sovereign-ai-dependency, Claim 4] [anecdotal]
 
+A forced switch can also go smoothly. A Thoughtworks team lost access to
+Claude through a regional restriction and ran a two-week sprint entirely on
+open-weight models (Kimi K3, Kimi K3.1 Pro, DeepSeek V4.1 Flash). Velocity
+was about 28% above its pre-AI level, against about 25% over its previous 25
+AI-assisted sprints, and cycle time about 3.3 days against 3.4.
+[source: blog-thoughtworks-jiang-open-weight-models-software-delivery, Claim 7, Concrete Artifacts] [anecdotal]
+The author adds that "one sprint isn't enough to draw general conclusions".
+The team was experienced, had just adopted explicit spec, plan and build
+stages, and planned slightly less work than usual.
+[source: blog-thoughtworks-jiang-open-weight-models-software-delivery, Claim 7] [anecdotal]
+To learn whether yours would cope, run one ordinary sprint on the fallback
+before you need it. [editorial]
+
 The standing advice from The Batch, after four flagship launches in about
 three months: "Developers should design their software stacks to swap models
 as easily as bumping a dependency."
@@ -1147,6 +1160,7 @@ blog-pragmaticengineer-orosz-state-of-tech-industry-2026,
 blog-simonwillison-directly-responsible-individuals,
 blog-simonwillison-schneier-work-vs-gym,
 blog-thebatch-gpt55-hallucination-kimi-k26,
+blog-thoughtworks-jiang-open-weight-models-software-delivery,
 blog-thoughtworks-kamelman-sovereign-ai-dependency,
 blog-thoughtworks-kamelman-unbundling-expertise,
 blog-thoughtworks-xu-path-to-ai-first-organization,
@@ -1164,4 +1178,4 @@ practitioner-getsentry-sentry,
 research-anthropic-ai-transforming-work,
 survey-pragmaticengineer-ai-tooling-2026*
 
-*Last updated: 2026-12-08*
+*Last updated: 2027-01-02*

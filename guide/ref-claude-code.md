@@ -964,7 +964,7 @@ index that links to detail.
 ## Opus 5.6: Checking, Effort and Redirects
 
 From Anthropic's launch post and Addy Osmani's playbook on the Claude blog,
-both 2026-12-21, except the last item. The playbook's observations are the
+both 2026-12-21, except the last two items. The playbook's observations are the
 vendor's own and come without measurements. How to choose a model and effort
 level is in
 [Economics](economics.md#choosing-models-per-task-tier).
@@ -1007,6 +1007,21 @@ level is in
   [source: blog-simonwillison-claude-56-sonnet-opus, Claims 1, 2] [emerging]
   If your team does this work with Claude, try it on a second provider before
   you move to the next Opus. [editorial]
+- *It can over-apply rules, including its own.* Sholto Douglas of Anthropic,
+  quoted by Simon Willison on 2026-12-26, calls 5.6 "too paranoid about
+  rules, laws and guardrails" and says "we are making progress, but haven't
+  fixed the issue yet."
+  [source: blog-simonwillison-sholto-douglas-paranoid-rules, Claims 1, 2] [anecdotal]
+  He was answering a user who said Opus 5.6 had "silently removed full
+  protein sequences" from a training dataset.
+  [source: blog-simonwillison-sholto-douglas-paranoid-rules, Concrete Artifacts] [anecdotal]
+  His two workarounds, offered without a before-and-after: "regularly clean
+  out the rules it makes for itself", and "get it to check that it isn't
+  over-complying with some random constraint you mentioned in passing."
+  [source: blog-simonwillison-sholto-douglas-paranoid-rules, Claims 3, 4] [anecdotal]
+  Start with the automatic [memory](#memory) directory and any rules Claude
+  added to `CLAUDE.md`. When 5.6 transforms data, have it list what it
+  removed and which instruction it was following. [editorial]
 
 ---
 
@@ -1382,6 +1397,7 @@ blog-sankalp-claude-code-20,
 blog-simonwillison-claude-56-sonnet-opus,
 blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-fable-judgement,
+blog-simonwillison-sholto-douglas-paranoid-rules,
 docs-claude-changelog-claude-code-reads-agents-md,
 docs-claude-code-changelog,
 docs-claude-code-code-review,
@@ -1394,4 +1410,4 @@ failure-alex000kim-claudecode-source-leak,
 failure-decker-4hr-session-loss,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-28*
+*Last updated: 2027-01-02*

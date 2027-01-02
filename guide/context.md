@@ -879,6 +879,41 @@ moved to "direct links to read-only documentation."
 read-only link or path. Do not let it regenerate a local copy.
 [source: blog-thoughtworks-malykhin-quantifying-ai-adoption, Claims 13, 14] [anecdotal]
 
+### When no documentation exists: let one session write it and another use it
+
+Armin Ronacher gave an agent the compiler binary for a language he had
+invented and nothing else. It read `--help`, dumped the binary's strings,
+guessed at syntax and used each compiler error to narrow the next guess.
+"After about five minutes of trial and error the model knows enough to write
+an example program and preliminary documentation."
+[source: blog-ronacher-agents-dont-hallucinate, Claims 2, 3] [anecdotal]
+
+Every complete program in that document compiled, and the prose was still
+wrong in places. It said the `unit` type had no literal; a later program
+showed that `()` works. His explanation: "What survives is what nothing
+pushed back on, like the claim about unit."
+[source: blog-ronacher-agents-dont-hallucinate, Claim 6] [anecdotal]
+
+For an undocumented internal tool, the same method takes two sessions:
+
+1. Give the first session the tool. Have it run many small probes and write
+   down what the errors teach it.
+2. Give a fresh session that document and the tool. Have it do real tasks
+   and correct the document wherever the tool disagrees.
+
+[source: blog-ronacher-agents-dont-hallucinate, Concrete Artifacts] [anecdotal]
+
+It depends on the tool rejecting wrong guesses: "What makes this work is good
+error messages."
+[source: blog-ronacher-agents-dont-hallucinate, Claim 8] [emerging]
+Probe a copy or a sandbox if the tool can change anything. [editorial]
+
+**Rule**: Before you keep a reference document an agent worked out by trial
+and error, have a second session complete real tasks from it, and treat any
+statement no task exercised as unverified. (Shown by one author on his own
+toy language.)
+[source: blog-ronacher-agents-dont-hallucinate, Claim 6] [anecdotal]
+
 ---
 
 <a id="sub-agents-as-parallel-context-firewalls"></a>
@@ -1202,6 +1237,7 @@ blog-openai-asana-browser-agent-cost,
 blog-openai-model-misalignment-reporting-framework,
 blog-osmani-good-spec,
 blog-pragmaticengineer-orosz-horthy-context-engineering,
+blog-ronacher-agents-dont-hallucinate,
 blog-ronacher-what-is-codemode,
 blog-sankalp-claude-code-20,
 blog-sourcegraph-chan-migrations-less-context,
@@ -1218,4 +1254,4 @@ failure-decker-4hr-session-loss,
 failure-htdt-godogen-game-generation,
 research-wasnotwas-context-compaction*
 
-*Last updated: 2026-12-14*
+*Last updated: 2027-01-02*
