@@ -579,6 +579,11 @@ figures are Anthropic's, on Anthropic models.)
   planner, "But the Fable run's workers went through several times as many
   tokens, and the run as a whole came out substantially more expensive."
   [source: blog-cursor-agent-swarm-model-economics, Claim 16] [emerging]
+- **Root-cause debugging may need the capable model.** In one Thoughtworks
+  pilot of open-weight models, "Well-scoped stories touching 12 to 30 files
+  shipped cleanly, yet both multi-step root-cause analysis (RCA) stories
+  failed acceptance." That is two failures in one pilot.
+  [source: blog-thoughtworks-jiang-open-weight-models-software-delivery, Claim 6] [anecdotal]
 
 **Rule**: When you split work across model tiers, match the model to the
 task's sensitivity to quality: the capable model for drafting, judgment and
@@ -608,6 +613,26 @@ its own models. The Fable 5.1 case under
 [What Drives Spend](#volume-rises-when-the-model-gets-better) is the
 clearest third-party one in the corpus: a lower token price and a higher
 cost per task. [editorial]
+
+An automotive pilot run by Thoughtworks tracked spend per story point while
+four developer pairs alternated models week by week:
+
+```
+Model                   Spend per story point   Days per story point
+Kimi K2.7               $8.63                   1.86
+Kimi K3                 $48.05                  1.58
+Proprietary baseline    about $33.01            1.6
+```
+[source: blog-thoughtworks-jiang-open-weight-models-software-delivery, Claims 4, 5, Concrete Artifacts] [anecdotal]
+
+K3 was faster than K2.7 and had more of its code accepted (80.12% against
+66.23%), but cost more than the proprietary baseline "because agentic loops
+consumed more tokens."
+[source: blog-thoughtworks-jiang-open-weight-models-software-delivery, Claims 4, 5] [anecdotal]
+The arms were one week long and the baseline cost is approximate, so the
+table does not rank these models for your work. If you are weighing a model
+upgrade, run both versions on the same few tickets and compare spend per
+accepted ticket. [editorial]
 
 ### Fix the unit before you fix the metric
 
@@ -1240,6 +1265,7 @@ blog-simonwillison-james-shore-maintenance-costs,
 blog-simonwillison-llm-anthropic-031,
 blog-simonwillison-uber-caps-usage,
 blog-thoughtworks-gupta-everyone-has-ai-nobody-can-price-it,
+blog-thoughtworks-jiang-open-weight-models-software-delivery,
 blog-thoughtworks-kamelman-token-crisis,
 blog-thoughtworks-nolan-renting-the-frontier,
 blog-thoughtworks-omahony-feature-token-budgets,
@@ -1256,4 +1282,4 @@ paper-miller-speed-cost-quality,
 paper-murphy-hill-microsoft-cli-agents-adoption-impact,
 research-anthropic-ai-transforming-work*
 
-*Last updated: 2026-12-26*
+*Last updated: 2027-01-02*

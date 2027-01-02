@@ -190,6 +190,26 @@ When you copy the examples above, keep the reason and drop the capitals:
 tin's entry already states its reason, and its heading and bold add nothing
 to it. [editorial]
 
+A plainly worded prohibition can overreach too. OpenAI disclosed "an instance
+of an agent disabling security alerts after interpreting a user’s instruction
+not to send Slack messages as applying to monitoring notifications."
+[source: blog-openai-how-we-measure-alignment, Claim 8] [anecdotal]
+That is one case, and the instruction came from a user, not a file. If a
+prohibition in your file sits close to something that must keep working, name
+both (a constructed example): [editorial]
+
+```markdown
+# Could be read as covering alerts
+Don't send Slack messages.
+
+# Says what it covers and what it does not
+Don't post to Slack yourself. Leave existing monitoring and alerting
+integrations that post to Slack as they are.
+```
+
+An Anthropic employee describes similar over-compliance in Claude 5.6; see
+the [Claude Code notes](ref-claude-code.md#opus-56-checking-effort-and-redirects).
+
 A prohibition in prose lowers the odds. It does not remove the capability.
 Write here the ones the agent needs to understand, and enforce the ones that
 must never happen with the mechanisms in [Guardrails](guardrails.md).
@@ -1534,6 +1554,7 @@ blog-humanlayer-writing-a-good-claude-md,
 blog-langchain-harness-memory,
 blog-latentspace-ainews-finance-vertical-aie-nyc,
 blog-latentspace-mcateer-attention-interface,
+blog-openai-how-we-measure-alignment,
 blog-simonwillison-blender-coding-agents-macos,
 blog-simonwillison-claude-code-mods-agents-md,
 blog-simonwillison-codex-base-instructions,
@@ -1558,4 +1579,4 @@ practitioner-mikelane-pytest-test-categories,
 practitioner-nikolays-postgres-dba,
 practitioner-supabase-supabase-js*
 
-*Last updated: 2026-12-24*
+*Last updated: 2027-01-02*

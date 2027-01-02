@@ -29,6 +29,19 @@ related task that still needs the context, such as writing the
 documentation for a feature you just implemented.
 [source: blog-anthropic-session-management-1m-context, Claim 3] [stale]
 
+One practitioner also kept a single session for a run of near-identical tasks.
+Simon Willison edited a month of short videos in "a long running
+conversation", and feedback on early edits carried forward until the prompt
+was only "edit day 23".
+[source: blog-simonwillison-datasette-advent-calendar-retrospective, Claims 4, 5] [anecdotal]
+The post does not say whether compaction lost any of that feedback, and it
+makes no comparison with fresh sessions. For another repeated job in the same
+project, Claude Code extracted the pattern into a skill.
+[source: blog-simonwillison-datasette-advent-calendar-retrospective, Claim 6] [anecdotal]
+If you keep one session for a series, save your corrections to a skill once
+they stop changing, so that the next session does not depend on this one.
+[editorial]
+
 ### State the task before the first tool call
 
 The agent starts with your instruction files and whatever it reads. It does
@@ -534,6 +547,7 @@ blog-kentbeck-human-need-flow,
 blog-pragmaticengineer-orosz-horthy-context-engineering,
 blog-pragmaticengineer-orosz-loop-engineering,
 blog-pragmaticengineer-orosz-pocock-ai-skills,
+blog-simonwillison-datasette-advent-calendar-retrospective,
 blog-simonwillison-liteparse-browser,
 blog-thoughtworks-geraldo-harness-is-a-product,
 blog-thoughtworks-sharma-dont-ask-ai-write-user-story-yet,
@@ -541,4 +555,4 @@ blog-thoughtworks-sonawane-context-rot-in-ai-agents,
 practitioner-dadlerj-tin,
 practitioner-mikelane-pytest-test-categories*
 
-*Last updated: 2026-12-10*
+*Last updated: 2027-01-02*
